@@ -17,10 +17,7 @@ import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
 import org.zerock.b01.service.UserByService;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -29,28 +26,46 @@ import java.util.stream.Collectors;
 @Transactional
 public class UserByServiceImpl implements UserByService {
 
-    UserByRepository userByRepository;
+    private final UserByRepository userByRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final ModelMapper modelMapper;
 
     public UserBySecurityDTO loadUserBySteamId(String steamId) {
-        UserBy user = userByRepository.findByUId(steamId)
-                .orElseThrow(() -> new UsernameNotFoundException("Steam ID not found: " + steamId));
+        Optional<UserBy> optionalUser = userByRepository.findByUId(steamId);
 
-        // 권한 변환 (MemberRole -> GrantedAuthority)
+        UserBy user;
+        if (optionalUser.isEmpty()) {
+            log.info("새 Steam 유저, DB에 등록: " + steamId);
+
+            user = UserBy.builder()
+                    .uId(steamId)
+                    .uPw(passwordEncoder.encode("1111"))
+                    .uName("SteamUser_" + steamId)  // 기본 이름 세팅, 나중에 프로필에서 업데이트 가능
+                    .userType("steam")
+                    .roleSet(Set.of(MemberRole.USER))
+                    .build();
+
+            userByRepository.save(user);
+        } else {
+            user = optionalUser.get();
+        }
+
         Collection<? extends GrantedAuthority> authorities = user.getRoleSet().stream()
                 .map(role -> (GrantedAuthority) () -> "ROLE_" + role.name())
                 .collect(Collectors.toSet());
 
-        UserBySecurityDTO userDetails = new UserBySecurityDTO(
+        return new UserBySecurityDTO(
                 user.getUId(),
-                user.getUPw() == null ? "" : user.getUPw(),  // Steam 로그인은 비번 없을 수도 있음
+                user.getUPw() == null ? "" : user.getUPw(),
                 user.getUName(),
+                user.getUEmail(),
                 user.getUserType(),
                 authorities
         );
+    }
 
-        // OAuth2User의 속성도 세팅 가능
-        // userDetails.setProps(Map.of("steamId", steamId)); // 필요하면 추가
-
-        return userDetails;
+    public UserByDTO findUserByDTO(String uId){
+        Optional<UserBy> userBy = userByRepository.findByUId(uId);
+        return modelMapper.map(userBy.get(), UserByDTO.class);
     }
 }

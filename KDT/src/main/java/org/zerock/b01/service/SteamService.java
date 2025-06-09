@@ -1,6 +1,7 @@
 package org.zerock.b01.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -8,11 +9,15 @@ import org.springframework.web.client.RestTemplate;
 import org.zerock.b01.dto.UserByDTO;
 import org.zerock.b01.dto.formDTO.SteamApiResponseDTO;
 
+@Log4j2
 @Service
 public class SteamService {
 
     @Value("${steam.api-key}")
     private String apiKey;
+
+    @Value("${my-domain}")
+    private String myDomain;
 
     private final RestTemplate restTemplate = new RestTemplate();
     private final ModelMapper modelMapper = new ModelMapper();
@@ -22,8 +27,8 @@ public class SteamService {
         return "https://steamcommunity.com/openid/login"
                 + "?openid.ns=http://specs.openid.net/auth/2.0"
                 + "&openid.mode=checkid_setup"
-                + "&openid.return_to=http://yourdomain.com/homePage/login/steam/callback"
-                + "&openid.realm=http://yourdomain.com"
+                + "&openid.return_to=" + myDomain + "/homePage/login/steam/callback"
+                + "&openid.realm=" + myDomain
                 + "&openid.identity=http://specs.openid.net/auth/2.0/identifier_select"
                 + "&openid.claimed_id=http://specs.openid.net/auth/2.0/identifier_select";
     }
@@ -60,8 +65,8 @@ public class SteamService {
     }
 
     public String extractSteamIdFromClaimedId(String claimedId) {
-        // "https://steamcommunity.com/openid/id/76561198006409530"
-        if (claimedId != null && claimedId.contains("/id/")) {
+        // 이런식으로 유저 id가 들어옴 "https://steamcommunity.com/openid/id/76561198006409530"
+        if (claimedId != null && claimedId.startsWith("https://steamcommunity.com/openid/id/")) {
             return claimedId.substring(claimedId.lastIndexOf("/") + 1);
         }
         throw new IllegalArgumentException("Invalid claimed_id: " + claimedId);

@@ -37,6 +37,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                         userBy.getUId(),
                         userBy.getUPw(),
                         userBy.getUName(),
+                        userBy.getUEmail(),
                         userBy.getUserType(),
                         userBy.getRoleSet()
                                 .stream().map(memberRole ->

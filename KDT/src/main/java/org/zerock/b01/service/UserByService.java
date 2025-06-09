@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface UserByService {
     UserBySecurityDTO loadUserBySteamId(String steamId);
+    UserByDTO findUserByDTO(String uId);
 }

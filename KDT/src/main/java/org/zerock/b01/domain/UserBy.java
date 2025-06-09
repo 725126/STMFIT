@@ -19,6 +19,7 @@ public class UserBy extends BaseEntity {
 
     private String uPw;
     private String uName;
+    private String uEmail;
     private String userType;
 
     private String url;

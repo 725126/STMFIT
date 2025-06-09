@@ -18,4 +18,8 @@ public interface UserByRepository extends JpaRepository<UserBy, String> {
 
     @Query("select u from UserBy u where u.uId =:uId")
     Optional<UserBy> findByUId(String uId);
+
+    @EntityGraph(attributePaths = {"roleSet"})
+    @Query("select u from UserBy u where u.uEmail =:uEmail")
+    Optional<UserBy> findByUEmail(String uEmail);
 }

@@ -16,6 +16,7 @@ public class UserByDTO {
     private String uId;
     private String uPw;
     private String uName;
+    private String uEmail;
     private String userType;
 
     private String url;

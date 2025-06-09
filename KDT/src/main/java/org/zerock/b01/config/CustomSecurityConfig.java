@@ -13,11 +13,13 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.security.web.savedrequest.SavedRequest;
 import org.zerock.b01.security.Custom403Handler;
 import org.zerock.b01.security.CustomAuthenticationFailureHandler;
+import org.zerock.b01.security.CustomSocialLoginSuccessHandler;
 import org.zerock.b01.security.CustomUserDetailsService;
 
 import javax.sql.DataSource;
@@ -36,6 +38,11 @@ public class CustomSecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public AuthenticationSuccessHandler authenticationSuccessHandler() {
+        return new CustomSocialLoginSuccessHandler(passwordEncoder());
     }
 
     @Bean
@@ -74,11 +81,18 @@ public class CustomSecurityConfig {
                     .accessDeniedHandler(accessDeniedHandler());
         });
 
+        //소셜 로그인
+        http.oauth2Login(httpSecurityOAuth2LoginConfigurer -> {
+            httpSecurityOAuth2LoginConfigurer
+                    .loginPage("/homePage/login")
+                    .successHandler(authenticationSuccessHandler());
+        });
+
         //로그아웃
         http.logout(httpSecurityLogoutConfigurer -> {
             httpSecurityLogoutConfigurer
                     .logoutUrl("/logout")
-                    .logoutSuccessUrl("/homePage/login") // 로그아웃 후 리다이렉트할 URL
+                    .logoutSuccessUrl("/homePage/main") // 로그아웃 후 리다이렉트할 URL
                     .invalidateHttpSession(true) // 세션 무효화
                     .deleteCookies("JSESSIONID"); // 쿠키 삭제
         });

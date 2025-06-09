@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.zerock.b01.domain.Notice;
 import org.zerock.b01.dto.UserByDTO;
+import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
 import org.zerock.b01.service.NoticeService;
 import org.zerock.b01.service.UserByService;
@@ -25,9 +26,42 @@ public class AllOfDataController {
 
     private final NoticeService noticeService;
     private final UserByService userByService;
+    private final UserByRepository userByRepository;
 
     @ModelAttribute
-    public void Profile(UserByDTO userByDTO, Model model, Authentication auth, HttpServletRequest request) {
+    public void Profile(Model model, Authentication auth, HttpServletRequest request) {
+        if (auth == null || !auth.isAuthenticated()) {
+            // 로그인 안 된 상태면
+            model.addAttribute("userByDTO", null);
+            return;
+        }
+
+        Object principal = auth.getPrincipal();
+
+        UserByDTO userByDTO = null;
+
+        if (principal instanceof UserBySecurityDTO) {
+            // 스팀, 커스텀 유저디테일
+            UserBySecurityDTO userDetails = (UserBySecurityDTO) principal;
+            userByDTO = UserByDTO.builder()
+                    .uId(userDetails.getUsername())
+                    .uName(userDetails.getName())
+                    .uEmail(userDetails.getUEmail())
+                    // 필요한 필드들 추가
+                    .build();
+
+        } else if (principal instanceof org.springframework.security.oauth2.core.user.OAuth2User) {
+            // 구글, 카카오 등 OAuth2User 처리
+            org.springframework.security.oauth2.core.user.OAuth2User oauth2User = (org.springframework.security.oauth2.core.user.OAuth2User) principal;
+
+            // 예: 카카오, 구글에서 제공하는 속성 파싱
+            String uId = oauth2User.getName();
+            userByDTO = userByService.findUserByDTO(uId);
+        }
+
+        if (userByDTO != null) {
+            model.addAttribute("userByDTO", userByDTO);
+        }
     }
 
 
@@ -39,6 +73,4 @@ public class AllOfDataController {
         }
         return phoneNumber;  // 예외적인 경우 그대로 반환
     }
-
-
 }
