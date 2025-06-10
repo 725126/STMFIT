@@ -9,7 +9,7 @@ import java.util.List;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SteamGameDetailDTO {
-    private int detailId;
+    private int appid;
     private String name;
     private String type;
     private int required_age;

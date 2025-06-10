@@ -6,13 +6,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.reactive.function.client.WebClient;
 import org.zerock.b01.dto.steamDTO.SteamGameDTO;
 import org.zerock.b01.dto.steamDTO.SteamGameDetailDTO;
 
@@ -26,8 +24,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class SteamController {
 
-    private final RestTemplate restTemplate = new RestTemplate();
-    private final ObjectMapper mapper = new ObjectMapper();
+    private WebClient webClient = WebClient.create();
     private static final String BASE_URL = "https://steamspy.com/api.php?request=";
 
     // ✅ 1. 최근 2주간 Top 100 게임
@@ -150,12 +147,16 @@ public class SteamController {
                                 @RequestParam(value = "returnUrl", required = false) String returnUrl,
                                 HttpServletRequest request) {
 
-        String url = "https://store.steampowered.com/api/appdetails?appids=" + gameid;
+        String url = "https://store.steampowered.com/api/appdetails?appids=" + gameid + "&cc=KR";
 
         String json = null;
         try {
             log.info("Requesting Steam Store API: {}", url);
-            json = restTemplate.getForObject(url, String.class);
+            json = webClient.get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .block();  // block()으로 동기 호출로 만듦
         } catch (Exception e) {
             log.error("Steam Store API error: {}", e.getMessage());
             json = "{}";
@@ -178,6 +179,7 @@ public class SteamController {
             log.error("Steam Store API 상세 JSON 파싱 오류: {}", e.getMessage());
         }
 
+        log.info("게임디테일 " + gameDetail);
         model.addAttribute("gameDetail", gameDetail);
 
         if (returnUrl == null || returnUrl.isEmpty()) {
@@ -198,7 +200,13 @@ public class SteamController {
 
         try {
             log.info("Requesting SteamSpy API: {}", url);
-            return restTemplate.getForObject(url, String.class);
+
+            // WebClient로 GET 요청하고 응답을 String으로 받음 (block()으로 동기처리)
+            return webClient.get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .block();  // 결과가 올 때까지 기다림
         } catch (Exception e) {
             log.error("SteamSpy API error: {}", e.getMessage());
             return "{}"; // 빈 JSON으로 fallback
