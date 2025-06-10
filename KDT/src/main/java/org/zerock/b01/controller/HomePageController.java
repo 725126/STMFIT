@@ -41,7 +41,7 @@ public class HomePageController {
     private final RestTemplate restTemplate = new RestTemplate();
 
     @GetMapping("/main")
-    public void main() {
+    public void main(Model model) {
         log.info("main");
     }
 

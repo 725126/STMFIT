@@ -31,6 +31,7 @@ public class AllOfDataController {
     @ModelAttribute
     public void Profile(Model model, Authentication auth, HttpServletRequest request) {
         if (auth == null || !auth.isAuthenticated()) {
+            log.info("test1 ");
             // 로그인 안 된 상태면
             model.addAttribute("userByDTO", null);
             return;
@@ -60,6 +61,7 @@ public class AllOfDataController {
         }
 
         if (userByDTO != null) {
+            log.info("test2 " + userByDTO);
             model.addAttribute("userByDTO", userByDTO);
         }
     }
