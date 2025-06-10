@@ -1,4 +1,4 @@
-package org.zerock.b01.dto.formDTO;
+package org.zerock.b01.dto.steamDTO;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;

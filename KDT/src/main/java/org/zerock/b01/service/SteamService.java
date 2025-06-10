@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.zerock.b01.dto.UserByDTO;
-import org.zerock.b01.dto.formDTO.SteamApiResponseDTO;
+import org.zerock.b01.dto.steamDTO.SteamApiResponseDTO;
 
 @Log4j2
 @Service
