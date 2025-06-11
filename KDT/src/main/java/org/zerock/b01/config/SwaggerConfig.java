@@ -1,5 +1,6 @@
 package org.zerock.b01.config;
 
+import okhttp3.OkHttpClient;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,6 +23,11 @@ public class SwaggerConfig {
                 .pathsToExclude("/api/**/*")
                 .group("COMMON API")
                 .build();
+    }
+
+    @Bean
+    public OkHttpClient okHttpClient() {
+        return new OkHttpClient();
     }
 }
 

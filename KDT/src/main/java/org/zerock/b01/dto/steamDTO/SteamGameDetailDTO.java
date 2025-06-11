@@ -9,7 +9,10 @@ import java.util.List;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SteamGameDetailDTO {
+
+    @JsonProperty("appid")
     private int appid;
+
     private String name;
     private String type;
     private int required_age;
@@ -20,9 +23,6 @@ public class SteamGameDetailDTO {
     private String supported_languages;
     private String header_image;
     private String website;
-    private SystemRequirements pc_requirements;
-    private SystemRequirements mac_requirements;
-    private SystemRequirements linux_requirements;
     private List<String> developers;
     private List<String> publishers;
     private PriceOverview price_overview;
@@ -51,6 +51,8 @@ public class SteamGameDetailDTO {
     public static class PriceOverview {
         private String currency;
         private int initial;
+
+        @JsonProperty("final")
         private int finalPrice;  // JSON 키는 final 이지만 Java 예약어라 이름 변경
         private int discount_percent;
     }

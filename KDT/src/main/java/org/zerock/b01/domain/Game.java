@@ -21,6 +21,28 @@ public class Game {
 
     private String name;
 
+    private String thumbnailUrl;
+
+    private String steamUrl;
+
+    private Integer recommendations;
+
+    private Integer price;
+
+    private Integer discountPercent;
+
+    private String releaseDate;
+
+    private boolean supported_languages;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "game_developer",
+            joinColumns = @JoinColumn(name = "game_app_id"),
+            inverseJoinColumns = @JoinColumn(name = "developer_id")
+    )
+    private Set<Developer> developers = new HashSet<>();
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "game_tag",
