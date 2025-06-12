@@ -1,5 +1,6 @@
 package org.zerock.b01.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
@@ -15,9 +16,15 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Tag {
+
     @Id
-    String tagId;
+    @Column(length = 100)
+    private String tagId; // 예: "RPG", "캐주얼", "2D"
 
     @ManyToMany(mappedBy = "tags")
     private Set<Game> games = new HashSet<>();
+
+    public Tag(String tagId) {
+        this.tagId = tagId;
+    }
 }

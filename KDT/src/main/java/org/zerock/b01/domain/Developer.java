@@ -19,6 +19,6 @@ public class Developer {
 
     private String name;
 
-    @ManyToMany(mappedBy = "developers")
-    private Set<Game> games = new HashSet<>();
+//    @ManyToMany(mappedBy = "developers")
+//    private Set<Game> games = new HashSet<>();
 }

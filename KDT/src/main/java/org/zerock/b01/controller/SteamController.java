@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.zerock.b01.dto.steamDTO.SteamGameDTO;
 import org.zerock.b01.dto.steamDTO.SteamGameDetailDTO;
+import org.zerock.b01.service.GameService;
 import org.zerock.b01.service.SteamSpyService;
 
 import java.util.*;
@@ -19,6 +20,7 @@ import java.util.*;
 public class SteamController {
 
     private final SteamSpyService steamSpyService;
+    private final GameService gameService;
 
     // ✅ 1. 최근 2주간 Top 100 게임
     @GetMapping("/steam/top100in2weeks")
@@ -106,6 +108,19 @@ public class SteamController {
 
         log.info("게임디테일 " + gameDetail);
 
+        if (returnUrl == null || returnUrl.isEmpty()) {
+            returnUrl = request.getRequestURI();
+        }
+
+        return returnUrl;
+    }
+
+    @GetMapping("/pathFile/downLoad")
+    public String pathFileDownLoad(Model model,
+                                   @RequestParam(value = "returnUrl", required = false) String returnUrl,
+                                   HttpServletRequest request) throws Exception {
+
+        gameService.importGamesFromJson();
         if (returnUrl == null || returnUrl.isEmpty()) {
             returnUrl = request.getRequestURI();
         }

@@ -1,10 +1,8 @@
-package org.zerock.b01.service;
+package org.zerock.b01.serviceImpl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.*;
-import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -31,10 +29,10 @@ import org.zerock.b01.dto.steamDTO.SteamGameDetailDTO;
 import org.zerock.b01.repository.DeveloperRepository;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.repository.TagRepository;
+import org.zerock.b01.service.SteamSpyService;
 
 import java.lang.reflect.Type;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @Log4j2
@@ -186,57 +184,22 @@ public class SteamSpyServiceImpl implements SteamSpyService {
         return gameDetail;
     }
 
-    public Game detailToEntity(SteamGameDetailDTO dto){
-        if(dto == null) return null;
-
-        return Game.builder()
-                .appId(String.valueOf(dto.getAppid()))
-                .name(dto.getName())
-                .thumbnailUrl(dto.getHeader_image())
-                .steamUrl("https://store.steampowered.com/app/" + dto.getAppid())
-                .recommendations(dto.getRecommendations() != null ? dto.getRecommendations().getTotal() : null)
-                .price(dto.getPrice_overview() != null ? dto.getPrice_overview().getFinalPrice()/100 : null)
-                .discountPercent(dto.getPrice_overview() != null ? dto.getPrice_overview().getDiscount_percent() : null)
-                .releaseDate(dto.getRelease_date() != null ? dto.getRelease_date().getDate() : null)
-                .supported_languages(dto.getSupported_languages() != null && dto.getSupported_languages().toLowerCase().contains("korean"))
-                .developers(toDeveloperSet(dto.getDevelopers()))
-                .tags(toTagSet(dto)) // ⬅️ Category + Genre 기반 태그
-                .build();
-    }
-
-    // 전체 게임 목록
-    public void getAllGames() throws IOException {
-        List<String> allOfGameIds = fetchAllAppIds();
-
-//        List<String> allOfGameIds = fetchAllAppIds()
-//                .stream()
-//                .limit(100)  // 상위 100개만 처리
-//                .toList();   // Java 16 이상, 아니면 .collect(Collectors.toList());
-
-        for (String gameId : allOfGameIds) {
-            if (Thread.currentThread().isInterrupted()) {
-                log.warn("Thread interrupted. Stopping game fetch loop.");
-                break;
-            }
-
-            SteamGameDetailDTO detailDTO = getGameDetailStore(gameId);
-            Game gameEntity = detailToEntity(detailDTO);
-
-            if (gameEntity != null) {
-                gameRepository.save(gameEntity);
-            } else {
-                log.warn("Game entity is null for gameId: {}", gameId);
-            }
-
-            try {
-                Thread.sleep(300);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt(); // 인터럽트 상태 복구
-                log.warn("Sleep interrupted for appId={}", gameId);
-                break;
-            }
-        }
-    }
+//    public Game detailToEntity(SteamGameDetailDTO dto){
+//        if(dto == null) return null;
+//
+//        return Game.builder()
+//                .appid(String.valueOf(dto.getAppid()))
+//                .name(dto.getName())
+//                .thumbnailUrl(dto.getHeader_image())
+//                .gameUrl("https://store.steampowered.com/app/" + dto.getAppid())
+//                .price(dto.getPrice_overview() != null ? dto.getPrice_overview().getFinalPrice()/100 : null)
+//                .discountPercent(dto.getPrice_overview() != null ? dto.getPrice_overview().getDiscount_percent() : null)
+//                .releaseDate(dto.getRelease_date() != null ? dto.getRelease_date().getDate() : null)
+//                .supported_languages(dto.getSupported_languages() != null && dto.getSupported_languages().toLowerCase().contains("korean"))
+//                .developers(toDeveloperSet(dto.getDevelopers()))
+//                .tags(toTagSet(dto)) // ⬅️ Category + Genre 기반 태그
+//                .build();
+//    }
 
     private String fetchSteamSpyData(String query) {
         String url = SPY_URL + query;

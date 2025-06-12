@@ -17,36 +17,39 @@ import java.util.Set;
 public class Game {
 
     @Id
-    private String appId;
+    private String appid;  // JSON의 "appid" 키에 맞춤
 
     private String name;
 
     private String thumbnailUrl;
 
-    private String steamUrl;
+    private String gameUrl;
 
-    private Integer recommendations;
+    private String rating;
 
-    private Integer price;
+    private String reviewScore;
 
-    private Integer discountPercent;
+    private String price;            // 예: "₩ 3,400"
+    private String discount;         // 예: "-15%"
 
     private String releaseDate;
 
-    private boolean supported_languages;
+    private String developer;        // "개발자:\n\n회사명" → 텍스트로 저장
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "game_developer",
-            joinColumns = @JoinColumn(name = "game_app_id"),
-            inverseJoinColumns = @JoinColumn(name = "developer_id")
-    )
-    private Set<Developer> developers = new HashSet<>();
+    private boolean koreanSupport;   // JSON의 korean_support
+
+//    @ManyToMany(fetch = FetchType.LAZY)
+//    @JoinTable(
+//            name = "game_developer",
+//            joinColumns = @JoinColumn(name = "game_app_id"),
+//            inverseJoinColumns = @JoinColumn(name = "developer_id")
+//    )
+//    private Set<Developer> developers = new HashSet<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "game_tag",
-            joinColumns = @JoinColumn(name = "game_app_id"),
+            joinColumns = @JoinColumn(name = "game_appid"),
             inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
     private Set<Tag> tags = new HashSet<>();

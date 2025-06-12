@@ -39,3 +39,8 @@ function detailGameStore(gameid, returnUrl) {
     const encodedReturnUrl = encodeURIComponent(returnUrl || '');
     window.location.href = `/steam/detail/game/store?gameid=${gameid}&returnUrl=${encodedReturnUrl}`;
 }
+
+function pathFileDownLoad(returnUrl) {
+    const encodedReturnUrl = encodeURIComponent(returnUrl || '');
+    window.location.href = `/pathFile/downLoad?returnUrl=${encodedReturnUrl}`;
+}

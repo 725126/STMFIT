@@ -15,5 +15,5 @@ public interface SteamSpyService {
     List<SteamGameDTO> getGamesByTag(String tag);
     SteamGameDTO getGameDetail(String gameid);
     SteamGameDetailDTO getGameDetailStore(String gameid);
-    Game detailToEntity(SteamGameDetailDTO dto);
+    //Game detailToEntity(SteamGameDetailDTO dto);
 }
