@@ -197,7 +197,6 @@ public class SteamSpyServiceImpl implements SteamSpyService {
     }
 
     // 전체 게임 목록
-    @PostConstruct
     public void getAllGames() throws IOException {
         List<String> allOfGameIds = fetchAllAppIds();
 
