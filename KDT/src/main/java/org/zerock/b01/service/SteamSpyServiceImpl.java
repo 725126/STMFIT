@@ -137,7 +137,15 @@ public class SteamSpyServiceImpl implements SteamSpyService {
         return parseGameListFromJson(json);
     }
 
-    public SteamGameDetailDTO getGameDetail(String gameid){
+    public SteamGameDTO getGameDetail(String appid){
+        String json = fetchSteamSpyData("appdetails&appid=" +
+                appid +
+                "&cc=KR" +
+                "&l=korean");
+        return parseSingleGameFromJson(json);
+    }
+
+    public SteamGameDetailDTO getGameDetailStore(String gameid){
         String url = "https://store.steampowered.com/api/appdetails?" +
                 "appids=" + gameid +
                 "&cc=KR" +
@@ -211,7 +219,7 @@ public class SteamSpyServiceImpl implements SteamSpyService {
                 break;
             }
 
-            SteamGameDetailDTO detailDTO = getGameDetail(gameId);
+            SteamGameDetailDTO detailDTO = getGameDetailStore(gameId);
             Game gameEntity = detailToEntity(detailDTO);
 
             if (gameEntity != null) {

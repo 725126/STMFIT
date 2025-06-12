@@ -13,6 +13,7 @@ public interface SteamSpyService {
     List<SteamGameDTO> getTop100Forever();
     List<SteamGameDTO> getTop100Owned();
     List<SteamGameDTO> getGamesByTag(String tag);
-    SteamGameDetailDTO getGameDetail(String gameid);
+    SteamGameDTO getGameDetail(String gameid);
+    SteamGameDetailDTO getGameDetailStore(String gameid);
     Game detailToEntity(SteamGameDetailDTO dto);
 }

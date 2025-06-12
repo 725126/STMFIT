@@ -81,13 +81,30 @@ public class SteamController {
         return returnUrl;
     }
 
-    @GetMapping("/steam/detail/game")
-    public String getGameDetail(@RequestParam("gameid") String gameid, Model model,
+    // ✅ 7. 게임 디테일
+    @GetMapping("/steam/appdetails")
+    public String getGameDetail(@RequestParam("appid") String appid, Model model,
                                 @RequestParam(value = "returnUrl", required = false) String returnUrl,
                                 HttpServletRequest request) {
 
-        SteamGameDetailDTO gameDetail = steamSpyService.getGameDetail(gameid);
+        SteamGameDTO gameList = steamSpyService.getGameDetail(appid);
+        log.info("테스트입니다 " + gameList);
+
+        if (returnUrl == null || returnUrl.isEmpty()) {
+            returnUrl = request.getRequestURI();  // 현재 요청 URI를 뷰 이름으로 사용
+        }
+        return returnUrl;
+    }
+
+    @GetMapping("/steam/detail/game/store")
+    public String getGameDetailStore(@RequestParam("gameid") String gameid, Model model,
+                                @RequestParam(value = "returnUrl", required = false) String returnUrl,
+                                HttpServletRequest request) {
+
+        SteamGameDetailDTO gameDetail = steamSpyService.getGameDetailStore(gameid);
         model.addAttribute("gameDetail", gameDetail);
+
+        log.info("게임디테일 " + gameDetail);
 
         if (returnUrl == null || returnUrl.isEmpty()) {
             returnUrl = request.getRequestURI();

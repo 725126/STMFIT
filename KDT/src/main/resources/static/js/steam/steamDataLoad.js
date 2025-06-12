@@ -35,7 +35,7 @@ function allGames(page = 0, returnUrl) {
     window.location.href = `/steam/all?page=${page}&returnUrl=${encodedReturnUrl}`;
 }
 
-function detailGame(gameid, returnUrl) {
+function detailGameStore(gameid, returnUrl) {
     const encodedReturnUrl = encodeURIComponent(returnUrl || '');
-    window.location.href = `/steam/detail/game?gameid=${gameid}&returnUrl=${encodedReturnUrl}`;
+    window.location.href = `/steam/detail/game/store?gameid=${gameid}&returnUrl=${encodedReturnUrl}`;
 }
