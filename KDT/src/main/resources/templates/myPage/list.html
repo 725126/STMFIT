@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/basic.html}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamFit | 커뮤니티 만들기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/basic.css" rel="stylesheet">
+    <link href="/css/main.css" rel="stylesheet">
+</head>
+<body>
+<!-- 마이페이지 start -->
+<div layout:fragment="myPage-list" class="mt-16 mb-16">
+    <!-- 유저 정보 -->
+    <div class="flex flex-col items-center py-6 relative">
+        <!-- 프로필 이미지 -->
+        <div class="relative">
+            <img src="https://www.gamevu.co.kr/news/photo/202502/38659_114774_936.png" alt="프로필"
+                 class="w-20 h-20 rounded-full object-cover border border-gray-300" id="profileImage"/>
+            <!-- 이미지 수정 아이콘 -->
+            <button onclick="document.getElementById('uploadInput').click()"
+                    class="absolute bottom-0 right-0 w-6 h-6 flex items-center justify-center bg-white border border-gray-300 rounded-full shadow hover:bg-gray-100">
+                <i class="bi bi-pencil-fill text-xs text-gray-600"></i>
+            </button>
+            <!-- 파일 업로드 input -->
+            <input type="file" id="uploadInput" accept="image/*" class="hidden" onchange="changeProfileImage(event)">
+        </div>
+
+        <!-- 닉네임 및 설명 -->
+        <div class="mt-2 text-xl font-bold">닉네임</div>
+        <div class="text-sm text-gray-500">스팀 로그인 · ds****</div>
+    </div>
+
+    <!-- 메뉴 탭 -->
+    <div class="grid grid-cols-4 text-center border-y text-sm" id="profileTabs">
+        <button class="py-2 font-semibold border-b-2 border-black" onclick="showTab('posts', this)">작성글</button>
+        <button class="py-2 text-gray-500 hover:text-black" onclick="showTab('comments', this)">작성댓글</button>
+        <button class="py-2 text-gray-500 hover:text-black" onclick="showTab('likes', this)">좋아요</button>
+        <button class="py-2 text-gray-500 hover:text-black" onclick="showTab('bookmarks', this)">즐겨찾기</button>
+    </div>
+
+    <!-- 작성글 -->
+    <div id="tab-posts" class="tab-content divide-y px-3">
+        <!-- 게시글 수 -->
+        <div class="flex justify-between items-center text-sm text-gray-500 py-2">
+            <span>총 <strong>3</strong>건</span>
+        </div>
+        <!-- 게시글 카드  -->
+        <!-- 게시글 카드 리스트 -->
+        <div class="space-y-4 pt-4">
+            <!-- 게시글 카드 1 -->
+            <div class="flex items-start border-b pb-3">
+                <div class="mr-3 shrink-0">
+                    <img src="https://www.nintendo.com/kr/assets/img/header/gheader-itemlist-img-software-switch2-01.webp"
+                         alt="유저 프로필" class="rounded w-16 h-16 object-cover"/>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="block w-full font-semibold truncate">[후기] 엘든링 DLC 미쳤다 ㄹㅇ</p>
+                    <div class="text-sm text-gray-800 mt-0.5">by tarnishedK</div>
+                    <div class="text-xs text-gray-500 mt-1">2시간 전 · 조회 321 · <i class="bi bi-chat"></i> 5</div>
+                </div>
+            </div>
+
+            <!-- 게시글 카드 2 -->
+            <div class="flex items-start border-b pb-3">
+                <div class="mr-3 shrink-0">
+                    <img src="https://cdn.gametoc.co.kr/news/photo/202203/65409_206858_300.jpg" alt="유저 프로필"
+                         class="rounded w-16 h-16 object-cover"/>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="block w-full font-semibold truncate">[질문] 헬다이버2 사양 이거면 가능?</p>
+                    <div class="text-sm text-gray-800 mt-0.5">by directstrike</div>
+                    <div class="text-xs text-gray-500 mt-1">5시간 전 · 조회 147 · <i class="bi bi-chat"></i> 3</div>
+                </div>
+            </div>
+
+            <!-- 게시글 카드 3 -->
+            <div class="flex items-start border-b pb-3">
+                <div class="mr-3 shrink-0">
+                    <img src="https://cdn.newstap.co.kr/news/photo/202208/171633_278435_453.jpg" alt="유저 프로필"
+                         class="rounded w-16 h-16 object-cover"/>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="block w-full font-semibold truncate">[정보] 스팀 여름 할인 시작일 유출됨</p>
+                    <div class="text-sm text-gray-800 mt-0.5">by leakfinder</div>
+                    <div class="text-xs text-gray-500 mt-1">10시간 전 · 조회 399 · <i class="bi bi-chat"></i> 12</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 작성댓글 -->
+    <div id="tab-comments" class="tab-content hidden divide-y px-3">
+        <!-- 게시글 수 -->
+        <div class="flex justify-between items-center text-sm text-gray-500 py-2">
+            <span>총 <strong>2</strong>건</span>
+        </div>
+        <div class="py-3">
+            <p class="text-sm font-semibold">[정보] 7.0 패치 주요 변경점 요약</p>
+            <p class="text-sm mt-1">와 이건 무조건 참고해야겠어요!</p>
+            <p class="text-xs text-gray-500 mt-1">2025.06.09 · 조회 38 · <i class="bi bi-chat-dots"></i> 1</p>
+        </div>
+        <div class="py-3">
+            <p class="text-sm font-semibold">[자유] 전장 큐 대기시간 미쳤네</p>
+            <p class="text-sm mt-1">이 글 보고 저도 바로 접속했어요ㅋㅋ</p>
+            <p class="text-xs text-gray-500 mt-1">2025.06.08 · 조회 91 · <i class="bi bi-chat-dots"></i> 3</p>
+        </div>
+    </div>
+
+    <!-- 좋아요 -->
+    <div id="tab-likes" class="tab-content hidden divide-y px-3">
+        <!-- 게시글 수 -->
+        <div class="flex justify-between items-center text-sm text-gray-500 py-2">
+            <span>총 <strong>3</strong>건</span>
+        </div>
+        <div class="space-y-4 pt-4">
+            <!-- 게시글 카드 7 -->
+            <div class="flex items-start border-b pb-3">
+                <div class="mr-3 shrink-0">
+                    <img src="https://www.gamey.kr/news/photo/202304/3004960_109898_511.jpg" alt="유저 프로필"
+                         class="rounded w-16 h-16 object-cover"/>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="block w-full font-semibold truncate">[정보] 파밍 루트 최신 버전 공유</p>
+                    <div class="text-sm text-gray-800 mt-0.5">by hunterx</div>
+                    <div class="text-xs text-gray-500 mt-1">7시간 전 · 조회 212 · <i class="bi bi-chat"></i> 4</div>
+                </div>
+            </div>
+
+            <!-- 게시글 카드 8 -->
+            <div class="flex items-start border-b pb-3">
+                <div class="mr-3 shrink-0">
+                    <img src="https://dimg.donga.com/ugc/CDB/WEEKLY/Article/5e/9e/34/09/5e9e34090d5ed2738276.jpg"
+                         alt="유저 프로필"
+                         class="rounded w-16 h-16 object-cover"/>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="block w-full font-semibold truncate">[잡담] 오늘도 랭크 떨어짐ㅋㅋ</p>
+                    <div class="text-sm text-gray-800 mt-0.5">by saltyplayer</div>
+                    <div class="text-xs text-gray-500 mt-1">9시간 전 · 조회 85 · <i class="bi bi-chat"></i> 2</div>
+                </div>
+            </div>
+
+            <!-- 게시글 카드 9 -->
+            <div class="flex items-start border-b pb-3">
+                <div class="mr-3 shrink-0">
+                    <img src="https://cdn.tgdaily.co.kr/news/photo/202411/336348_115263_3821.jpg" alt="유저 프로필"
+                         class="rounded w-16 h-16 object-cover"/>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="block w-full font-semibold truncate">[팬아트] 내 캐릭터 그려봤어요 🎨</p>
+                    <div class="text-sm text-gray-800 mt-0.5">by artistfox</div>
+                    <div class="text-xs text-gray-500 mt-1">12시간 전 · 조회 179 · <i class="bi bi-chat"></i> 8</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 커뮤니티 즐겨찾기 -->
+    <div id="tab-bookmarks" class="tab-content hidden divide-y px-3">
+        <!-- 즐겨찾기 커뮤니티 수 -->
+        <div class="flex justify-between items-center text-sm text-gray-500 py-2">
+            <span>총 <strong>5</strong>건</span>
+        </div>
+        <!-- ✅ 본인이 운영 중인 커뮤니티 -->
+        <div class="flex justify-between items-center text-sm text-gray-500 py-2">
+            <span class="text-gray-800 font-semibold">운영 중인 커뮤니티</span>
+            <span class="text-gray-800 font-semibold">2건</span>
+        </div>
+
+        <!-- 내 커뮤니티 카드 1 -->
+        <div class="flex items-center gap-3 py-3 bg-[#F9F9F9] rounded-lg px-2">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg" alt="GTA V"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[GTA V] 로스산토스 모터클럽</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 1,833명
+                    · 게시글 911개</p>
+            </div>
+            <button class="text-gray-500 hover:text-[#123458] pe-2">
+                <i class="bi bi-box-arrow-up-right text-lg"></i>
+            </button>
+        </div>
+
+        <!-- 내 커뮤니티 카드 2 -->
+        <div class="flex items-center gap-3 py-3 bg-[#F9F9F9] rounded-lg px-2">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/292030/header.jpg" alt="Witcher"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[위쳐3] 리얼RPG 생활연구소</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 721명 ·
+                    게시글 312개</p>
+            </div>
+            <button class="text-gray-500 hover:text-[#123458] pe-2">
+                <i class="bi bi-box-arrow-up-right text-lg"></i>
+            </button>
+        </div>
+
+        <!-- 일반 커뮤니티 -->
+        <div class="flex justify-between items-center text-sm text-gray-500 py-2">
+            <span class="text-gray-800 font-semibold">일반 커뮤니티</span>
+            <span class="text-gray-800 font-semibold">3건</span>
+        </div>
+
+        <!-- 커뮤니티 카드 1 -->
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg" alt="CSGO"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[Counter-Strike] 룰루랄라</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 1,294명 · 게시글 823개</p>
+            </div>
+            <!-- 즐겨찾기 버튼 (여러 개 중 하나) -->
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <!-- 커뮤니티 카드 2 -->
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.akamai.steamstatic.com/steam/apps/413150/header.jpg" alt="Stardew"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[스타듀밸리] 스듀 팜 라이프</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 932명 · 게시글 401개</p>
+            </div>
+            <!-- 즐겨찾기 버튼 (여러 개 중 하나) -->
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <!-- 커뮤니티 카드 3 -->
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg" alt="Dota"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[도타2] 도타타 전략 연구소</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 2,504명 · 게시글 1,102개</p>
+            </div>
+            <!-- 즐겨찾기 버튼 (여러 개 중 하나) -->
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+    </div>
+    <!-- JS -->
+    <script src="/js/myPage/list.js"></script>
+    <script src="/js/toggle-dropdown.js"></script>
+    <script src="/js/favor-star.js"></script>
+</div>
+<!-- 마이페이지 end -->
+</body>
+</html>

@@ -17,4 +17,19 @@ public class CommunityController {
         log.info("list");
     }
 
+    @GetMapping("/read")
+    public void read() {
+        log.info("read");
+    }
+
+    @GetMapping("/reply")
+    public void reply() {
+        log.info("reply");
+    }
+
+    @GetMapping("/write")
+    public void write() {
+        log.info("write");
+    }
+
 }

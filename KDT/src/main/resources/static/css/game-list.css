@@ -1,0 +1,35 @@
+.bottom-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: white;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+    padding: 1.5rem;
+    z-index: 50;
+}
+
+.sheet-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.sheet-option::after {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    border: 1.5px solid #cbd5e0;
+}
+
+.sheet-option.selected::after {
+    background-color: #0065F8;
+    border-color: transparent;
+}
+

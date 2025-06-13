@@ -30,14 +30,14 @@
                 <h2 class="text-lg font-semibold flex items-center">
                     이번 달 인기 출시작
                     <!-- 더보기 버튼 (텍스트형) -->
-                    <a href="/released"
-                        class="ml-3 text-sm text-[#123458] hover:underline font-normal hidden sm:inline">더보기</a>
+                    <a href="/game/list"
+                       class="ml-3 text-sm text-[#123458] hover:underline font-normal hidden sm:inline">더보기</a>
                 </h2>
                 <!-- 슬라이드 버튼 -->
                 <div class="flex items-center space-x-2">
                     <!-- 모바일용 더보기 버튼 -->
-                    <a href="/released"
-                        class="sm:hidden text-xs px-2 py-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 transition">더보기</a>
+                    <a href="/game/list"
+                       class="sm:hidden text-xs px-2 py-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 transition">더보기</a>
                     <button onclick="slideLeft('releaseSlider')">
                         <i class="bi bi-chevron-left text-xl"></i>
                     </button>
@@ -47,16 +47,33 @@
                 </div>
             </div>
             <div id="releaseSlider"
-                class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex scroll-hidden">
+                 class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex scroll-hidden">
                 <!-- ✅ 미니 게임 카드 9 -->
-                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('컵헤드', 'https://store.steampowered.com/app/268910', '009')">
+                <div
+                        class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
+
+                        <!-- 💰 가격 뱃지 -->
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.6</div>
-                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/268910/header.jpg" alt="컵헤드"
-                            class="w-full h-full object-cover" />
+                                class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                            <!-- 원가 -->
+                            <div
+                                    class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">
+                                21,000원
+                            </div>
+                            <!-- 할인가 -->
+                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">
+                                10,500원
+                            </div>
+
+                        </div>
+                        <img onclick="openGameModal('컵헤드', 'https://store.steampowered.com/app/268910', '009')"
+                             src="https://cdn.cloudflare.steamstatic.com/steam/apps/268910/header.jpg" alt="컵헤드"
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">컵헤드</div>
@@ -66,13 +83,18 @@
 
                 <!-- ✅ 미니 게임 카드 10 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('모뉴먼트 밸리', 'https://store.steampowered.com/app/1046030', '010')">
+                     onclick="openGameModal('모뉴먼트 밸리', 'https://store.steampowered.com/app/1046030', '010')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.4</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            11,000원
+                        </div>
                         <img src="https://i.namu.wiki/i/vImCyZPsav5aNgX7dETkpjMNtXvbGcf_lUQ0t7F9L9AnihMDLq7GQZ4-riLTwP6hyA_reGWOAKSQAbC2XLcK5w.webp"
-                            alt="모뉴먼트 밸리" class="w-full h-full object-cover" />
+                             alt="모뉴먼트 밸리" class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">모뉴먼트 밸리</div>
@@ -82,13 +104,18 @@
 
                 <!-- ✅ 미니 게임 카드 11 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('오리와 눈먼 숲', 'https://store.steampowered.com/app/261570', '011')">
+                     onclick="openGameModal('오리와 눈먼 숲', 'https://store.steampowered.com/app/261570', '011')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.8</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            11,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/261570/header.jpg" alt="오리와 눈먼 숲"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">오리와 눈먼 숲</div>
@@ -98,13 +125,18 @@
 
                 <!-- ✅ 미니 게임 카드 12 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('인사이드', 'https://store.steampowered.com/app/304430', '012')">
+                     onclick="openGameModal('인사이드', 'https://store.steampowered.com/app/304430', '012')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.7</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            11,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/304430/header.jpg" alt="인사이드"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">인사이드</div>
@@ -114,13 +146,14 @@
 
                 <!-- ✅ 미니 게임 카드 13 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('림보', 'https://store.steampowered.com/app/48000', '013')">
+                     onclick="openGameModal('림보', 'https://store.steampowered.com/app/48000', '013')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
-                        <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.6</div>
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/48000/header.jpg" alt="림보"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">림보</div>
@@ -130,13 +163,18 @@
 
                 <!-- ✅ 미니 게임 카드 14 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('파이어워치', 'https://store.steampowered.com/app/383870', '014')">
+                     onclick="openGameModal('파이어워치', 'https://store.steampowered.com/app/383870', '014')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.3</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            11,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/383870/header.jpg" alt="파이어워치"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">파이어워치</div>
@@ -146,13 +184,18 @@
 
                 <!-- ✅ 미니 게임 카드 15 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('더 위트니스', 'https://store.steampowered.com/app/210970', '015')">
+                     onclick="openGameModal('더 위트니스', 'https://store.steampowered.com/app/210970', '015')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.2</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            11,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/210970/header.jpg" alt="더 위트니스"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">더 위트니스</div>
@@ -162,20 +205,24 @@
 
                 <!-- ✅ 미니 게임 카드 16 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('스피릿페어러', 'https://store.steampowered.com/app/972660', '016')">
+                     onclick="openGameModal('스피릿페어러', 'https://store.steampowered.com/app/972660', '016')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.5</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            11,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/972660/header.jpg" alt="스피릿페어러"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">스피릿페어러</div>
                         <div class="text-[10px] text-gray-500">발매일: 2020.08.18</div>
                     </div>
                 </div>
-
             </div>
         </section>
 
@@ -185,15 +232,15 @@
                 <!-- 제목 + 더보기 (PC용) -->
                 <h2 class="text-lg font-semibold flex items-center">
                     장르별 인기 게임
-                    <a href="/popular-genres"
-                        class="ml-3 text-sm text-[#123458] hover:underline font-normal hidden sm:inline">더보기</a>
+                    <a href="/game/list"
+                       class="ml-3 text-sm text-[#123458] hover:underline font-normal hidden sm:inline">더보기</a>
                 </h2>
 
                 <!-- 슬라이드 버튼 + 더보기 (모바일용) -->
                 <div class="flex items-center space-x-2">
                     <!-- 모바일 더보기 버튼 -->
-                    <a href="/popular-genres"
-                        class="sm:hidden text-xs px-2 py-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 transition">
+                    <a href="/game/list"
+                       class="sm:hidden text-xs px-2 py-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 transition">
                         더보기
                     </a>
                     <button onclick="slideLeft('genreSlider')">
@@ -205,24 +252,29 @@
                 </div>
             </div>
 
-            <div class="flex space-x-2 mb-3">
-                <button class="px-3 py-1 bg-[#123458] text-white rounded-full text-sm">액션</button>
-                <button class="px-3 py-1 bg-gray-200 rounded-full text-sm">RPG</button>
-                <button class="px-3 py-1 bg-gray-200 rounded-full text-sm">시뮬레이션</button>
-                <button class="px-3 py-1 bg-gray-200 rounded-full text-sm">공포</button>
+            <div class="mb-3">
+                <th:block th:replace="~{layout/genre :: genreSelectFragment}"></th:block>
+<!--                <button class="px-3 py-1 bg-[#123458] text-white rounded-full text-sm">액션</button>-->
+<!--                <button class="px-3 py-1 bg-gray-200 rounded-full text-sm">RPG</button>-->
+<!--                <button class="px-3 py-1 bg-gray-200 rounded-full text-sm">시뮬레이션</button>-->
+<!--                <button class="px-3 py-1 bg-gray-200 rounded-full text-sm">공포</button>-->
             </div>
             <div id="genreSlider" class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex scroll-hidden">
 
-
                 <!-- ✅ 미니 게임 카드 1 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('하데스', 'https://store.steampowered.com/app/1145360', '001')">
+                     onclick="openGameModal('하데스', 'https://store.steampowered.com/app/1145360', '001')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.9</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            27,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/header.jpg" alt="하데스"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">하데스</div>
@@ -232,13 +284,28 @@
 
                 <!-- ✅ 미니 게임 카드 2 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('할로우 나이트', 'https://store.steampowered.com/app/367520', '002')">
+                     onclick="openGameModal('할로우 나이트', 'https://store.steampowered.com/app/367520', '002')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
+
+                        <!-- 💰 가격 뱃지 -->
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.8</div>
+                                class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                            <!-- 원가 -->
+                            <div
+                                    class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">
+                                12,000원
+                            </div>
+                            <!-- 할인가 -->
+                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">
+                                6,000원
+                            </div>
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/367520/header.jpg" alt="할로우 나이트"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">할로우 나이트</div>
@@ -248,13 +315,18 @@
 
                 <!-- ✅ 미니 게임 카드 3 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('데드셀', 'https://store.steampowered.com/app/588650', '003')">
+                     onclick="openGameModal('데드셀', 'https://store.steampowered.com/app/588650', '003')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.7</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            27,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/588650/header.jpg" alt="데드셀"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">데드셀</div>
@@ -264,13 +336,18 @@
 
                 <!-- ✅ 미니 게임 카드 4 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('셀레스트', 'https://store.steampowered.com/app/504230', '004')">
+                     onclick="openGameModal('셀레스트', 'https://store.steampowered.com/app/504230', '004')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.8</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            27,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/504230/header.jpg" alt="셀레스트"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">셀레스트</div>
@@ -280,13 +357,18 @@
 
                 <!-- ✅ 미니 게임 카드 5 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('그림 도색 시뮬레이터', 'https://store.steampowered.com/app/1331440', '005')">
+                     onclick="openGameModal('그림 도색 시뮬레이터', 'https://store.steampowered.com/app/1331440', '005')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.2</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            27,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1331440/header.jpg"
-                            alt="그림 도색 시뮬레이터" class="w-full h-full object-cover" />
+                             alt="그림 도색 시뮬레이터" class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">그림 도색 시뮬레이터</div>
@@ -296,13 +378,18 @@
 
                 <!-- ✅ 미니 게임 카드 6 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('리틀 나이트메어', 'https://store.steampowered.com/app/424840', '006')">
+                     onclick="openGameModal('리틀 나이트메어', 'https://store.steampowered.com/app/424840', '006')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.5</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            27,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/424840/header.jpg" alt="리틀 나이트메어"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">리틀 나이트메어</div>
@@ -312,13 +399,18 @@
 
                 <!-- ✅ 미니 게임 카드 7 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('던그리드', 'https://store.steampowered.com/app/1052690', '007')">
+                     onclick="openGameModal('던그리드', 'https://store.steampowered.com/app/1052690', '007')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.4</div>
+                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                            27,000원
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1052690/header.jpg" alt="던그리드"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">던그리드</div>
@@ -328,23 +420,33 @@
 
                 <!-- ✅ 미니 게임 카드 8 -->
                 <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                    onclick="openGameModal('언더테일', 'https://store.steampowered.com/app/391540', '008')">
+                     onclick="openGameModal('언더테일', 'https://store.steampowered.com/app/391540', '008')">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                        </button>
+                        <!-- 💰 가격 뱃지 -->
                         <div
-                            class="absolute top-1 right-1 bg-black bg-opacity-60 text-white text-[10px] px-1.5 py-0.5 rounded-full z-10">
-                            ★ 4.9</div>
+                                class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                            <!-- 원가 -->
+                            <div
+                                    class="bg-red-700 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">
+                                12,000원
+                            </div>
+                            <!-- 할인가 -->
+                            <div class="bg-red-700 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">
+                                6,000원
+                            </div>
+                        </div>
                         <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/391540/header.jpg" alt="언더테일"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate">언더테일</div>
                         <div class="text-[10px] text-gray-500">발매일: 2015.09.15</div>
                     </div>
                 </div>
-
-
-
-
 
             </div>
         </section>
@@ -358,13 +460,13 @@
                 <div class="flex flex-col items-center relative cursor-pointer">
                     <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
                         <img src="https://cdn.akamai.steamstatic.com/steam/apps/413150/header.jpg"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                         <span
-                            class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
+                                class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
                     </div>
                     <div class="text-center mt-1 leading-tight">
                         [스타듀밸리]<br>
-                        스타듀밸리 팬클럽
+                        <span>스듀 팬클럽</span>
                     </div>
                 </div>
 
@@ -372,7 +474,7 @@
                 <div class="flex flex-col items-center relative cursor-pointer">
                     <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
                         <img src="https://cdn.akamai.steamstatic.com/steam/apps/730/header.jpg"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="text-center mt-1 leading-tight">
                         [CS:GO]<br>
@@ -384,9 +486,9 @@
                 <div class="flex flex-col items-center relative cursor-pointer">
                     <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
                         <img src="https://cdn.akamai.steamstatic.com/steam/apps/1174180/header.jpg"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                         <span
-                            class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
+                                class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
                     </div>
                     <div class="text-center mt-1 leading-tight">
                         [RDR2]<br>
@@ -398,7 +500,7 @@
                 <div class="flex flex-col items-center relative cursor-pointer">
                     <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
                         <img src="https://cdn.akamai.steamstatic.com/steam/apps/275850/header.jpg"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="text-center mt-1 leading-tight">
                         [노맨즈스카이]<br>
@@ -410,7 +512,7 @@
                 <div class="flex flex-col items-center relative cursor-pointer">
                     <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
                         <img src="https://cdn.akamai.steamstatic.com/steam/apps/1506830/header.jpg"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="text-center mt-1 leading-tight">
                         [밸런타이너즈]<br>
@@ -422,9 +524,9 @@
                 <div class="flex flex-col items-center relative cursor-pointer">
                     <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
                         <img src="https://cdn.akamai.steamstatic.com/steam/apps/1086940/header.jpg"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                         <span
-                            class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
+                                class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
                     </div>
                     <div class="text-center mt-1 leading-tight">
                         [발더스게이트3]<br>
@@ -436,7 +538,7 @@
                 <div class="flex flex-col items-center relative cursor-pointer">
                     <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
                         <img src="https://cdn.akamai.steamstatic.com/steam/apps/242760/header.jpg"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="text-center mt-1 leading-tight">
                         [더 포레스트]<br>
@@ -448,7 +550,7 @@
                 <div class="flex flex-col items-center relative cursor-pointer">
                     <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
                         <img src="https://cdn.akamai.steamstatic.com/steam/apps/1245620/header.jpg"
-                            class="w-full h-full object-cover" />
+                             class="w-full h-full object-cover"/>
                     </div>
                     <div class="text-center mt-1 leading-tight">
                         [엘든 링]<br>
@@ -459,22 +561,9 @@
         </section>
     </main>
 
-
-    <script>
-        function openGameModal(title, steamUrl, communityId) {
-            document.getElementById('gameModalTitle').textContent = title;
-            const actionsDiv = document.getElementById('gameModalActions');
-            actionsDiv.innerHTML = '';
-            actionsDiv.innerHTML += `<a href="${steamUrl}" target="_blank" class="block w-full bg-gray-100 rounded px-4 py-2 text-sm hover:bg-gray-200">🔗 스팀 페이지 보기</a>`;
-            actionsDiv.innerHTML += `<a href="/community/${communityId}" class="block w-full bg-[#123458] text-white rounded px-4 py-2 text-sm hover:opacity-90">👥 커뮤니티</a>`;
-          
-            document.getElementById('gameModal').classList.remove('hidden');
-        }
-        function closeGameModal() {
-            document.getElementById('gameModal').classList.add('hidden');
-        }
-    </script>
-
+    <!-- JS -->
+    <script src="/js/game-modal.js"></script>
+    <script src="/js/genre-select.js"></script>
 </div>
 
 </html>

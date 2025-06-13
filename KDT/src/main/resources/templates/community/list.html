@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SteamFit 홈</title>
+    <title>SteamFit | 커뮤니티</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <link href="/css/basic.css" rel="stylesheet">
@@ -39,6 +39,8 @@
             <i class="bi bi-gear-fill text-lg"></i>
         </button>
 
+
+
         <!-- 텍스트 오버레이 -->
         <div class="absolute bottom-3 left-4 right-4 flex justify-between items-end">
             <!-- 텍스트 영역 -->
@@ -55,8 +57,12 @@
             </a>
         </div>
 
+        <!-- 부트스트랩 아이콘 불러오기 (필수) -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
     </div>
 
+    <!-- 필터 메뉴 -->
     <!-- ✅ 커뮤니티 카테고리 메뉴 (슬라이드 + 전체보기 버튼) -->
     <div
             class="flex items-center overflow-x-auto whitespace-nowrap bg-white p-2 border-b text-sm scroll-smooth scroll-hidden">
@@ -200,7 +206,6 @@
                 <div class="text-xs text-gray-500 mt-1">6시간 전 · 조회 240 · <i class="bi bi-chat"></i> 6</div>
             </div>
         </div>
-
     </div>
 
     <!-- ✅ 하단 floating 영역 전체 컨테이너 -->
@@ -208,7 +213,7 @@
         <div class="relative flex flex-col items-end pointer-events-auto">
 
             <!-- ✏️ 글쓰기 버튼 -->
-            <a href="write.html"
+            <a href="/community/write"
                class="mb-2 bg-[#123458] text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
                 <i class="bi bi-pencil"></i>
             </a>
@@ -240,6 +245,7 @@
     </div>
 
     <script th:src="@{/js/community/list.js}"></script>
+    <script src="/js/genre-select.js"></script>
 </div>
 
 </html>

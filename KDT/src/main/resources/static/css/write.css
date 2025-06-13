@@ -1,0 +1,30 @@
+/* 글쓰기 css  */
+#editor-container {
+    height: 300px;
+}
+
+.ql-toolbar.ql-snow {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: white;
+}
+
+.thumbnail-selected {
+    border: 3px solid #00CAFF;
+    border-radius: 0.375rem;
+    position: relative;
+}
+
+.thumbnail-selected::after {
+    content: "썸네일";
+    position: absolute;
+    bottom: 4px;
+    right: 6px;
+    background-color: #00CAFF;
+    color: white;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    z-index: 9999;
+    border-radius: 9999px;
+}

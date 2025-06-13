@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/basic.html}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamFit | 커뮤니티 만들기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/basic.css" rel="stylesheet">
+    <link href="/css/main.css" rel="stylesheet">
+</head>
+<body>
+<!-- 커뮤니티 만들기 페이지 start -->
+<div layout:fragment="create-community" class="pt-16">
+    <!-- 상단 헤더 -->
+    <div class="flex items-center justify-between px-4 py-3 border-b">
+        <div class="flex items-center gap-2">
+            <button onclick="history.back()" class="text-[#123458] text-lg">
+                <i class="bi bi-arrow-left"></i>
+            </button>
+            <h1 class="text-xl font-bold text-[#123458]">커뮤니티 만들기</h1>
+        </div>
+        <button class="text-gray-400 text-sm">완료</button>
+    </div>
+
+    <div class="p-4 space-y-6 ">
+        <!-- 커뮤니티 이름 -->
+        <div>
+            <label class="text-sm font-semibold">커뮤니티 이름</label>
+            <input type="text" placeholder="커뮤니티 이름을 입력해주세요."
+                   class="w-full mt-1 px-4 py-3 border rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#123458]">
+        </div>
+
+        <!-- 커뮤니티 주소 -->
+        <div>
+            <label class="text-sm font-semibold">커뮤니티 주소 <small class="text-gray-400">※ 자동생성(수정불가)</small></label>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 mt-1">
+                <div class="flex items-center text-sm text-gray-600">
+                    steamfit.com/community/
+                </div>
+                <div class="relative w-full">
+                    <input type="text" placeholder="자동 생성됨"
+                           class="w-full px-4 py-2 pr-10 border rounded-lg bg-gray-100 text-sm text-gray-500 cursor-not-allowed"
+                           readonly>
+                    <span class="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-400 text-sm">
+              <i class="bi bi-lock-fill"></i>
+            </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 게임 선택 -->
+        <div class="relative">
+            <label class="text-sm font-semibold">연동할 스팀 게임</label>
+            <input type="text" id="gameInput" placeholder="게임명을 검색해주세요 (예: 스타듀밸리)"
+                   class="w-full mt-1 px-4 py-3 border rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#123458]"
+                   oninput="showSuggestions(this.value)">
+            <ul id="suggestions"
+                class="absolute left-0 right-0 bg-white border border-gray-300 rounded-lg shadow mt-1 hidden z-10 autocomplete-list">
+            </ul>
+        </div>
+
+        <!-- 디스코드 연동 체크박스 -->
+        <div class="flex items-start gap-2">
+            <input type="checkbox" class="mt-1">
+            <label class="text-sm">이 커뮤니티에 디스코드 서버 자동 생성 및 연동</label>
+        </div>
+
+        <!-- 약관 동의 -->
+        <div class="flex items-start gap-2">
+            <input type="checkbox" class="mt-1" checked>
+            <label class="text-sm"><span class="text-[#123458] font-semibold">스팀핏 개인정보처리방침</span>에 동의합니다.</label>
+        </div>
+
+        <!-- 생성 버튼 -->
+        <button class="w-full bg-[#123458] text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition">
+            커뮤니티 생성하기
+        </button>
+    </div>
+
+    <!-- JS -->
+    <script src="/js/game/create.js"></script>
+</div>
+<!-- 커뮤니티 만들기 페이지 end -->
+</body>
+</html>

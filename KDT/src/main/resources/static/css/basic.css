@@ -27,3 +27,8 @@ body {
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
+
+.no-white-space {
+    white-space: nowrap;
+}
+

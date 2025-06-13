@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/basic.html}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamFit | 즐겨찾기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/basic.css" rel="stylesheet">
+    <link href="/css/main.css" rel="stylesheet">
+</head>
+<body>
+<!-- 즐겨찾기 페이지 start -->
+<div layout:fragment="favorite-list" class="max-w-md mx-auto px-4 py-6 mt-12 mb-12">
+    <h2 class="pb-2"><i class="bi bi-star-fill"></i> 즐겨찾는 커뮤니티</h2>
+    <!-- 장르 선택 슬라이드 -->
+    <div class="mb-4">
+        <th:block th:replace="~{layout/genre :: genreSelectFragment}"></th:block>
+    </div>
+
+    <!-- 커뮤니티 수 섹션 -->
+    <div class="px-1 bg-white text-sm flex justify-between">
+        <span class="text-sm text-gray-500">총 <strong>223,023</strong>건</span>
+    </div>
+
+    <div class="divide-y">
+        <!-- 커뮤니티 카드 1 ~ 3 (기존) -->
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg" alt="CSGO"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[Counter-Strike] 룰루랄라</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 1,294명 · 게시글 823개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.akamai.steamstatic.com/steam/apps/413150/header.jpg" alt="Stardew"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[스타듀밸리] 스듀 팜 라이프</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 932명 · 게시글 401개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg" alt="Dota"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[도타2] 도타타 전략 연구소</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 2,504명 · 게시글 1,102개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg" alt="GTA5"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[GTA V] 로스 산토스 드라이버즈</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 4,821명 · 게시글 2,103개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg" alt="RDR2"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[RDR2] 서부 개척단</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 3,142명 · 게시글 1,507개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg" alt="Cyberpunk"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[사이버펑크 2077] 나이트시티 파일럿</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 2,879명 · 게시글 1,023개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1599340/header.jpg" alt="LOSTARK"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[로스트아크] 루테란 연합</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 5,001명 · 게시글 2,214개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/236390/header.jpg" alt="War Thunder"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[워썬더] 파일럿 클럽</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 2,231명 · 게시글 874개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/578080/header.jpg" alt="PUBG"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[PUBG] 치킨마스터즈</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 6,542명 · 게시글 3,105개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/275850/header.jpg" alt="No Man's Sky"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[노 맨즈 스카이] 우주 탐사대</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 1,211명 · 게시글 487개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg" alt="Rust"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[Rust] 생존왕들</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 3,456명 · 게시글 1,678개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-3 py-3">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/892970/header.jpg" alt="Valheim"
+                 class="w-12 h-12 rounded-lg object-cover"/>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">[발하임] 바이킹들의 안식처</p>
+                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 1,322명 · 게시글 534개</p>
+            </div>
+            <button onclick="toggleFavorite(this)"
+                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
+                    data-game-id="123">
+                <i class="favorite-icon bi bi-star-fill"></i>
+            </button>
+
+        </div>
+
+    </div>
+    <!-- JS -->
+    <script src="/js/favor-star.js"></script>
+</div>
+<!-- 즐겨찾기 페이지 end -->
+</body>
+</html>
