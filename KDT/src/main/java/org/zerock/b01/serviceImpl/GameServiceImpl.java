@@ -67,7 +67,6 @@ public class GameServiceImpl implements GameService {
 
                 System.out.println("✔ " + jsonFile.getName() + " → 처리 완료");
             }
-            break;
         }
     }
 
