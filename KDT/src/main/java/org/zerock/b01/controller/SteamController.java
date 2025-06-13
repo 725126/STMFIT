@@ -115,6 +115,21 @@ public class SteamController {
         return returnUrl;
     }
 
+    @GetMapping("/steam/update/game")
+    public String getUpdateGame(@RequestParam("gameid") String gameid,
+                                     @RequestParam(value = "returnUrl", required = false) String returnUrl,
+                                     HttpServletRequest request) {
+
+        gameService.updateGameData(gameid);
+        log.info("업데이트 완료 ");
+
+        if (returnUrl == null || returnUrl.isEmpty()) {
+            returnUrl = request.getRequestURI();
+        }
+
+        return returnUrl;
+    }
+
     @GetMapping("/pathFile/downLoad")
     public String pathFileDownLoad(Model model,
                                    @RequestParam(value = "returnUrl", required = false) String returnUrl,

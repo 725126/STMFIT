@@ -44,3 +44,8 @@ function pathFileDownLoad(returnUrl) {
     const encodedReturnUrl = encodeURIComponent(returnUrl || '');
     window.location.href = `/pathFile/downLoad?returnUrl=${encodedReturnUrl}`;
 }
+
+function gameUpdate(gameid, returnUrl) {
+    const encodedReturnUrl = encodeURIComponent(returnUrl || '');
+    window.location.href = `/steam/update/game?gameid=${gameid}&returnUrl=${encodedReturnUrl}`;
+}
