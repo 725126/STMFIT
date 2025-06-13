@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>게시글 보기 | SteamFit</title>
+  <link href="basic.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="text-[#030303]">
+
+  <!-- ✅ [4] 상단 고정 헤더 -->
+  <!-- ✅ 전체 헤더 -->
+  <header class="w-full bg-white shadow-sm fixed top-0 z-50">
+    <!-- ✅ 상단: 로고 / 검색창 / 햄버거 -->
+    <div class="flex items-center justify-between p-4">
+      <!-- 로고 -->
+      <div class="flex-shrink-0 logo">
+        <!-- 스팀핏 -->
+        <img src="logo-transparent.png" alt="SteamFit Logo" class="h-8">
+      </div>
+
+      <!-- 검색창 -->
+      <div class="flex-grow px-3">
+        <div class="relative">
+          <input type="text" placeholder="전체 검색" onclick="openSearchPage()"
+            class="w-full pl-4 pr-10 py-1.5 bg-gray-100 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#123458]">
+          <button class="pr-2 absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
+            onclick="openSearchPage()" aria-readonly="true">
+            <i class="bi bi-search text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 햄버거 메뉴 -->
+      <div class="relative">
+        <button onclick="toggleDropdown()" class="text-2xl text-gray-700">
+          <i class="bi bi-list"></i>
+        </button>
+
+        <!-- ✅ 드롭다운 메뉴 -->
+        <div id="dropdownMenu"
+          class="hidden absolute right-0 mt-2 w-52 bg-white border border-gray-200 rounded-md shadow-lg text-sm z-50">
+          <ul class="py-2">
+            <li><a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100"><i class="bi bi-person me-2"></i>
+                마이페이지</a></li>
+            <li><a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100"><i class="bi bi-bell me-2"></i> 알림
+                <span class="ml-auto text-[#123458] font-bold">(1)</span></a></li>
+            <li><a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100"><i class="bi bi-star me-2"></i>
+                즐겨찾기</a></li>
+            <hr class="my-1">
+            <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">공지사항</a></li>
+            <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">자주 묻는 질문</a></li>
+            <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">스팀핏 소개</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 커뮤니티 게시글 보기 페이지 start -->
+  <div class="mt-16 mb-28">
+    <!-- 상단 바 -->
+    <div class="flex items-center justify-between px-4 py-3 bg-white shadow">
+      <div class="flex items-center gap-2">
+        <button onclick="history.back()"><i class="bi bi-arrow-left text-xl"></i></button>
+        <h1 class="text-lg font-semibold">파판 팬커뮤</h1>
+      </div>
+      <div>
+        <!-- 즐겨찾기 버튼 -->
+        <button id="favoriteBtn" onclick="toggleFavorite()"
+          class="text-2xl text-yeollow-400 hover:text-yellow-400 transition-colors duration-200">
+          <i id="favoriteIcon" class="bi bi-star"></i>
+        </button>
+        <!-- <button class="text-[#123458] font-medium">+ 구독</button> -->
+      </div>
+    </div>
+
+
+    <!-- 게시글 컨테이너 -->
+    <div class="p-4">
+      <!-- 게시판 이름 -->
+      <!-- 브레드크럼 형식 게시판명 -->
+      <div class="text-sm text-[#0065F8] mb-2">
+        <a href="/community/free" class="hover:underline hover:text-[#123458] transition-colors">질문게시판</a>
+        <span class="mx-1 text-[#0065F8]">></span>
+      </div>
+
+      <!-- 게시글 제목 -->
+      <h2 class="text-xl font-semibold leading-snug mb-3">[질문] 근접 올스킬 트레이닝 팁 있을까요?</h2>
+      <!-- 작성자 정보 -->
+      <div class="flex items-center justify-between text-sm text-gray-600 mb-4 px-3 py-2 border-b">
+
+        <!-- 왼쪽: 프로필 이미지 + 닉네임/날짜 -->
+        <div class="flex items-center gap-x-3">
+          <img src="https://www.gamevu.co.kr/news/photo/202502/38659_114774_936.png" alt="프로필"
+            class="w-10 h-10 rounded-full object-cover" />
+          <div class="flex flex-col">
+            <span class="font-medium">닉네임</span>
+            <span class="text-gray-400 text-xs">2025.06.09. 12:17 · 조회 171</span>
+          </div>
+        </div>
+
+        <!-- 오른쪽: 세로 점 3개 버튼 -->
+        <div class="relative">
+          <button onclick="toggleDropdown(this)" class="text-xl text-gray-500 hover:text-[#123458] transition">
+            <i class="bi bi-three-dots-vertical"></i>
+          </button>
+
+          <!-- 드롭다운 미니 메뉴 -->
+          <div
+            class="dropdown-menu hidden absolute right-0 mt-2 w-28 bg-white border border-gray-200 rounded shadow text-sm z-50">
+            <ul class="py-1">
+              <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">수정</a></li>
+              <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">삭제</a></li>
+              <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">신고</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 본문 -->
+      <div class="text-sm leading-relaxed whitespace-pre-wrap bg-white py-2 px-3">요즘 근접 전사 키우고 있는데 올스킬 마스터하려니까 너무 오래
+        걸리네요 😭
+
+        다들 스매시, 크리, 윈드밀 이런 거 효율 좋게 트레이닝하는 팁 있으면 공유 좀 부탁드려요!
+
+        지역이나 미션 추천도 환영합니다!<img src="https://cdn.financialpost.co.kr/news/photo/202407/209313_211993_2234.jpg"
+          alt="빈딕페 베타 이미지" class="w-full max-w-[480px] rounded-xl shadow mx-auto my-4"><img
+          src="https://cdn.kfenews.co.kr/news/photo/202503/632708_104926_369.jpg" alt="빈딕페 베타 이미지"
+          class="w-full max-w-[480px] rounded-xl shadow mx-auto my-4">이미지는 그냥 덤입니다^^</div>
+
+      <!-- 하단 인터랙션 -->
+      <div class="flex justify-between items-center text-sm text-gray-600 mt-4">
+        <button class="flex items-center gap-1"><i class="bi bi-list"></i> 목록으로</button>
+        <div class="flex items-center gap-4">
+          <button class="flex items-center gap-1"><i class="bi bi-heart"></i> 0</button>
+          <button class="flex items-center gap-1 relative">
+            <i class="bi bi-chat"></i> 3
+          </button>
+          <button><i class="bi bi-share"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 댓글 섹션 -->
+    <section class="border-t bg-white p-4 space-y-4">
+
+      <!-- 클린봇 안내 -->
+      <!-- <div class="bg-gray-100 rounded-md p-3 text-sm text-gray-600 flex items-center justify-between">
+      <span><i class="bi bi-robot mr-1"></i> 클린봇이 악성 댓글을 감지합니다.</span>
+      <button class="text-xs text-gray-500"><i class="bi bi-gear"></i> 설정</button>
+      </div> -->
+
+      <!-- 댓글 리스트 -->
+      <div class="space-y-4">
+        <!-- 댓글 1 -->
+        <div class="flex gap-3 items-start relative">
+          <!-- 프로필 이미지 -->
+          <img src="https://i.pravatar.cc/40?img=5" alt="프로필" class="w-8 h-8 rounded-full object-cover">
+
+          <div class="flex-1">
+            <div class="flex items-center gap-2 text-sm">
+              <span class="font-medium text-gray-800">지구과학</span>
+            </div>
+            <p class="text-sm mt-1">와 나이스</p>
+            <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
+              <span>2025.06.07. 14:04</span>
+              <button>답글쓰기</button>
+              <button><i class="bi bi-heart"></i></button>
+            </div>
+          </div>
+
+          <!-- 세로 점 3개 버튼 -->
+          <div class="relative">
+            <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
+              <i class="bi bi-three-dots-vertical"></i>
+            </button>
+
+            <!-- 드롭다운 메뉴 -->
+            <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 댓글 2 -->
+        <div class="flex gap-3 items-start relative mt-4">
+          <img src="https://i.pravatar.cc/40?img=12" alt="프로필" class="w-8 h-8 rounded-full object-cover">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 text-sm">
+              <span class="font-medium text-gray-800">토성꼬리</span>
+            </div>
+            <p class="text-sm mt-1">이거 정보 진짜 유용하네!</p>
+            <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
+              <span>2025.06.08. 09:42</span>
+              <button>답글쓰기</button>
+              <button><i class="bi bi-heart"></i></button>
+            </div>
+          </div>
+          <div class="relative">
+            <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
+              <i class="bi bi-three-dots-vertical"></i>
+            </button>
+            <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 댓글 3 -->
+        <div class="flex gap-3 items-start relative mt-4">
+          <img src="https://i.pravatar.cc/40?img=24" alt="프로필" class="w-8 h-8 rounded-full object-cover">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 text-sm">
+              <span class="font-medium text-gray-800">헬파이어</span>
+            </div>
+            <p class="text-sm mt-1">진짜 꿀팁이다. 공유 감사!</p>
+            <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
+              <span>2025.06.08. 17:20</span>
+              <button>답글쓰기</button>
+              <button><i class="bi bi-heart"></i></button>
+            </div>
+          </div>
+          <div class="relative">
+            <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
+              <i class="bi bi-three-dots-vertical"></i>
+            </button>
+            <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 댓글 4 -->
+        <div class="flex gap-3 items-start relative mt-4">
+          <img src="https://i.pravatar.cc/40?img=16" alt="프로필" class="w-8 h-8 rounded-full object-cover">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 text-sm">
+              <span class="font-medium text-gray-800">겜돌이</span>
+            </div>
+            <p class="text-sm mt-1">ㅋㅋㅋ 이거 완전 공감</p>
+            <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
+              <span>2025.06.09. 00:33</span>
+              <button>답글쓰기</button>
+              <button><i class="bi bi-heart"></i></button>
+            </div>
+          </div>
+          <div class="relative">
+            <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
+              <i class="bi bi-three-dots-vertical"></i>
+            </button>
+            <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 댓글 5 -->
+        <div class="flex gap-3 items-start relative mt-4">
+          <img src="https://i.pravatar.cc/40?img=9" alt="프로필" class="w-8 h-8 rounded-full object-cover">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 text-sm">
+              <span class="font-medium text-gray-800">큐브의달인</span>
+            </div>
+            <p class="text-sm mt-1">아 이건 진짜 저장각이다</p>
+            <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
+              <span>2025.06.09. 11:12</span>
+              <button>답글쓰기</button>
+              <button><i class="bi bi-heart"></i></button>
+            </div>
+          </div>
+          <div class="relative">
+            <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
+              <i class="bi bi-three-dots-vertical"></i>
+            </button>
+            <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
+              <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 드롭다운 메뉴 JS -->
+      <div class="flex justify-between text-sm text-[#123458] font-medium border-t pt-4 mt-4">
+        <button>다음 댓글 더보기</button>
+        <button>마지막 댓글로</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 댓글 작성 영역 -->
+  <div class="fixed bottom-14 inset-x-0 bg-white border-t z-50">
+    <form onsubmit="submitComment(event)" class="flex items-center px-4 py-2 gap-2">
+      <!-- 프로필 이미지 (선택) -->
+      <img src="https://www.gamevu.co.kr/news/photo/202502/38659_114774_936.png" alt="프로필"
+        class="w-8 h-8 rounded-full object-cover" />
+
+      <!-- 입력 필드 -->
+      <input type="text" id="commentInput" placeholder="댓글을 입력하세요..."
+        class="flex-1 px-4 py-2 text-sm border rounded-full focus:outline-none focus:ring-2 focus:ring-[#123458]" />
+
+      <!-- 전송 버튼 -->
+      <button type="submit" class="text-[#123458] text-lg hover:text-[#0e2f6d]">
+        <i class="bi bi-send-fill"></i>
+      </button>
+    </form>
+  </div>
+
+  <script src="toggle-dropdown.js"></script>
+  <script src="favor-star.js"></script>
+  <!-- 커뮤니티 게시글 보기 페이지 start -->
+
+  <!-- ✅ [8] 하단 고정 탭바 -->
+  <nav class="fixed bottom-0 w-full bg-white border-t flex justify-between items-center py-2 shadow-inner">
+
+    <button class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
+      <i class="bi bi-controller text-xl"></i>
+      게임
+    </button>
+    <button class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
+      <i class="bi bi-people text-xl"></i>
+      커뮤니티
+    </button>
+    <button class="flex-1 flex flex-col items-center text-sm text-[#030303]">
+      <i class="bi bi-house-door-fill text-xl"></i>
+      홈
+    </button>
+    <button class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
+      <i class="bi bi-calendar-event text-xl"></i>
+      캘린더
+    </button>
+    <button class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
+      <i class="bi bi-box-arrow-right text-xl"></i>
+      로그아웃
+    </button>
+  </nav>
+
+
+</body>
+
+</html>

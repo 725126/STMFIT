@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게임 목록 - 스팀핏</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="basic.css" rel="stylesheet">
+    <style>
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+            padding: 1.5rem;
+            z-index: 50;
+        }
+
+        .sheet-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .sheet-option::after {
+            content: '';
+            width: 1rem;
+            height: 1rem;
+            border-radius: 9999px;
+            border: 1.5px solid #cbd5e0;
+        }
+
+        .sheet-option.selected::after {
+            background-color: #0065F8;
+            border-color: transparent;
+        }
+
+        .no-white-space {
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body class="text-[#030303]">
+    <!-- ✅ [4] 상단 고정 헤더 -->
+    <!-- ✅ 전체 헤더 -->
+    <header class="w-full bg-white shadow-sm fixed top-0 z-50">
+        <!-- ✅ 상단: 로고 / 검색창 / 햄버거 -->
+        <div class="flex items-center justify-between p-4">
+            <!-- 로고 -->
+            <div class="flex-shrink-0 logo">
+                <!-- 스팀핏 -->
+                <img src="logo-transparent.png" alt="SteamFit Logo" class="h-8">
+            </div>
+
+            <!-- 검색창 -->
+            <div class="flex-grow px-3">
+                <div class="relative">
+                    <input type="text" placeholder="전체 검색" onclick="openSearchPage()"
+                        class="w-full pl-4 pr-10 py-1.5 bg-gray-100 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#123458]">
+                    <button class="pr-2 absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
+                        onclick="openSearchPage()" aria-readonly="true">
+                        <i class="bi bi-search text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 햄버거 메뉴 -->
+            <div class="relative">
+                <button onclick="toggleDropdown()" class="text-2xl text-gray-700">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <!-- ✅ 드롭다운 메뉴 -->
+                <div id="dropdownMenu"
+                    class="hidden absolute right-0 mt-2 w-52 bg-white border border-gray-200 rounded-md shadow-lg text-sm z-50">
+                    <ul class="py-2">
+                        <li><a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100"><i
+                                    class="bi bi-person me-2"></i> 마이페이지</a></li>
+                        <li><a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100"><i
+                                    class="bi bi-bell me-2"></i> 알림 <span
+                                    class="ml-auto text-[#123458] font-bold">(1)</span></a></li>
+                        <li><a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100"><i
+                                    class="bi bi-star me-2"></i> 즐겨찾기</a></li>
+                        <hr class="my-1">
+                        <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">공지사항</a></li>
+                        <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">자주 묻는 질문</a></li>
+                        <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">스팀핏 소개</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 게임 목록 페이지 start -->
+    <div class="px-4 py-2 mt-16 mb-16">
+        <!-- 장르 선택 슬라이드 -->
+        <div class="mb-4">
+            <label class="block text-xs mb-1 text-gray-600 font-medium">장르</label>
+            <div class="overflow-x-auto scroll-hidden">
+                <div class="flex gap-2 whitespace-nowrap" id="genreButtons">
+                    <button
+                        class="genre-btn px-3 py-1 rounded-full text-sm shrink-0 bg-[#123458] text-white border border-[#123458]">전체</button>
+                    <button class="genre-btn px-3 py-1 border rounded-full bg-white text-sm shrink-0">액션</button>
+                    <button class="genre-btn px-3 py-1 border rounded-full bg-white text-sm shrink-0">어드벤처</button>
+                    <button class="genre-btn px-3 py-1 border rounded-full bg-white text-sm shrink-0">캐주얼</button>
+                    <button class="genre-btn px-3 py-1 border rounded-full bg-white text-sm shrink-0">인디</button>
+                    <button class="genre-btn px-3 py-1 border rounded-full bg-white text-sm shrink-0">MMO</button>
+                    <button class="genre-btn px-3 py-1 border rounded-full bg-white text-sm shrink-0">레이싱</button>
+                    <button class="genre-btn px-3 py-1 border rounded-full bg-white text-sm shrink-0">RPG</button>
+                    <button class="genre-btn px-3 py-1 border rounded-full bg-white text-sm shrink-0">시뮬레이션</button>
+                    <button class="genre-btn px-3 py-1 border rounded-full bg-white text-sm shrink-0">스포츠</button>
+                    <button class="genre-btn px-3 py-1 border rounded-full bg-white text-sm shrink-0">전략</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 필터 섹션 -->
+        <div class="px-3 py-2 bg-white text-sm border-y flex justify-between">
+            <button id="btn-sort" onclick="openBottomSheet('sort')" class="flex items-center text-gray-800 font-medium">
+                <span class="selected-text">정렬</span>
+                <i class="bi bi-caret-down-fill text-xs ml-1"></i>
+            </button>
+            <button id="btn-status" onclick="openBottomSheet('status')"
+                class="flex items-center text-gray-800 font-medium">
+                <span class="selected-text">출시상태</span>
+                <i class="bi bi-caret-down-fill text-xs ml-1"></i>
+            </button>
+            <button id="btn-price" onclick="openBottomSheet('price')"
+                class="flex items-center text-gray-800 font-medium">
+                <span class="selected-text">가격대</span>
+                <i class="bi bi-caret-down-fill text-xs ml-1"></i>
+            </button>
+        </div>
+
+        <div id="overlay" class="fixed inset-0 bg-black bg-opacity-40 z-40 hidden" onclick="closeAllSheets()"></div>
+
+        <div id="sheet-sort" class="bottom-sheet hidden">
+            <div onclick="selectOption('sort', '최신')" class="sheet-option">최신</div>
+            <div onclick="selectOption('sort', '인기')" class="sheet-option">인기</div>
+            <div onclick="selectOption('sort', '즐겨찾기')" class="sheet-option">즐겨찾기</div>
+            <div onclick="selectOption('sort', '낮은 가격')" class="sheet-option">낮은 가격</div>
+            <div onclick="selectOption('sort', '높은 가격')" class="sheet-option">높은 가격</div>
+            <div onclick="selectOption('sort', '이름')" class="sheet-option">이름</div>
+            <div onclick="selectOption('sort', '사용자 평가')" class="sheet-option">사용자 평가</div>
+        </div>
+
+        <div id="sheet-status" class="bottom-sheet hidden">
+            <div onclick="selectOption('status', '전체')" class="sheet-option">전체</div>
+            <div onclick="selectOption('status', '출시됨')" class="sheet-option">출시됨</div>
+            <div onclick="selectOption('status', '출시예정')" class="sheet-option">출시예정</div>
+        </div>
+
+        <div id="sheet-price" class="bottom-sheet hidden">
+            <div onclick="selectOption('price', '전체')" class="sheet-option">전체</div>
+            <div onclick="selectOption('price', '2만원 이하')" class="sheet-option">2만원 이하</div>
+            <div onclick="selectOption('price', '2만원 ~ 4만원')" class="sheet-option">2만원 ~ 4만원</div>
+            <div onclick="selectOption('price', '4만원 ~ 8만원')" class="sheet-option">4만원 ~ 8만원</div>
+            <div onclick="selectOption('price', '8만원 이상')" class="sheet-option">8만원 이상</div>
+            <div onclick="selectOption('price', '직접 입력')" class="sheet-option">직접 입력</div>
+            <!-- 직접 입력 form (숨겨진 상태로 시작) -->
+            <div id="price-custom-input" class="px-4 py-3 space-y-2 hidden">
+                <div class="flex items-center gap-2">
+                    <input type="number" id="min-price" placeholder="최소 금액"
+                        class="w-full border rounded px-2 py-1 text-sm" />
+                    <span class="text-sm text-gray-500">~</span>
+                    <input type="number" id="max-price" placeholder="최대 금액"
+                        class="w-full border rounded px-2 py-1 text-sm" />
+                </div>
+                <button onclick="applyCustomPrice()"
+                    class="w-full bg-[#123458] text-white py-2 rounded text-sm font-semibold">
+                    적용하기
+                </button>
+            </div>
+
+        </div>
+
+        <!-- 토글 -->
+        <!-- ✅ 한국어 지원 + 할인 여부 토글 -->
+        <!-- 모바일 최적화된 작은 버전 필터 -->
+        <div class="flex items-center justify-between gap-2 py-2 px-1 text-xs">
+            <!-- 할인 여부 -->
+            <div class="flex items-center gap-1">
+                <span class="text-gray-600">할인</span>
+                <label class="inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer" />
+                    <div
+                        class="w-9 h-5 bg-gray-200 peer-focus:ring-1 peer-focus:ring-[#123458] rounded-full peer peer-checked:bg-[#123458] relative transition-all">
+                        <div
+                            class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transform peer-checked:translate-x-4 transition">
+                        </div>
+                    </div>
+                </label>
+            </div>
+
+            <!-- 커뮤니티 여부 -->
+            <div class="flex items-center gap-1">
+                <span class="text-gray-600">커뮤니티</span>
+                <label class="inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer" />
+                    <div
+                        class="w-9 h-5 bg-gray-200 peer-focus:ring-1 peer-focus:ring-[#123458] rounded-full peer peer-checked:bg-[#123458] relative transition-all">
+                        <div
+                            class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transform peer-checked:translate-x-4 transition">
+                        </div>
+                    </div>
+                </label>
+            </div>
+
+            <!-- 한국어 지원 -->
+            <div class="flex items-center gap-1">
+                <span class="text-gray-600">한글</span>
+                <label class="inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer" />
+                    <div
+                        class="w-9 h-5 bg-gray-200 peer-focus:ring-1 peer-focus:ring-[#123458] rounded-full peer peer-checked:bg-[#123458] relative transition-all">
+                        <div
+                            class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transform peer-checked:translate-x-4 transition">
+                        </div>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+
+        <!-- ✅ 게임 카드 리스트 -->
+        <div class="grid grid-cols-3 gap-3">
+            <!-- 게임 카드 1 -->
+            <div class="bg-white rounded-lg shadow cursor-pointer">
+
+                <!-- 썸네일 + 뱃지 -->
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <!-- 업데이트 뱃지 버튼 -->
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+
+
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                        <!-- 원가 -->
+                        <div class="bg-black bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">
+                            12,000원
+                        </div>
+                        <!-- 할인가 -->
+                        <div class="bg-black bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">
+                            6,000원
+                        </div>
+                    </div>
+
+
+                    <img onclick="openGameModal('던그리드', 'https://store.steampowered.com/app/1052690', '007')"
+                        src="https://cdn.cloudflare.steamstatic.com/steam/apps/1052690/header.jpg" alt="던그리드"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+
+                <!-- 게임명 + 출시일 -->
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">던그리드</div>
+                    <div class="text-[10px] text-gray-500">2020.07.23</div>
+                </div>
+            </div>
+
+            <!-- 게임 카드들 -->
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.akamai.steamstatic.com/steam/apps/1145360/header.jpg" alt="Hades"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">Hades</div>
+                    <div class="text-[10px] text-gray-500">2020.09.17</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        6,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/413150/header.jpg" alt="Stardew Valley"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">Stardew Valley</div>
+                    <div class="text-[10px] text-gray-500">2016.02.27</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/219990/header.jpg" alt="Grim Dawn"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">Grim Dawn</div>
+                    <div class="text-[10px] text-gray-500">2016.02.26</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg"
+                        alt="Red Dead Redemption 2" class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">Red Dead Redemption 2</div>
+                    <div class="text-[10px] text-gray-500">2019.12.05</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg" alt="GTA V"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">GTA V</div>
+                    <div class="text-[10px] text-gray-500">2015.04.14</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg" alt="Cyberpunk 2077"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">Cyberpunk 2077</div>
+                    <div class="text-[10px] text-gray-500">2020.12.10</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg" alt="Rust"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">Rust</div>
+                    <div class="text-[10px] text-gray-500">2018.02.08</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/8930/header.jpg" alt="Civilization V"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">Civilization V</div>
+                    <div class="text-[10px] text-gray-500">2010.09.24</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/550/header.jpg" alt="Left 4 Dead 2"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">Left 4 Dead 2</div>
+                    <div class="text-[10px] text-gray-500">2009.11.17</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/594570/header.jpg"
+                        alt="Total War: WARHAMMER II" class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">TW: WARHAMMER II</div>
+                    <div class="text-[10px] text-gray-500">2017.09.28</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1222140/header.jpg" alt="New World"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">New World</div>
+                    <div class="text-[10px] text-gray-500">2021.09.28</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/578080/header.jpg" alt="PUBG"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">PUBG</div>
+                    <div class="text-[10px] text-gray-500">2017.12.21</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 3일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/945360/header.jpg" alt="Among Us"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">Among Us</div>
+                    <div class="text-[10px] text-gray-500">2018.11.16</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                        <i class="bi bi-arrow-clockwise"></i> 30일전
+                    </button>
+                    <!-- 💰 가격 뱃지 -->
+                    <div
+                        class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
+                        11,000원
+                    </div>
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/960090/header.jpg" alt="Dead Cells"
+                        class="w-full h-full object-cover rounded-t-lg" />
+                </div>
+                <div class="px-2 py-1">
+                    <div class="text-[11px] font-semibold text-gray-800 truncate">Dead Cells</div>
+                    <div class="text-[10px] text-gray-500">2018.08.07</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 게임 목록 페이지 end -->
+    <script src="game-list.js"></script>
+
+    <!-- ✅ [8] 하단 고정 탭바 -->
+    <nav class="fixed bottom-0 w-full bg-white border-t flex justify-between items-center py-2 shadow-inner z-30">
+
+        <button class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
+            <i class="bi bi-controller text-xl"></i>
+            게임
+        </button>
+        <button class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
+            <i class="bi bi-people text-xl"></i>
+            커뮤니티
+        </button>
+        <button class="flex-1 flex flex-col items-center text-sm text-[#030303]">
+            <i class="bi bi-house-door-fill text-xl"></i>
+            홈
+        </button>
+        <button class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
+            <i class="bi bi-calendar-event text-xl"></i>
+            캘린더
+        </button>
+        <button class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
+            <i class="bi bi-box-arrow-right text-xl"></i>
+            로그아웃
+        </button>
+    </nav>
+</body>
+
+</html>

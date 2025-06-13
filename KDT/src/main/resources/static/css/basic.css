@@ -12,13 +12,18 @@
     font-style: normal;
 }
 
+
 /* 사이트 전체 기본 폰트 적용  */
 body {
     font-family: 'S-CoreDream-3Light';
 }
 
-/* 로고 */
-.logo {
-    font-family: '770Balsa';
-    font-size: 1.2rem;
+/* 슬라이드 스크롤 숨기기 */
+.scroll-hidden::-webkit-scrollbar {
+    display: none;
+}
+
+.scroll-hidden {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
