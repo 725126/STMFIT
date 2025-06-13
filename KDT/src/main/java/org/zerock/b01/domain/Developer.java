@@ -19,6 +19,11 @@ public class Developer {
 
     private String name;
 
-//    @ManyToMany(mappedBy = "developers")
-//    private Set<Game> games = new HashSet<>();
+    @ManyToMany(mappedBy = "developers")
+    private Set<Game> games = new HashSet<>();
+
+    // name만 받는 생성자 추가
+    public Developer(String name) {
+        this.name = name;
+    }
 }

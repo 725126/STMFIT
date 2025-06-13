@@ -14,7 +14,7 @@ import java.util.Set;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Game {
+public class Game extends BaseEntity{
 
     @Id
     private String appid;  // JSON의 "appid" 키에 맞춤
@@ -34,17 +34,15 @@ public class Game {
 
     private String releaseDate;
 
-    private String developer;        // "개발자:\n\n회사명" → 텍스트로 저장
-
     private boolean koreanSupport;   // JSON의 korean_support
 
-//    @ManyToMany(fetch = FetchType.LAZY)
-//    @JoinTable(
-//            name = "game_developer",
-//            joinColumns = @JoinColumn(name = "game_app_id"),
-//            inverseJoinColumns = @JoinColumn(name = "developer_id")
-//    )
-//    private Set<Developer> developers = new HashSet<>();
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "game_developer",
+            joinColumns = @JoinColumn(name = "game_app_id"),
+            inverseJoinColumns = @JoinColumn(name = "developer_id")
+    )
+    private Set<Developer> developers = new HashSet<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

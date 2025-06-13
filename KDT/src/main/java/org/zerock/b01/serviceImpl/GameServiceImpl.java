@@ -5,18 +5,25 @@ import com.google.gson.reflect.TypeToken;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.zerock.b01.domain.Developer;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.domain.Tag;
 import org.zerock.b01.dto.GameDTO;
+import org.zerock.b01.dto.steamDTO.SteamGameDetailDTO;
+import org.zerock.b01.repository.DeveloperRepository;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.repository.TagRepository;
 import org.zerock.b01.service.GameService;
+import org.zerock.b01.service.SteamSpyService;
 
 import java.io.*;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
@@ -24,6 +31,8 @@ import java.util.Set;
 public class GameServiceImpl implements GameService {
     private final GameRepository gameRepository;
     private final TagRepository tagRepository;
+    private final DeveloperRepository developerRepository;
+    private final SteamSpyService steamSpyService;
 
     @Value("${org.zerock.upload.json}")
     private String folderPath;
@@ -53,8 +62,7 @@ public class GameServiceImpl implements GameService {
                 List<GameDTO> gameDTOList = gson.fromJson(reader, new TypeToken<List<GameDTO>>() {}.getType());
 
                 for (GameDTO dto : gameDTOList) {
-                    Game game = convertToEntity(dto);
-                    gameRepository.save(game);
+                    convertToEntity(dto);
                 }
 
                 System.out.println("✔ " + jsonFile.getName() + " → 처리 완료");
@@ -62,30 +70,193 @@ public class GameServiceImpl implements GameService {
         }
     }
 
-    private Game convertToEntity(GameDTO dto) {
+    private void convertToEntity(GameDTO dto) {
+        //이름없는게임, 중복 이름 DB 추가 안함
+        if(dto.getName().equalsIgnoreCase("N/A") || gameRepository.existsByName(dto.getName())) {
+            return;
+        }
+
+        // 개발자 문자열 정제 및 분리
+        Set<Developer> developerEntities = new HashSet<>();
+        String developerStr = dto.getDeveloper();
+        if (developerStr != null) {
+            developerStr = developerStr.replace("개발자:", "").trim();
+            if (!developerStr.isEmpty()) {
+                String[] developersArr = developerStr.split("\\s*,\\s*");  // 쉼표+공백 제거
+                for (String devName : developersArr) {
+                    if (devName.isEmpty()) continue;
+                    Developer dev = developerRepository.findByName(devName)
+                            .orElseGet(() -> developerRepository.save(new Developer(devName)));
+                    developerEntities.add(dev);
+                }
+            }
+        }
+
+        // 할인율 문자열 정제
+        String discount = "0";
+        String discountStr = dto.getDiscount();
+        if (discountStr != null && !discountStr.equalsIgnoreCase("N/A")) {
+            discount = discountStr.replace("%", "").replace("-", "").trim();
+        }
+
+
+        String price = "0";
+        if(dto.getPrice() != null && dto.getPrice().equalsIgnoreCase("N/A")){
+            price = "0";
+        } else {
+            price = price.replace("₩", "").trim();
+        }
+
+        String rating = dto.getRating();
+        if(dto.getRating() != null && dto.getRating().equalsIgnoreCase("N/A")){
+            rating = "사용자 평가 없음";
+        }
+
+        String review_score = dto.getReviewScore();
+        if(dto.getReviewScore() != null && dto.getReviewScore().equalsIgnoreCase("N/A")){
+            review_score = "0";
+        }
+
+        String releaseDate = dto.getReleaseDate();
+        if(dto.getReleaseDate() != null && dto.getReleaseDate().equalsIgnoreCase("출시 예정")){
+            releaseDate = "미정";
+        } else if (releaseDate != null) {
+            try {
+                // 날짜 패턴에 따라 분기
+                if (releaseDate.matches("\\d{4}년 \\d{1,2}월 \\d{1,2}일")) {
+                    DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy년 M월 d일");
+                    DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+                    LocalDate date = LocalDate.parse(releaseDate, inputFormatter);
+                    releaseDate = date.format(outputFormatter);
+                } else {
+                    // "2025년" 또는 "2025년 6월" 등: 처리하지 않음
+                    releaseDate = releaseDate + " 출시";
+                }
+            } catch (Exception e) {
+                // 예외 발생 시도 안전하게 "미정" 처리
+                releaseDate = "미정";
+            }
+        }
+
+        // 태그 매핑
         Set<Tag> tagEntities = new HashSet<>();
         if (dto.getTags() != null) {
-            for (String tagId : dto.getTags()) {
-                // DB에서 기존 태그 찾거나 없으면 새로 생성
-                Tag tag = tagRepository.findByName(tagId)
-                        .orElseGet(() -> tagRepository.save(new Tag(tagId)));
+            for (String tagName : dto.getTags()) {
+                Tag tag = tagRepository.findByName(tagName)
+                        .orElseGet(() -> tagRepository.save(new Tag(tagName)));
                 tagEntities.add(tag);
             }
         }
 
-        return Game.builder()
+        Game game = Game.builder()
                 .appid(dto.getAppid())
                 .name(dto.getName())
                 .thumbnailUrl(dto.getThumbnailUrl())
                 .gameUrl(dto.getGameUrl())
-                .rating(dto.getRating())
-                .reviewScore(dto.getReviewScore())
-                .price(dto.getPrice())
-                .discount(dto.getDiscount())
-                .releaseDate(dto.getReleaseDate())
-                .developer(dto.getDeveloper())
+                .rating(rating)
+                .reviewScore(review_score)
+                .price(price)
+                .discount(discount) // String 처리
+                .releaseDate(releaseDate)
+                .developers(developerEntities)
                 .koreanSupport(dto.isKoreanSupport())
                 .tags(tagEntities)
                 .build();
+
+        gameRepository.save(game);
     }
+
+    public void updateGameData(String appid) {
+        SteamGameDetailDTO dto = steamSpyService.getGameDetailStore(appid);
+
+        // 썸네일
+        String thumbnailUrl = dto.getHeader_image();
+
+        // 게임 URL (예시 구성 - URL 패턴 맞춰 조합)
+        String gameUrl = "https://store.steampowered.com/app/" + dto.getAppid();
+
+        // 가격 & 할인
+        String price = "0";
+        String discount = "0";
+        if (dto.getPrice_overview() != null) {
+            price = String.valueOf(dto.getPrice_overview().getFinalPrice());
+            discount = String.valueOf(dto.getPrice_overview().getDiscount_percent());
+        }
+
+        // 출시일
+        String releaseDate = "미정";
+        if (dto.getRelease_date() != null && dto.getRelease_date().getDate() != null) {
+            String rawDate = dto.getRelease_date().getDate().trim();
+            try {
+                if (rawDate.matches("\\d{4}년\\s?\\d{1,2}월\\s?\\d{1,2}일")) {
+                    DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy년 M월 d일");
+                    DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+                    releaseDate = LocalDate.parse(rawDate, inputFormatter).format(outputFormatter);
+                } else if (rawDate.matches("\\d{4}년")) {
+                    releaseDate = rawDate.replace("년", "").trim() + " 출시";
+                } else {
+                    releaseDate = rawDate;
+                }
+            } catch (Exception e) {
+                releaseDate = "미정";
+            }
+        }
+
+        // 개발자 문자열 정제 및 엔티티 변환
+        Set<Developer> developerEntities = new HashSet<>();
+        if (dto.getDevelopers() != null && !dto.getDevelopers().isEmpty()) {
+            for (String devName : dto.getDevelopers()) {
+                if (devName == null || devName.trim().isEmpty()) continue;
+                String trimmedDevName = devName.trim();
+
+                if (trimmedDevName.length() > 255) {
+                    trimmedDevName = trimmedDevName.substring(0, 255);
+                }
+
+                final String finalDevName = trimmedDevName;  // 여기!
+
+                Developer dev = developerRepository.findByName(finalDevName)
+                        .orElseGet(() -> developerRepository.save(new Developer(finalDevName)));
+
+                developerEntities.add(dev);
+            }
+        }
+
+        // 태그 (카테고리, 장르 통합 예시)
+        Set<Tag> tagEntities = new HashSet<>();
+        if (dto.getCategories() != null) {
+            for (SteamGameDetailDTO.Category category : dto.getCategories()) {
+                Tag tag = tagRepository.findByName(category.getDescription())
+                        .orElseGet(() -> tagRepository.save(new Tag(category.getDescription())));
+                tagEntities.add(tag);
+            }
+        }
+        if (dto.getGenres() != null) {
+            for (SteamGameDetailDTO.Genre genre : dto.getGenres()) {
+                Tag tag = tagRepository.findByName(genre.getDescription())
+                        .orElseGet(() -> tagRepository.save(new Tag(genre.getDescription())));
+                tagEntities.add(tag);
+            }
+        }
+
+        // 새 Game 객체 생성
+        Game game = Game.builder()
+                .appid(String.valueOf(dto.getAppid()))
+                .name(dto.getName())
+                .thumbnailUrl(thumbnailUrl)
+                .gameUrl(gameUrl)
+                .rating("0") // ⭐ 예: 아직 rating 계산 로직이 없다면 "0" 고정
+                .reviewScore("0") // ⭐ 예: 리뷰 점수 미정이면 "0"
+                .price(price)
+                .discount(discount)
+                .releaseDate(releaseDate)
+                .developers(developerEntities)
+                .koreanSupport(dto.getSupported_languages() != null && dto.getSupported_languages().contains("Korean"))
+                .tags(tagEntities)
+                .build();
+
+        gameRepository.save(game);
+    }
+
 }
