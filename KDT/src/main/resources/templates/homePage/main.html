@@ -48,14 +48,16 @@
             </div>
             <div id="releaseSlider"
                  class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex scroll-hidden">
-                <!-- ✅ 미니 게임 카드 9 -->
+                <!-- ✅ 미니 게임 카드 -->
                 <div th:each="game, iterState : ${gameDTOs}"
                      th:if="${iterState.index < 12}"
                      class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
                         <!-- 🔁 발매일로부터 지난 날짜 계산해서 표시 -->
                         <button type="button"
-                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition"
+                                th:attr="data-id=${game.appid}"
+                                onclick="location.href='/steam/update/game?gameid=' + this.dataset.id + '&returnUrl=' + window.location.pathname;">
                             <i class="bi bi-arrow-clockwise"></i>
                             <span th:text="${@custom.dateDiffFromNow(game.modDate)} + '일전'"></span>
                         </button>
@@ -65,10 +67,17 @@
                                 class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
                             <!-- 원가 -->
                             <div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300"
-                                 th:text="${game.originalPrice}"></div>
+                                 th:if="${game.discount != '0'}"
+                                 th:text="${game.getOriginalPrice()}"></div>
                             <!-- 할인가 -->
+                            <th:block th:if="${game.price != '0'}">
                             <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
                                  th:text="${game.price}"></div>
+                            </th:block>
+                            <th:block th:if="${game.price == '0'}">
+                                <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
+                                     th:text="무료"></div>
+                            </th:block>
                         </div>
 
                         <!-- 썸네일 -->

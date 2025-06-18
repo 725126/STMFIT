@@ -5,12 +5,17 @@ import com.google.gson.reflect.TypeToken;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 import org.zerock.b01.domain.Developer;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.domain.Tag;
 import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.steamDTO.SteamGameDetailDTO;
+import org.zerock.b01.dto.steamDTO.SteamReviewDTO;
 import org.zerock.b01.repository.DeveloperRepository;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.repository.TagRepository;
@@ -22,7 +27,6 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.*;
 
 @Service
@@ -40,12 +44,10 @@ public class GameServiceImpl implements GameService {
 
     public List<GameDTO> getGameDTOsForMonth() {
         LocalDate today = LocalDate.now();
-        int year = today.getYear();
-        int month = today.getMonthValue();
+        String startDateStr = today.minusDays(30).format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        String endDateStr = today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
-        // DB에서 해당 년/월 게임 리스트 조회 (releaseDateUse가 LocalDate 타입이라고 가정)
-        String yearMonth = String.format("%d-%02d", year, month);
-        List<Game> games = gameRepository.findByCurrentYearMonth(yearMonth);
+        List<Game> games = gameRepository.findGamesBetween(startDateStr, endDateStr);
 
         List<GameDTO> gameDTOs = new ArrayList<>();
 
@@ -199,12 +201,46 @@ public class GameServiceImpl implements GameService {
         // 게임 URL (예시 구성 - URL 패턴 맞춰 조합)
         String gameUrl = "https://store.steampowered.com/app/" + dto.getAppid();
 
-        // 가격 & 할인
-        String price = "0";
+        // 할인율 문자열 정제
         String discount = "0";
-        if (dto.getPrice_overview() != null) {
-            price = String.valueOf(dto.getPrice_overview().getFinalPrice());
-            discount = String.valueOf(dto.getPrice_overview().getDiscount_percent());
+        String discountStr = String.valueOf(Objects.requireNonNull(dto.getPrice_overview()).getDiscount_percent());
+        if (!discountStr.equalsIgnoreCase("N/A")) {
+            discount = discountStr.replace("%", "").replace("-", "").trim();
+        }
+
+
+        String price = String.valueOf(Objects.requireNonNull(dto.getPrice_overview()).getFinalPrice());
+        price = price.replace("₩", "").trim();
+
+        String rating = getReviewSummary(appid).getQuerySummary().getReviewScoreDesc();
+        if(rating.equalsIgnoreCase("N/A")){
+            rating = "사용자 평가 없음";
+        } else {
+            switch (rating) {
+                case "Very Positive":
+                    rating = "매우 긍정적";
+                    break;
+                case "Positive":
+                    rating = "긍정적";
+                    break;
+                case "Mixed":
+                    rating = "복합적";
+                    break;
+                case "Negative":
+                    rating = "부정적";
+                    break;
+                case "Very Negative":
+                    rating = "매우 부정적";
+                    break;
+                default:
+                    rating = rating; // 알 수 없는 값은 그대로 표시
+                    break;
+            }
+        }
+
+        String review_score = getReviewSummary(appid).getQuerySummary().getReviewScore();
+        if(review_score != null && review_score.equalsIgnoreCase("N/A")){
+            review_score = "0";
         }
 
         // 출시일
@@ -269,8 +305,8 @@ public class GameServiceImpl implements GameService {
                 .name(dto.getName())
                 .thumbnailUrl(thumbnailUrl)
                 .gameUrl(gameUrl)
-                .rating("0") // ⭐ 예: 아직 rating 계산 로직이 없다면 "0" 고정
-                .reviewScore("0") // ⭐ 예: 리뷰 점수 미정이면 "0"
+                .rating(rating) // ⭐ 예: 아직 rating 계산 로직이 없다면 "0" 고정
+                .reviewScore(review_score) // ⭐ 예: 리뷰 점수 미정이면 "0"
                 .price(price)
                 .discount(discount)
                 .releaseDate(releaseDate)
@@ -282,4 +318,20 @@ public class GameServiceImpl implements GameService {
         gameRepository.save(game);
     }
 
+    public SteamReviewDTO getReviewSummary(String appid) {
+        String url = "https://store.steampowered.com/appreviews/" + appid + "?json=1";
+
+        RestTemplate restTemplate = new RestTemplate();
+        try {
+            ResponseEntity<SteamReviewDTO> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    null,
+                    new ParameterizedTypeReference<SteamReviewDTO>() {}
+            );
+            return response.getBody();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

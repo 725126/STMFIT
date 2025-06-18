@@ -44,7 +44,6 @@ public class HomePageController {
     public void main(Model model) {
         List<GameDTO> gameDTOs = gameService.getGameDTOsForMonth();
         model.addAttribute("gameDTOs", gameDTOs);
-        log.info("로그확인 " + gameDTOs);
     }
 
     @GetMapping("/login")
