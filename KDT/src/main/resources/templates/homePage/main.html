@@ -49,7 +49,8 @@
             <div id="releaseSlider"
                  class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex scroll-hidden">
                 <!-- ✅ 미니 게임 카드 9 -->
-                <div th:each="game : ${gameDTOs}"
+                <div th:each="game, iterState : ${gameDTOs}"
+                     th:if="${iterState.index < 12}"
                      class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
                         <!-- 🔁 발매일로부터 지난 날짜 계산해서 표시 -->
