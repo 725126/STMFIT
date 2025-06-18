@@ -1,0 +1,154 @@
+import requests
+from bs4 import BeautifulSoup
+import time
+import json
+
+HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)'
+}
+
+def get_game_appids(page):
+    url = f'https://store.steampowered.com/search/results/?query&start={page*50}&count=50&sort_by=Released_DESC'
+    res = requests.get(url, headers=HEADERS)
+    
+    # 응답 상태 코드 출력
+    if res.status_code != 200:
+        print("Error: Unable to fetch the page")
+        return []
+    
+    soup = BeautifulSoup(res.text, 'html.parser')
+    appids = []
+    
+    # 페이지에 게임이 없으면 종료 (끝 페이지)
+    if not soup.select('a.search_result_row'):
+        return []
+    
+    for a in soup.select('a.search_result_row'):
+        href = a['href']
+        parts = href.split('/')
+        if 'app' in parts:
+            appid = parts[parts.index('app') + 1]
+            appids.append(appid)
+    
+    return appids
+
+def is_soundtrack_game(name):
+    # 게임 이름에 'Soundtrack'이 포함되면 True 반환
+    if 'Soundtrack' in name:
+        return True
+    return False
+
+def get_game_details(appid):
+    url = f'https://store.steampowered.com/app/{appid}/?l=koreana'
+    res = requests.get(url, headers=HEADERS)
+    soup = BeautifulSoup(res.text, 'html.parser')
+
+    # 게임명 (한글, 영문)
+    name_tag = soup.find('div', class_='apphub_AppName')
+    name = name_tag.text.strip() if name_tag else 'N/A'
+
+    # 사운드트랙 게임 필터링: 게임 이름에 'Soundtrack'이 포함되면 제외
+    if is_soundtrack_game(name):
+        print(f"사운드트랙 게임 제외: {name}")
+        return None  # 사운드트랙 게임이면 None 반환
+
+    # 태그
+    tags = [tag.text.strip() for tag in soup.find_all('a', class_='app_tag')]
+    
+    # 썸네일 URL
+    thumbnail_tag = soup.find('img', class_='game_header_image_full')
+    thumbnail_url = thumbnail_tag['src'] if thumbnail_tag else 'N/A'
+    
+# 평점
+    rating_tag = soup.find('span', class_='title_reviews')
+    if rating_tag:
+        rating = rating_tag.text.strip()
+    else:
+        rating_tag = soup.find('span', class_='game_review_summary')
+        rating = rating_tag.text.strip() if rating_tag else 'N/A'
+
+    # 긍정적/부정적 평가
+    review_score_tag = soup.find('meta', {'itemprop': 'ratingValue'})
+    review_score = review_score_tag['content'] if review_score_tag else 'N/A'
+
+    # 가격 및 할인율
+    price_tag = soup.find('div', class_='discount_final_price')
+    original_price_tag = soup.find('div', class_='game_purchase_price')
+    discount_tag = soup.find('div', class_='discount_pct')
+    
+    price = price_tag.text.strip() if price_tag else original_price_tag.text.strip() if original_price_tag else 'N/A'
+    discount = discount_tag.text.strip() if discount_tag else 'N/A'
+    
+    # 출시일
+    release_tag = soup.find('div', class_='date')
+    release_date = release_tag.text.strip() if release_tag else 'N/A'
+
+    # 개발사
+    developer_tag = soup.find('div', class_='dev_row')
+    developer = developer_tag.text.strip().replace('Developer:', '').strip() if developer_tag else 'N/A'
+
+    # 게임 URL
+    game_url = f'https://store.steampowered.com/app/{appid}/?l=koreana'
+
+    # 한글 지원 여부 확인
+    language_support_tag = soup.find('div', class_='language_support')
+    languages = [lang.text.strip() for lang in language_support_tag.find_all('span')] if language_support_tag else []
+    korean_support = 'Korean' in languages  # 한글이 지원되면 True, 아니면 False
+
+    return {
+        'appid': appid,
+        'name': name,
+        'tags': tags,
+        'game_url': game_url,
+        'thumbnail_url': thumbnail_url,
+        'rating': rating,
+        'review_score': review_score,  # 긍정적/부정적 평가
+        'price': price,
+        'discount': discount,
+        'release_date': release_date,
+        'developer': developer,
+        'korean_support': korean_support  # 한글 지원 여부 추가
+    }
+
+def save_to_json(data, filename):
+    # 파일에 데이터를 저장
+    with open(filename, 'a', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=4)
+
+if __name__ == '__main__':
+    all_games = []
+    page = 0  # 첫 페이지부터 시작
+    file_index = 0  # 첫 번째 파일 인덱스
+
+    while True:
+        appids = get_game_appids(page)  # 페이지에 있는 앱 ID 가져오기
+        if not appids:  # 더 이상 게임이 없으면 종료
+            break
+        
+        for appid in appids:
+            details = get_game_details(appid)  # 각 게임의 세부 정보 가져오기
+            
+            # 사운드트랙 게임은 details가 None으로 반환되므로, None인 경우 처리하지 않음
+            if details is None:
+                continue  # 사운드트랙 게임은 건너뜀
+            
+            all_games.append(details)
+            print(f"게임 추가: {details['name']}")
+            time.sleep(1)  # 요청 간 딜레이
+            
+            # 50개마다 새로운 파일로 저장
+            if len(all_games) >= 50:
+                filename = f'steam_game_page_{file_index}.json'  # 파일 이름에 인덱스 추가
+                save_to_json(all_games, filename)
+                print(f"파일 {file_index} 저장 완료: {len(all_games)}개 게임 저장됨.")
+                file_index += 1  # 파일 인덱스 증가
+                all_games = []  # 데이터 초기화
+        
+        page += 1  # 페이지 증가
+        time.sleep(5)  # 페이지 전환 시 딜레이
+
+    # 마지막에 남아있는 데이터 저장
+    if all_games:
+        filename = f'steam_game_page_{file_index}.json'  # 마지막 파일 이름
+        save_to_json(all_games, filename)
+        print(f"최종 저장 완료: {len(all_games)}개 게임 저장됨.")
