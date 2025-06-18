@@ -49,14 +49,15 @@
             <div id="releaseSlider"
                  class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex scroll-hidden">
                 <!-- ✅ 미니 게임 카드 9 -->
-                <div th:each="game : ${gameDTOs}"
+                <div th:each="game, iterState : ${gameDTOs}"
+                     th:if="${iterState.index < 12}"
                      class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
                         <!-- 🔁 발매일로부터 지난 날짜 계산해서 표시 -->
                         <button type="button"
                                 class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
                             <i class="bi bi-arrow-clockwise"></i>
-                            <span th:text="${#dates.daysBetween(game.modDate, T(java.time.LocalDate).now())} + '일전'"></span>
+                            <span th:text="${@custom.dateDiffFromNow(game.modDate)} + '일전'"></span>
                         </button>
 
                         <!-- 💰 가격 -->
@@ -64,22 +65,22 @@
                                 class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
                             <!-- 원가 -->
                             <div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300"
-                                 th:text="${game.originalPrice}">21,000원</div>
+                                 th:text="${game.originalPrice}"></div>
                             <!-- 할인가 -->
                             <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
-                                 th:text="${game.price}">10,500원</div>
+                                 th:text="${game.price}"></div>
                         </div>
 
                         <!-- 썸네일 -->
-                        <img th:onclick="|openGameModal('${game.name}', '${game.gameUrl}', '${game.appid}')|"
-                             th:src="${game.thumbnailUrl}" th:alt="${game.name}"
-                             class="w-full h-full object-cover"/>
+                        <<img th:src="${game.thumbnailUrl}" th:alt="${game.name}"
+                              th:attr="data-name=${game.name}, data-url=${game.gameUrl}, data-appid=${game.appid}"
+                              onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" />
                     </div>
 
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate" th:text="${game.name}">게임명</div>
                         <div class="text-[10px] text-gray-500"
-                             th:text="'발매일: ' + ${#temporals.format(game.releaseDate, 'yyyy.MM.dd')}"></div>
+                             th:text="'발매일: ' + ${@custom.formatDate(game.releaseDate, 'yyyy-MM-dd')}"></div>
                     </div>
                 </div>
             </div>

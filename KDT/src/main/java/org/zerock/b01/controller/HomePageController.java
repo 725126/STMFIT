@@ -8,6 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,10 @@ import org.zerock.b01.service.GameService;
 import org.zerock.b01.service.SteamService;
 import org.zerock.b01.service.UserByService;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Log4j2
@@ -36,10 +41,10 @@ public class HomePageController {
     private final GameService gameService;
 
     @GetMapping("/main")
-    public String main(Model model) {
+    public void main(Model model) {
         List<GameDTO> gameDTOs = gameService.getGameDTOsForMonth();
         model.addAttribute("gameDTOs", gameDTOs);
-        return "homePage/main";
+        log.info("로그확인 " + gameDTOs);
     }
 
     @GetMapping("/login")
@@ -83,5 +88,30 @@ public class HomePageController {
 
         // 세션 저장 or JWT 발급 등
         return "redirect:/homePage/main"; // 로그인 후 리디렉션
+    }
+
+    @Component("custom") // 이 이름으로 템플릿에서 접근 가능
+    public class DateUtils {
+
+        private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        public long dateDiffFromNow(String dateStr) {
+            try {
+                LocalDate date = LocalDate.parse(dateStr, FORMATTER);
+                return ChronoUnit.DAYS.between(date, LocalDate.now());
+            } catch (DateTimeParseException e) {
+                return 0; // 혹은 -1로 오류 표시
+            }
+        }
+
+        public String formatDate(String dateStr, String pattern) {
+            try {
+                LocalDate date = LocalDate.parse(dateStr, FORMATTER);
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
+                return date.format(formatter);
+            } catch (DateTimeParseException e) {
+                return "";
+            }
+        }
     }
 }

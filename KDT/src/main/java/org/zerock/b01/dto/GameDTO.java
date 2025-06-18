@@ -36,6 +36,8 @@ public class GameDTO {
     @SerializedName("price")
     private String price;
 
+    private String originalPrice;
+
     @SerializedName("discount")
     private String discount;
 
@@ -56,4 +58,28 @@ public class GameDTO {
 
     @SerializedName("tags")
     private Set<String> tags;  // 태그는 문자열 세트로 (엔티티 변환 시 Tag 객체로 매핑 가능)
+
+    public String getOriginalPrice() {
+        try {
+            if (discount == null || discount.equals("-0%") || discount.equals("0%")) {
+                return price;
+            }
+
+            // 숫자만 추출
+            String priceNum = price.replaceAll("[^\\d]", "");        // "₩ 3,400" -> "3400"
+            String discountNum = discount.replaceAll("[^\\d]", "");  // "-15%" -> "15"
+
+            int priceVal = Integer.parseInt(priceNum);
+            int discountVal = Integer.parseInt(discountNum);
+
+            if (discountVal == 0) return price;
+
+            double original = priceVal / (1 - (discountVal / 100.0));
+            int rounded = (int) Math.round(original);
+
+            return String.format("₩ %,d", rounded);  // ₩ 붙이고 천단위 콤마
+        } catch (Exception e) {
+            return price;  // fallback
+        }
+    }
 }
