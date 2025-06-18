@@ -41,13 +41,12 @@ public class GameDTO {
 
     @SerializedName("release_date")
     private String releaseDate;
-    private LocalDate releaseDateUse;
 
     @SerializedName("mod_date")
-    private LocalDate modDate;
+    private String modDate;
 
     @SerializedName("reg_date")
-    private LocalDate regDate;
+    private String regDate;
 
     @SerializedName("developer")
     private String developer;

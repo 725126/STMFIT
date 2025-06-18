@@ -42,34 +42,22 @@ public class GameServiceImpl implements GameService {
         LocalDate today = LocalDate.now();
         int year = today.getYear();
         int month = today.getMonthValue();
-        String currentYearMonth = today.format(DateTimeFormatter.ofPattern("yyyy-MM"));
+
+        // DB에서 해당 년/월 게임 리스트 조회 (releaseDateUse가 LocalDate 타입이라고 가정)
+        String yearMonth = String.format("%d-%02d", year, month);
+        List<Game> games = gameRepository.findByCurrentMonth(yearMonth);
 
         List<GameDTO> gameDTOs = new ArrayList<>();
-        List<Game> games = gameRepository.findByCurrentMonth(year, month);
 
         for (Game game : games) {
-            LocalDate releaseDateStr = game.getReleaseDateUse();
-
-            // releaseDate가 null이거나 형식이 이상하면 건너뜀
-            if (releaseDateStr == null) continue;
-
-            try {
-                // releaseDateUse를 LocalDate로 변환
-                String gameYearMonth = releaseDateStr.format(DateTimeFormatter.ofPattern("yyyy-MM"));
-
-                // 현재 년/월과 같으면 DTO 생성 및 추가
-                if (gameYearMonth.equals(currentYearMonth)) {
-                    GameDTO gameDTO = modelMapper.map(game, GameDTO.class);
-                    gameDTOs.add(gameDTO);
-                }
-            } catch (DateTimeParseException e) {
-                // 날짜 형식이 잘못되었으면 무시
-                System.out.println("날짜 파싱 오류: " + releaseDateStr);
-            }
+            // releaseDateUse가 이미 LocalDate라면 별도 파싱 필요 없음
+            GameDTO gameDTO = modelMapper.map(game, GameDTO.class);
+            gameDTOs.add(gameDTO);
         }
 
         return gameDTOs;
     }
+
 
     public void importGamesFromJson() throws Exception {
         ClassLoader classLoader = getClass().getClassLoader();
@@ -153,7 +141,6 @@ public class GameServiceImpl implements GameService {
         }
 
         String releaseDate = dto.getReleaseDate();
-        LocalDate releaseDateUse = null;
         if(dto.getReleaseDate() != null && dto.getReleaseDate().equalsIgnoreCase("출시 예정")){
             releaseDate = "미정";
         } else if (releaseDate != null) {
@@ -163,9 +150,8 @@ public class GameServiceImpl implements GameService {
                     DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy년 M월 d일");
                     DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-                    releaseDateUse = LocalDate.parse(releaseDate, inputFormatter);
-                    releaseDate = releaseDateUse.format(outputFormatter);
-
+                    LocalDate date = LocalDate.parse(releaseDate, inputFormatter);
+                    releaseDate = date.format(outputFormatter);
                 } else {
                     // "2025년" 또는 "2025년 6월" 등: 처리하지 않음
                     releaseDate = releaseDate + " 출시";
@@ -196,7 +182,6 @@ public class GameServiceImpl implements GameService {
                 .price(price)
                 .discount(discount) // String 처리
                 .releaseDate(releaseDate)
-                .releaseDateUse(releaseDateUse)
                 .developers(developerEntities)
                 .koreanSupport(dto.isKoreanSupport())
                 .tags(tagEntities)

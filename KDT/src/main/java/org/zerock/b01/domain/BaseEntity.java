@@ -17,8 +17,8 @@ import java.time.LocalDateTime;
 public abstract class BaseEntity {
     @CreatedDate
     @Column(updatable = false)
-    private LocalDate regDate;
+    private LocalDateTime regDate;
 
     @LastModifiedDate
-    private LocalDate modDate;
+    private LocalDateTime modDate;
 }
