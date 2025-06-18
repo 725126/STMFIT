@@ -10,10 +10,31 @@ let events = {};
 
 async function fetchCalendarData(year, month) {
     const formattedMonth = `${year}-${String(month).padStart(2, '0')}`;
-    const res = await fetch(`/api/calendar?month=${formattedMonth}`);
+    const res = await fetch(`/api/calendar?yearMonth=${formattedMonth}`);
     const data = await res.json();
     events = data;
     renderCalendar(current);
+
+    updateMonthButtons();
+}
+
+// 월별 이동 제한: 기준값 설정
+const minDate = new Date(current.getFullYear(), current.getMonth() - 1, 1); // 저번달 1일
+const maxDate = new Date(current.getFullYear(), current.getMonth() + 1, 1); // 다음달 1일
+
+// 월별 이동 제한 함수
+function updateMonthButtons() {
+    const prevBtn = document.getElementById('prevMonth');
+    const nextBtn = document.getElementById('nextMonth');
+
+    const prevDate = new Date(current.getFullYear(), current.getMonth() - 1, 1);
+    const nextDate = new Date(current.getFullYear(), current.getMonth() + 1, 1);
+
+    prevBtn.disabled = prevDate < minDate;
+    nextBtn.disabled = nextDate > maxDate;
+
+    prevBtn.classList.toggle("opacity-50", prevBtn.disabled);
+    nextBtn.classList.toggle("opacity-50", nextBtn.disabled);
 }
 
 document.getElementById('prevMonth').onclick = () => {

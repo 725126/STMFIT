@@ -18,10 +18,10 @@ public interface GameRepository extends JpaRepository<Game, String> {
     List<Game> findGamesBetween(@Param("startDate") String startDate, @Param("endDate") String endDate);
 
     // 출시일 기준으로 월별 조회 + 태그(장르) 조건
-    @Query("SELECT g FROM Game g JOIN g.tags t WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m') = :month AND t.tagId IN :tags")
-    List<Game> findByMonthAndTags(@Param("month") String month, @Param("tags") List<String> tags);
+    @Query("SELECT g FROM Game g JOIN g.tags t WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m') = :yearMonth AND t.tagId IN :tags")
+    List<Game> findByYearMonthAndTags(@Param("yearMonth") String yearMonth, @Param("tags") List<String> tags);
 
     // 태그 조건 없이 월별 조회
-    @Query("SELECT g FROM Game g WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m') = :month")
-    List<Game> findByMonth(@Param("month") String month);
+    @Query("SELECT g FROM Game g WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m') = :yearMonth")
+    List<Game> findByYearMonth(@Param("yearMonth") String yearMonth);
 }

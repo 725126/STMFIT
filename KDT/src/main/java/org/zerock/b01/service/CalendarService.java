@@ -7,5 +7,5 @@ import java.util.List;
 import java.util.Map;
 
 public interface CalendarService {
-    Map<LocalDate, List<CalendarDTO>> getGamesByMonth(String month, List<String> tags);
+    Map<LocalDate, List<CalendarDTO>> getGamesByYearMonth(String month, List<String> tags);
 }

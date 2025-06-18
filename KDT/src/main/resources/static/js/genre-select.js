@@ -19,7 +19,7 @@ genreButtons.forEach((btn) => {
         // fetch 요청
         const year = current.getFullYear();
         const month = current.getMonth() + 1;
-        const baseUrl = `/api/calendar?month=${year}-${String(month).padStart(2, '0')}`;
+        const baseUrl = `/api/calendar?yearMonth=${year}-${String(month).padStart(2, '0')}`;
         const url = selectedGenre === "전체"
             ? baseUrl
             : `${baseUrl}&tags=${encodeURIComponent(selectedGenre)}`;
