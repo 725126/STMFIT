@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.Set;
 
 @Data
@@ -40,6 +41,13 @@ public class GameDTO {
 
     @SerializedName("release_date")
     private String releaseDate;
+    private LocalDate releaseDateUse;
+
+    @SerializedName("mod_date")
+    private LocalDate modDate;
+
+    @SerializedName("reg_date")
+    private LocalDate regDate;
 
     @SerializedName("developer")
     private String developer;

@@ -3,6 +3,7 @@ package org.zerock.b01.serviceImpl;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Developer;
@@ -21,10 +22,8 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.time.format.DateTimeParseException;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -33,9 +32,44 @@ public class GameServiceImpl implements GameService {
     private final TagRepository tagRepository;
     private final DeveloperRepository developerRepository;
     private final SteamSpyService steamSpyService;
+    private final ModelMapper modelMapper;
+
 
     @Value("${org.zerock.upload.json}")
     private String folderPath;
+
+    public List<GameDTO> getGameDTOsForMonth() {
+        LocalDate today = LocalDate.now();
+        int year = today.getYear();
+        int month = today.getMonthValue();
+        String currentYearMonth = today.format(DateTimeFormatter.ofPattern("yyyy-MM"));
+
+        List<GameDTO> gameDTOs = new ArrayList<>();
+        List<Game> games = gameRepository.findByCurrentMonth(year, month);
+
+        for (Game game : games) {
+            LocalDate releaseDateStr = game.getReleaseDateUse();
+
+            // releaseDate가 null이거나 형식이 이상하면 건너뜀
+            if (releaseDateStr == null) continue;
+
+            try {
+                // releaseDateUse를 LocalDate로 변환
+                String gameYearMonth = releaseDateStr.format(DateTimeFormatter.ofPattern("yyyy-MM"));
+
+                // 현재 년/월과 같으면 DTO 생성 및 추가
+                if (gameYearMonth.equals(currentYearMonth)) {
+                    GameDTO gameDTO = modelMapper.map(game, GameDTO.class);
+                    gameDTOs.add(gameDTO);
+                }
+            } catch (DateTimeParseException e) {
+                // 날짜 형식이 잘못되었으면 무시
+                System.out.println("날짜 파싱 오류: " + releaseDateStr);
+            }
+        }
+
+        return gameDTOs;
+    }
 
     public void importGamesFromJson() throws Exception {
         ClassLoader classLoader = getClass().getClassLoader();
@@ -119,6 +153,7 @@ public class GameServiceImpl implements GameService {
         }
 
         String releaseDate = dto.getReleaseDate();
+        LocalDate releaseDateUse = null;
         if(dto.getReleaseDate() != null && dto.getReleaseDate().equalsIgnoreCase("출시 예정")){
             releaseDate = "미정";
         } else if (releaseDate != null) {
@@ -128,8 +163,9 @@ public class GameServiceImpl implements GameService {
                     DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy년 M월 d일");
                     DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-                    LocalDate date = LocalDate.parse(releaseDate, inputFormatter);
-                    releaseDate = date.format(outputFormatter);
+                    releaseDateUse = LocalDate.parse(releaseDate, inputFormatter);
+                    releaseDate = releaseDateUse.format(outputFormatter);
+
                 } else {
                     // "2025년" 또는 "2025년 6월" 등: 처리하지 않음
                     releaseDate = releaseDate + " 출시";
@@ -160,6 +196,7 @@ public class GameServiceImpl implements GameService {
                 .price(price)
                 .discount(discount) // String 처리
                 .releaseDate(releaseDate)
+                .releaseDateUse(releaseDateUse)
                 .developers(developerEntities)
                 .koreanSupport(dto.isKoreanSupport())
                 .tags(tagEntities)

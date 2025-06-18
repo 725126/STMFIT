@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -33,6 +34,7 @@ public class Game extends BaseEntity{
     private String discount;         // 예: "-15%"
 
     private String releaseDate;
+    private LocalDate releaseDateUse;
 
     private boolean koreanSupport;   // JSON의 korean_support
 

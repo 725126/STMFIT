@@ -18,4 +18,6 @@ public interface GameRepository extends JpaRepository<Game, String> {
     @Query("SELECT g FROM Game g WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m') = :month")
     List<Game> findByMonth(@Param("month") String month);
 
+    @Query("SELECT g FROM Game g WHERE FUNCTION('YEAR', g.releaseDateUse) = :year AND FUNCTION('MONTH', g.releaseDateUse) = :month")
+    List<Game> findByCurrentMonth(@Param("year") int year, @Param("month") int month);
 }

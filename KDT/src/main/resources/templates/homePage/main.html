@@ -49,178 +49,37 @@
             <div id="releaseSlider"
                  class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex scroll-hidden">
                 <!-- ✅ 미니 게임 카드 9 -->
-                <div
-                        class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer">
+                <div th:each="game : ${gameDTOs}"
+                     class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <!-- 🔁 발매일로부터 지난 날짜 계산해서 표시 -->
                         <button type="button"
                                 class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
-                            <i class="bi bi-arrow-clockwise"></i> 3일전
+                            <i class="bi bi-arrow-clockwise"></i>
+                            <span th:text="${#dates.daysBetween(game.modDate, T(java.time.LocalDate).now())} + '일전'"></span>
                         </button>
 
-                        <!-- 💰 가격 뱃지 -->
+                        <!-- 💰 가격 -->
                         <div
                                 class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
                             <!-- 원가 -->
-                            <div
-                                    class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">
-                                21,000원
-                            </div>
+                            <div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300"
+                                 th:text="${game.originalPrice}">21,000원</div>
                             <!-- 할인가 -->
-                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">
-                                10,500원
-                            </div>
-
+                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
+                                 th:text="${game.price}">10,500원</div>
                         </div>
-                        <img onclick="openGameModal('컵헤드', 'https://store.steampowered.com/app/268910', '009')"
-                             src="https://cdn.cloudflare.steamstatic.com/steam/apps/268910/header.jpg" alt="컵헤드"
+
+                        <!-- 썸네일 -->
+                        <img th:onclick="|openGameModal('${game.name}', '${game.gameUrl}', '${game.appid}')|"
+                             th:src="${game.thumbnailUrl}" th:alt="${game.name}"
                              class="w-full h-full object-cover"/>
                     </div>
-                    <div class="px-2 py-1 space-y-0.5">
-                        <div class="text-[12px] font-semibold text-gray-800 truncate">컵헤드</div>
-                        <div class="text-[10px] text-gray-500">발매일: 2017.09.30</div>
-                    </div>
-                </div>
 
-                <!-- ✅ 미니 게임 카드 10 -->
-                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                     onclick="openGameModal('모뉴먼트 밸리', 'https://store.steampowered.com/app/1046030', '010')">
-                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
-                        <button type="button"
-                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
-                            <i class="bi bi-arrow-clockwise"></i> 3일전
-                        </button>
-                        <div
-                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
-                            11,000원
-                        </div>
-                        <img src="https://i.namu.wiki/i/vImCyZPsav5aNgX7dETkpjMNtXvbGcf_lUQ0t7F9L9AnihMDLq7GQZ4-riLTwP6hyA_reGWOAKSQAbC2XLcK5w.webp"
-                             alt="모뉴먼트 밸리" class="w-full h-full object-cover"/>
-                    </div>
                     <div class="px-2 py-1 space-y-0.5">
-                        <div class="text-[12px] font-semibold text-gray-800 truncate">모뉴먼트 밸리</div>
-                        <div class="text-[10px] text-gray-500">발매일: 2019.07.12</div>
-                    </div>
-                </div>
-
-                <!-- ✅ 미니 게임 카드 11 -->
-                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                     onclick="openGameModal('오리와 눈먼 숲', 'https://store.steampowered.com/app/261570', '011')">
-                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
-                        <button type="button"
-                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
-                            <i class="bi bi-arrow-clockwise"></i> 3일전
-                        </button>
-                        <div
-                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
-                            11,000원
-                        </div>
-                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/261570/header.jpg" alt="오리와 눈먼 숲"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="px-2 py-1 space-y-0.5">
-                        <div class="text-[12px] font-semibold text-gray-800 truncate">오리와 눈먼 숲</div>
-                        <div class="text-[10px] text-gray-500">발매일: 2015.03.11</div>
-                    </div>
-                </div>
-
-                <!-- ✅ 미니 게임 카드 12 -->
-                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                     onclick="openGameModal('인사이드', 'https://store.steampowered.com/app/304430', '012')">
-                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
-                        <button type="button"
-                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
-                            <i class="bi bi-arrow-clockwise"></i> 3일전
-                        </button>
-                        <div
-                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
-                            11,000원
-                        </div>
-                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/304430/header.jpg" alt="인사이드"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="px-2 py-1 space-y-0.5">
-                        <div class="text-[12px] font-semibold text-gray-800 truncate">인사이드</div>
-                        <div class="text-[10px] text-gray-500">발매일: 2016.07.07</div>
-                    </div>
-                </div>
-
-                <!-- ✅ 미니 게임 카드 13 -->
-                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                     onclick="openGameModal('림보', 'https://store.steampowered.com/app/48000', '013')">
-                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
-                        <button type="button"
-                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
-                            <i class="bi bi-arrow-clockwise"></i> 3일전
-                        </button>
-                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/48000/header.jpg" alt="림보"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="px-2 py-1 space-y-0.5">
-                        <div class="text-[12px] font-semibold text-gray-800 truncate">림보</div>
-                        <div class="text-[10px] text-gray-500">발매일: 2011.08.02</div>
-                    </div>
-                </div>
-
-                <!-- ✅ 미니 게임 카드 14 -->
-                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                     onclick="openGameModal('파이어워치', 'https://store.steampowered.com/app/383870', '014')">
-                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
-                        <button type="button"
-                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
-                            <i class="bi bi-arrow-clockwise"></i> 3일전
-                        </button>
-                        <div
-                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
-                            11,000원
-                        </div>
-                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/383870/header.jpg" alt="파이어워치"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="px-2 py-1 space-y-0.5">
-                        <div class="text-[12px] font-semibold text-gray-800 truncate">파이어워치</div>
-                        <div class="text-[10px] text-gray-500">발매일: 2016.02.09</div>
-                    </div>
-                </div>
-
-                <!-- ✅ 미니 게임 카드 15 -->
-                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                     onclick="openGameModal('더 위트니스', 'https://store.steampowered.com/app/210970', '015')">
-                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
-                        <button type="button"
-                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
-                            <i class="bi bi-arrow-clockwise"></i> 3일전
-                        </button>
-                        <div
-                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
-                            11,000원
-                        </div>
-                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/210970/header.jpg" alt="더 위트니스"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="px-2 py-1 space-y-0.5">
-                        <div class="text-[12px] font-semibold text-gray-800 truncate">더 위트니스</div>
-                        <div class="text-[10px] text-gray-500">발매일: 2016.01.26</div>
-                    </div>
-                </div>
-
-                <!-- ✅ 미니 게임 카드 16 -->
-                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer transition-transform transform hover:scale-105"
-                     onclick="openGameModal('스피릿페어러', 'https://store.steampowered.com/app/972660', '016')">
-                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
-                        <button type="button"
-                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition">
-                            <i class="bi bi-arrow-clockwise"></i> 3일전
-                        </button>
-                        <div
-                                class="absolute bottom-1 right-1 bg-black bg-opacity-60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded z-10 shadow">
-                            11,000원
-                        </div>
-                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/972660/header.jpg" alt="스피릿페어러"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="px-2 py-1 space-y-0.5">
-                        <div class="text-[12px] font-semibold text-gray-800 truncate">스피릿페어러</div>
-                        <div class="text-[10px] text-gray-500">발매일: 2020.08.18</div>
+                        <div class="text-[12px] font-semibold text-gray-800 truncate" th:text="${game.name}">게임명</div>
+                        <div class="text-[10px] text-gray-500"
+                             th:text="'발매일: ' + ${#temporals.format(game.releaseDate, 'yyyy.MM.dd')}"></div>
                     </div>
                 </div>
             </div>

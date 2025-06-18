@@ -44,10 +44,6 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
             booleanBuilder.and(userBy.uName.contains(uName));
         }
 
-        if (regDate != null) {
-            booleanBuilder.and(userBy.regDate.goe(regDate.atStartOfDay()));
-        }
-
         query.where(booleanBuilder);
         query.offset(pageable.getOffset());
         query.limit(pageable.getPageSize());
@@ -58,7 +54,6 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
                 .map(user -> UserByAllDTO.builder()
                         .uId(user.getUId())
                         .uName(user.getUName())
-                        .modDate(user.getModDate())
                         .build())
                 .collect(Collectors.toList());
 
