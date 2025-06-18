@@ -45,7 +45,7 @@ public class GameServiceImpl implements GameService {
 
         // DB에서 해당 년/월 게임 리스트 조회 (releaseDateUse가 LocalDate 타입이라고 가정)
         String yearMonth = String.format("%d-%02d", year, month);
-        List<Game> games = gameRepository.findByCurrentMonth(yearMonth);
+        List<Game> games = gameRepository.findByCurrentYearMonth(yearMonth);
 
         List<GameDTO> gameDTOs = new ArrayList<>();
 
