@@ -38,6 +38,30 @@ def is_soundtrack_game(name):
         return True
     return False
 
+# 한글 지원 여부 확인
+def check_korean_support(soup):
+    language_table = soup.find('table', class_='game_language_options')
+    if not language_table:
+        return False
+
+    for row in language_table.find_all('tr'):
+        cols = row.find_all('td')
+        if not cols:
+            continue
+
+        language_name = cols[0].get_text(strip=True)
+        if '한국어' in language_name or 'Korean' in language_name:
+            # '지원하지 않음'이 포함된 경우는 False
+            if len(cols) == 2 and '지원하지 않음' in cols[1].get_text():
+                return False
+
+            # 체크 표시가 하나라도 있으면 True
+            for col in cols[1:]:
+                if '✔' in col.get_text():
+                    return True
+            return False  # 언어 있음 + 체크 없음
+    return False
+
 def get_game_details(appid):
     url = f'https://store.steampowered.com/app/{appid}/?l=koreana'
     res = requests.get(url, headers=HEADERS)
@@ -91,9 +115,7 @@ def get_game_details(appid):
     game_url = f'https://store.steampowered.com/app/{appid}/?l=koreana'
 
     # 한글 지원 여부 확인
-    language_support_tag = soup.find('div', class_='language_support')
-    languages = [lang.text.strip() for lang in language_support_tag.find_all('span')] if language_support_tag else []
-    korean_support = 'Korean' in languages  # 한글이 지원되면 True, 아니면 False
+    korean_support = check_korean_support(soup)
 
     return {
         'appid': appid,
