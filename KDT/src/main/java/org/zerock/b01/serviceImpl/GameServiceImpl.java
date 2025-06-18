@@ -123,10 +123,10 @@ public class GameServiceImpl implements GameService {
         }
 
 
-        String price = "0";
+        String price = dto.getPrice();
         if(dto.getPrice() != null && dto.getPrice().equalsIgnoreCase("N/A")){
             price = "0";
-        } else {
+        } else if(dto.getPrice() != null && !dto.getPrice().equalsIgnoreCase("N/A")) {
             price = price.replace("₩", "").trim();
         }
 
