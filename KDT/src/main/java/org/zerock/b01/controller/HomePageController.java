@@ -12,11 +12,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
+import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.UserByDTO;
 import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
+import org.zerock.b01.service.GameService;
 import org.zerock.b01.service.SteamService;
 import org.zerock.b01.service.UserByService;
+
+import java.util.List;
 
 @Log4j2
 @Controller
@@ -29,10 +33,13 @@ public class HomePageController {
     private final UserByRepository userByRepository;
     private final SteamService steamService;
     private final RestTemplate restTemplate = new RestTemplate();
+    private final GameService gameService;
 
     @GetMapping("/main")
-    public void main(Model model) {
-        log.info("main");
+    public String main(Model model) {
+        List<GameDTO> gameDTOs = gameService.getGameDTOsForMonth();
+        model.addAttribute("gameDTOs", gameDTOs);
+        return "homePage/main";
     }
 
     @GetMapping("/login")
