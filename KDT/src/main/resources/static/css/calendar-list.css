@@ -85,4 +85,7 @@
     border-radius: 1rem;
     width: 90%;
     max-width: 400px;
+
+    max-height: 70vh;       /* 화면 높이 70%까지만 사용 */
+    overflow-y: auto;       /* 내용이 넘치면 스크롤 */
 }
