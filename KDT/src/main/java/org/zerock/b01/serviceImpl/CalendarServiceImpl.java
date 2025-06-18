@@ -20,10 +20,10 @@ public class CalendarServiceImpl implements CalendarService {
     private final GameRepository gameRepository;
 
     @Override
-    public Map<LocalDate, List<CalendarDTO>> getGamesByMonth(String month, List<String> tags) {
+    public Map<LocalDate, List<CalendarDTO>> getGamesByYearMonth(String yearMonth, List<String> tags) {
         List<Game> games = (tags == null || tags.isEmpty())
-                ? gameRepository.findByMonth(month)
-                : gameRepository.findByMonthAndTags(month, tags);
+                ? gameRepository.findByYearMonth(yearMonth)
+                : gameRepository.findByYearMonthAndTags(yearMonth, tags);
 
         return games.stream()
                 .collect(Collectors.groupingBy(
