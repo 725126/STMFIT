@@ -55,7 +55,7 @@
         <!-- 게임 선택 -->
         <div class="relative">
             <label class="text-sm font-semibold">연동할 스팀 게임</label>
-            <input type="text" id="gameInput" placeholder="게임명을 검색해주세요 (예: 스타듀밸리)"
+            <input type="text" id="gameInput" placeholder="게임명을 검색해주세요 (예: 스타듀밸리)" data-appid="1172710"
                    class="w-full mt-1 px-4 py-3 border rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#123458]"
                    oninput="showSuggestions(this.value)">
             <ul id="suggestions"
@@ -76,7 +76,7 @@
         </div>
 
         <!-- 생성 버튼 -->
-        <button class="w-full bg-[#123458] text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition">
+        <button id="createBtn" class="w-full bg-[#123458] text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition">
             커뮤니티 생성하기
         </button>
     </div>

@@ -1,0 +1,7 @@
+package org.zerock.b01.service;
+
+import org.zerock.b01.dto.CommunityDTO;
+
+public interface CommunityService {
+    String createCommunity(CommunityDTO dto, String loginUid);
+}

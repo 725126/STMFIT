@@ -1,6 +1,4 @@
 // 장르 버튼
-let selectedGenre = "전체";
-
 const genreButtons = document.querySelectorAll(".genre-btn");
 
 genreButtons.forEach((btn) => {
@@ -16,19 +14,8 @@ genreButtons.forEach((btn) => {
         // 선택된 장르 저장
         selectedGenre = btn.textContent.trim();
 
-        // fetch 요청
-        const year = current.getFullYear();
-        const month = current.getMonth() + 1;
-        const baseUrl = `/api/calendar?yearMonth=${year}-${String(month).padStart(2, '0')}`;
-        const url = selectedGenre === "전체"
-            ? baseUrl
-            : `${baseUrl}&tags=${encodeURIComponent(selectedGenre)}`;
-
-        fetch(url)
-            .then(res => res.json())
-            .then(data => {
-                events = data;
-                renderCalendar(current);
-            });
+        // 캘린더 fetch 함수 호출
+        fetchCalendarData(current.getFullYear(), current.getMonth() + 1);
     });
 });
+
