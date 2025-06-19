@@ -8,13 +8,28 @@ const modalItems = document.getElementById('modal-items');
 let current = new Date();
 let events = {};
 
+let selectedGenre = "전체";
+let demoFilter = "all";
+
 async function fetchCalendarData(year, month) {
     const formattedMonth = `${year}-${String(month).padStart(2, '0')}`;
-    const res = await fetch(`/api/calendar?yearMonth=${formattedMonth}`);
+
+    const url = new URL('/api/calendar', window.location.origin);
+    url.searchParams.set("yearMonth", formattedMonth);
+
+    if (selectedGenre !== "전체") {
+        url.searchParams.set("tags", selectedGenre);
+    }
+
+    if (demoFilter !== "all") {
+        url.searchParams.set("demoFilter", demoFilter);
+    }
+
+    const res = await fetch(url);
     const data = await res.json();
+
     events = data;
     renderCalendar(current);
-
     updateMonthButtons();
 }
 
@@ -105,7 +120,7 @@ function renderCalendar(date) {
                                           <div class='w-1 h-4 bg-[#6366f1] rounded'></div>
                                           <span class='truncate block text-sm' title='${ev.name}'>${ev.name}</span>
                                       </div>
-                                      <a href='${ev.gameUrl}' target='_blank' class='flex-grow-0 text-sm text-white bg-[#123458] px-2 py-1 rounded whitespace-nowrap'>바로가기</a>
+                                      <a href='${ev.gameUrl}' target='_blank' class='flex-grow-0 text-sm text-white bg-[#123458] px-2 py-1 rounded no-white-space'>바로가기</a>
                                   </div>
                                 `).join('');
                     };
@@ -135,7 +150,7 @@ function renderCalendar(date) {
                                           <div class='w-1 h-4 bg-[#6366f1] rounded'></div>
                                           <span class='truncate block text-sm' title='${ev.name}'>${ev.name}</span>
                                       </div>
-                                      <a href='${ev.gameUrl}' target='_blank' class='text-sm text-white bg-[#123458] px-2 py-1 rounded'>바로가기</a>
+                                      <a href='${ev.gameUrl}' target='_blank' class='text-sm text-white bg-[#123458] px-2 py-1 rounded no-white-space'>바로가기</a>
                                   </div>
                                 `).join('');
                     };

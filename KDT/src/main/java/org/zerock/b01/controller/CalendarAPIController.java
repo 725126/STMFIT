@@ -25,7 +25,8 @@ public class CalendarAPIController {
     @GetMapping
     public ResponseEntity<Map<LocalDate, List<CalendarDTO>>> getCalendarGames(
             @RequestParam String yearMonth,
-            @RequestParam(required = false) List<String> tags) {
-        return ResponseEntity.ok(calendarService.getGamesByYearMonth(yearMonth, tags));
+            @RequestParam(required = false) List<String> tags,
+            @RequestParam(required = false) String demoFilter) {
+        return ResponseEntity.ok(calendarService.getGamesByYearMonth(yearMonth, tags, demoFilter));
     }
 }

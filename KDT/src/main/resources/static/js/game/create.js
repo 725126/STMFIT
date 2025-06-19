@@ -34,3 +34,22 @@ document.addEventListener('click', (e) => {
         document.getElementById("suggestions").classList.add("hidden");
     }
 });
+
+document.querySelector('#createBtn').addEventListener('click', async () => {
+    const name = document.querySelector('input[placeholder="커뮤니티 이름을 입력해주세요."]').value;
+    const appid = document.getElementById('gameInput').dataset.appid; // 선택 시 appid 저장되게 수정 필요
+    const discordLinked = document.querySelectorAll('input[type=checkbox]')[0].checked;
+
+    const res = await fetch('/api/community/create', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name, appid, discordLinked })
+    });
+
+    if (res.ok) {
+        const data = await res.json();
+        window.location.href = data.url;
+    } else {
+        alert("생성 실패: 중복된 커뮤니티거나 오류 발생");
+    }
+});
