@@ -18,5 +18,8 @@ public class SteamReviewDTO {
 
         @JsonProperty("review_score")
         private String reviewScore;
+
+        @JsonProperty("review_count")
+        private String reviewCount;
     }
 }

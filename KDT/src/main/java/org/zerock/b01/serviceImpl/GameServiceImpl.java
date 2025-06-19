@@ -3,13 +3,12 @@ package org.zerock.b01.serviceImpl;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 import org.zerock.b01.domain.Developer;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.domain.Tag;
@@ -22,13 +21,17 @@ import org.zerock.b01.repository.TagRepository;
 import org.zerock.b01.service.GameService;
 import org.zerock.b01.service.SteamSpyService;
 
+import org.jsoup.Jsoup;
+
 import java.io.*;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+@Log4j2
 @Service
 @RequiredArgsConstructor
 public class GameServiceImpl implements GameService {
@@ -47,7 +50,7 @@ public class GameServiceImpl implements GameService {
         String startDateStr = today.minusDays(30).format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         String endDateStr = today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
-        List<Game> games = gameRepository.findGamesBetween(startDateStr, endDateStr);
+        List<Game> games = gameRepository.findGamesBetween(startDateStr, endDateStr, "%Demo%");
 
         List<GameDTO> gameDTOs = new ArrayList<>();
 
@@ -57,6 +60,19 @@ public class GameServiceImpl implements GameService {
             gameDTOs.add(gameDTO);
         }
 
+        return gameDTOs;
+    }
+
+    public List<GameDTO> getGameDTOsForPopular(){
+
+        List<Game> games = gameRepository.findGames("%Demo%");
+        List<GameDTO> gameDTOs = new ArrayList<>();
+
+        for (Game game : games) {
+            // releaseDateUse가 이미 LocalDate라면 별도 파싱 필요 없음
+            GameDTO gameDTO = modelMapper.map(game, GameDTO.class);
+            gameDTOs.add(gameDTO);
+        }
         return gameDTOs;
     }
 
@@ -177,6 +193,7 @@ public class GameServiceImpl implements GameService {
         Game game = Game.builder()
                 .appid(dto.getAppid())
                 .name(dto.getName())
+                .demo(dto.getDemo())
                 .thumbnailUrl(dto.getThumbnailUrl())
                 .gameUrl(dto.getGameUrl())
                 .rating(rating)
@@ -203,16 +220,21 @@ public class GameServiceImpl implements GameService {
 
         // 할인율 문자열 정제
         String discount = "0";
-        String discountStr = String.valueOf(Objects.requireNonNull(dto.getPrice_overview()).getDiscount_percent());
+        Integer discountPercent = dto.getPrice_overview() != null ? dto.getPrice_overview().getDiscount_percent() : null;
+        String discountStr = discountPercent != null ? String.valueOf(discountPercent) : "0";  // 기본값 설정
         if (!discountStr.equalsIgnoreCase("N/A")) {
             discount = discountStr.replace("%", "").replace("-", "").trim();
         }
 
 
-        String price = String.valueOf(Objects.requireNonNull(dto.getPrice_overview()).getFinalPrice());
+        String price = "0";  // 기본값 설정
+        if (dto.getPrice_overview() != null) {
+            int finalPrice = dto.getPrice_overview().getFinalPrice() / 100;
+            price = NumberFormat.getNumberInstance(Locale.US).format(finalPrice);
+        }
         price = price.replace("₩", "").trim();
 
-        String rating = getReviewSummary(appid).getQuerySummary().getReviewScoreDesc();
+        String rating = getReviewSummaryByCrawling(appid).getQuerySummary().getReviewScoreDesc();
         if(rating.equalsIgnoreCase("N/A")){
             rating = "사용자 평가 없음";
         } else {
@@ -238,7 +260,7 @@ public class GameServiceImpl implements GameService {
             }
         }
 
-        String review_score = getReviewSummary(appid).getQuerySummary().getReviewScore();
+        String review_score = getReviewSummaryByCrawling(appid).getQuerySummary().getReviewScore();
         if(review_score != null && review_score.equalsIgnoreCase("N/A")){
             review_score = "0";
         }
@@ -305,8 +327,8 @@ public class GameServiceImpl implements GameService {
                 .name(dto.getName())
                 .thumbnailUrl(thumbnailUrl)
                 .gameUrl(gameUrl)
-                .rating(rating) // ⭐ 예: 아직 rating 계산 로직이 없다면 "0" 고정
-                .reviewScore(review_score) // ⭐ 예: 리뷰 점수 미정이면 "0"
+                .rating(rating)
+                .reviewScore(review_score)
                 .price(price)
                 .discount(discount)
                 .releaseDate(releaseDate)
@@ -318,20 +340,37 @@ public class GameServiceImpl implements GameService {
         gameRepository.save(game);
     }
 
-    public SteamReviewDTO getReviewSummary(String appid) {
-        String url = "https://store.steampowered.com/appreviews/" + appid + "?json=1";
+    public SteamReviewDTO getReviewSummaryByCrawling(String appid) {
+        String url = "https://store.steampowered.com/app/" + appid + "?l=koreana"; // 한글 페이지 크롤링
 
-        RestTemplate restTemplate = new RestTemplate();
         try {
-            ResponseEntity<SteamReviewDTO> response = restTemplate.exchange(
-                    url,
-                    HttpMethod.GET,
-                    null,
-                    new ParameterizedTypeReference<SteamReviewDTO>() {}
-            );
-            return response.getBody();
+            Document doc = Jsoup.connect(url)
+                    .userAgent("Mozilla/5.0")
+                    .get();
+
+            Element reviewSummaryElRating = doc.selectFirst(".user_reviews .game_review_summary");
+            Element reviewSummaryElScore = doc.selectFirst("meta[itemprop=ratingValue]");
+            Element reviewSummaryElCount = doc.selectFirst("meta[itemprop=reviewCount]");
+
+            if (reviewSummaryElRating != null) {
+                String reviewText = reviewSummaryElRating.text(); // 예: "압도적으로 긍정적"
+                String reviewScore = reviewSummaryElScore.text();
+                String reviewCount = reviewSummaryElCount.text();
+
+                // DTO 구성
+                SteamReviewDTO reviewDTO = new SteamReviewDTO();
+                SteamReviewDTO.QuerySummary querySummary = new SteamReviewDTO.QuerySummary();
+                querySummary.setReviewScoreDesc(reviewText); // 사용자 평가 텍스트
+                querySummary.setReviewScore(reviewScore); // 점수는 별도로 계산하거나 0으로 초기화
+                querySummary.setReviewCount(reviewCount);
+                reviewDTO.setQuerySummary(querySummary);
+
+                return reviewDTO;
+            }
         } catch (Exception e) {
-            return null;
+            e.printStackTrace();
         }
+
+        return null; // 실패 시 null 반환
     }
 }
