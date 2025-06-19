@@ -21,6 +21,9 @@ public class GameDTO {
     @SerializedName("name")
     private String name;
 
+    @SerializedName("demo")
+    private String demo;
+
     @SerializedName("thumbnail_url")
     private String thumbnailUrl;
 
@@ -32,6 +35,9 @@ public class GameDTO {
 
     @SerializedName("review_score")
     private String reviewScore;
+
+    @SerializedName("review_count")
+    private String reviewCount;
 
     @SerializedName("price")
     private String price;

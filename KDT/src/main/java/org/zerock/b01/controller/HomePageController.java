@@ -42,7 +42,10 @@ public class HomePageController {
 
     @GetMapping("/main")
     public void main(Model model) {
-        List<GameDTO> gameDTOs = gameService.getGameDTOsForMonth();
+        List<GameDTO> gameDTOResents = gameService.getGameDTOsForMonth();
+        List<GameDTO> gameDTOs = gameService.getGameDTOsForPopular();
+        log.info(gameDTOs);
+        model.addAttribute("gameDTOResents", gameDTOResents);
         model.addAttribute("gameDTOs", gameDTOs);
     }
 

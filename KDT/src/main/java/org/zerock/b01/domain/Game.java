@@ -21,6 +21,8 @@ public class Game extends BaseEntity{
 
     private String name;
 
+    private String demo;
+
     private String thumbnailUrl;
 
     private String gameUrl;
@@ -28,6 +30,8 @@ public class Game extends BaseEntity{
     private String rating;
 
     private String reviewScore;
+
+    private String reviewCount;
 
     private String price;            // 예: "₩ 3,400"
     private String discount;         // 예: "-15%"

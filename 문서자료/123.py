@@ -32,9 +32,15 @@ def get_game_appids(page):
     
     return appids
 
-def is_soundtrack_game(name):
-    # 게임 이름에 'Soundtrack'이 포함되면 True 반환
-    if 'Soundtrack' in name:
+def is_excluded_game(name):
+    exclude_keywords = ['프롤로그', '사운드트랙', '데모', '체험판', 'prologue', 'soundtrack', 'demo', 'trial']
+    name_lower = name.lower()
+    return any(keyword in name_lower for keyword in exclude_keywords)
+
+def check_demo_available(soup):
+    demo_btn = soup.find('div', id='demoGameBtn')
+    if demo_btn:
+        # 버튼이 있으면 데모 있음으로 판단
         return True
     return False
 
@@ -71,10 +77,12 @@ def get_game_details(appid):
     name_tag = soup.find('div', class_='apphub_AppName')
     name = name_tag.text.strip() if name_tag else 'N/A'
 
-    # 사운드트랙 게임 필터링: 게임 이름에 'Soundtrack'이 포함되면 제외
-    if is_soundtrack_game(name):
-        print(f"사운드트랙 게임 제외: {name}")
-        return None  # 사운드트랙 게임이면 None 반환
+    # 이름 기반 제외 필터 적용
+    if is_excluded_game(name):
+        print(f"제외된 게임: {name}")
+        return None
+
+    demo = check_demo_available(soup)  # 데모 여부 확인
 
     # 태그
     tags = [tag.text.strip() for tag in soup.find_all('a', class_='app_tag')]
@@ -94,6 +102,10 @@ def get_game_details(appid):
     # 긍정적/부정적 평가
     review_score_tag = soup.find('meta', {'itemprop': 'ratingValue'})
     review_score = review_score_tag['content'] if review_score_tag else 'N/A'
+
+    # 리뷰 개수 추가: meta 태그에서 reviewCount 속성 읽기
+    review_count_tag = soup.find('meta', itemprop='reviewCount')
+    review_count = review_count_tag['content'] if review_count_tag else '0'
 
     # 가격 및 할인율
     price_tag = soup.find('div', class_='discount_final_price')
@@ -120,11 +132,13 @@ def get_game_details(appid):
     return {
         'appid': appid,
         'name': name,
+        'demo': demo,
         'tags': tags,
         'game_url': game_url,
         'thumbnail_url': thumbnail_url,
         'rating': rating,
         'review_score': review_score,  # 긍정적/부정적 평가
+        'review_count': review_count,  # 추가된 리뷰 갯수
         'price': price,
         'discount': discount,
         'release_date': release_date,

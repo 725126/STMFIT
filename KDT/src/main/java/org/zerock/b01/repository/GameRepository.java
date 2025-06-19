@@ -14,8 +14,13 @@ public interface GameRepository extends JpaRepository<Game, String> {
     @Query("SELECT g FROM Game g WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m') = :yearMonth")
     List<Game> findByCurrentYearMonth(@Param("yearMonth") String yearMonth);
 
-    @Query("SELECT g FROM Game g WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m-%d') BETWEEN :startDate AND :endDate AND g.rating IN ('긍정적', '매우 긍정적', '대체로 긍정적')")
-    List<Game> findGamesBetween(@Param("startDate") String startDate, @Param("endDate") String endDate);
+    @Query("SELECT g FROM Game g WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m-%d') BETWEEN :startDate AND :endDate AND g.rating IN ('긍정적', '매우 긍정적', '대체로 긍정적') AND g.name NOT LIKE :excludeName")
+    List<Game> findGamesBetween(@Param("startDate") String startDate,
+                                @Param("endDate") String endDate,
+                                @Param("excludeName") String excludeName);
+
+    @Query("SELECT g FROM Game g WHERE g.rating IN ('매우 긍정적', '대체로 긍정적') AND g.name NOT LIKE :excludeName")
+    List<Game> findGames(@Param("excludeName") String excludeName);
 
     // 출시일 기준으로 월별 조회 + 태그(장르) 조건
     @Query("SELECT g FROM Game g JOIN g.tags t WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m') = :yearMonth AND t.tagId IN :tags")

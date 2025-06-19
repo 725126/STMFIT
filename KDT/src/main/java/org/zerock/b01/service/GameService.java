@@ -8,4 +8,5 @@ public interface GameService {
     void importGamesFromJson() throws Exception;
     void updateGameData(String appid);
     List<GameDTO> getGameDTOsForMonth();
+    List<GameDTO> getGameDTOsForPopular();
 }
