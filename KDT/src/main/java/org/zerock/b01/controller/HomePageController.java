@@ -3,6 +3,7 @@ package org.zerock.b01.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
+import org.zerock.b01.dto.CalendarDTO;
 import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.UserByDTO;
 import org.zerock.b01.repository.UserByRepository;
@@ -26,6 +28,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 
 @Log4j2
 @Controller
@@ -44,7 +47,7 @@ public class HomePageController {
     public void main(Model model) {
         List<GameDTO> gameDTOResents = gameService.getGameDTOsForMonth();
         List<GameDTO> gameDTOs = gameService.getGameDTOsForPopular();
-        log.info(gameDTOs);
+
         model.addAttribute("gameDTOResents", gameDTOResents);
         model.addAttribute("gameDTOs", gameDTOs);
     }

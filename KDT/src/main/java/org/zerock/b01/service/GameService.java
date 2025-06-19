@@ -9,4 +9,5 @@ public interface GameService {
     void updateGameData(String appid);
     List<GameDTO> getGameDTOsForMonth();
     List<GameDTO> getGameDTOsForPopular();
+    List<GameDTO> getGameDTOsByGenre(List<String> genre);
 }

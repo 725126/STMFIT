@@ -22,6 +22,9 @@ public interface GameRepository extends JpaRepository<Game, String> {
     @Query("SELECT g FROM Game g WHERE g.rating IN ('매우 긍정적', '대체로 긍정적') AND g.name NOT LIKE :excludeName")
     List<Game> findGames(@Param("excludeName") String excludeName);
 
+    @Query("SELECT DISTINCT g FROM Game g JOIN g.tags t WHERE g.rating IN ('매우 긍정적', '대체로 긍정적') AND t.tagId IN :tags")
+    List<Game> findGamesByGenre(@Param("tags") List<String> tags);
+
     // 출시일 기준으로 월별 조회 + 태그(장르) 조건
     @Query("SELECT g FROM Game g JOIN g.tags t WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m') = :yearMonth AND t.tagId IN :tags")
     List<Game> findByYearMonthAndTags(@Param("yearMonth") String yearMonth, @Param("tags") List<String> tags);

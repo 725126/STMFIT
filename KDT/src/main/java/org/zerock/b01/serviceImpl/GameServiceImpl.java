@@ -76,6 +76,18 @@ public class GameServiceImpl implements GameService {
         return gameDTOs;
     }
 
+    public List<GameDTO> getGameDTOsByGenre(List<String> genre) {
+        List<Game> games = gameRepository.findGamesByGenre(genre);
+        List<GameDTO> gameDTOs = new ArrayList<>();
+
+        for (Game game : games) {
+            // releaseDateUse가 이미 LocalDate라면 별도 파싱 필요 없음
+            GameDTO gameDTO = modelMapper.map(game, GameDTO.class);
+            gameDTOs.add(gameDTO);
+        }
+        return gameDTOs;
+    }
+
 
     public void importGamesFromJson() throws Exception {
         ClassLoader classLoader = getClass().getClassLoader();
@@ -265,6 +277,11 @@ public class GameServiceImpl implements GameService {
             review_score = "0";
         }
 
+        String review_count = getReviewSummaryByCrawling(appid).getQuerySummary().getReviewCount();
+        if(review_count != null && review_count.equalsIgnoreCase("N/A")){
+            review_count = "0";
+        }
+
         // 출시일
         String releaseDate = "미정";
         if (dto.getRelease_date() != null && dto.getRelease_date().getDate() != null) {
@@ -329,6 +346,7 @@ public class GameServiceImpl implements GameService {
                 .gameUrl(gameUrl)
                 .rating(rating)
                 .reviewScore(review_score)
+                .reviewCount(review_count)
                 .price(price)
                 .discount(discount)
                 .releaseDate(releaseDate)
@@ -351,11 +369,13 @@ public class GameServiceImpl implements GameService {
             Element reviewSummaryElRating = doc.selectFirst(".user_reviews .game_review_summary");
             Element reviewSummaryElScore = doc.selectFirst("meta[itemprop=ratingValue]");
             Element reviewSummaryElCount = doc.selectFirst("meta[itemprop=reviewCount]");
+            log.info("리뷰카운트EL {}", reviewSummaryElCount);
 
             if (reviewSummaryElRating != null) {
                 String reviewText = reviewSummaryElRating.text(); // 예: "압도적으로 긍정적"
-                String reviewScore = reviewSummaryElScore.text();
-                String reviewCount = reviewSummaryElCount.text();
+                String reviewScore = reviewSummaryElScore.attr("content");
+                String reviewCount = reviewSummaryElCount.attr("content");
+                log.info("리뷰카운트 {}", reviewCount);
 
                 // DTO 구성
                 SteamReviewDTO reviewDTO = new SteamReviewDTO();
