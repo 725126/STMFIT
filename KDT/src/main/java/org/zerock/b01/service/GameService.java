@@ -10,4 +10,5 @@ public interface GameService {
     List<GameDTO> getGameDTOsForMonth();
     List<GameDTO> getGameDTOsForPopular();
     List<GameDTO> getGameDTOsByGenre(List<String> genre);
+    List<GameDTO> getGameDTOsForGenreWithRatingAll(List<String> tag);
 }

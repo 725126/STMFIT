@@ -17,14 +17,17 @@ genreButtons.forEach((btn) => {
 
         // ✅ 현재 페이지 경로 확인
         const path = window.location.pathname;
+        const abc = `def`;
         let baseUrl;
 
         switch (true) {
             case path.startsWith("/calendar"):
                 fetchCalendarData(current.getFullYear(), current.getMonth() + 1);
             case path.startsWith("/homePage/main"):
-                const abc = `def`;
-                baseUrl = `/api/main/genre?abc=${abc}`;
+                baseUrl = `/api/genre/main?abc=${abc}`;
+                break;
+            case path.startsWith("/game/list"):
+                baseUrl = `/api/genre/game?abc=${abc}`;
                 break;
             default:
                 baseUrl = `/homePage/main`;
