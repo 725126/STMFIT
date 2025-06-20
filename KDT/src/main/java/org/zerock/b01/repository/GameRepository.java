@@ -1,5 +1,6 @@
 package org.zerock.b01.repository;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -32,4 +33,13 @@ public interface GameRepository extends JpaRepository<Game, String> {
     // 태그 조건 없이 월별 조회
     @Query("SELECT g FROM Game g WHERE FUNCTION('DATE_FORMAT', g.releaseDate, '%Y-%m') = :yearMonth")
     List<Game> findByYearMonth(@Param("yearMonth") String yearMonth);
+
+    // name LIKE %query% 구조. 최대 10개 정렬 반환
+    @Query("""
+    SELECT g FROM Game g
+    WHERE LOWER(g.name) LIKE LOWER(CONCAT('%', :query, '%'))
+    AND g.appid NOT IN (SELECT c.game.appid FROM Community c)
+    ORDER BY g.name ASC
+    """)
+    List<Game> searchUnregisteredGames(@Param("query") String query, Pageable pageable);
 }

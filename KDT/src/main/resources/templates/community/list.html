@@ -16,11 +16,11 @@
 <div layout:fragment="community-list" class="mt-16 mb-12">
     <div class="relative">
         <!-- 배너 이미지 -->
-        <img src="https://image.ff14.co.kr/ff14/media/desktopWallpapers/124wallpaper_2560X1440.jpg" alt="커뮤니티 배너"
+        <img th:src="${game.getThumbnailUrl()}" alt="커뮤니티 배너"
              class="w-full h-48 object-cover" />
 
         <!-- 🔙 뒤로가기 버튼 -->
-        <button class="absolute top-3 left-3 bg-black bg-opacity-50 text-white p-2 rounded-full">
+        <button class="absolute top-3 left-3 bg-black bg-opacity-50 text-white p-2 rounded-full" onclick="goBack(); return false;" id="backLink">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                  stroke="currentColor" class="w-5 h-5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -39,27 +39,29 @@
             <i class="bi bi-gear-fill text-lg"></i>
         </button>
 
-
+        <!-- 디스코드 초대 버튼 -->
+        <a th:if="${community.discordLinked}" th:href="${community.inviteUrl}" target="_blank"
+           class="absolute top-3 right-[104px] w-10 h-10 flex items-center justify-center bg-transparent rounded-full">
+            <img src="/img/discord-round-color-icon.svg" alt="Discord"
+                 class="w-10 h-10 object-contain" />
+        </a>
 
         <!-- 텍스트 오버레이 -->
         <div class="absolute bottom-3 left-4 right-4 flex justify-between items-end">
             <!-- 텍스트 영역 -->
             <div class="bg-black bg-opacity-50 text-white px-4 py-2 rounded-xl shadow-md">
-                <div class="text-sm opacity-80">[파이널 판타지 XIV] 커뮤니티</div>
-                <div class="text-xl font-bold"><i class="bi bi-controller"></i> 파판 팬커뮤</div>
+                <div class="text-sm opacity-80" th:text="'[' + ${game.name} + '] 커뮤니티'">[타이틀명] 커뮤니티</div>
+                <div class="flex items-center text-xl font-bold gap-2">
+                    <!-- 스팀 페이지 이동 버튼 -->
+                    <a th:href="${game.gameUrl}" target="_blank">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" alt="Steam"
+                             class="w-8 h-8 object-contain" />
+                    </a>
+                    <span th:text="${community.name}">커뮤니티명</span>
+                </div>
+
             </div>
-
-            <!-- 스팀 페이지 이동 버튼 -->
-            <a href="https://store.steampowered.com/app/2909400/FINAL_FANTASY_VII_REBIRTH/" target="_blank"
-               class="bg-[#123458] bg-opacity-50 rounded-full shadow p-2 transition">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" alt="Steam"
-                     class="w-8 h-8" />
-            </a>
         </div>
-
-        <!-- 부트스트랩 아이콘 불러오기 (필수) -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-
     </div>
 
     <!-- 필터 메뉴 -->
@@ -246,6 +248,7 @@
 
     <script th:src="@{/js/community/list.js}"></script>
     <script src="/js/genre-select.js"></script>
+    <script src="/js/go-back.js"></script>
 </div>
 
 </html>

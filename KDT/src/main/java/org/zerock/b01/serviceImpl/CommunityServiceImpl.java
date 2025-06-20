@@ -34,10 +34,7 @@ public class CommunityServiceImpl implements CommunityService {
 
         String url = "/community/list/" + game.getAppid();
 
-        String inviteUrl = null;
-        if (dto.isDiscordLinked()) {
-            inviteUrl = discordService.createChannelAndInvite(dto.getName()); // 디스코드 채널 + 초대링크 생성
-        }
+        String inviteUrl = dto.isDiscordLinked() ? dto.getInviteUrl() : null;
 
         Community community = Community.builder()
                 .name(dto.getName())

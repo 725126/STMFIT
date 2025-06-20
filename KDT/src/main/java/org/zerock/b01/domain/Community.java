@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Community extends BaseEntity {
+public class Community extends BaseEntity { // 커뮤니티
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

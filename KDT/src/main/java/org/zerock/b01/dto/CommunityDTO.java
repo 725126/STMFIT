@@ -13,4 +13,5 @@ public class CommunityDTO {
     private String name;
     private String appid;
     private boolean discordLinked;
+    private String inviteUrl;
 }
