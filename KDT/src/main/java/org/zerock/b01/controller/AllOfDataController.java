@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -16,6 +17,10 @@ import org.zerock.b01.security.UserBySecurityDTO;
 import org.zerock.b01.service.NoticeService;
 import org.zerock.b01.service.UserByService;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Log4j2
@@ -74,5 +79,30 @@ public class AllOfDataController {
             return phoneNumber.substring(0, 3) + "-" + phoneNumber.substring(3, 7) + "-" + phoneNumber.substring(7);
         }
         return phoneNumber;  // 예외적인 경우 그대로 반환
+    }
+
+    @Component("custom") // 이 이름으로 템플릿에서 접근 가능
+    public class DateUtils {
+
+        private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        public long dateDiffFromNow(String dateStr) {
+            try {
+                LocalDate date = LocalDate.parse(dateStr, FORMATTER);
+                return ChronoUnit.DAYS.between(date, LocalDate.now());
+            } catch (DateTimeParseException e) {
+                return 0; // 혹은 -1로 오류 표시
+            }
+        }
+
+        public String formatDate(String dateStr, String pattern) {
+            try {
+                LocalDate date = LocalDate.parse(dateStr, FORMATTER);
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
+                return date.format(formatter);
+            } catch (DateTimeParseException e) {
+                return "";
+            }
+        }
     }
 }
