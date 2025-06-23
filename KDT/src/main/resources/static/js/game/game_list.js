@@ -1,9 +1,3 @@
-// 게임 목록 페이지 JS
-// 게임목록 클릭 시 알림창 (임시)
-function openGameModal(name, link, id) {
-    alert(`${name}\n링크: ${link}\n게임 ID: ${id}`);
-}
-
 // 드롭다운 메뉴
 const selectedValues = {
     sort: '최신',
