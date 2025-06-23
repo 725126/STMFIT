@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 import time
 import json
+import re
 
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)'
@@ -33,7 +34,18 @@ def get_game_appids(page):
     return appids
 
 def is_excluded_game(name):
-    exclude_keywords = ['프롤로그', '사운드트랙', '데모', '체험판', 'prologue', 'soundtrack', 'demo', 'trial']
+    exclude_keywords = [
+        'dlc', 'bundle', 'expansion', 'skin', 'ost', 'soundtrack', 'pack', 'outfit',
+        'trial', 'test', 'prologue', 'chapter', 'demo', 'episode', 'mod', 'modpack',
+        'lite', 'edition', 'featurette', 'free sample', 'preview',
+        'mini', 'trailer', 'teaser', 'sample', 'test build', 'dev build',
+        'workshop', 'prelude', 'season',
+
+        # 한글 키워드
+        '번들', '스킨', '확장팩', '사운드트랙', '팩', '테스트', '체험판', '프롤로그', '에피소드',
+        '모드', '라이트', '에디션', '챕터', '미리보기', '샘플', '예고편',
+        '티저', '체험', '소규모', '맛보기', '프리뷰', '사전', '시즌', '복장', '의상'
+    ]
     name_lower = name.lower()
     return any(keyword in name_lower for keyword in exclude_keywords)
 
@@ -67,6 +79,10 @@ def check_korean_support(soup):
                     return True
             return False  # 언어 있음 + 체크 없음
     return False
+
+# [개발자] 정규화 함수 선언
+def clean_text(text):
+    return re.sub(r'[\s\n]+', ' ', text).replace("개발자:", "").strip().lower()
 
 def get_game_details(appid):
     url = f'https://store.steampowered.com/app/{appid}/?l=koreana'
@@ -108,13 +124,28 @@ def get_game_details(appid):
     review_count = review_count_tag['content'] if review_count_tag else '0'
 
     # 가격 및 할인율
-    price_tag = soup.find('div', class_='discount_final_price')
-    original_price_tag = soup.find('div', class_='game_purchase_price')
-    discount_tag = soup.find('div', class_='discount_pct')
-    
-    price = price_tag.text.strip() if price_tag else original_price_tag.text.strip() if original_price_tag else 'N/A'
-    discount = discount_tag.text.strip() if discount_tag else 'N/A'
-    
+     # ✅ 여기서 wrapper를 정의합니다.
+    wrapper = soup.find('div', class_='game_area_purchase_game_wrapper')
+
+    if wrapper:
+    # 할인 있는 경우
+        price_tag = wrapper.find(class_='discount_final_price')
+        original_price_tag = wrapper.find(class_='discount_original_price')
+        discount_tag = wrapper.find(class_='discount_pct')
+
+        if price_tag:
+        # 할인 있음
+            price = price_tag.text.strip()
+            original_price = original_price_tag.text.strip() if original_price_tag else price
+            discount = discount_tag.text.strip() if discount_tag else '0%'
+        else:
+        # 할인 없음
+            price_tag = wrapper.find(class_='game_purchase_price')
+            price = original_price = price_tag.text.strip() if price_tag else 'N/A'
+            discount = '0%'
+    else:
+        price = original_price = discount = 'N/A'
+
     # 출시일
     release_tag = soup.find('div', class_='date')
     release_date = release_tag.text.strip() if release_tag else 'N/A'
@@ -139,10 +170,11 @@ def get_game_details(appid):
         'rating': rating,
         'review_score': review_score,  # 긍정적/부정적 평가
         'review_count': review_count,  # 추가된 리뷰 갯수
+        'original_price': original_price,
         'price': price,
         'discount': discount,
         'release_date': release_date,
-        'developer': developer,
+        'developer': clean_text(developer),
         'korean_support': korean_support  # 한글 지원 여부 추가
     }
 
@@ -153,7 +185,7 @@ def save_to_json(data, filename):
 
 if __name__ == '__main__':
     all_games = []
-    page = 0  # 첫 페이지부터 시작
+    page = 200  # 첫 페이지부터 시작
     file_index = 0  # 첫 번째 파일 인덱스
 
     while True:
@@ -173,7 +205,7 @@ if __name__ == '__main__':
             time.sleep(1)  # 요청 간 딜레이
             
             # 50개마다 새로운 파일로 저장
-            if len(all_games) >= 50:
+            if len(all_games) >= 5:
                 filename = f'steam_game_page_{file_index}.json'  # 파일 이름에 인덱스 추가
                 save_to_json(all_games, filename)
                 print(f"파일 {file_index} 저장 완료: {len(all_games)}개 게임 저장됨.")
