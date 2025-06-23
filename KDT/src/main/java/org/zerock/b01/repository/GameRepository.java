@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.zerock.b01.domain.Game;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public interface GameRepository extends JpaRepository<Game, String> {

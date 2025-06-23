@@ -17,10 +17,10 @@ public class Favorite extends BaseEntity { // 즐겨찾기
     private Long fId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_uid")
+    @JoinColumn(name = "user_id")
     private UserBy user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "community_cid")
+    @JoinColumn(name = "community_id")
     private Community community;
 }

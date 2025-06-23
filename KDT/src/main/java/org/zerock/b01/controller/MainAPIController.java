@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.dto.GameDTO;
+import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.service.GameService;
 
 import java.util.ArrayList;
