@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 public class FavoriteAPIController {
     private final FavoriteRepository favoriteRepository;
     private final CommunityRepository communityRepository;
-    private final UserByRepository userByRepository; // 현재 로그인 유저 정보 가져오기용
+    private final UserByRepository userByRepository;
 
     @PostMapping("/{communityId}")
     public ResponseEntity<?> addFavorite(@PathVariable Long communityId,

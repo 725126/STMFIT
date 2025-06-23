@@ -129,7 +129,7 @@ function openSuccessModal(redirectUrl) {
 }
 
 // 이동 함수
-function goToCommunity() {
+function goToCreateCommunity() {
     const url = window.__redirectUrl || '/';
     window.location.href = url;
 }

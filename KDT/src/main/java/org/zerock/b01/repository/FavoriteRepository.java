@@ -19,4 +19,7 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
 
     @Query("SELECT f.community FROM Favorite f WHERE f.user.uId = :userId")
     List<Community> findFavoriteCommunities(@Param("userId") String userId);
+
+    @Query("SELECT f.community.cId, COUNT(f) FROM Favorite f GROUP BY f.community.cId")
+    List<Object[]> getFavoriteCountsGroupedByCommunity();
 }

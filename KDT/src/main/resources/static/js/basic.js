@@ -1,0 +1,187 @@
+// *** 뒤로가기 ***
+// 페이지 이동 버튼에 onclick="sessionStorage.setItem('prevUrl', window.location.href)" 넣어서 이전 페이지 url을 세션에 저장
+// 뒤로가기 버튼에 onclick="goBack(); return false;" 넣어서 사용
+function goBack() {
+    const prevUrl = sessionStorage.getItem('prevUrl');
+    if (prevUrl) {
+        sessionStorage.removeItem('prevUrl');
+        window.location.href = prevUrl;
+    } else {
+        window.location.href = '/homePage/main'; // fallback
+    }
+}
+
+// *** 데모 유무 필터 ***
+document.querySelectorAll(".demo-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        // 스타일 토글
+        document.querySelectorAll(".demo-btn").forEach(b => {
+            b.classList.remove("bg-[#123458]", "text-white");
+            b.classList.add("bg-white", "text-gray-800", "border");
+        });
+        btn.classList.add("bg-[#123458]", "text-white");
+        btn.classList.remove("bg-white", "text-gray-800");
+
+        demoFilter = btn.dataset.filter;
+        fetchCalendarData(current.getFullYear(), current.getMonth() + 1);
+    });
+});
+
+// *** 장르 필터 버튼 ***
+const genreButtons = document.querySelectorAll(".genre-btn");
+
+// 장르 필터 버튼 클릭 시
+if (genreButtons != null) {
+    genreButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            // 스타일 토글
+            genreButtons.forEach((b) => {
+                b.classList.remove("bg-[#123458]", "text-white", "border-[#123458]");
+                b.classList.add("bg-white", "text-gray-800", "border");
+            });
+            btn.classList.remove("bg-white", "text-gray-800", "border");
+            btn.classList.add("bg-[#123458]", "text-white", "border-[#123458]");
+
+            // 선택된 장르 저장
+            selectedGenre = btn.textContent.trim();
+
+            // ✅ 현재 페이지 경로 확인
+            const path = window.location.pathname;
+            const abc = `def`;
+            let baseUrl;
+
+            switch (true) {
+                case path.startsWith("/calendar"):
+                    fetchCalendarData(current.getFullYear(), current.getMonth() + 1);
+                case path.startsWith("/homePage/main"):
+                    baseUrl = `/api/genre/main?abc=${abc}`;
+                    break;
+                case path.startsWith("/game/list"):
+                    baseUrl = `/api/genre/game?abc=${abc}`;
+                    break;
+                default:
+                    baseUrl = `/homePage/main`;
+            }
+
+            const url = selectedGenre === "전체"
+                ? baseUrl
+                : `${baseUrl}&tags=${encodeURIComponent(selectedGenre)}`;
+
+            // fetch 요청
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    events = data;
+                });
+        });
+    });
+}
+
+// *** 게임 카드 클릭 시 모달(스팀 페이지 이동, 커뮤니티 이동) ***
+document.addEventListener("DOMContentLoaded", () => {
+    // 모달 HTML 삽입
+    const modalHTML = `
+<div id="communityConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-xs text-center">
+        <h2 class="text-lg font-semibold mb-4">커뮤니티가 존재하지 않습니다</h2>
+        <p class="text-sm text-gray-600 mb-6">커뮤니티를 만드시겠습니까?</p>
+        <div class="flex justify-center gap-3">
+            <button onclick="closeCommunityConfirm()" class="px-4 py-2 rounded bg-gray-200 text-gray-700 hover:bg-gray-300">취소</button>
+            <button id="confirmCreateBtn" class="px-4 py-2 rounded bg-[#123458] text-white hover:bg-[#0f2e4a]">만들기</button>
+        </div>
+    </div>
+</div>
+`;
+    // html에 모달 삽입
+    document.body.insertAdjacentHTML("beforeend", modalHTML);
+
+    const confirmCreateBtn = document.getElementById("confirmCreateBtn");
+
+    // 커뮤니티 버튼 이벤트 연결 (커뮤니티 존재 여부 확인)
+    if (confirmCreateBtn != null) {
+        confirmCreateBtn.addEventListener("click", () => {
+            const url = `/game/create?appid=${pendingAppid}&name=${encodeURIComponent(pendingName)}`;
+            location.href = url;
+        });
+    }
+});
+
+function openGameModal(title, steamUrl, appid) {
+    document.getElementById('gameModalTitle').innerHTML = `<span class="truncate block w-100" title="${title}"><i class="bi bi-controller pe-2"></i>${title}</span>`;
+
+    const actionsDiv = document.getElementById('gameModalActions');
+    actionsDiv.innerHTML = '';
+
+    // 스팀 페이지 이동 버튼
+    actionsDiv.innerHTML += `<a href="${steamUrl}" target="_blank" 
+        class="block w-full bg-gray-100 rounded px-4 py-2 text-sm hover:bg-gray-200">
+        <i class="bi bi-link-45deg text-xl pe-2"></i> 스팀 페이지 보기</a>`;
+
+    // 커뮤니티 이동 or 생성 버튼
+    const btn = document.createElement("button");
+    btn.className = "block w-full bg-[#123458] text-white rounded px-4 py-2 text-sm hover:opacity-90 text-left";
+    btn.innerHTML = `<i class="bi bi-people-fill text-xl pe-2"></i> 커뮤니티`;
+    btn.onclick = () => goToGameCommunity(appid, title);
+    actionsDiv.appendChild(btn);
+
+    document.getElementById('gameModal').classList.remove('hidden');
+}
+
+let pendingAppid = "";
+let pendingName = "";
+
+function goToGameCommunity(appid, name) {
+    sessionStorage.setItem('prevUrl', window.location.href);
+
+    fetch(`/api/community/check?appid=${appid}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.exists) {
+                // 서버에서 URL 직접 내려주는 경우
+                location.href = data.url;
+            } else {
+                // 모달 방식
+                pendingAppid = appid;
+                pendingName = name;
+                document.getElementById("communityConfirmModal").classList.remove("hidden");
+            }
+        });
+}
+
+function closeCommunityConfirm() {
+    document.getElementById("communityConfirmModal").classList.add("hidden");
+    pendingAppid = "";
+    pendingName = "";
+}
+
+function closeGameModal() {
+    document.getElementById('gameModal').classList.add('hidden');
+}
+
+// *** 즐겨찾기 ***
+function toggleFavorite(communityId) {
+    const icon = document.getElementById(`favoriteIcon-${communityId}`);
+    const isFavorited = icon.classList.contains("bi-star-fill");
+
+    const method = isFavorited ? "DELETE" : "POST";
+
+    fetch(`/api/favorite/${communityId}`, {
+        method,
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    }).then(res => {
+        if (res.ok) {
+            icon.classList.toggle("bi-star");
+            icon.classList.toggle("bi-star-fill");
+            icon.classList.toggle("text-yellow-300");
+
+            // 즐겨찾기 목록 페이지인 경우 새로고침
+            if (window.location.pathname === "/favorite/list") {
+                window.location.reload();
+            }
+        } else {
+            res.text().then(alert);
+        }
+    });
+}
