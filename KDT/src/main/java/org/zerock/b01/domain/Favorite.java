@@ -11,15 +11,16 @@ import java.util.Set;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Favorite {
-
+public class Favorite extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long fId;
 
-    @ManyToMany(mappedBy = "favorites")
-    private Set<Community> communities = new HashSet<>();
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_uid")
+    private UserBy user;
 
-    @ManyToMany(mappedBy = "favorites")
-    private Set<UserBy> userBy = new HashSet<>();
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id")
+    private Community community;
 }
