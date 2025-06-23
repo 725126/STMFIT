@@ -14,7 +14,9 @@ import org.springframework.data.jpa.repository.support.QuerydslRepositorySupport
 import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.allDTO.*;
+import org.zerock.b01.repository.TagRepository;
 import org.zerock.b01.service.AllSearch;
+import java.time.format.DateTimeFormatter;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -29,9 +31,9 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
     }
 
     @Override
-    public Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name,
+    public Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name, String thumbnailUrl, String gameUrl,
                                            String demo, String rating, String reviewScore, String reviewCount, String price,
-                                           String originalPrice, String discount, String releaseDate,
+                                           String originalPrice, String discount, String releaseDate, String modDate, String regDate,
                                            String developer, boolean koreanSupport, Set<String> tags, Pageable pageable){
         QGame game = QGame.game;
         JPQLQuery<Game> query = from(game);
@@ -53,10 +55,33 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         query.orderBy(game.regDate.desc());
         List<Game> resultList = query.fetch();
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
         List<GameDTO> dtoList = resultList.stream()
-                .map(user -> GameDTO.builder()
-                        .appid(user.getAppid())
-                        .name(user.getName())
+                .map(gameDomain -> GameDTO.builder()
+                        .appid(gameDomain.getAppid())
+                        .name(gameDomain.getName())
+                        .demo(gameDomain.getDemo())
+                        .thumbnailUrl(gameDomain.getThumbnailUrl())
+                        .gameUrl(gameDomain.getGameUrl())
+                        .rating(gameDomain.getRating())
+                        .reviewScore(gameDomain.getReviewScore())
+                        .reviewCount(gameDomain.getReviewCount())
+                        .price(gameDomain.getPrice())
+                        .originalPrice(gameDomain.getOriginalPrice())
+                        .discount(gameDomain.getDiscount())
+                        .releaseDate(gameDomain.getReleaseDate())
+                        .modDate(gameDomain.getModDate() != null ? gameDomain.getModDate().format(formatter) : null)
+                        .regDate(gameDomain.getRegDate() != null ? gameDomain.getRegDate().format(formatter) : null)
+                        .developer(developer)
+                        .koreanSupport(gameDomain.isKoreanSupport())
+                        .tags(
+                                gameDomain.getTags() != null ?
+                                        gameDomain.getTags().stream()
+                                                .map(Tag::getTagId)
+                                                .collect(Collectors.toSet())
+                                        : null
+                        )
                         .build())
                 .collect(Collectors.toList());
 

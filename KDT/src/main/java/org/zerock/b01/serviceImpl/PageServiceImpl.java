@@ -30,6 +30,8 @@ public class PageServiceImpl implements PageService {
         String keyword = pageRequestDTO.getKeyword();
         String appId = pageRequestDTO.getAppId();
         String name = pageRequestDTO.getGameName();
+        String thumbnailUrl = pageRequestDTO.getThumbnailUrl();
+        String gameUrl = pageRequestDTO.getGameUrl();
         String demo = pageRequestDTO.getDemo();
         String rating = pageRequestDTO.getRating();
         String reviewScore = pageRequestDTO.getReviewScore();
@@ -38,6 +40,8 @@ public class PageServiceImpl implements PageService {
         String originalPrice = pageRequestDTO.getOriginalPrice();
         String discount = pageRequestDTO.getDiscount();
         String releaseDate = pageRequestDTO.getReleaseDate();
+        String modDate = pageRequestDTO.getModDate();
+        String regDate = pageRequestDTO.getRegDate();
         String developer = pageRequestDTO.getDeveloper();
         boolean koreanSupport = pageRequestDTO.isKoreanSupport();
         Set<String> tags = pageRequestDTO.getTags();
@@ -46,9 +50,9 @@ public class PageServiceImpl implements PageService {
         Pageable pageable = pageRequestDTO.getPageable("regDate");
 
         Page<GameDTO> result = gameRepository
-                .gameSearchWithAll(types, keyword, appId, name,
+                .gameSearchWithAll(types, keyword, appId, name, thumbnailUrl, gameUrl,
                 demo, rating, reviewScore, reviewCount, price, originalPrice,
-                        discount, releaseDate,
+                        discount, releaseDate, modDate, regDate,
                         developer, koreanSupport, tags, pageable);
 
         return PageResponseDTO.<GameDTO>withAll()

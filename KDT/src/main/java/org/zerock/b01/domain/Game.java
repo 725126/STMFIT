@@ -35,6 +35,7 @@ public class Game extends BaseEntity{
 
     private String price;            // 예: "₩ 3,400"
     private String discount;         // 예: "-15%"
+    private String originalPrice;
 
     private String releaseDate;
 

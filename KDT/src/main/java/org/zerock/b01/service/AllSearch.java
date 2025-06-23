@@ -9,8 +9,8 @@ import java.time.LocalDate;
 import java.util.Set;
 
 public interface AllSearch {
-    Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name,
+    Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name, String thumbnailUrl, String gameUrl,
                                     String demo, String rating, String reviewScore, String reviewCount, String price,
-                                    String originalPrice, String discount, String releaseDate,
+                                    String originalPrice, String discount, String releaseDate, String modDate, String regDate,
                                     String developer, boolean koreanSupport, Set<String> tags, Pageable pageable);
     }

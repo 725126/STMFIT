@@ -91,7 +91,7 @@ async function fetchGames(page) {
         }
     }
 
-    const url = '/game/list?' + params.toString();
+    const url = '/game/list/data?' + params.toString();
     const res = await fetch(url);
     const resClone = res.clone();
 
@@ -102,6 +102,7 @@ async function fetchGames(page) {
     }
 
     let dataResponse;
+
     try {
         dataResponse = await res.json();
     } catch (e) {
@@ -114,6 +115,8 @@ async function fetchGames(page) {
         console.error("dtoList가 배열이 아님", dataResponse);
         return;
     }
+
+    console.log("데이타  확인 : ", dataResponse);
 
     // 카드 리스트 컨테이너
     const cardList = document.getElementById('cardList');

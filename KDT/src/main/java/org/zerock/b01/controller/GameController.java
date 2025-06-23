@@ -1,5 +1,6 @@
 package org.zerock.b01.controller;
 
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,9 +28,14 @@ public class GameController {
     private final PageService pageService;
 
     @GetMapping("/list")
-    public PageResponseDTO<GameDTO> getPagedGames(PageRequestDTO pageRequestDTO, Model model) {
+    public void getListGames(Model model) {
         List<GameDTO> gameDTOs = gameService.getGameDTOsForPopular();
         model.addAttribute("gameDTOs", gameDTOs);
+    }
+
+    @GetMapping("/list/data")
+    @ResponseBody
+    public PageResponseDTO<GameDTO> getPagedGames(PageRequestDTO pageRequestDTO) {
         return pageService.gameListWithAll(pageRequestDTO);
     }
 

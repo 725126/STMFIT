@@ -36,6 +36,8 @@ public class PageRequestDTO {
     private String appId;
     private String gameName;
     private String demo;
+    private String thumbnailUrl;
+    private String gameUrl;
     private String rating;
     private String reviewScore;
     private String reviewCount;
@@ -43,6 +45,8 @@ public class PageRequestDTO {
     private String originalPrice;
     private String discount;
     private String releaseDate;
+    private String modDate;
+    private String regDate;
     private String developer;
     private boolean koreanSupport;
     private Set<String> tags;
