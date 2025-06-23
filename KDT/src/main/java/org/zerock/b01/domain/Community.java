@@ -6,6 +6,9 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Getter
 @Builder
@@ -31,4 +34,12 @@ public class Community extends BaseEntity { // 커뮤니티
 
     @Column(nullable = true)
     private String inviteUrl; // 디스코드 초대 링크
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "community_user_favorite",
+            joinColumns = @JoinColumn(name = "community_id"),
+            inverseJoinColumns = @JoinColumn(name = "favorite_id")
+    )
+    private Set<Favorite> favorites = new HashSet<>();
 }
