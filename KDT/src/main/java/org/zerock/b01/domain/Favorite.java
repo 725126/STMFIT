@@ -11,7 +11,7 @@ import java.util.Set;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Favorite extends BaseEntity {
+public class Favorite extends BaseEntity { // 즐겨찾기
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long fId;
