@@ -2,6 +2,7 @@ package org.zerock.b01.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +27,7 @@ public class GameController {
         model.addAttribute("gameDTOs", gameDTOs);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/create")
     public String create(@RequestParam(required = false) String appid,
                        @RequestParam(required = false) String name,

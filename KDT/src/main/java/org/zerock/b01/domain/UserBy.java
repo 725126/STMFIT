@@ -24,13 +24,13 @@ public class UserBy extends BaseEntity {
     private String url;
     private String url2;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "community_user_favorite",
-            joinColumns = @JoinColumn(name = "userby_u_id"),
-            inverseJoinColumns = @JoinColumn(name = "favorite_id")
-    )
-    private Set<Favorite> favorites = new HashSet<>();
+//    @ManyToMany(fetch = FetchType.LAZY)
+//    @JoinTable(
+//            name = "community_user_favorite",
+//            joinColumns = @JoinColumn(name = "userby_u_id"),
+//            inverseJoinColumns = @JoinColumn(name = "favorite_id")
+//    )
+//    private Set<Favorite> favorites = new HashSet<>();
 
     @ElementCollection(fetch = FetchType.LAZY)
     @Builder.Default

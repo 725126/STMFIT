@@ -17,7 +17,7 @@ import java.util.Set;
 public class Community extends BaseEntity { // 커뮤니티
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long cId;
 
     private String name;                  // 커뮤니티 이름
     private String url;                   // 커뮤니티 URL
@@ -34,12 +34,4 @@ public class Community extends BaseEntity { // 커뮤니티
 
     @Column(nullable = true)
     private String inviteUrl; // 디스코드 초대 링크
-
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "community_user_favorite",
-            joinColumns = @JoinColumn(name = "community_id"),
-            inverseJoinColumns = @JoinColumn(name = "favorite_id")
-    )
-    private Set<Favorite> favorites = new HashSet<>();
 }
