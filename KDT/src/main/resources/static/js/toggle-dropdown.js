@@ -1,3 +1,4 @@
+// 해당 페이지 구현 시 basic과 통일
 function toggleDropdown(btn) {
     const menu = btn.nextElementSibling;
     const isOpen = menu.classList.contains("block");

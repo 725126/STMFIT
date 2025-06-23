@@ -27,24 +27,27 @@
             </svg>
         </button>
 
-        <!-- ⭐ 즐겨찾기 버튼 -->
-        <button id="favoriteBtn" onclick="toggleFavorite()"
-                class="absolute top-3 right-3 w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-yellow-300 transition">
-            <i id="favoriteIcon" class="bi bi-star text-lg"></i>
-        </button>
+        <!-- 로그인한 사용자에게만 보이는 버튼 -->
+        <th:block th:if="${userByDTO != null}">
+            <!-- ⭐ 즐겨찾기 버튼 -->
+            <button id="favoriteBtn" th:onclick="|toggleFavorite(${community.getCId()})|"
+                    class="absolute top-3 right-3 w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-yellow-300 transition">
+                <i th:id="'favoriteIcon-' + ${community.getCId()}" class="bi bi-star text-lg"></i>
+            </button>
 
-        <!-- ⚙️ 설정 버튼 -->
-        <button
-                class="absolute top-3 right-14 w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
-            <i class="bi bi-gear-fill text-lg"></i>
-        </button>
+            <!-- ⚙️ 설정 버튼 -->
+            <button
+                    class="absolute top-3 right-14 w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
+                <i class="bi bi-gear-fill text-lg"></i>
+            </button>
 
-        <!-- 디스코드 초대 버튼 -->
-        <a th:if="${community.discordLinked}" th:href="${community.inviteUrl}" target="_blank"
-           class="absolute top-3 right-[104px] w-10 h-10 flex items-center justify-center bg-transparent rounded-full">
-            <img src="/img/discord-round-color-icon.svg" alt="Discord"
-                 class="w-10 h-10 object-contain" />
-        </a>
+            <!-- 디스코드 초대 버튼 -->
+            <a th:if="${community.discordLinked}" th:href="${community.inviteUrl}" target="_blank"
+               class="absolute top-3 right-[104px] w-10 h-10 flex items-center justify-center bg-transparent rounded-full">
+                <img src="/img/discord-round-color-icon.svg" alt="Discord"
+                     class="w-10 h-10 object-contain" />
+            </a>
+        </th:block>
 
         <!-- 텍스트 오버레이 -->
         <div class="absolute bottom-3 left-4 right-4 flex justify-between items-end">
@@ -246,8 +249,8 @@
         </div>
     </div>
 
-    <script th:src="@{/js/community/calendar_list.js}"></script>
-    <script src="/js/go-back.js"></script>
+    <script src="/js/community/community_list.js"></script>
+<!--    <script src="/js/go-back.js"></script>-->
 </div>
 
 </html>

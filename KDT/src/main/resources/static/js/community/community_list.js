@@ -18,17 +18,17 @@ function toggleCategoryModal() {
 }
 
 // 즐겨찾기 버튼
-let isFavorited = false;
-
-function toggleFavorite() {
-    isFavorited = !isFavorited;
-    const icon = document.getElementById("favoriteIcon");
-
-    if (isFavorited) {
-        icon.classList.remove("bi-star");
-        icon.classList.add("bi-star-fill");
-    } else {
-        icon.classList.remove("bi-star-fill");
-        icon.classList.add("bi-star");
-    }
-}
+// let isFavorited = false;
+//
+// function toggleFavorite() {
+//     isFavorited = !isFavorited;
+//     const icon = document.getElementById("favoriteIcon");
+//
+//     if (isFavorited) {
+//         icon.classList.remove("bi-star");
+//         icon.classList.add("bi-star-fill");
+//     } else {
+//         icon.classList.remove("bi-star-fill");
+//         icon.classList.add("bi-star");
+//     }
+// }
