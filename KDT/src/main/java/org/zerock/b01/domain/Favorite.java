@@ -11,7 +11,7 @@ import java.util.Set;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Favorite extends BaseEntity {
+public class Favorite extends BaseEntity { // 즐겨찾기
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long fId;
@@ -21,6 +21,6 @@ public class Favorite extends BaseEntity {
     private UserBy user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id")
+    @JoinColumn(name = "community_cid")
     private Community community;
 }
