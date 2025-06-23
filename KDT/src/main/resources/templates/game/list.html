@@ -16,6 +16,14 @@
 <body>
 <!-- 게임 목록 페이지 start -->
 <div layout:fragment="game-list" class="px-4 py-2 mt-16 mb-16">
+    <!-- ✅ 게임 카드 모달 -->
+    <div id="gameModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl w-80 p-6 shadow-xl space-y-4">
+            <h3 id="gameModalTitle" class="text-lg font-bold text-[#000]"></h3>
+            <div id="gameModalActions" class="space-y-2"></div>
+            <button onclick="closeGameModal()" class="w-full text-sm text-gray-500 mt-2">닫기</button>
+        </div>
+    </div>
 
     <!-- 장르 선택 -->
     <div class="mb-4 mt-2">
@@ -170,7 +178,7 @@
         </div>
     </div>
     <!-- JS -->
-    <script src="/js/game/list.js"></script>
+    <script src="/js/game/game_list.js"></script>
 </div>
 <!-- 게임 목록 페이지 end -->
 </body>
