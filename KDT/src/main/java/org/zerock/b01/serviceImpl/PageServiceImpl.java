@@ -1,0 +1,60 @@
+package org.zerock.b01.serviceImpl;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.zerock.b01.domain.Game;
+import org.zerock.b01.dto.GameDTO;
+import org.zerock.b01.dto.PageRequestDTO;
+import org.zerock.b01.dto.PageResponseDTO;
+import org.zerock.b01.repository.GameRepository;
+import org.zerock.b01.service.PageService;
+
+import java.time.LocalDate;
+import java.util.Set;
+
+@Service
+@Log4j2
+@RequiredArgsConstructor
+@Transactional
+public class PageServiceImpl implements PageService {
+
+    private final GameRepository gameRepository;
+
+    @Override
+    public PageResponseDTO<GameDTO> gameListWithAll(PageRequestDTO pageRequestDTO){
+        String [] types = pageRequestDTO.getTypes();
+        String keyword = pageRequestDTO.getKeyword();
+        String appId = pageRequestDTO.getAppId();
+        String name = pageRequestDTO.getGameName();
+        String demo = pageRequestDTO.getDemo();
+        String rating = pageRequestDTO.getRating();
+        String reviewScore = pageRequestDTO.getReviewScore();
+        String reviewCount = pageRequestDTO.getReviewCount();
+        String price = pageRequestDTO.getPrice();
+        String originalPrice = pageRequestDTO.getOriginalPrice();
+        String discount = pageRequestDTO.getDiscount();
+        String releaseDate = pageRequestDTO.getReleaseDate();
+        String developer = pageRequestDTO.getDeveloper();
+        boolean koreanSupport = pageRequestDTO.isKoreanSupport();
+        Set<String> tags = pageRequestDTO.getTags();
+
+
+        Pageable pageable = pageRequestDTO.getPageable("regDate");
+
+        Page<GameDTO> result = gameRepository
+                .gameSearchWithAll(types, keyword, appId, name,
+                demo, rating, reviewScore, reviewCount, price, originalPrice,
+                        discount, releaseDate,
+                        developer, koreanSupport, tags, pageable);
+
+        return PageResponseDTO.<GameDTO>withAll()
+                .pageRequestDTO(pageRequestDTO)
+                .dtoList(result.getContent())
+                .total((int)result.getTotalElements())
+                .build();
+    }
+}

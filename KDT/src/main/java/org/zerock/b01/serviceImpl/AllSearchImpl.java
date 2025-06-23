@@ -12,11 +12,13 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.support.QuerydslRepositorySupport;
 import org.zerock.b01.domain.*;
+import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.allDTO.*;
 import org.zerock.b01.service.AllSearch;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Log4j2
@@ -27,39 +29,40 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
     }
 
     @Override
-    public Page<UserByAllDTO> userBySearchWithAll(String[] types, String keyword, String uName,
-                                                  String userJob, String userRank, LocalDate regDate,
-                                                  String status, String uId, Pageable pageable){
-        QUserBy userBy = QUserBy.userBy;
-        JPQLQuery<UserBy> query = from(userBy);
+    public Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name,
+                                           String demo, String rating, String reviewScore, String reviewCount, String price,
+                                           String originalPrice, String discount, String releaseDate,
+                                           String developer, boolean koreanSupport, Set<String> tags, Pageable pageable){
+        QGame game = QGame.game;
+        JPQLQuery<Game> query = from(game);
         BooleanBuilder booleanBuilder = new BooleanBuilder();
 
         // keyword로 여러 필드 검색
         if (keyword != null && !keyword.isEmpty()) {
-            booleanBuilder.and(userBy.uId.contains(keyword))
-                    .or(userBy.uName.contains(keyword));
+            booleanBuilder.and(game.appid.contains(keyword))
+                    .or(game.name.contains(keyword));
         }
 
-        if (uName != null && !uName.isEmpty()) {
-            booleanBuilder.and(userBy.uName.contains(uName));
+        if (name != null && !name.isEmpty()) {
+            booleanBuilder.and(game.name.contains(name));
         }
 
         query.where(booleanBuilder);
         query.offset(pageable.getOffset());
         query.limit(pageable.getPageSize());
-        query.orderBy(userBy.regDate.desc());
-        List<UserBy> resultList = query.fetch();
+        query.orderBy(game.regDate.desc());
+        List<Game> resultList = query.fetch();
 
-        List<UserByAllDTO> dtoList = resultList.stream()
-                .map(user -> UserByAllDTO.builder()
-                        .uId(user.getUId())
-                        .uName(user.getUName())
+        List<GameDTO> dtoList = resultList.stream()
+                .map(user -> GameDTO.builder()
+                        .appid(user.getAppid())
+                        .name(user.getName())
                         .build())
                 .collect(Collectors.toList());
 
         // 전체 개수
         // 카운트용 별도 쿼리 생성
-        JPQLQuery<UserBy> countQuery = from(userBy).where(booleanBuilder);
+        JPQLQuery<Game> countQuery = from(game).where(booleanBuilder);
         long total = countQuery.fetchCount();
 
         return new PageImpl<>(dtoList, pageable, total);

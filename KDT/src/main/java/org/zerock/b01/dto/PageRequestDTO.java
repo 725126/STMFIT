@@ -11,6 +11,7 @@ import org.springframework.data.domain.Sort;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.time.LocalDate;
+import java.util.Set;
 
 @Builder
 @Data
@@ -26,6 +27,25 @@ public class PageRequestDTO {
 
     private String type; //검색의 종류
     private String keyword;
+
+    //game
+    private String sort;
+    private String status;
+    private String priceCheck;
+
+    private String appId;
+    private String gameName;
+    private String demo;
+    private String rating;
+    private String reviewScore;
+    private String reviewCount;
+    private String price;
+    private String originalPrice;
+    private String discount;
+    private String releaseDate;
+    private String developer;
+    private boolean koreanSupport;
+    private Set<String> tags;
 
     public String[] getTypes() {
         if(type == null || type.isEmpty()) {

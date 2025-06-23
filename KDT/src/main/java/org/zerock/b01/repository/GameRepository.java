@@ -5,10 +5,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.zerock.b01.domain.Game;
+import org.zerock.b01.service.AllSearch;
 
 import java.util.List;
 
-public interface GameRepository extends JpaRepository<Game, String> {
+public interface GameRepository extends JpaRepository<Game, String>, AllSearch {
     boolean existsByName(String name);
 
     @Query("Select g.appid from Game g")

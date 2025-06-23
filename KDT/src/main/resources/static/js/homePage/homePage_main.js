@@ -31,7 +31,7 @@ function renderGames(games) {
                         data-id="${game.appid}"
                         onclick="location.href='/steam/update/game?gameid=${game.appid}&returnUrl=' + window.location.pathname;">
                     <i class="bi bi-arrow-clockwise"></i>
-                    <span>${dateDiffFromNow(game.modDate)}일전</span>
+                    <span>${window.dateDiffFromNow(game.modDate)}일전</span>
                 </button>
 
                 <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">

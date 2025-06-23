@@ -8,8 +8,12 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.zerock.b01.dto.GameDTO;
+import org.zerock.b01.dto.PageRequestDTO;
+import org.zerock.b01.dto.PageResponseDTO;
 import org.zerock.b01.service.GameService;
+import org.zerock.b01.service.PageService;
 
 import java.util.List;
 
@@ -20,11 +24,13 @@ import java.util.List;
 public class GameController {
 
     private final GameService gameService;
+    private final PageService pageService;
 
     @GetMapping("/list")
-    public void list(Model model) {
+    public PageResponseDTO<GameDTO> getPagedGames(PageRequestDTO pageRequestDTO, Model model) {
         List<GameDTO> gameDTOs = gameService.getGameDTOsForPopular();
         model.addAttribute("gameDTOs", gameDTOs);
+        return pageService.gameListWithAll(pageRequestDTO);
     }
 
     @PreAuthorize("isAuthenticated()")

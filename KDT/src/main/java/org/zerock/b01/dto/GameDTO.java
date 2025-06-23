@@ -42,6 +42,7 @@ public class GameDTO {
     @SerializedName("price")
     private String price;
 
+    @SerializedName("original_price")
     private String originalPrice;
 
     @SerializedName("discount")

@@ -6,9 +6,11 @@ import org.zerock.b01.dto.*;
 import org.zerock.b01.dto.allDTO.*;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 public interface AllSearch {
-    Page<UserByAllDTO> userBySearchWithAll(String[] types, String keyword, String uName,
-                                           String userJob, String userRank, LocalDate regDate,
-                                           String status, String uId, Pageable pageable);
+    Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name,
+                                    String demo, String rating, String reviewScore, String reviewCount, String price,
+                                    String originalPrice, String discount, String releaseDate,
+                                    String developer, boolean koreanSupport, Set<String> tags, Pageable pageable);
     }
