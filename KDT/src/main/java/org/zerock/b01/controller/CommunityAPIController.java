@@ -35,4 +35,12 @@ public class CommunityAPIController {
             return ResponseEntity.ok(Map.of("exists", false));
         }
     }
+
+    @PutMapping("/{cid}/rename")
+    public ResponseEntity<?> renameCommunity(@PathVariable Long cid,
+                                             @RequestBody Map<String, String> body) {
+        String newName = body.get("name");
+        communityService.renameCommunity(cid, newName);
+        return ResponseEntity.ok().build();
+    }
 }

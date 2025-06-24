@@ -32,7 +32,9 @@
             <!-- ⭐ 즐겨찾기 버튼 -->
             <button id="favoriteBtn" th:onclick="|toggleFavorite(${community.getCId()})|"
                     class="absolute top-3 right-3 w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-yellow-300 transition">
-                <i th:id="'favoriteIcon-' + ${community.getCId()}" class="bi bi-star text-lg"></i>
+                <i th:id="'favoriteIcon-' + ${community.getCId()}"
+                   th:classappend="${isFavorite} ? 'bi-star-fill text-yellow-300' : 'bi-star' "
+                   class="bi text-lg"></i>
             </button>
 
             <!-- ⚙️ 설정 버튼 -->
@@ -60,7 +62,34 @@
                         <img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" alt="Steam"
                              class="w-8 h-8 object-contain" />
                     </a>
-                    <span th:text="${community.name}">커뮤니티명</span>
+                    <!-- 커뮤니티명 영역 -->
+                    <span id="communityName" th:text="${community.name}">커뮤니티명</span>
+
+                    <!-- 수정용 input -->
+                    <input id="communityNameInput" type="text"
+                           class="hidden px-2 py-1 rounded text-black text-sm"/>
+
+                    <!-- 확인 / 취소 버튼 (초기에는 숨김) -->
+                    <div id="editBtns" class="hidden flex gap-1">
+                        <button
+                                th:attr="data-cid=${community.getCId()}"
+                                onclick="submitCommunityName(this.dataset.cid)"
+                                class="text-xs bg-white text-[#123458] px-2 py-1 rounded font-semibold">
+                            <i class="bi bi-check text-base"></i>
+                        </button>
+                        <button onclick="cancelEdit()"
+                                class="text-xs bg-gray-300 text-black px-2 py-1 rounded font-semibold">
+                            <i class="bi bi-x text-base"></i>
+                        </button>
+                    </div>
+
+                    <!-- 연필 아이콘 버튼 -->
+                    <th:block th:if="${#authentication.name == community.creator.uId}">
+                        <button id="editBtn" onclick="editCommunityName()"
+                                class="w-6 h-6 flex items-center justify-center rounded-full">
+                            <i class="bi bi-pencil-square text-white text-xl"></i>
+                        </button>
+                    </th:block>
                 </div>
 
             </div>
@@ -250,7 +279,6 @@
     </div>
 
     <script src="/js/community/community_list.js"></script>
-<!--    <script src="/js/go-back.js"></script>-->
 </div>
 
 </html>

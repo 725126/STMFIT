@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.Favorite;
 import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.repository.CommunityRepository;
 import org.zerock.b01.repository.FavoriteRepository;
 import org.zerock.b01.repository.UserByRepository;
 
@@ -26,23 +27,28 @@ import java.util.stream.Collectors;
 @RequestMapping("/favorite")
 public class FavoriteController {
     private final FavoriteRepository favoriteRepository;
+    private final CommunityRepository communityRepository;
     private final UserByRepository userByRepository;
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/list")
-    public String list(Model model, Principal principal) {
+    public String list(Model model, Principal principal) { // 즐겨찾기 목록
 
         log.info("list");
         String userId = principal.getName();
 
+        // 현재 로그인한 유저 정보
         UserBy user = userByRepository.findByUId(userId)
                 .orElseThrow(() -> new RuntimeException("유저 없음"));
 
+        // 즐겨찾기 목록
         List<Favorite> favoriteList = favoriteRepository.findByUser(user);
+        // 운영 중인 커뮤니티 목록
+        List<Community> managedCommunities = communityRepository.findByManager(user.getUId());
 
-        // 즐겨찾기 수 Map<Long, Long>
-        List<Object[]> countData = favoriteRepository.getFavoriteCountsGroupedByCommunity();
-        Map<Long, Long> favoriteCountMap = countData.stream()
+        // 각 커뮤니티 즐겨찾기 수
+        List<Object[]> favoriteCountData = favoriteRepository.getFavoriteCountsGroupedByCommunity();
+        Map<Long, Long> favoriteCountMap = favoriteCountData.stream()
                 .collect(Collectors.toMap(
                         obj -> (Long) obj[0],
                         obj -> (Long) obj[1]
@@ -50,6 +56,9 @@ public class FavoriteController {
 
         model.addAttribute("favorites", favoriteList);
         model.addAttribute("favoriteCountMap", favoriteCountMap);
+        model.addAttribute("favoritesSize", favoriteList.size());
+        model.addAttribute("managedCommunities", managedCommunities);
+        model.addAttribute("managedCommunitiesSize", managedCommunities.size());
 
         return "favorite/list";
     }

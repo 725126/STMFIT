@@ -11,6 +11,26 @@ function goBack() {
     }
 }
 
+// *** 뒤로가기 ***
+// 페이지 이동 버튼 태그가 a가 아닌 경우, 이동 url을 매개변수로 받아 페이지 이동과 이전 링크 세션 저장을 동시에
+function goToGamePage(url) {
+    sessionStorage.setItem('prevUrl', window.location.href);
+    location.href = url;
+}
+
+// *** 토스트 메세지 ***
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.remove("opacity-0");
+    toast.classList.add("opacity-100");
+
+    setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+    }, 2000); // 2초 후 사라짐
+}
+
 // *** 데모 유무 필터 ***
 document.querySelectorAll(".demo-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
