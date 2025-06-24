@@ -30,11 +30,23 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         super(UserBy.class);
     }
 
+    private LocalDate parseDate(String dateStr) {
+        try {
+            if (dateStr != null && !dateStr.isEmpty()) {
+                return LocalDate.parse(dateStr); // yyyy-MM-dd 형식 기준
+            }
+        } catch (Exception e) {
+            log.warn("날짜 파싱 실패: {}", dateStr);
+        }
+        return null;
+    }
+
     @Override
     public Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name, String thumbnailUrl, String gameUrl,
                                            String demo, String rating, String reviewScore, String reviewCount, String price,
                                            String originalPrice, String discount, String releaseDate, String modDate, String regDate,
-                                           String developer, boolean koreanSupport, Set<String> tags, Pageable pageable){
+                                           String developer, boolean koreanSupport, Set<String> tags, String sort, Pageable pageable){
+
         QGame game = QGame.game;
         JPQLQuery<Game> query = from(game);
         BooleanBuilder booleanBuilder = new BooleanBuilder();
@@ -49,10 +61,48 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
             booleanBuilder.and(game.name.contains(name));
         }
 
+        if(discount.equals("true")) {
+            booleanBuilder.and(game.discount.isNotNull());
+            booleanBuilder.and(game.discount.ne("").and(game.discount.ne("0")));
+        }
+
+        if (koreanSupport) {
+            booleanBuilder.and(game.koreanSupport.isTrue());
+        }
+
+        if (tags != null && !tags.isEmpty() && !tags.contains("전체")) {
+            for (String tag : tags) {
+                booleanBuilder.and(game.tags.any().tagId.eq(tag));
+            }
+        }
+
+
         query.where(booleanBuilder);
         query.offset(pageable.getOffset());
         query.limit(pageable.getPageSize());
-        query.orderBy(game.regDate.desc());
+//        query.orderBy(game.regDate.desc());
+
+        if (sort != null) {
+            switch (sort) {
+                case "최신":
+                    query.orderBy(game.releaseDate.desc());
+                    break;
+                case "수정일순":
+                    query.orderBy(game.modDate.desc());
+                    break;
+                case "리뷰많은순":
+                    query.orderBy(game.reviewCount.desc());
+                    break;
+                // 등등 필요한 정렬 추가
+                default:
+                    query.orderBy(game.regDate.desc());
+                    break;
+            }
+        } else {
+            query.orderBy(game.releaseDate.desc());
+        }
+
+
         List<Game> resultList = query.fetch();
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");

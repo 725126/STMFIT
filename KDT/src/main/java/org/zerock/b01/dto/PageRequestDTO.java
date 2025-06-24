@@ -32,6 +32,7 @@ public class PageRequestDTO {
     private String sort;
     private String status;
     private String priceCheck;
+    private boolean communityCheck;
 
     private String appId;
     private String gameName;
