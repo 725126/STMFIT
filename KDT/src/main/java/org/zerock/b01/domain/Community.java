@@ -34,4 +34,8 @@ public class Community extends BaseEntity { // 커뮤니티
 
     @Column(nullable = true)
     private String inviteUrl; // 디스코드 초대 링크
+
+    public void changeName(String newName) {
+        this.name = newName;
+    }
 }

@@ -47,4 +47,14 @@ public class CommunityServiceImpl implements CommunityService {
 
         return communityRepository.save(community).getUrl();
     }
+
+
+    @Override
+    public void renameCommunity(Long cid, String newName) {
+        Community community = communityRepository.findById(cid)
+                .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티를 찾을 수 없습니다."));
+
+        community.changeName(newName);
+        communityRepository.save(community);
+    }
 }

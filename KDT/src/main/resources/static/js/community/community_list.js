@@ -17,18 +17,52 @@ function toggleCategoryModal() {
     document.getElementById("categoryModal").classList.toggle("hidden");
 }
 
-// 즐겨찾기 버튼
-// let isFavorited = false;
-//
-// function toggleFavorite() {
-//     isFavorited = !isFavorited;
-//     const icon = document.getElementById("favoriteIcon");
-//
-//     if (isFavorited) {
-//         icon.classList.remove("bi-star");
-//         icon.classList.add("bi-star-fill");
-//     } else {
-//         icon.classList.remove("bi-star-fill");
-//         icon.classList.add("bi-star");
-//     }
-// }
+// 커뮤니티명 수정
+const nameSpan = document.getElementById("communityName");
+const nameInput = document.getElementById("communityNameInput");
+const editBtn = document.getElementById("editBtn");
+const editBtns = document.getElementById("editBtns");
+
+let originalName = "";
+
+function editCommunityName() {
+    originalName = nameSpan.innerText.trim();
+    nameInput.value = originalName;
+
+    nameSpan.classList.add("hidden");
+    nameInput.classList.remove("hidden");
+    editBtn.classList.add("hidden");
+    editBtns.classList.remove("hidden");
+
+    nameInput.focus();
+}
+
+function cancelEdit() {
+    nameInput.classList.add("hidden");
+    nameSpan.classList.remove("hidden");
+    editBtn.classList.remove("hidden");
+    editBtns.classList.add("hidden");
+}
+
+function submitCommunityName(cid) {
+    const newName = nameInput.value.trim();
+    if (!newName) {
+        alert("새 커뮤니티명을 입력해주세요.");
+        return;
+    }
+
+    fetch(`/api/community/${cid}/rename`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newName })
+    })
+        .then(res => {
+            if (res.ok) {
+                nameSpan.innerText = newName;
+                cancelEdit(); // 입력창 닫고 되돌림
+                showToast("수정되었습니다.");
+            } else {
+                showToast("수정이 실패했습니다.");
+            }
+        });
+}

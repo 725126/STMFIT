@@ -190,13 +190,27 @@ def get_game_details(appid):
 
     review_score_tag = soup.find('meta', {'itemprop': 'ratingValue'})
     review_score = review_score_tag['content'] if review_score_tag else ''
+    
+    # 가격 및 할인
+    wrapper = soup.find('div', class_='game_area_purchase_game_wrapper')
+    if wrapper:
+    # 할인 있는 경우
+        price_tag = wrapper.find(class_='discount_final_price')
+        original_price_tag = wrapper.find(class_='discount_original_price')
+        discount_tag = wrapper.find(class_='discount_pct')
 
-    price_tag = soup.find('div', class_='discount_final_price')
-    original_price_tag = soup.find('div', class_='game_purchase_price')
-    discount_tag = soup.find('div', class_='discount_pct')
-
-    price = price_tag.text.strip() if price_tag else original_price_tag.text.strip() if original_price_tag else ''
-    discount = discount_tag.text.strip() if discount_tag else ''
+        if price_tag:
+        # 할인 있음
+            price = price_tag.text.strip()
+            original_price = original_price_tag.text.strip() if original_price_tag else price
+            discount = discount_tag.text.strip() if discount_tag else '0%'
+        else:
+        # 할인 없음
+            price_tag = wrapper.find(class_='game_purchase_price')
+            price = original_price = price_tag.text.strip() if price_tag else 'N/A'
+            discount = '0%'
+    else:
+        price = original_price = discount = 'N/A'
 
     release_tag = soup.find('div', class_='date')
     release_date = release_tag.text.strip() if release_tag else ''
@@ -219,6 +233,7 @@ def get_game_details(appid):
         'review_score': review_score,
         'review_count': str(review_count),
         'price': price,
+        'original_price': original_price,
         'discount': discount,
         'release_date': normalize_date(release_date),
         'developer': clean_text(developer),
@@ -268,7 +283,7 @@ if __name__ == '__main__':
             print(f"[{i+1}/{len(all_apps)}] 게임 추가: {details['name']} ")
             time.sleep(random.uniform(0.8, 1.3))
 
-            if len(all_games) >= 5:
+            if len(all_games) >= 50:
                 filename = f'steam_game_page_{file_index}.json'
                 save_to_json(all_games, filename)
                 print(f"파일 {file_index} 저장 완료: {len(all_games)}개 게임 저장됨.")

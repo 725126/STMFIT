@@ -15,29 +15,67 @@
 <body>
 <!-- 즐겨찾기 페이지 start -->
 <div layout:fragment="favorite-list" class="max-w-md mx-auto px-4 py-6 mt-12 mb-12">
-    <h2 class="pb-2"><i class="bi bi-star-fill"></i> 즐겨찾는 커뮤니티</h2>
-    <!-- 장르 선택 슬라이드 -->
-    <div class="mb-4">
-        <th:block th:replace="~{layout/genre :: genreSelectFragment}"></th:block>
-    </div>
-
     <!-- 커뮤니티 수 섹션 -->
-    <div class="px-1 bg-white text-sm flex justify-between">
-        <span class="text-sm text-gray-500">총 <strong>223,023</strong>건</span>
+    <div class="px-1 bg-white text-sm flex justify-between py-2">
+        <h2><i class="bi bi-people-fill"></i> 나의 커뮤니티</h2>
+        <span class="text-sm text-gray-500">총 <strong>[[${managedCommunitiesSize + favoritesSize}]]</strong>건</span>
     </div>
 
     <div class="divide-y">
-        <!-- 커뮤니티 카드 1 ~ 3 (기존) -->
-        <div class="divide-y px-3">
+        <!-- 본인이 운영 중인 커뮤니티 -->
+        <div x-data="{ open: false }" class="border rounded-lg mb-2">
+            <!-- 헤더 -->
+            <button @click="open = !open"
+                    class="w-full flex justify-between items-center text-sm text-gray-700 px-4 py-2 font-semibold border-box transition">
+                <span>운영 중인 커뮤니티</span>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-[#123458] font-semibold">[[${managedCommunitiesSize}]]건</span>
+                    <i class="bi" :class="open ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+                </div>
+            </button>
+
+            <!-- 커뮤니티 목록 (펼침 영역) -->
+            <div x-show="open" x-transition class="px-4 pb-3 pt-1">
+                <th:block th:if="${!#lists.isEmpty(managedCommunities)}">
+                    <div th:each="community : ${managedCommunities}" class="flex items-center gap-3 py-3 border-b last:border-none"
+                         th:attr="data-url=${community.url}"
+                         onclick="goToGamePage(this.dataset.url)">
+                        <img th:src="${community.game.thumbnailUrl}" alt="게임 썸네일"
+                             class="w-12 h-12 rounded-lg object-cover"/>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-sm truncate">
+                                [[${'[' + community.game.name + '] ' + community.name}]]
+                            </p>
+                            <p class="text-xs text-gray-500">
+                                <i class="bi bi-star-fill"></i>
+                                [[${favoriteCountMap[community.cId]}]]명 · 게시글 401개
+                            </p>
+                        </div>
+                        <a th:href="@{/community/list(cId=${community.cId})}" class="text-sm text-[#123458] font-medium">
+                            <i class="bi bi-box-arrow-up-right text-xl"></i>
+                        </a>
+                    </div>
+                </th:block>
+            </div>
+        </div>
+        <!-- 즐겨찾기 커뮤니티 목록 -->
+        <div class="divide-y px-1">
+            <!-- 일반 커뮤니티 -->
+            <div class="flex justify-between items-center text-sm text-gray-500 py-2">
+                <span class="text-gray-800 font-semibold">일반 커뮤니티</span>
+                <span class="text-gray-800 font-semibold">[[${favoritesSize}]]건</span>
+            </div>
             <div th:each="favorite : ${favorites}" class="flex items-center gap-3 py-3"
-                 th:onclick="|location.href=${favorite.community.game.gameUrl}|">
+                 th:attr="data-url=${favorite.community.getUrl()}"
+                 onclick="goToGamePage(this.dataset.url)">
                 <img th:src="${favorite.community.game.thumbnailUrl}" alt="게임 썸네일"
                      class="w-12 h-12 rounded-lg object-cover"/>
-
                 <div class="flex-1 min-w-0">
+                    <!-- [연동 게임명] 커뮤니티명 -->
                     <p class="font-semibold text-sm truncate">
                         [[${'[' + favorite.community.game.name + '] ' + favorite.community.name}]]
                     </p>
+                    <!-- 즐겨찾기 수 · 게시글 수 -->
                     <p class="text-xs text-gray-500">
                         <i class="bi bi-star-fill"></i>
                         [[${favoriteCountMap[favorite.community.cId]}]]명 · 게시글 401개
@@ -61,172 +99,10 @@
             </div>
         </div>
 
-        <!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.akamai.steamstatic.com/steam/apps/413150/header.jpg" alt="Stardew"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[스타듀밸리] 스듀 팜 라이프</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 932명 · 게시글 401개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
-<!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg" alt="Dota"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[도타2] 도타타 전략 연구소</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 2,504명 · 게시글 1,102개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
-<!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg" alt="GTA5"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[GTA V] 로스 산토스 드라이버즈</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 4,821명 · 게시글 2,103개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
-<!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg" alt="RDR2"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[RDR2] 서부 개척단</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 3,142명 · 게시글 1,507개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
-<!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg" alt="Cyberpunk"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[사이버펑크 2077] 나이트시티 파일럿</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 2,879명 · 게시글 1,023개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
-<!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1599340/header.jpg" alt="LOSTARK"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[로스트아크] 루테란 연합</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 5,001명 · 게시글 2,214개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
-<!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/236390/header.jpg" alt="War Thunder"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[워썬더] 파일럿 클럽</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 2,231명 · 게시글 874개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
-<!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/578080/header.jpg" alt="PUBG"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[PUBG] 치킨마스터즈</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 6,542명 · 게시글 3,105개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
-<!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/275850/header.jpg" alt="No Man's Sky"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[노 맨즈 스카이] 우주 탐사대</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 1,211명 · 게시글 487개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
-<!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg" alt="Rust"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[Rust] 생존왕들</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 3,456명 · 게시글 1,678개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
-<!--        <div class="flex items-center gap-3 py-3">-->
-<!--            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/892970/header.jpg" alt="Valheim"-->
-<!--                 class="w-12 h-12 rounded-lg object-cover"/>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="font-semibold text-sm truncate">[발하임] 바이킹들의 안식처</p>-->
-<!--                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 1,322명 · 게시글 534개</p>-->
-<!--            </div>-->
-<!--            <button onclick="toggleFavorite(this)"-->
-<!--                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"-->
-<!--                    data-game-id="123">-->
-<!--                <i class="favorite-icon bi bi-star-fill"></i>-->
-<!--            </button>-->
-
-<!--        </div>-->
-
     </div>
+
+    <!-- Alpine.js 로드 (한 번만 필요) -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </div>
 <!-- 즐겨찾기 페이지 end -->
 </body>
