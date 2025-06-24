@@ -185,7 +185,7 @@ def save_to_json(data, filename):
 
 if __name__ == '__main__':
     all_games = []
-    page = 200  # 첫 페이지부터 시작
+    page = 3000  # 첫 페이지부터 시작
     file_index = 0  # 첫 번째 파일 인덱스
 
     while True:
@@ -205,7 +205,7 @@ if __name__ == '__main__':
             time.sleep(1)  # 요청 간 딜레이
             
             # 50개마다 새로운 파일로 저장
-            if len(all_games) >= 5:
+            if len(all_games) >= 50:
                 filename = f'steam_game_page_{file_index}.json'  # 파일 이름에 인덱스 추가
                 save_to_json(all_games, filename)
                 print(f"파일 {file_index} 저장 완료: {len(all_games)}개 게임 저장됨.")

@@ -134,6 +134,13 @@ def extract_review_count(soup):
 
     return 0
 
+def check_demo_available(soup):
+    demo_btn = soup.find('div', id='demoGameBtn')
+    if demo_btn:
+        # 버튼이 있으면 데모 있음으로 판단
+        return True
+    return False
+
 def get_game_details(appid):
     url = f'https://store.steampowered.com/app/{appid}/?l=koreana'
     try:
@@ -169,6 +176,8 @@ def get_game_details(appid):
         print(f"❌ 하위 콘텐츠 제외됨: {name} ({appid})")
         return None
 
+    demo = check_demo_available(soup)
+
     game_type = determine_game_type(soup, name)
     if game_type != 'Game':
         return None
@@ -202,7 +211,7 @@ def get_game_details(appid):
     return {
         'appid': str(appid),
         'name': name,
-        'demo': (game_type == 'Demo'),
+        'demo': demo,
         'tags': tags,
         'game_url': game_url,
         'thumbnail_url': thumbnail_url,
@@ -259,7 +268,7 @@ if __name__ == '__main__':
             print(f"[{i+1}/{len(all_apps)}] 게임 추가: {details['name']} ")
             time.sleep(random.uniform(0.8, 1.3))
 
-            if len(all_games) >= 50:
+            if len(all_games) >= 5:
                 filename = f'steam_game_page_{file_index}.json'
                 save_to_json(all_games, filename)
                 print(f"파일 {file_index} 저장 완료: {len(all_games)}개 게임 저장됨.")
