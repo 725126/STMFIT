@@ -175,6 +175,18 @@ public class GameServiceImpl implements GameService {
             price = price.replace("₩", "").trim();
         }
 
+        String originalPrice = dto.getOriginalPrice();
+        if(dto.getOriginalPrice() != null && dto.getOriginalPrice().equalsIgnoreCase("N/A")){
+            originalPrice = "0";
+        } else if(dto.getOriginalPrice() != null && !dto.getOriginalPrice().equalsIgnoreCase("N/A")) {
+            originalPrice = originalPrice.replace("₩", "").trim();
+        }
+
+        String reviewCount = dto.getReviewCount();
+        if(dto.getReviewCount() != null && dto.getReviewCount().equalsIgnoreCase("N/A")){
+            reviewCount = "0";
+        }
+
         String rating = dto.getRating();
         if(dto.getRating() != null && dto.getRating().equalsIgnoreCase("N/A")){
             rating = "사용자 평가 없음";
@@ -224,7 +236,9 @@ public class GameServiceImpl implements GameService {
                 .thumbnailUrl(dto.getThumbnailUrl())
                 .gameUrl(dto.getGameUrl())
                 .rating(rating)
+                .originalPrice(originalPrice)
                 .reviewScore(review_score)
+                .reviewCount(reviewCount)
                 .price(price)
                 .discount(discount) // String 처리
                 .releaseDate(releaseDate)
