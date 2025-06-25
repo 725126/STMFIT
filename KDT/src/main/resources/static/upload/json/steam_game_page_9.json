@@ -12,7 +12,8 @@
         "review_score": "4",
         "review_count": "33",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2005-07-02",
         "developer": "merscom, babylon",
         "korean_support": false
@@ -31,7 +32,8 @@
         "review_score": "0",
         "review_count": "6",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2008-04-07",
         "developer": "virtual playground",
         "korean_support": false
@@ -51,8 +53,9 @@
         "rating": "매우 긍정적",
         "review_score": "9",
         "review_count": "273",
-        "price": "₩ 56,240",
-        "discount": "",
+        "price": "₩ 10,500",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2009-07-07",
         "developer": "scs software",
         "korean_support": false
@@ -87,8 +90,9 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12810/header.jpg?t=1656372034",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "3715",
+        "review_count": "3716",
         "price": "₩ 2,100",
+        "original_price": "₩ 10,500",
         "discount": "-80%",
         "release_date": "2009-06-23",
         "developer": "triumph studios",
@@ -126,7 +130,8 @@
         "review_score": "10",
         "review_count": "8751",
         "price": "₩ 11,000",
-        "discount": "",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2008-02-15",
         "developer": "dylan fitterer",
         "korean_support": false
@@ -161,9 +166,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13500/header.jpg?t=1720535324",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "3356",
-        "price": "₩ 115,560",
-        "discount": "",
+        "review_count": "3359",
+        "price": "₩ 11,000",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2004-11-30",
         "developer": "ubisoft",
         "korean_support": false
@@ -198,9 +204,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13520/header.jpg?t=1602602361",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "9604",
-        "price": "₩ 294,750",
-        "discount": "",
+        "review_count": "9611",
+        "price": "₩ 3,300",
+        "original_price": "₩ 11,000",
+        "discount": "-70%",
         "release_date": "2004-03-23",
         "developer": "crytek studios",
         "korean_support": false
@@ -230,10 +237,11 @@
         "game_url": "https://store.steampowered.com/app/13530/?l=koreana",
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13530/header.jpg?t=1720535330",
         "rating": "매우 긍정적",
-        "review_score": "9",
-        "review_count": "2228",
-        "price": "₩ 115,560",
-        "discount": "",
+        "review_score": "7",
+        "review_count": "2229",
+        "price": "₩ 11,000",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2005-12-07",
         "developer": "ubisoft montreal",
         "korean_support": false
@@ -265,7 +273,8 @@
         "review_score": "9",
         "review_count": "1385",
         "price": "₩ 11,000",
-        "discount": "",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2006-12-12",
         "developer": "ubisoft montreal",
         "korean_support": false
@@ -295,9 +304,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13560/header.jpg?t=1680011054",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "3217",
-        "price": "₩ 44,550",
-        "discount": "",
+        "review_count": "3220",
+        "price": "₩ 5,500",
+        "original_price": "₩ 5,500",
+        "discount": "0%",
         "release_date": "2003-02-18",
         "developer": "ubisoft",
         "korean_support": false
@@ -330,9 +340,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13570/header.jpg?t=1734363533",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "4774",
-        "price": "₩ 44,550",
-        "discount": "",
+        "review_count": "4778",
+        "price": "₩ 11,000",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2005-03-29",
         "developer": "ubisoft montreal",
         "korean_support": false
@@ -358,9 +369,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13580/header.jpg?t=1680014047",
         "rating": "복합적",
         "review_score": "5",
-        "review_count": "1579",
-        "price": "₩ 44,550",
-        "discount": "",
+        "review_count": "1581",
+        "price": "₩ 11,000",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2006-10-19",
         "developer": "ubisoft montreal",
         "korean_support": false
@@ -395,9 +407,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13600/header.jpg?t=1720535333",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "4289",
-        "price": "₩ 115,560",
-        "discount": "",
+        "review_count": "4292",
+        "price": "₩ 11,000",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2003-12-02",
         "developer": "kudosoft",
         "korean_support": false
@@ -421,9 +434,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15000/header.jpg?t=1692730248",
         "rating": "복합적",
         "review_score": "6",
-        "review_count": "461",
+        "review_count": "460",
         "price": "₩ 5,500",
-        "discount": "",
+        "original_price": "₩ 5,500",
+        "discount": "0%",
         "release_date": "2006-02-14",
         "developer": "red storm entertainment",
         "korean_support": false
@@ -458,9 +472,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15080/header.jpg?t=1624892708",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "1595",
-        "price": "₩ 34,650",
-        "discount": "",
+        "review_count": "1596",
+        "price": "₩ 5,500",
+        "original_price": "₩ 5,500",
+        "discount": "0%",
         "release_date": "2007-03-27",
         "developer": "ubisoft bulgaria, ubisoft montpellier",
         "korean_support": false
@@ -495,9 +510,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15130/header.jpg?t=1718743204",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "3193",
-        "price": "",
-        "discount": "",
+        "review_count": "3195",
+        "price": "N/A",
+        "original_price": "N/A",
+        "discount": "N/A",
         "release_date": "2003-11-11",
         "developer": "ubisoft montpellier",
         "korean_support": true
@@ -519,7 +535,8 @@
         "review_score": "7",
         "review_count": "145",
         "price": "₩ 5,500",
-        "discount": "",
+        "original_price": "₩ 5,500",
+        "discount": "0%",
         "release_date": "2007-11-13",
         "developer": "ubisoft",
         "korean_support": false
@@ -554,9 +571,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15170/header.jpg?t=1692823544",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "3552",
-        "price": "₩ 44,000",
-        "discount": "",
+        "review_count": "3556",
+        "price": "₩ 11,000",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2006-05-23",
         "developer": "nival",
         "korean_support": false
@@ -588,9 +606,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15190/header.jpg?t=1544534380",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "1845",
+        "review_count": "1846",
         "price": "₩ 5,500",
-        "discount": "",
+        "original_price": "₩ 5,500",
+        "discount": "0%",
         "release_date": "2005-03-15",
         "developer": "gearbox software",
         "korean_support": false
@@ -614,9 +633,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15200/header.jpg?t=1680013334",
         "rating": "복합적",
         "review_score": "6",
-        "review_count": "1025",
+        "review_count": "1026",
         "price": "₩ 11,000",
-        "discount": "",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2007-03-20",
         "developer": "ubisoft romania",
         "korean_support": false
@@ -647,9 +667,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15210/header.jpg?t=1680013272",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "2359",
+        "review_count": "2361",
         "price": "₩ 5,500",
-        "discount": "",
+        "original_price": "₩ 5,500",
+        "discount": "0%",
         "release_date": "2005-03-15",
         "developer": "ubisoft",
         "korean_support": false
@@ -670,9 +691,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15240/header.jpg?t=1475239467",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "299",
+        "review_count": "298",
         "price": "₩ 5,500",
-        "discount": "",
+        "original_price": "₩ 5,500",
+        "discount": "0%",
         "release_date": "2008-03-24",
         "developer": "ubisoft romania",
         "korean_support": false
@@ -699,9 +721,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15270/header.jpg?t=1565719542",
         "rating": "대체로 긍정적",
         "review_score": "9",
-        "review_count": "1223",
+        "review_count": "1225",
         "price": "₩ 5,500",
-        "discount": "",
+        "original_price": "₩ 5,500",
+        "discount": "0%",
         "release_date": "2005-03-28",
         "developer": "darkworks",
         "korean_support": false
@@ -735,7 +758,8 @@
         "review_score": "9",
         "review_count": "14",
         "price": "₩ 11,000",
-        "discount": "",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2006-12-15",
         "developer": "1c: maddox games",
         "korean_support": false
@@ -762,9 +786,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15370/header.jpg?t=1692823670",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "2715",
+        "review_count": "2718",
         "price": "₩ 11,000",
-        "discount": "",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2007-10-16",
         "developer": "nival",
         "korean_support": false
@@ -786,9 +811,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15380/header.jpg?t=1721932679",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "332",
+        "review_count": "331",
         "price": "₩ 11,000",
-        "discount": "",
+        "original_price": "₩ 11,000",
+        "discount": "0%",
         "release_date": "2006-11-14",
         "developer": "nival",
         "korean_support": false
@@ -810,7 +836,8 @@
         "review_score": "7",
         "review_count": "127",
         "price": "₩ 8,500",
-        "discount": "",
+        "original_price": "₩ 8,500",
+        "discount": "0%",
         "release_date": "2008-03-05",
         "developer": "oxeye game studio",
         "korean_support": false
@@ -818,7 +845,7 @@
     {
         "appid": "15500",
         "name": "The Wonderful End of the World",
-        "demo": false,
+        "demo": true,
         "tags": [
             "인디",
             "캐주얼",
@@ -835,7 +862,8 @@
         "review_score": "7",
         "review_count": "548",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2008-01-25",
         "developer": "dejobaan games, llc",
         "korean_support": false
@@ -864,7 +892,8 @@
         "review_score": "9",
         "review_count": "649",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2009-09-03",
         "developer": "dejobaan games, llc",
         "korean_support": false
@@ -883,7 +912,8 @@
         "review_score": "0",
         "review_count": "6",
         "price": "₩ 2,200",
-        "discount": "",
+        "original_price": "₩ 2,200",
+        "discount": "0%",
         "release_date": "2011-07-22",
         "developer": "dejobaan games, llc",
         "korean_support": false
@@ -919,8 +949,9 @@
         "rating": "매우 긍정적",
         "review_score": "9",
         "review_count": "534",
-        "price": "₩ 56,880",
-        "discount": "",
+        "price": "₩ 10,500",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2011-11-23",
         "developer": "dejobaan games, llc, owlchemy labs",
         "korean_support": false
@@ -957,7 +988,8 @@
         "review_score": "9",
         "review_count": "2111",
         "price": "₩ 3,300",
-        "discount": "",
+        "original_price": "₩ 3,300",
+        "discount": "0%",
         "release_date": "1997-12-12",
         "developer": "oddworld inhabitants",
         "korean_support": false
@@ -992,9 +1024,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15710/header.jpg?t=1728644414",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "1410",
+        "review_count": "1409",
         "price": "₩ 3,300",
-        "discount": "",
+        "original_price": "₩ 3,300",
+        "discount": "0%",
         "release_date": "1998-11-17",
         "developer": "oddworld inhabitants",
         "korean_support": false
@@ -1024,7 +1057,8 @@
         "review_score": "7",
         "review_count": "928",
         "price": "₩ 5,500",
-        "discount": "",
+        "original_price": "₩ 5,500",
+        "discount": "0%",
         "release_date": "2010-12-20",
         "developer": "oddworld inhabitants",
         "korean_support": false
@@ -1061,7 +1095,8 @@
         "review_score": "9",
         "review_count": "1417",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2010-12-20",
         "developer": "oddworld inhabitants",
         "korean_support": false
@@ -1080,7 +1115,8 @@
         "review_score": "0",
         "review_count": "3",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2008-06-30",
         "developer": "slam",
         "korean_support": false
@@ -1088,7 +1124,7 @@
     {
         "appid": "15900",
         "name": "7 Wonders II",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "퍼즐",
@@ -1101,7 +1137,8 @@
         "review_score": "9",
         "review_count": "60",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2008-06-10",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1109,7 +1146,7 @@
     {
         "appid": "15910",
         "name": "Luxor Amun Rising",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "매치 3"
@@ -1120,7 +1157,8 @@
         "review_score": "6",
         "review_count": "36",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2005-12-08",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1128,7 +1166,7 @@
     {
         "appid": "15920",
         "name": "Luxor 2",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "매치 3"
@@ -1139,7 +1177,8 @@
         "review_score": "6",
         "review_count": "39",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2005-12-08",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1147,7 +1186,7 @@
     {
         "appid": "15930",
         "name": "Luxor 3",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "매치 3",
@@ -1160,7 +1199,8 @@
         "review_score": "9",
         "review_count": "140",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2007-11-13",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1183,7 +1223,8 @@
         "review_score": "6",
         "review_count": "19",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2008-06-10",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1191,7 +1232,7 @@
     {
         "appid": "15970",
         "name": "Luxor",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "매치 3",
@@ -1203,7 +1244,8 @@
         "review_score": "6",
         "review_count": "114",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2008-06-10",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1211,7 +1253,7 @@
     {
         "appid": "16000",
         "name": "Discovery! A Seek and Find Adventure",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "숨은 그림 및 물체",
@@ -1223,7 +1265,8 @@
         "review_score": "0",
         "review_count": "8",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2008-07-29",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1231,7 +1274,7 @@
     {
         "appid": "16020",
         "name": "Samantha Swift and the Hidden Roses of Athena",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "숨은 그림 및 물체",
@@ -1246,7 +1289,8 @@
         "review_score": "6",
         "review_count": "23",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2008-10-31",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1254,7 +1298,7 @@
     {
         "appid": "16030",
         "name": "7 Wonders: Treasures of Seven",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "매치 3",
@@ -1266,7 +1310,8 @@
         "review_score": "9",
         "review_count": "56",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2008-11-14",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1274,7 +1319,7 @@
     {
         "appid": "16040",
         "name": "Luxor: Quest for the Afterlife",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "퍼즐",
@@ -1286,7 +1331,8 @@
         "review_score": "9",
         "review_count": "73",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2008-12-15",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1294,7 +1340,7 @@
     {
         "appid": "16060",
         "name": "Samantha Swift and the Golden Touch",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "숨은 그림 및 물체",
@@ -1308,7 +1354,8 @@
         "review_score": "5",
         "review_count": "33",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2009-04-29",
         "developer": "mumbojumbo",
         "korean_support": false
@@ -1316,7 +1363,7 @@
     {
         "appid": "16100",
         "name": "Virtual Villagers: A New Home",
-        "demo": false,
+        "demo": true,
         "tags": [
             "시뮬레이션",
             "캐주얼",
@@ -1329,7 +1376,8 @@
         "review_score": "9",
         "review_count": "148",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2006-07-14",
         "developer": "last day of work",
         "korean_support": false
@@ -1337,7 +1385,7 @@
     {
         "appid": "16120",
         "name": "Plant Tycoon",
-        "demo": false,
+        "demo": true,
         "tags": [
             "캐주얼",
             "시뮬레이션",
@@ -1350,7 +1398,8 @@
         "review_score": "9",
         "review_count": "181",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2007-09-27",
         "developer": "last day of work",
         "korean_support": false
@@ -1358,7 +1407,7 @@
     {
         "appid": "16130",
         "name": "Fish Tycoon",
-        "demo": false,
+        "demo": true,
         "tags": [
             "시뮬레이션",
             "캐주얼",
@@ -1368,9 +1417,10 @@
         "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/16130/header.jpg?t=1447351298",
         "rating": "매우 긍정적",
         "review_score": "9",
-        "review_count": "106",
+        "review_count": "107",
         "price": "₩ 10,500",
-        "discount": "",
+        "original_price": "₩ 10,500",
+        "discount": "0%",
         "release_date": "2005-11-14",
         "developer": "last day of work",
         "korean_support": false
