@@ -35,6 +35,7 @@ public class SteamController {
             returnUrl = request.getRequestURI();  // 현재 요청 URI를 뷰 이름으로 사용
         }
 
+        log.info("게임리스트2주탑100: " + gameList);
         return returnUrl; // Thymeleaf 등으로 렌더링될 HTML 이름
     }
 

@@ -6,11 +6,12 @@ let selectedTag = { tag: null };
 let dCheck = false;
 let cCheck = false;
 let kCheck = false;
+let defaultThumbnail = '';
 
 // 드롭다운 필터 상태
 const selectedValues = {
     sort: '최신',
-    status: '전체',
+    status: '출시됨',
     price: '전체'
 };
 
@@ -234,12 +235,13 @@ async function fetchGames(page, genre = selectedTag.tag) {
 
                 <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
                     ${(discount !== '0' && discount !== '') ? `<div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">${originalPrice}</div>` : ''}
-                    <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">${price === '0' ? '무료' : price}</div>
+                    <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">${originalPrice === '0' ? '무료' : price}</div>
                 </div>
 
                 <img src="${thumbnailUrl}" alt="${name}" 
                     data-name="${name}" data-url="${gameUrl}" data-appid="${appid}"
-                    onclick="openGameModal('${name}', '${gameUrl}', '${appid}')" />
+                    onclick="openGameModal('${name}', '${gameUrl}', '${appid}')" 
+                    onerror="this.onerror=null; this.src='${defaultThumbnail}'"/>
             </div>
             <div class="px-2 py-1 space-y-0.5">
                 <div class="text-[12px] font-semibold text-gray-800 truncate">${name}</div>

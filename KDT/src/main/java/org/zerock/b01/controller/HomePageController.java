@@ -17,10 +17,12 @@ import org.springframework.web.client.RestTemplate;
 import org.zerock.b01.dto.CalendarDTO;
 import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.UserByDTO;
+import org.zerock.b01.dto.steamDTO.SteamGameDTO;
 import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
 import org.zerock.b01.service.GameService;
 import org.zerock.b01.service.SteamService;
+import org.zerock.b01.service.SteamSpyService;
 import org.zerock.b01.service.UserByService;
 
 import java.time.LocalDate;
@@ -37,8 +39,7 @@ import java.util.Map;
 public class HomePageController {
 
     private final UserByService userByService;
-    private final PasswordEncoder passwordEncoder;
-    private final UserByRepository userByRepository;
+    private final SteamSpyService steamSpyService;
     private final SteamService steamService;
     private final RestTemplate restTemplate = new RestTemplate();
     private final GameService gameService;
@@ -47,7 +48,9 @@ public class HomePageController {
     public void main(Model model) {
         List<GameDTO> gameDTOResents = gameService.getGameDTOsForMonth();
         List<GameDTO> gameDTOs = gameService.getGameDTOsForPopular();
+        List<GameDTO> top100s = gameService.getGameListTop100(steamSpyService.viewTop100In2Weeks());
 
+        log.info("인기작 확인 top100 {}", top100s); //게임이 없어서 찾기가 안됨
         model.addAttribute("gameDTOResents", gameDTOResents);
         model.addAttribute("gameDTOs", gameDTOs);
     }

@@ -83,7 +83,7 @@
                         <!-- 썸네일 -->
                         <<img th:src="${game.thumbnailUrl}" th:alt="${game.name}"
                               th:attr="data-name=${game.name}, data-url=${game.gameUrl}, data-appid=${game.appid}"
-                              onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" />
+                              onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"/>
                     </div>
 
                     <div class="px-2 py-1 space-y-0.5">

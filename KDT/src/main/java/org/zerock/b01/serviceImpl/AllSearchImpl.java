@@ -3,6 +3,7 @@ package org.zerock.b01.serviceImpl;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.CaseBuilder;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.JPQLQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -45,7 +46,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
     public Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name, String thumbnailUrl, String gameUrl,
                                            String demo, String rating, String reviewScore, String reviewCount, String price,
                                            String originalPrice, String discount, String releaseDate, String modDate, String regDate,
-                                           String developer, boolean koreanSupport, Set<String> tags, String sort, Pageable pageable){
+                                           String developer, boolean koreanSupport, Set<String> tags, String sort, String status, Pageable pageable){
 
         QGame game = QGame.game;
         JPQLQuery<Game> query = from(game);
@@ -76,31 +77,69 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
             }
         }
 
-
-        query.where(booleanBuilder);
-        query.offset(pageable.getOffset());
-        query.limit(pageable.getPageSize());
-//        query.orderBy(game.regDate.desc());
+        if (status != null && !status.isEmpty()) {
+            switch (status) {
+                case "전체":
+                    break;
+                case "출시예정":
+                    booleanBuilder.and(
+                            game.releaseDate.eq("")
+                                    .or(game.releaseDate.isNull()));
+                    break;
+                case "출시됨":
+                default:
+                    booleanBuilder.and(game.releaseDate.ne("").and(game.releaseDate.isNotNull()));
+                    break;
+            }
+        }
 
         if (sort != null) {
             switch (sort) {
                 case "최신":
                     query.orderBy(game.releaseDate.desc());
                     break;
-                case "수정일순":
-                    query.orderBy(game.modDate.desc());
+                case "인기":
+                    query.orderBy(game.releaseDate.desc()); // 인기도 척도에 따라 가져오기
                     break;
-                case "리뷰많은순":
+                case "평가":
+                    query.orderBy(
+                            new CaseBuilder()
+                                    .when(game.rating.eq("압도적으로 긍정적")).then(1)
+                                    .when(game.rating.eq("매우 긍정적")).then(2)
+                                    .when(game.rating.eq("긍정적")).then(3)
+                                    .when(game.rating.eq("대체로 긍정적")).then(4)
+                                    .when(game.rating.eq("복합적")).then(5)
+                                    .when(game.rating.eq("대체로 부정적")).then(6)
+                                    .when(game.rating.eq("부정적")).then(7)
+                                    .when(game.rating.eq("매우 부정적")).then(8)
+                                    .when(game.rating.eq("압도적으로 부정적")).then(9)
+                                    .otherwise(10)
+                                    .asc()
+                    );
+                    break;
+                case "낮은 가격":
                     query.orderBy(game.reviewCount.desc());
                     break;
+                case "높은 가격":
+                    query.orderBy(game.reviewCount.desc());
+                    break;
+                case "이름":
+                    query.orderBy(game.reviewCount.desc());
+                    break;
+
                 // 등등 필요한 정렬 추가
                 default:
-                    query.orderBy(game.regDate.desc());
+                    query.orderBy(game.releaseDate.desc());
                     break;
             }
         } else {
             query.orderBy(game.releaseDate.desc());
         }
+
+        query.where(booleanBuilder);
+        query.offset(pageable.getOffset());
+        query.limit(pageable.getPageSize());
+//        query.orderBy(game.regDate.desc());
 
 
         List<Game> resultList = query.fetch();

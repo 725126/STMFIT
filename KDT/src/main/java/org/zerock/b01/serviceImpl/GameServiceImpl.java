@@ -14,6 +14,7 @@ import org.zerock.b01.domain.Developer;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.domain.Tag;
 import org.zerock.b01.dto.GameDTO;
+import org.zerock.b01.dto.steamDTO.SteamGameDTO;
 import org.zerock.b01.repository.DeveloperRepository;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.repository.TagRepository;
@@ -45,11 +46,10 @@ public class GameServiceImpl implements GameService {
 
     public List<GameDTO> getGameDTOsForMonth() {
         LocalDate today = LocalDate.now();
-        String startDateStr = today.minusDays(30).format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        String endDateStr = today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        String startDate = today.minusDays(30).format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        String endDate = today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
-        List<Game> games = gameRepository.findGamesBetween(startDateStr, endDateStr, "%Demo%");
-
+        List<Game> games = gameRepository.findGamesBetween(startDate, endDate);
         List<GameDTO> gameDTOs = new ArrayList<>();
 
         for (Game game : games) {
@@ -89,6 +89,21 @@ public class GameServiceImpl implements GameService {
             GameDTO gameDTO = modelMapper.map(game, GameDTO.class);
             gameDTOs.add(gameDTO);
         }
+        return gameDTOs;
+    }
+
+    public List<GameDTO> getGameListTop100(List<SteamGameDTO> appIds){
+
+        List<GameDTO> gameDTOs = new ArrayList<>();
+        for (SteamGameDTO steamGame : appIds){
+            Game game = gameRepository.findGameByAppId(String.valueOf(steamGame.getAppid()));
+            if(game == null){
+                return null;
+            }
+            GameDTO gameDTO = modelMapper.map(game, GameDTO.class);
+            gameDTOs.add(gameDTO);
+        }
+
         return gameDTOs;
     }
 
@@ -260,10 +275,21 @@ public class GameServiceImpl implements GameService {
             discount = discountStr.replace("%", "").replace("-", "").trim();
         }
 
+        String demo = "false";
+        if(dto.getDemo() != null && dto.getDemo().equalsIgnoreCase("Y")){
+            demo = "true";
+        } else{
+            demo = "false";
+        }
 
         String price = "0";  // 기본값 설정
         if (dto.getPrice() != null) {
             price = dto.getPrice().replace("₩", "").trim();
+        }
+
+        String originalPrice = "0";  // 기본값 설정
+        if (dto.getOriginalPrice() != null) {
+            originalPrice = dto.getOriginalPrice().replace("₩", "").trim();
         }
 
         String rating = dto.getRating();
@@ -360,11 +386,13 @@ public class GameServiceImpl implements GameService {
         Game game = Game.builder()
                 .appid(String.valueOf(dto.getAppid()))
                 .name(dto.getName())
+                .demo(demo)
                 .thumbnailUrl(thumbnailUrl)
                 .gameUrl(dto.getGameUrl())
                 .rating(rating)
                 .reviewScore(review_score)
                 .reviewCount(review_count)
+                .originalPrice(originalPrice)
                 .price(price)
                 .discount(discount)
                 .releaseDate(releaseDate)
@@ -428,10 +456,9 @@ public class GameServiceImpl implements GameService {
             Element originalPriceTag = doc.selectFirst("div.game_purchase_price");
             Element discountTag = doc.selectFirst("div.discount_pct");
 
-            String price = priceTag != null ? priceTag.text().trim()
-                    : (originalPriceTag != null ? originalPriceTag.text().trim() : "N/A");
-
-            String discount = discountTag != null ? discountTag.text().trim() : "N/A";
+            String price = priceTag != null ? priceTag.text().trim() : null;
+            String originalPrice = originalPriceTag != null ? originalPriceTag.text().trim() : null;
+            String discount = discountTag != null ? discountTag.text().trim() : "0";
 
             // 출시일
             Element releaseTag = doc.selectFirst("div.date");
@@ -445,7 +472,6 @@ public class GameServiceImpl implements GameService {
 
             // 한글 지원 여부
             boolean koreanSupport = checkKoreanSupport(doc);
-
             // 최종 DTO 생성
             GameDTO gameDTO = GameDTO.builder()
                     .appid(appid)
@@ -457,6 +483,7 @@ public class GameServiceImpl implements GameService {
                     .rating(rating)
                     .reviewScore(reviewScore)
                     .reviewCount(reviewCount)
+                    .originalPrice(originalPrice)
                     .price(price)
                     .discount(discount)
                     .releaseDate(releaseDate)
@@ -495,16 +522,17 @@ public class GameServiceImpl implements GameService {
      */
     private boolean checkKoreanSupport(Document doc) {
         Elements langRows = doc.select("table.game_language_options tr");
-
+        log.info("데이터확인 {}",langRows);
         for (Element row : langRows) {
             Element langCell = row.selectFirst("td");
-            if (langCell == null) continue; // 🚨 null 방어
+            if (langCell == null) continue; // null 방어
 
             String lang = langCell.text();
-            if (lang.contains("한국어")) {
+            if (lang.contains("한국어") || lang.contains("Korean")) {
                 Elements support = row.select("td");
                 for (int i = 1; i < support.size(); i++) {
-                    if (support.get(i).text().contains("✓")) {
+                    String text = support.get(i).text();
+                    if (text.contains("✔") || text.contains("✓")) { // 둘 다 체크
                         return true;
                     }
                 }
