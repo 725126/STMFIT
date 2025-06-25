@@ -31,3 +31,9 @@ body {
 .no-white-space {
     white-space: nowrap;
 }
+
+.genre-btn.selected {
+    background-color: #123458;
+    color: white;
+    font-weight: bold;
+}

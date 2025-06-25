@@ -1,3 +1,12 @@
+// 무한 스크롤 처리
+let currentPage = 1;
+let isLoading = false;
+let hasNextPage = true;
+let selectedTag = { tag: null };
+let dCheck = false;
+let cCheck = false;
+let kCheck = false;
+
 // 드롭다운 필터 상태
 const selectedValues = {
     sort: '최신',
@@ -24,6 +33,7 @@ function closeAllSheets() {
 
 function selectOption(type, value) {
     selectedValues[type] = value;
+    sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues));
     document.querySelector(`#btn-${type} .selected-text`).textContent = value;
 
     if (type === 'price' && value === '직접 입력') {
@@ -36,7 +46,7 @@ function selectOption(type, value) {
     }
 
     closeAllSheets();
-    fetchGames(1); // 필터 바뀌었을 때 첫 페이지부터 다시 불러오기
+    fetchGames(1);
 }
 
 function applyCustomPrice() {
@@ -58,25 +68,88 @@ function applyCustomPrice() {
 }
 
 // 장르 버튼 클릭
-const selectedGenre = { tag: null };
 document.querySelectorAll(".genre-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-        selectedGenre.tag = btn.textContent.trim();
-        fetchGames(1);
+        const genre = btn.textContent.trim();
+
+        // 현재 선택된 장르가 클릭된 장르와 같으면 선택 취소 처리
+        if (selectedTag.tag === genre) {
+            selectedTag.tag = null;
+            sessionStorage.removeItem('selectedTag');
+        } else {
+            selectedTag.tag = genre;
+            sessionStorage.setItem('selectedTag', genre);
+        }
+
+        // UI 업데이트: 모든 버튼에서 selected 클래스 제거 후 선택된 버튼만 추가
+        document.querySelectorAll(".genre-btn").forEach(b => {
+            b.classList.toggle('selected', b.textContent.trim() === selectedTag.tag);
+        });
+
+        // 페이지 초기화
+        sessionStorage.removeItem('scrollPos');
+        sessionStorage.removeItem('currentPage');
+        currentPage = 1;
+        hasNextPage = true;
+
+        fetchGames(1, selectedTag.tag);
     });
 });
 
+// 할인 체크 확인
+document.getElementById('discountCheck').addEventListener('change', async () => {
+    dCheck = document.getElementById('discountCheck').checked;
+    sessionStorage.setItem('discountCheck', dCheck);
+
+    sessionStorage.removeItem('scrollPos');
+    sessionStorage.removeItem('currentPage');
+    currentPage = 1;
+    hasNextPage = true;
+
+    await fetchGames(1, selectedTag.tag);
+});
+
+// 커뮤니티 체크 확인
+document.getElementById('communityCheck').addEventListener('change', async () => {
+    cCheck = document.getElementById('communityCheck').checked;
+    sessionStorage.setItem('communityCheck', cCheck);
+
+    sessionStorage.removeItem('scrollPos');
+    sessionStorage.removeItem('currentPage');
+    currentPage = 1;
+    hasNextPage = true;
+    await fetchGames(1, selectedTag.tag);
+});
+
+// 한국어지원 체크 확인
+document.getElementById('koreanSupportCheck').addEventListener('change', async () => {
+    kCheck = document.getElementById('koreanSupportCheck').checked;
+    sessionStorage.setItem('koreanSupportCheck', kCheck);
+
+    sessionStorage.removeItem('scrollPos');
+    sessionStorage.removeItem('currentPage');
+    currentPage = 1;
+    hasNextPage = true;
+    await fetchGames(1, selectedTag.tag);
+});
+
+
 // 게임 리스트 가져오기
-async function fetchGames(page) {
+async function fetchGames(page, genre = selectedTag.tag) {
     const data = {
         page: page,
-        size: 10,
+        size: 15,
         sort: selectedValues.sort,
         status: selectedValues.status,
         priceCheck: selectedValues.price,
-        tags: selectedGenre.tag ? [selectedGenre.tag] : undefined,
+        tags: genre ? [genre] : undefined,
+        discount: dCheck,
+        communityCheck: cCheck,
+        koreanSupport: kCheck,
         // 필요한 추가 필드가 있으면 여기에 추가
     };
+
+    console.log(genre);
 
     const params = new URLSearchParams();
 
@@ -154,13 +227,13 @@ async function fetchGames(page) {
                 <button type="button"
                     class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition"
                     data-id="${appid}"
-                    onclick="location.href='/steam/update/game?gameid=${appid}&returnUrl=' + window.location.pathname;">
+                   onclick="sessionStorage.setItem('scrollPos', window.scrollY); sessionStorage.setItem('currentPage', currentPage); location.href='/steam/update/game?gameid=${appid}&returnUrl=' + window.location.pathname;">
                     <i class="bi bi-arrow-clockwise"></i>
                     <span>${dateDiffFromNowSelf(modDate)}일전</span>
                 </button>
 
                 <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
-                    ${discount !== '0' ? `<div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">${originalPrice}</div>` : ''}
+                    ${(discount !== '0' && discount !== '') ? `<div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">${originalPrice}</div>` : ''}
                     <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">${price === '0' ? '무료' : price}</div>
                 </div>
 
@@ -193,12 +266,54 @@ async function fetchGames(page) {
     }
 }
 
+//무한스크롤 전용 자동 앵커
+window.addEventListener('load', async () => {
+    // 체크박스 상태 복원
+    const storedDCheck = sessionStorage.getItem('discountCheck');
+    if (storedDCheck !== null) {
+        dCheck = storedDCheck === 'true';
+        document.getElementById('discountCheck').checked = dCheck;
+    }
+    // 커뮤니티, 한국어지원도 동일하게 복원
+    const storedCCheck = sessionStorage.getItem('communityCheck');
+    if (storedCCheck !== null) {
+        cCheck = storedCCheck === 'true';
+        document.getElementById('communityCheck').checked = cCheck;
+    }
+    const storedKCheck = sessionStorage.getItem('koreanSupportCheck');
+    if (storedKCheck !== null) {
+        kCheck = storedKCheck === 'true';
+        document.getElementById('koreanSupportCheck').checked = kCheck;
+    }
 
+    // 장르 복원
+    const storedTag = sessionStorage.getItem('selectedTag');
+    if (storedTag) {
+        selectedTag.tag = storedTag;
 
-// 무한 스크롤 처리
-let currentPage = 1;
-let isLoading = false;
-let hasNextPage = true;
+        // UI 업데이트
+        document.querySelectorAll(".genre-btn").forEach(btn => {
+            btn.classList.toggle('selected', btn.textContent.trim() === storedTag);
+        });
+    }
+
+    // 무한스크롤 위치 및 페이지 복원 (기존 코드 유지)
+    const scrollPos = sessionStorage.getItem('scrollPos');
+    const savedPage = sessionStorage.getItem('currentPage');
+
+    if (scrollPos && savedPage) {
+        currentPage = parseInt(savedPage);
+        for (let p = 1; p <= currentPage; p++) {
+            await fetchGames(p, selectedTag.tag);
+        }
+        window.scrollTo(0, parseInt(scrollPos));
+        sessionStorage.removeItem('scrollPos');
+        sessionStorage.removeItem('currentPage');
+    } else {
+        fetchGames(1, selectedTag.tag);
+    }
+});
+
 
 window.addEventListener('scroll', () => {
     if (isLoading || !hasNextPage) return;

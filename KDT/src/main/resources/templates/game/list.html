@@ -96,7 +96,7 @@
         <div class="flex items-center gap-1">
             <span class="text-gray-600">할인</span>
             <label class="inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer"/>
+                <input type="checkbox" id="discountCheck" class="sr-only peer"/>
                 <div
                         class="w-9 h-5 bg-gray-200 peer-focus:ring-1 peer-focus:ring-[#123458] rounded-full peer peer-checked:bg-[#123458] relative transition-all">
                     <div
@@ -110,7 +110,7 @@
         <div class="flex items-center gap-1">
             <span class="text-gray-600">커뮤니티</span>
             <label class="inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer"/>
+                <input type="checkbox" id="communityCheck" class="sr-only peer"/>
                 <div
                         class="w-9 h-5 bg-gray-200 peer-focus:ring-1 peer-focus:ring-[#123458] rounded-full peer peer-checked:bg-[#123458] relative transition-all">
                     <div
@@ -124,7 +124,7 @@
         <div class="flex items-center gap-1">
             <span class="text-gray-600">한글</span>
             <label class="inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer"/>
+                <input type="checkbox" id="koreanSupportCheck" class="sr-only peer"/>
                 <div
                         class="w-9 h-5 bg-gray-200 peer-focus:ring-1 peer-focus:ring-[#123458] rounded-full peer peer-checked:bg-[#123458] relative transition-all">
                     <div
@@ -137,45 +137,6 @@
 
     <!-- ✅ 게임 카드 리스트 -->
     <div id="cardList" class="grid grid-cols-3 gap-3">
-
-        <!-- 게임 카드 -->
-        <div th:each="game, iterState : ${gameDTOs}"
-             class="cardListInner bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer">
-            <div class="aspect-[4/3] w-full bg-gray-100 relative">
-                <button type="button"
-                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition"
-                        th:attr="data-id=${game.appid}"
-                        onclick="location.href='/steam/update/game?gameid=' + this.dataset.id + '&returnUrl=' + window.location.pathname;">
-                    <i class="bi bi-arrow-clockwise"></i>
-                    <span th:text="${@custom.dateDiffFromNow(game.modDate)} + '일전'"></span>
-                </button>
-
-                <!-- 💰 가격 -->
-                <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
-                    <!-- 원가 -->
-                    <div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300"
-                         th:if="${game.discount != '0'}"
-                         th:text="${game.getOriginalPrice()}"></div>
-                    <!-- 할인가 -->
-                    <th:block th:if="${game.price != '0'}">
-                        <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
-                             th:text="${game.price}"></div>
-                    </th:block>
-                    <th:block th:if="${game.price == '0'}">
-                        <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
-                             th:text="무료"></div>
-                    </th:block>
-                </div>
-                <<img th:src="${game.thumbnailUrl}" th:alt="${game.name}"
-                      th:attr="data-name=${game.name}, data-url=${game.gameUrl}, data-appid=${game.appid}"
-                      onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" />
-            </div>
-            <div class="px-2 py-1 space-y-0.5">
-                <div class="text-[12px] font-semibold text-gray-800 truncate" th:text="${game.name}">게임명</div>
-                <div class="text-[10px] text-gray-500"
-                     th:text="'발매일: ' + ${@custom.formatDate(game.releaseDate, 'yyyy-MM-dd')}"></div>
-            </div>
-        </div>
     </div>
     <!-- JS -->
     <script src="/js/game/game_list.js"></script>
