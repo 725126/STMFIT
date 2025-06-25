@@ -39,7 +39,7 @@
                 <th:block th:if="${!#lists.isEmpty(managedCommunities)}">
                     <div th:each="community : ${managedCommunities}" class="flex items-center gap-3 py-3 border-b last:border-none"
                          th:attr="data-url=${community.url}"
-                         onclick="goToGamePage(this.dataset.url)">
+                         onclick="goToPageAndSaveBack(this.dataset.url)">
                         <img th:src="${community.game.thumbnailUrl}" alt="게임 썸네일"
                              class="w-12 h-12 rounded-lg object-cover"/>
                         <div class="flex-1 min-w-0">
@@ -48,7 +48,7 @@
                             </p>
                             <p class="text-xs text-gray-500">
                                 <i class="bi bi-star-fill"></i>
-                                [[${favoriteCountMap[community.cId]}]]명 · 게시글 401개
+                                [[${favoriteCountMap[community.cId] ?: 0}]]명 · 게시글 401개
                             </p>
                         </div>
                         <a th:href="@{/community/list(cId=${community.cId})}" class="text-sm text-[#123458] font-medium">
@@ -67,7 +67,7 @@
             </div>
             <div th:each="favorite : ${favorites}" class="flex items-center gap-3 py-3"
                  th:attr="data-url=${favorite.community.getUrl()}"
-                 onclick="goToGamePage(this.dataset.url)">
+                 onclick="goToPageAndSaveBack(this.dataset.url)">
                 <img th:src="${favorite.community.game.thumbnailUrl}" alt="게임 썸네일"
                      class="w-12 h-12 rounded-lg object-cover"/>
                 <div class="flex-1 min-w-0">

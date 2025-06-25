@@ -38,7 +38,9 @@
             </button>
 
             <!-- ⚙️ 설정 버튼 -->
-            <button
+            <button th:if="${#authentication.name == community.creator.uId}"
+                    th:attr="data-appid=${game.appid}"
+                    onclick="goToPageAndSaveBack('/community/menu/' + this.dataset.appid)"
                     class="absolute top-3 right-14 w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
                 <i class="bi bi-gear-fill text-lg"></i>
             </button>
@@ -100,19 +102,13 @@
     <!-- ✅ 커뮤니티 카테고리 메뉴 (슬라이드 + 전체보기 버튼) -->
     <div
             class="flex items-center overflow-x-auto whitespace-nowrap bg-white p-2 border-b text-sm scroll-smooth scroll-hidden">
-
         <!-- 카테고리 버튼들 -->
-        <!-- 전체 보기 토글 버튼 -->
         <button onclick="toggleCategoryModal()" class="text-[#123458] font-semibold px-3 py-1 mr-2">≡</button>
         <button class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">전체</button>
-        <button class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">공지</button>
-        <button class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">자유</button>
-        <button class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">파티</button>
-        <button class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">정보</button>
-        <button class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">공략</button>
-        <button class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">질문</button>
-        <button class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">팬아트</button>
-        <button class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">건의</button>
+        <button th:each="category : ${categories}"
+                th:text="${category.getCaName()}"
+                class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">
+        </button>
     </div>
 
     <!-- ✅ 전체 카테고리 보기 모달 (팝업식) -->
@@ -127,14 +123,10 @@
             </div>
             <div class="grid grid-cols-3 gap-3 text-sm">
                 <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">전체</button>
-                <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">공지</button>
-                <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">자유</button>
-                <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">파티</button>
-                <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">정보</button>
-                <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">공략</button>
-                <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">질문</button>
-                <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">팬아트</button>
-                <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">건의</button>
+                <button th:each="category : ${categories}"
+                        th:text="${category.getCaName()}"
+                        class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">
+                </button>
             </div>
         </div>
     </div>

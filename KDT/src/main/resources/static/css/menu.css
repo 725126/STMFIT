@@ -1,0 +1,11 @@
+.accordion-content {
+    transition: max-height 0.4s ease, opacity 0.4s ease;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+}
+
+.accordion-content.open {
+    opacity: 1;
+    margin-top: 1rem;
+}
