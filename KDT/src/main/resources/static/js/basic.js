@@ -11,9 +11,9 @@ function goBack() {
     }
 }
 
-// *** 뒤로가기 ***
+// *** 페이지 이동 + 뒤로가기 설정 ***
 // 페이지 이동 버튼 태그가 a가 아닌 경우, 이동 url을 매개변수로 받아 페이지 이동과 이전 링크 세션 저장을 동시에
-function goToGamePage(url) {
+function goToPageAndSaveBack(url) {
     sessionStorage.setItem('prevUrl', window.location.href);
     location.href = url;
 }

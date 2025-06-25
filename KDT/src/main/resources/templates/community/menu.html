@@ -6,20 +6,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SteamFit | 커뮤니티</title>
+    <title>SteamFit | 커뮤니티 관리 메뉴</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <link href="/css/basic.css" rel="stylesheet">
     <link href="/css/menu.css" rel="stylesheet">
 </head>
 
-<body class="bg-gray-50 text-sm">
-<div class="pt-16 pb-24">
+<div layout:fragment="community-menu" class="mt-16 mb-24">
     <!-- 상단 헤더 -->
     <div class="px-4 py-3 border-b flex justify-between items-center">
-        <h1 class="text-lg font-bold text-[#123458]"><i class="bi bi-people-fill me-2"></i> 커뮤니티 관리자 메뉴</h1>
-        <button onclick="history.back()" class="text-gray-400 hover:text-gray-600"><i
-                class="bi bi-x-lg text-lg"></i></button>
+        <h2 class="text-lg font-bold text-[#123458]">
+            <i class="bi bi-people-fill me-2"></i>
+            '<span th:text="${community.name}">커뮤니티명</span>' 관리 메뉴
+        </h2>
+        <button onclick="goBack()" class="text-gray-400 hover:text-gray-600"><i
+                class="bi bi-x-lg text-lg"></i>
+        </button>
     </div>
 
     <a href="/admin/users" class="flex items-center justify-between px-4 py-4 bg-white">
@@ -35,7 +38,7 @@
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
 
-    <!-- 1. 카테고리 관리 -->
+    <!-- 카테고리 관리 -->
     <div class="max-w-md mx-auto bg-white p-4">
         <!-- 아코디언 헤더 -->
         <button onclick="toggleAccordion(this)" data-target="accordionContent1" data-icon="accordionIcon1"
@@ -46,41 +49,59 @@
 
         <!-- 아코디언 내용 -->
         <div id="accordionContent1" class="accordion-content transition-all" data-icon="accordionIcon1">
-            <div class="flex justify-between items-center bg-white p-3 rounded border mb-1">
-                <span><span class="me-2">1.</span> 자유</span>
-                <div class="space-x-2">
-                    <button class="text-red-500"><i class="bi bi-trash"></i></button>
+            <!-- 카테고리 정렬 영역 -->
+            <div id="categoryList" class="space-y-2">
+                <div th:each="category, iterStat : ${categories}"
+                     th:attr="data-id=${category.getCaId()}, data-name=${category.getCaName()}"
+                     class="flex justify-between items-center bg-white p-3 rounded border cursor-move">
+                    <span>
+                        <span class="order-number me-2"
+                              th:text="${iterStat.index + 1} + '.'">1.</span>
+                        <span class="category-name" th:text="${category.getCaName()}">카테고리명</span>
+                    </span>
+                    <button class="text-red-500 delete-btn">
+                        <i class="bi bi-trash"></i>
+                    </button>
                 </div>
             </div>
-            <div class="flex justify-between items-center bg-white p-3 rounded border mb-1">
-                <span><span class="me-2">2.</span> 정보</span>
-                <div class="space-x-2">
-                    <button class="text-red-500"><i class="bi bi-trash"></i></button>
-                </div>
-            </div>
-
 
             <!-- 카테고리 추가 영역 -->
-            <div class="flex mt-4 gap-2">
-                <input type="text"
+            <div class="flex mt-6 gap-2 px-1">
+                <input type="text" id="newCategory"
                        class="flex-1 px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-[#123458]"
                        placeholder="새 카테고리 이름">
-                <button class="bg-[#123458] text-white px-4 rounded hover:bg-[#0f2e4a]">추가</button>
+                <button onclick="addCategory()" class="bg-[#123458] text-white px-4 rounded hover:bg-[#0f2e4a]">추가
+                </button>
             </div>
 
             <!-- 저장 버튼 -->
             <div class="pt-4">
-                <button
-                        class="w-full bg-[#123458] text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition"
-                        onclick="saveCategories()">
+                <button onclick="confirmSave()"
+                        class="w-full bg-[#123458] text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition">
                     저장
                 </button>
+            </div>
+
+            <!-- 저장 확인 모달 -->
+            <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+                <div class="bg-white rounded-lg shadow-lg w-80 p-6 text-center">
+                    <div class="text-lg font-bold mb-4">저장하시겠습니까?</div>
+                    <div class="flex justify-center gap-4 mt-4">
+                        <button onclick="closeModal()"
+                                class="px-4 py-2 rounded bg-gray-200 text-gray-800 hover:bg-gray-300">취소
+                        </button>
+                        <button th:onclick="|saveCategories(${community.getCId()})|"
+                                class="px-4 py-2 rounded bg-[#123458] text-white hover:bg-[#0f2e4a]">확인
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- 4. 디스코드 연동 관리 -->
-    <div class="max-w-md mx-auto bg-white p-4">
+    <!-- 디스코드 연동 관리 -->
+    <div th:if="${community.discordLinked}"
+         class="max-w-md mx-auto bg-white p-4">
         <!-- 아코디언 헤더 -->
         <button onclick="toggleAccordion(this)" data-target="accordionContent2" data-icon="accordionIcon2"
                 class="w-full flex justify-between items-center text-left">
@@ -93,7 +114,8 @@
             <div class="bg-white p-3 rounded shadow space-y-3">
                 <!-- 링크 영역 -->
                 <div class="flex justify-between items-center text-sm" id="inviteDisplay">
-                    <span class="truncate" id="inviteLink">초대링크: https://discord.gg/abc123</span>
+                    <span class="truncate" id="inviteLink" th:text="${community.inviteUrl}"
+                          th:title="${community.inviteUrl}"></span>
                     <button onclick="copyInviteLink()" class="text-gray-700 border px-2 py-1 rounded">복사</button>
                 </div>
 
@@ -104,7 +126,8 @@
                     <div class="flex justify-end gap-2">
                         <button onclick="cancelInviteEdit()" class="text-sm border px-3 py-1 rounded">취소</button>
                         <button onclick="confirmInviteEdit()"
-                                class="text-sm bg-[#123458] text-white px-3 py-1 rounded">확인</button>
+                                class="text-sm bg-[#123458] text-white px-3 py-1 rounded">확인
+                        </button>
                     </div>
                 </div>
 
@@ -119,96 +142,10 @@
         </div>
     </div>
 
-    <!-- 삭제 예정 -->
-    <div id="toast" class="truncate fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-black text-white text-sm px-4 py-2
-            rounded shadow opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-        복사되었습니다.
-    </div>
-
-    <script>
-        function toggleAccordion(button) {
-            const targetId = button.getAttribute("data-target");
-            const iconId = button.getAttribute("data-icon");
-
-            const content = document.getElementById(targetId);
-            const icon = document.getElementById(iconId);
-            const isOpen = content.classList.contains("open");
-
-            if (isOpen) {
-                content.classList.remove("open");
-                icon.classList.remove("rotate-180");
-            } else {
-                content.classList.add("open");
-                icon.classList.add("rotate-180");
-            }
-        }
-
-        // 외부 클릭 시 모든 아코디언 닫기
-        document.addEventListener("click", function (e) {
-            document.querySelectorAll(".accordion-content.open").forEach((content) => {
-                const iconId = content.getAttribute("data-icon");
-                const icon = document.getElementById(iconId);
-
-                const relatedButton = document.querySelector(`[data-target="${content.id}"]`);
-                const isInside = content.contains(e.target) || relatedButton.contains(e.target);
-
-                if (!isInside) {
-                    content.classList.remove("open");
-                    if (icon) icon.classList.remove("rotate-180");
-                }
-            });
-        });
-
-        // 링크 편집
-        function showInviteEdit() {
-            document.getElementById("inviteDisplay").classList.add("hidden");
-            document.getElementById("inviteEditBtn").classList.add("hidden");
-            document.getElementById("inviteInputArea").classList.remove("hidden");
-            document.getElementById("inviteInput").value = ""; // 또는 기존 링크로 초기값 설정
-        }
-
-        function cancelInviteEdit() {
-            document.getElementById("inviteInputArea").classList.add("hidden");
-            document.getElementById("inviteDisplay").classList.remove("hidden");
-            document.getElementById("inviteEditBtn").classList.remove("hidden");
-        }
-
-        function confirmInviteEdit() {
-            const input = document.getElementById("inviteInput").value.trim();
-            if (input === "") return showToast("초대링크를 입력해주세요.");
-
-            document.getElementById("inviteLink").textContent = `초대링크: ${input}`;
-            document.getElementById("inviteInputArea").classList.add("hidden");
-            document.getElementById("inviteDisplay").classList.remove("hidden");
-        }
-
-        // 복사
-        function copyInviteLink() {
-            const linkText = document.getElementById("inviteLink").textContent.replace("초대링크: ", "").trim();
-
-            navigator.clipboard.writeText(linkText).then(() => {
-                showToast("복사되었습니다.");
-            }).catch(err => {
-                showToast("복사에 실패했습니다. 다시 시도해주세요.");
-                console.error(err);
-            });
-        }
-
-        // 삭제 예정
-        function showToast(message) {
-            const toast = document.getElementById("toast");
-            toast.textContent = message;
-            toast.classList.remove("opacity-0");
-            toast.classList.add("opacity-100");
-
-            setTimeout(() => {
-                toast.classList.remove("opacity-100");
-                toast.classList.add("opacity-0");
-            }, 2000); // 2초 후 사라짐
-        }
-    </script>
-
+    <!-- JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="/js/community/community_menu.js"></script>
 </div>
-</body>
+
 
 </html>

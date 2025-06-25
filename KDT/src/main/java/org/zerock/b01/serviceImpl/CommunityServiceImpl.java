@@ -2,15 +2,20 @@ package org.zerock.b01.serviceImpl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.zerock.b01.domain.Category;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.domain.UserBy;
 import org.zerock.b01.dto.CommunityDTO;
+import org.zerock.b01.repository.CategoryRepository;
 import org.zerock.b01.repository.CommunityRepository;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.service.CommunityService;
 import org.zerock.b01.service.DiscordService;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -18,7 +23,12 @@ public class CommunityServiceImpl implements CommunityService {
     private final CommunityRepository communityRepository;
     private final GameRepository gameRepository;
     private final UserByRepository userByRepository;
+    private final CategoryRepository categoryRepository;
     private final DiscordService discordService;
+
+    private static final List<String> DEFAULT_CATEGORIES = List.of(
+            "공지", "자유", "파티", "정보", "공략", "질문", "팬아트", "건의"
+    );
 
     @Override
     public String createCommunity(CommunityDTO dto, String loginUid) {
@@ -36,6 +46,7 @@ public class CommunityServiceImpl implements CommunityService {
 
         String inviteUrl = dto.isDiscordLinked() ? dto.getInviteUrl() : null;
 
+        // 커뮤니티 저장
         Community community = Community.builder()
                 .name(dto.getName())
                 .url(url)
@@ -45,9 +56,21 @@ public class CommunityServiceImpl implements CommunityService {
                 .inviteUrl(inviteUrl) // 초대링크 저장
                 .build();
 
-        return communityRepository.save(community).getUrl();
-    }
+        Community savedCommunity = communityRepository.save(community);
 
+        // 기본 카테고리 저장
+        List<Category> categories = new ArrayList<>();
+        for (int i = 0; i < DEFAULT_CATEGORIES.size(); i++) {
+            categories.add(Category.builder()
+                    .caName(DEFAULT_CATEGORIES.get(i))
+                    .sortOrder(i) // 정렬 순서
+                    .community(community)
+                    .build());
+        }
+        categoryRepository.saveAll(categories);
+
+        return savedCommunity.getUrl();
+    }
 
     @Override
     public void renameCommunity(Long cid, String newName) {
