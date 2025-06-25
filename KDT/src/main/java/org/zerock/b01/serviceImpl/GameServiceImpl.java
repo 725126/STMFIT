@@ -209,9 +209,6 @@ public class GameServiceImpl implements GameService {
 
                     LocalDate date = LocalDate.parse(releaseDate, inputFormatter);
                     releaseDate = date.format(outputFormatter);
-                } else {
-                    // "2025년" 또는 "2025년 6월" 등: 처리하지 않음
-                    releaseDate = releaseDate + " 출시";
                 }
             } catch (Exception e) {
                 // 예외 발생 시도 안전하게 "미정" 처리
