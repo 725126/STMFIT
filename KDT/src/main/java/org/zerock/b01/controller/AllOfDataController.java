@@ -3,6 +3,7 @@ package org.zerock.b01.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
@@ -29,12 +30,21 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AllOfDataController {
 
-    private final NoticeService noticeService;
     private final UserByService userByService;
-    private final UserByRepository userByRepository;
+
+
+    @Value("${org.zerock.upload.image}")
+    private String imgPath;
 
     @ModelAttribute
     public void Profile(Model model, Authentication auth, HttpServletRequest request) {
+
+
+        String logoPath = imgPath.endsWith("/") ? imgPath + "logo-transparent.png" : imgPath + "/logo-transparent.png";
+        String defaultPath = imgPath.endsWith("/") ? imgPath + "default.png" : imgPath + "/default.png";
+        model.addAttribute("logo", logoPath);
+        model.addAttribute("default", defaultPath);
+
         if (auth == null || !auth.isAuthenticated()) {
             log.info("test1 ");
             // 로그인 안 된 상태면

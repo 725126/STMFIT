@@ -138,6 +138,9 @@
     <div id="cardList" class="grid grid-cols-3 gap-3">
     </div>
     <!-- JS -->
+    <script th:inline="javascript">
+        let defaultThumbnail = [[${default}]];
+    </script>
     <script src="/js/game/game_list.js"></script>
 </div>
 <!-- 게임 목록 페이지 end -->

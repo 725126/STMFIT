@@ -6,7 +6,6 @@ let selectedTag = { tag: null };
 let dCheck = false;
 let cCheck = false;
 let kCheck = false;
-let defaultThumbnail = '';
 
 // 드롭다운 필터 상태
 const selectedValues = {
