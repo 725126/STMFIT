@@ -43,6 +43,7 @@ public class PageServiceImpl implements PageService {
         String modDate = pageRequestDTO.getModDate();
         String regDate = pageRequestDTO.getRegDate();
         String developer = pageRequestDTO.getDeveloper();
+        boolean communityCheck = pageRequestDTO.isCommunityCheck();
         boolean koreanSupport = pageRequestDTO.isKoreanSupport();
         String sort = pageRequestDTO.getSort();
         String status = pageRequestDTO.getStatus();
@@ -55,7 +56,7 @@ public class PageServiceImpl implements PageService {
                 .gameSearchWithAll(types, keyword, appId, name, thumbnailUrl, gameUrl,
                 demo, rating, reviewScore, reviewCount, price, originalPrice,
                         discount, releaseDate, modDate, regDate,
-                        developer, koreanSupport, tags, sort, status, pageable);
+                        developer, communityCheck, koreanSupport, tags, sort, status, pageable);
 
         return PageResponseDTO.<GameDTO>withAll()
                 .pageRequestDTO(pageRequestDTO)

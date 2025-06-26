@@ -12,5 +12,5 @@ public interface AllSearch {
     Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name, String thumbnailUrl, String gameUrl,
                                     String demo, String rating, String reviewScore, String reviewCount, String price,
                                     String originalPrice, String discount, String releaseDate, String modDate, String regDate,
-                                    String developer, boolean koreanSupport, Set<String> tags, String sort, String status, Pageable pageable);
+                                    String developer, boolean communityCheck, boolean koreanSupport, Set<String> tags, String sort, String status, Pageable pageable);
     }

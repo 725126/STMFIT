@@ -1,23 +1,23 @@
 package org.zerock.b01.serviceImpl;
 
 import com.querydsl.core.BooleanBuilder;
-import com.querydsl.core.Tuple;
-import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.CaseBuilder;
+import com.querydsl.core.types.dsl.StringTemplate;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.JPQLQuery;
-import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.extern.log4j.Log4j2;
+import org.hibernate.type.StandardBasicTypes;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.support.QuerydslRepositorySupport;
 import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.GameDTO;
-import org.zerock.b01.dto.allDTO.*;
-import org.zerock.b01.repository.TagRepository;
+import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.service.AllSearch;
 import java.time.format.DateTimeFormatter;
+import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.core.types.dsl.NumberExpression;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -42,15 +42,38 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         return null;
     }
 
+    private int parseInt(String priceStr) {
+        int priceInt = 0;
+        try {
+            if (priceStr != null && !priceStr.isEmpty()) {
+                // 쉼표와 "원" 제거 후 숫자로 변환
+                String cleanedPrice = priceStr.replaceAll(",", "").replaceAll("원", "").trim();
+                priceInt = Integer.parseInt(cleanedPrice);
+            }
+        } catch (NumberFormatException e) {
+            log.warn("가격 파싱 실패: {}", priceStr);
+        }
+        return priceInt;
+    }
+
+    GameRepository gameRepository;
+
     @Override
     public Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name, String thumbnailUrl, String gameUrl,
                                            String demo, String rating, String reviewScore, String reviewCount, String price,
                                            String originalPrice, String discount, String releaseDate, String modDate, String regDate,
-                                           String developer, boolean koreanSupport, Set<String> tags, String sort, String status, Pageable pageable){
-
+                                           String developer, boolean communityCheck, boolean koreanSupport, Set<String> tags, String sort, String status, Pageable pageable){
         QGame game = QGame.game;
         JPQLQuery<Game> query = from(game);
         BooleanBuilder booleanBuilder = new BooleanBuilder();
+
+        // 가격 문자열을 숫자로 변환하기 위한 공통 QueryDSL 표현식
+        StringTemplate cleanedPriceString = Expressions.stringTemplate("REPLACE({0}, {1}, {2})", game.price, ",", "");
+        NumberExpression<Integer> priceAsInt = Expressions.numberTemplate(
+                Integer.class,
+                "CAST({0} AS Integer)",
+                cleanedPriceString
+        );
 
         // keyword로 여러 필드 검색
         if (keyword != null && !keyword.isEmpty()) {
@@ -76,6 +99,67 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
                 booleanBuilder.and(game.tags.any().tagId.eq(tag));
             }
         }
+
+        if (communityCheck) {
+            QCommunity community = QCommunity.community;
+
+            booleanBuilder.and(
+                    JPAExpressions.selectOne()
+                            .from(community)
+                            .where(community.game.appid.eq(game.appid))
+                            .exists() // 그런 Community가 하나라도 존재하면 true
+            );
+        }
+
+        if (price != null && !price.isEmpty()) {
+
+            switch (price) {
+                case "전체":
+                    // "전체"는 필터링 없음
+                    break;
+                case "무료":
+                    // 가격이 "0"인 경우
+                    booleanBuilder.and(game.price.isNotNull().and(game.price.eq("0")));
+                    break;
+                case "2만원 이하":
+                    // 1원부터 20000원까지 (무료는 위에서 처리했으니 1부터 시작)
+                    booleanBuilder.and(priceAsInt.between(1, 20000));
+                    break;
+                case "2만원 ~ 4만원":
+                    booleanBuilder.and(priceAsInt.between(20000, 40000));
+                    break;
+                case "4만원 ~ 8만원":
+                    booleanBuilder.and(priceAsInt.between(40000, 80000));
+                    break;
+                case "8만원 이상":
+                    booleanBuilder.and(priceAsInt.goe(80000));
+                    break;
+                default: // 사용자가 직접 입력한 가격 범위 처리
+                    if (price.contains("~")) { // "X원 ~ Y원" 형식
+                        String[] parts = price.split("~");
+                        if (parts.length == 2) {
+                            int minPrice = parseInt(parts[0].trim());
+                            int maxPrice = parseInt(parts[1].trim());
+                            booleanBuilder.and(priceAsInt.between(minPrice, maxPrice));
+                        } else {
+                            log.warn("잘못된 사용자 지정 가격 범위 형식 (예상: X원 ~ Y원): {}", price);
+                        }
+                    } else if (price.contains("이상")) { // "X원 이상" 형식
+                        String numStr = price.replace("이상", "").trim();
+                        int minPrice = parseInt(numStr);
+                        booleanBuilder.and(priceAsInt.goe(minPrice));
+                    } else if (price.contains("이하")) { // "X원 이하" 형식
+                        String numStr = price.replace("이하", "").trim();
+                        int maxPrice = parseInt(numStr);
+                        booleanBuilder.and(priceAsInt.loe(maxPrice));
+                    } else {
+                        log.warn("인식할 수 없는 사용자 지정 가격 형식: {}", price);
+                        // 어떤 필터도 적용하지 않거나, 필요하다면 기본 동작을 추가할 수 있어.
+                    }
+                    break;
+            }
+        }
+
 
         if (status != null && !status.isEmpty()) {
             switch (status) {
@@ -178,6 +262,8 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         // 카운트용 별도 쿼리 생성
         JPQLQuery<Game> countQuery = from(game).where(booleanBuilder);
         long total = countQuery.fetchCount();
+
+        log.info("서치 작동여부 확인 {}", dtoList);
 
         return new PageImpl<>(dtoList, pageable, total);
     }

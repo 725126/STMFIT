@@ -32,40 +32,92 @@ function closeAllSheets() {
 }
 
 function selectOption(type, value) {
+    // (1) 변경 전의 현재 필터 값과 UI 텍스트를 저장
+    const previousValue = selectedValues[type];
+    const previousSelectedText = document.querySelector(`#btn-${type} .selected-text`).textContent;
+
+    // (2) 필터 값을 업데이트하고 sessionStorage에 저장
     selectedValues[type] = value;
     sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues));
-    document.querySelector(`#btn-${type} .selected-text`).textContent = value;
+    document.querySelector(`#btn-${type} .selected-text`).textContent = value; // UI 텍스트 업데이트
 
-    if (type === 'price' && value === '직접 입력') {
-        document.getElementById('price-custom-input').classList.remove('hidden');
-        return;
+    // (3) 필터 상태를 이전으로 되돌릴 콜백 함수 정의
+    const revertCallback = () => {
+        selectedValues[type] = previousValue; // 필터 값 되돌리기
+        sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues)); // sessionStorage 업데이트
+        document.querySelector(`#btn-${type} .selected-text`).textContent = previousSelectedText; // UI 텍스트 되돌리기
+        console.log(`${type} 필터가 이전 상태로 되돌려졌습니다:`, previousValue);
+    };
+
+    // (4) 'status'와 'discountCheck' 충돌 예외 처리
+    if (type === 'status' && value === '출시예정' && document.getElementById('discountCheck').checked) {
+        alert('할인 필터를 사용 중일 때는 출시 예정 게임을 볼 수 없습니다.');
+        revertCallback(); // 충돌 발생 시 필터 상태를 즉시 이전으로 되돌림
+        closeAllSheets(); // 시트 닫기
+        return; // fetchGames 호출하지 않고 함수 실행 중단
     }
 
+    // (5) 'price' 필터의 '직접 입력' 옵션 처리
+    if (type === 'price' && value === '직접 입력') {
+        document.getElementById('price-custom-input').classList.remove('hidden'); // 커스텀 입력 필드 보이기
+        closeAllSheets(); // 시트 닫기
+        return; // fetchGames는 applyCustomPrice에서 호출되므로 여기서 중단
+    }
+
+    // (6) 'price' 필터가 '직접 입력'이 아닐 경우 커스텀 입력 필드 숨기기
     if (type === 'price') {
         document.getElementById('price-custom-input').classList.add('hidden');
     }
 
     closeAllSheets();
-    fetchGames(1);
+    currentPage = 1;
+    hasNextPage = true;
+    fetchGames(currentPage, selectedTag.tag, revertCallback);
 }
+
 
 function applyCustomPrice() {
     const min = document.getElementById('min-price').value;
     const max = document.getElementById('max-price').value;
 
+    // (1) 변경 전의 현재 가격 필터 값과 UI 텍스트를 저장
+    const previousPriceValue = selectedValues['price'];
+    const previousPriceText = document.querySelector(`#btn-price .selected-text`).textContent;
+
     if (!min || !max || parseInt(min) > parseInt(max)) {
         alert('올바른 금액 범위를 입력하세요.');
+        // 이 경우 selectedValues['price']가 업데이트되지 않았으므로 revertCallback 호출 불필요
         return;
     }
 
     const formatted = `${Number(min).toLocaleString()}원 ~ ${Number(max).toLocaleString()}원`;
-    selectedValues['price'] = formatted;
-    document.querySelector(`#btn-price .selected-text`).textContent = formatted;
+    selectedValues['price'] = formatted; // 필터 값 업데이트
+    sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues)); // sessionStorage 업데이트
+    document.querySelector(`#btn-price .selected-text`).textContent = formatted; // UI 텍스트 업데이트
 
-    document.getElementById('price-custom-input').classList.add('hidden');
-    closeAllSheets();
-    fetchGames(1);
+    // (2) 필터 상태를 이전으로 되돌릴 콜백 함수 정의
+    const revertCallback = () => {
+        selectedValues['price'] = previousPriceValue; // 가격 필터 값 되돌리기
+        sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues)); // sessionStorage 업데이트
+        document.querySelector(`#btn-price .selected-text`).textContent = previousPriceText; // UI 텍스트 되돌리기
+
+        // 이전 가격이 '직접 입력'이었다면 커스텀 입력 필드를 다시 보여줘야 함
+        // (예: '10,000원 ~ 20,000원' 같은 형식으로 시작하는 경우)
+        if (previousPriceValue.includes('원 ~ ') || previousPriceValue.includes('원 이상') || previousPriceValue.includes('원 이하') || previousPriceValue === '직접 입력') {
+            document.getElementById('price-custom-input').classList.remove('hidden');
+        } else {
+            document.getElementById('price-custom-input').classList.add('hidden');
+        }
+        console.log("가격 필터가 이전 상태로 되돌려졌습니다:", previousPriceValue);
+    };
+
+    document.getElementById('price-custom-input').classList.add('hidden'); // 커스텀 입력 필드 숨기기
+    closeAllSheets(); // 모든 시트 닫기
+    currentPage = 1; // 필터 변경 시 페이지 초기화
+    hasNextPage = true;
+    fetchGames(currentPage, selectedTag.tag, revertCallback); // (3) 콜백 함수 전달
 }
+
 
 // 장르 버튼 클릭
 document.querySelectorAll(".genre-btn").forEach(btn => {
@@ -100,6 +152,14 @@ document.querySelectorAll(".genre-btn").forEach(btn => {
 document.getElementById('discountCheck').addEventListener('change', async () => {
     dCheck = document.getElementById('discountCheck').checked;
     sessionStorage.setItem('discountCheck', dCheck);
+    const status = selectedValues.status;
+
+    // 출시예정 + 할인 조합이면 막기
+    if (status === '출시예정' && document.getElementById('discountCheck').checked) {
+        alert('출시 예정 게임에는 할인 필터를 적용할 수 없습니다.');
+        document.getElementById('discountCheck').checked = false;
+        return;
+    }
 
     sessionStorage.removeItem('scrollPos');
     sessionStorage.removeItem('currentPage');
@@ -135,13 +195,13 @@ document.getElementById('koreanSupportCheck').addEventListener('change', async (
 
 
 // 게임 리스트 가져오기
-async function fetchGames(page, genre = selectedTag.tag) {
+async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = null) {
     const data = {
         page: page,
         size: 15,
         sort: selectedValues.sort,
         status: selectedValues.status,
-        priceCheck: selectedValues.price,
+        price: selectedValues.price,
         tags: genre ? [genre] : undefined,
         discount: dCheck,
         communityCheck: cCheck,
@@ -171,6 +231,11 @@ async function fetchGames(page, genre = selectedTag.tag) {
     if (!res.ok) {
         const errorText = await resClone.text();
         console.error("서버 오류 응답:", errorText);
+        alert('게임 검색 중 서버 오류가 발생했습니다. 다시 시도해주세요.'); // 사용자에게 알림
+        if (revertFilterCallback) { // (4) 오류 발생 시 필터 되돌리기
+            revertFilterCallback();
+        }
+        hasNextPage = false;
         return;
     }
 
@@ -178,18 +243,32 @@ async function fetchGames(page, genre = selectedTag.tag) {
 
     try {
         dataResponse = await res.json();
-    } catch (e) {
+    } catch (e) { // (5) JSON 파싱 실패 시
         const raw = await resClone.text();
         console.error("JSON 파싱 실패. 원문:", raw);
+        alert('게임 데이터를 처리하는 중 오류가 발생했습니다. 다시 시도해주세요.'); // 사용자에게 알림
+        if (revertFilterCallback) { // (6) 오류 발생 시 필터 되돌리기
+            revertFilterCallback();
+        }
+        hasNextPage = false;
         return;
     }
 
-    if (!Array.isArray(dataResponse.dtoList)) {
-        console.error("dtoList가 배열이 아님", dataResponse);
+    // (7) dtoList가 배열이 아니거나 비어있을 경우
+    if (!Array.isArray(dataResponse.dtoList) || dataResponse.dtoList.length === 0) {
+        alert('필터에 해당하는 게임이 없습니다.');
+        console.error("dtoList가 배열이 아니거나 비어있음", dataResponse); // 콘솔 메시지 수정
+        if (revertFilterCallback) { // (8) 게임이 없을 경우 필터 되돌리기
+            revertFilterCallback();
+        }
+        hasNextPage = false;
         return;
     }
 
-    console.log("데이타  확인 : ", dataResponse);
+    hasNextPage = true;
+    if (dataResponse.dtoList.length < data.size) {
+        hasNextPage = false;
+    }
 
     // 카드 리스트 컨테이너
     const cardList = document.getElementById('cardList');
@@ -269,65 +348,239 @@ async function fetchGames(page, genre = selectedTag.tag) {
 
 //무한스크롤 전용 자동 앵커
 window.addEventListener('load', async () => {
-    // 체크박스 상태 복원
-    const storedDCheck = sessionStorage.getItem('discountCheck');
-    if (storedDCheck !== null) {
-        dCheck = storedDCheck === 'true';
-        document.getElementById('discountCheck').checked = dCheck;
-    }
-    // 커뮤니티, 한국어지원도 동일하게 복원
-    const storedCCheck = sessionStorage.getItem('communityCheck');
-    if (storedCCheck !== null) {
-        cCheck = storedCCheck === 'true';
-        document.getElementById('communityCheck').checked = cCheck;
-    }
-    const storedKCheck = sessionStorage.getItem('koreanSupportCheck');
-    if (storedKCheck !== null) {
-        kCheck = storedKCheck === 'true';
-        document.getElementById('koreanSupportCheck').checked = kCheck;
+    // --- 체크박스 상태 복원 및 이벤트 리스너 등록 ---
+
+    // 할인 체크박스
+    const discountCheckbox = document.getElementById('discountCheck');
+    if (discountCheckbox) {
+        const storedDCheck = sessionStorage.getItem('discountCheck');
+        if (storedDCheck !== null) {
+            dCheck = storedDCheck === 'true';
+            discountCheckbox.checked = dCheck; // UI 복원
+        }
+
+        discountCheckbox.addEventListener('change', function() {
+            const previousDCheckState = dCheck; // 변경 전 상태 저장
+            dCheck = this.checked; // 전역 변수 업데이트
+
+            if (selectedValues.status === '출시예정' && dCheck) { // dCheck는 이미 새로운 상태
+                alert('출시 예정 게임에는 할인 필터를 적용할 수 없습니다.');
+
+                // (2) 충돌 발생 시 필터 상태를 즉시 이전으로 되돌림
+                this.checked = previousDCheckState; // UI 되돌리기
+                dCheck = previousDCheckState; // 전역 변수 되돌리기
+                console.log("할인 필터 충돌로 이전 상태로 되돌려졌습니다:", dCheck);
+                return; // fetchGames 호출하지 않고 함수 종료
+            }
+
+            // (3) 필터 상태를 이전으로 되돌릴 콜백 함수 정의 (검색 결과 없을 때 사용)
+            const revertCallback = () => {
+                this.checked = previousDCheckState; // UI 되돌리기
+                dCheck = previousDCheckState; // 전역 변수 되돌리기
+                hasNextPage = true; // 필터 되돌릴 때도 다음 페이지가 있을 수 있다고 가정
+                console.log("할인 필터가 검색 결과 없음으로 이전 상태로 되돌려졌습니다:", dCheck);
+            };
+
+            currentPage = 1; // 필터 변경 시 페이지 초기화
+            hasNextPage = true; // 필터 변경 시 hasNextPage를 true로 초기화
+            fetchGames(currentPage, selectedTag.tag, revertCallback);
+        });
     }
 
-    // 장르 복원
+    // 커뮤니티 체크박스
+    const communityCheckbox = document.getElementById('communityCheck');
+    if (communityCheckbox) {
+        const storedCCheck = sessionStorage.getItem('communityCheck');
+        if (storedCCheck !== null) {
+            cCheck = storedCCheck === 'true';
+            communityCheckbox.checked = cCheck; // UI 복원
+        }
+
+        communityCheckbox.addEventListener('change', function() {
+            const previousCCheckState = cCheck; // 변경 전 상태 저장
+            cCheck = this.checked; // 전역 변수 업데이트
+
+            const revertCallback = () => {
+                this.checked = previousCCheckState; // UI 되돌리기
+                cCheck = previousCCheckState; // 전역 변수 되돌리기
+                hasNextPage = true;
+                console.log("커뮤니티 필터가 이전 상태로 되돌려졌습니다:", cCheck);
+            };
+            currentPage = 1; // 필터 변경 시 페이지 초기화
+            hasNextPage = true;
+            fetchGames(currentPage, selectedTag.tag, revertCallback);
+        });
+    }
+
+    // 한국어 지원 체크박스
+    const koreanSupportCheckbox = document.getElementById('koreanSupportCheck');
+    if (koreanSupportCheckbox) {
+        const storedKCheck = sessionStorage.getItem('koreanSupportCheck');
+        if (storedKCheck !== null) {
+            kCheck = storedKCheck === 'true';
+            koreanSupportCheckbox.checked = kCheck; // UI 복원
+        }
+
+        koreanSupportCheckbox.addEventListener('change', function() {
+            const previousKCheckState = kCheck; // 변경 전 상태 저장
+            kCheck = this.checked; // 전역 변수 업데이트
+
+            const revertCallback = () => {
+                this.checked = previousKCheckState; // UI 되돌리기
+                kCheck = previousKCheckState; // 전역 변수 되돌리기
+                hasNextPage = true;
+                console.log("한국어 지원 필터가 이전 상태로 되돌려졌습니다:", kCheck);
+            };
+            currentPage = 1; // 필터 변경 시 페이지 초기화
+            hasNextPage = true;
+            fetchGames(currentPage, selectedTag.tag, revertCallback);
+        });
+    }
+
+    // --- 장르 복원 및 이벤트 리스너 등록 (기존 코드 수정) ---
     const storedTag = sessionStorage.getItem('selectedTag');
     if (storedTag) {
         selectedTag.tag = storedTag;
 
-        // UI 업데이트
+        // UI 업데이트 및 이벤트 리스너 등록
         document.querySelectorAll(".genre-btn").forEach(btn => {
-            btn.classList.toggle('selected', btn.textContent.trim() === storedTag);
+            const isSelected = btn.textContent.trim() === storedTag;
+            btn.classList.toggle('selected', isSelected);
+
+            // 장르 버튼 클릭 이벤트 리스너
+            btn.addEventListener('click', function() {
+                const previousSelectedTag = selectedTag.tag; // 변경 전 상태 저장
+                const newTag = this.textContent.trim();
+
+                // 이미 선택된 태그를 다시 클릭하면 선택 해제
+                if (selectedTag.tag === newTag) {
+                    selectedTag.tag = null;
+                } else {
+                    selectedTag.tag = newTag;
+                }
+
+                // UI 업데이트 (선택된 태그에만 'selected' 클래스 추가)
+                document.querySelectorAll(".genre-btn").forEach(b => {
+                    b.classList.remove('selected');
+                });
+                if (selectedTag.tag) {
+                    this.classList.add('selected');
+                }
+
+                const revertCallback = () => {
+                    selectedTag.tag = previousSelectedTag; // 전역 변수 되돌리기
+                    // UI도 이전 상태로 되돌리기
+                    document.querySelectorAll(".genre-btn").forEach(b => {
+                        b.classList.remove('selected');
+                        if (b.textContent.trim() === previousSelectedTag) {
+                            b.classList.add('selected');
+                        }
+                    });
+                    console.log("장르 필터가 이전 상태로 되돌려졌습니다:", selectedTag.tag);
+                };
+                currentPage = 1; // 필터 변경 시 페이지 초기화
+                hasNextPage = true;
+                fetchGames(currentPage, selectedTag.tag, revertCallback);
+            });
+        });
+    } else { // 페이지 로드 시 저장된 태그가 없을 경우, 모든 장르 버튼에 이벤트 리스너 등록
+        document.querySelectorAll(".genre-btn").forEach(btn => {
+            btn.addEventListener('click', function() {
+                const previousSelectedTag = selectedTag.tag; // 변경 전 상태 저장
+                const newTag = this.textContent.trim();
+
+                if (selectedTag.tag === newTag) {
+                    selectedTag.tag = null;
+                } else {
+                    selectedTag.tag = newTag;
+                }
+
+                document.querySelectorAll(".genre-btn").forEach(b => {
+                    b.classList.remove('selected');
+                });
+                if (selectedTag.tag) {
+                    this.classList.add('selected');
+                }
+
+                const revertCallback = () => {
+                    selectedTag.tag = previousSelectedTag;
+                    document.querySelectorAll(".genre-btn").forEach(b => {
+                        b.classList.remove('selected');
+                        if (b.textContent.trim() === previousSelectedTag) {
+                            b.classList.add('selected');
+                        }
+                    });
+                    console.log("장르 필터가 이전 상태로 되돌려졌습니다:", selectedTag.tag);
+                };
+                currentPage = 1;
+                hasNextPage = true;
+                fetchGames(currentPage, selectedTag.tag, revertCallback);
+            });
         });
     }
 
-    // 무한스크롤 위치 및 페이지 복원 (기존 코드 유지)
+    // --- 드롭다운 필터 상태 복원 및 UI 업데이트 ---
+    const storedSelectedValues = sessionStorage.getItem('selectedValues');
+    if (storedSelectedValues) {
+        Object.assign(selectedValues, JSON.parse(storedSelectedValues)); // selectedValues 객체 업데이트
+
+        // UI 업데이트: 각 드롭다운 버튼의 텍스트 설정
+        // 해당 요소가 존재하는지 확인 후 업데이트
+        const sortBtnText = document.querySelector('#btn-sort .selected-text');
+        if (sortBtnText) sortBtnText.textContent = selectedValues.sort;
+
+        const statusBtnText = document.querySelector('#btn-status .selected-text');
+        if (statusBtnText) statusBtnText.textContent = selectedValues.status;
+
+        const priceBtnText = document.querySelector('#btn-price .selected-text');
+        if (priceBtnText) priceBtnText.textContent = selectedValues.price;
+
+        // 만약 복원된 가격이 '직접 입력' 형식이었다면, 커스텀 입력 필드를 보여줘야 함
+        if (selectedValues.price.includes('원 ~ ') || selectedValues.price.includes('원 이상') || selectedValues.price.includes('원 이하')) {
+            const priceCustomInput = document.getElementById('price-custom-input');
+            if (priceCustomInput) {
+                priceCustomInput.classList.remove('hidden');
+                // TODO: min-price, max-price input 필드에 값도 채워주려면 여기서 추가 로직 필요
+                // (예: selectedValues.price를 파싱해서 min/max input에 넣어주는 로직)
+            }
+        }
+    }
+
+    // --- 무한스크롤 위치 및 페이지 복원 (기존 코드 유지) ---
     const scrollPos = sessionStorage.getItem('scrollPos');
     const savedPage = sessionStorage.getItem('currentPage');
 
     if (scrollPos && savedPage) {
         currentPage = parseInt(savedPage);
+        // 복원된 필터 상태를 사용하여 fetchGames 호출
         for (let p = 1; p <= currentPage; p++) {
-            await fetchGames(p, selectedTag.tag);
+            await fetchGames(p, selectedTag.tag); // 이 호출은 복원된 selectedValues를 사용
         }
         window.scrollTo(0, parseInt(scrollPos));
         sessionStorage.removeItem('scrollPos');
         sessionStorage.removeItem('currentPage');
     } else {
-        fetchGames(1, selectedTag.tag);
+        // 초기 로드 시 복원된 필터 상태를 반영하여 게임 로드
+        fetchGames(1, selectedTag.tag); // 이 호출은 복원된 selectedValues를 사용
     }
 });
 
 
 window.addEventListener('scroll', () => {
-    if (isLoading || !hasNextPage) return;
+    // 스크롤이 페이지 하단에 도달했는지 확인
+    const {
+        scrollTop,
+        scrollHeight,
+        clientHeight
+    } = document.documentElement;
 
-    const scrollPosition = window.scrollY + window.innerHeight;
-    const threshold = document.body.offsetHeight - 200;
-
-    if (scrollPosition > threshold) {
-        isLoading = true;
+    // (1) 다음 페이지가 있는지, 그리고 로딩 중이 아닌지 확인
+    // (로딩 중 상태를 관리하는 변수 isFetching 같은 것이 있다면 추가)
+    if (scrollTop + clientHeight >= scrollHeight - 100 && hasNextPage) { // 100px 여유를 둠
+        // (2) 다음 페이지 로드
         currentPage++;
-        fetchGames(currentPage).then(() => {
-            isLoading = false;
-        });
+        console.log(`스크롤: 다음 페이지 로드 요청 - currentPage: ${currentPage}`);
+        fetchGames(currentPage, selectedTag.tag); // 무한 스크롤 시에는 revertCallback 필요 없음
     }
 });
 

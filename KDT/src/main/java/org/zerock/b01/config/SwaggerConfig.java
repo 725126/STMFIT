@@ -5,6 +5,8 @@ import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
+import org.zerock.b01.service.AllSearch;
+import org.zerock.b01.serviceImpl.AllSearchImpl;
 
 @Configuration
 public class SwaggerConfig {
