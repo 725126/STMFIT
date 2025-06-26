@@ -80,25 +80,95 @@ const MAX_CATEGORIES = 15;
 
 document.addEventListener('DOMContentLoaded', () => {
     bindDeleteButtons();
+    bindEditButtons();
     new Sortable(categoryList, {
         animation: 150,
-        handle: '.cursor-move',
+        handle: '.category-box',
         onEnd: updateOrderNumbers
     });
 });
 
+// 카테고리 정렬 순서 변경
 function updateOrderNumbers() {
+    enableSaveButton();
+
     const orderNumbers = categoryList.querySelectorAll('.order-number');
     orderNumbers.forEach((el, i) => {
         el.textContent = `${i + 1}.`;
     });
 }
 
+// 카테고리명 변경
+function bindEditButtons() {
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.onclick = function (e) {
+            e.stopPropagation();
+            const container = btn.closest('div');
+            const row = container.closest('.category-box');
+            const nameSpan = row.querySelector('.category-name');
+            const input = row.querySelector('.edit-input');
+            const confirmBtn = row.querySelector('.confirm-btn');
+            const cancelBtn = row.querySelector('.cancel-btn');
+
+            input.value = nameSpan.textContent.trim();
+            nameSpan.classList.add('hidden');
+            input.classList.remove('hidden');
+            btn.classList.add('hidden');
+            confirmBtn.classList.remove('hidden');
+            cancelBtn.classList.remove('hidden');
+        };
+    });
+
+    document.querySelectorAll('.confirm-btn').forEach(btn => {
+        btn.onclick = function (e) {
+            e.stopPropagation();
+            const row = btn.closest('.category-box');
+            const nameSpan = row.querySelector('.category-name');
+            const input = row.querySelector('.edit-input');
+            const editBtn = row.querySelector('.edit-btn');
+            const cancelBtn = row.querySelector('.cancel-btn');
+
+            const newName = input.value.trim();
+            if (newName) {
+                nameSpan.textContent = newName;
+                row.setAttribute('data-name', newName);
+                enableSaveButton();
+            }
+
+            nameSpan.classList.remove('hidden');
+            input.classList.add('hidden');
+            btn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+        };
+    });
+
+    document.querySelectorAll('.cancel-btn').forEach(btn => {
+        btn.onclick = function (e) {
+            e.stopPropagation();
+            const row = btn.closest('.category-box');
+            const nameSpan = row.querySelector('.category-name');
+            const input = row.querySelector('.edit-input');
+            const editBtn = row.querySelector('.edit-btn');
+            const confirmBtn = row.querySelector('.confirm-btn');
+
+            nameSpan.classList.remove('hidden');
+            input.classList.add('hidden');
+            btn.classList.add('hidden');
+            confirmBtn.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+        };
+    });
+}
+
+// 카테고리 삭제
 function bindDeleteButtons() {
+    enableSaveButton();
+
     document.querySelectorAll('.delete-btn').forEach(btn => {
         btn.onclick = function (e) {
             e.stopPropagation();
-            const item = e.target.closest('.cursor-move');
+            const item = e.target.closest('.category-box');
             if (item) {
                 categoryList.removeChild(item);
                 updateOrderNumbers();
@@ -107,7 +177,10 @@ function bindDeleteButtons() {
     });
 }
 
+// 카테고리 추가
 function addCategory() {
+    enableSaveButton();
+
     const input = document.getElementById('newCategory');
     const value = input.value.trim();
     if (!value) return;
@@ -122,7 +195,7 @@ function addCategory() {
     const div = document.createElement('div');
     div.setAttribute('data-id', '');
     div.setAttribute('data-name', value);
-    div.className = 'flex justify-between items-center bg-white p-3 rounded border cursor-move';
+    div.className = 'flex justify-between items-center bg-white p-3 rounded border category-box';
     div.innerHTML = `
         <span><span class="order-number me-2">${index}.</span> ${value}</span>
         <button class="text-red-500 delete-btn"><i class="bi bi-trash"></i></button>
@@ -174,6 +247,8 @@ function saveCategories(cid) {
         .then(res => {
             if (res.ok) {
                 showToast("저장 완료!");
+                // 저장 완료 후 비활성화
+                document.getElementById('saveBtn').disabled = true;
             } else {
                 showToast("저장 실패 😢");
             }
@@ -182,3 +257,10 @@ function saveCategories(cid) {
             showToast("에러 발생: " + err);
         });
 }
+
+// 카테고리 저장 버튼 활성화
+function enableSaveButton() {
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = false;
+}
+

@@ -43,7 +43,7 @@
         <!-- 아코디언 헤더 -->
         <button onclick="toggleAccordion(this)" data-target="accordionContent1" data-icon="accordionIcon1"
                 class="w-full flex justify-between items-center text-left">
-            <span class="font-medium">게시판 카테고리 관리</span>
+            <span class="font-medium">카테고리 관리</span>
             <i id="accordionIcon1" class="bi bi-chevron-down transition-transform text-gray-400"></i>
         </button>
 
@@ -53,15 +53,23 @@
             <div id="categoryList" class="space-y-2">
                 <div th:each="category, iterStat : ${categories}"
                      th:attr="data-id=${category.getCaId()}, data-name=${category.getCaName()}"
-                     class="flex justify-between items-center bg-white p-3 rounded border cursor-move">
+                     class="flex justify-between items-center bg-white p-3 rounded border cursor-move category-box">
                     <span>
                         <span class="order-number me-2"
                               th:text="${iterStat.index + 1} + '.'">1.</span>
                         <span class="category-name" th:text="${category.getCaName()}">카테고리명</span>
+                        <input class="edit-input hidden border px-2 py-1 rounded text-sm" type="text" />
                     </span>
-                    <button class="text-red-500 delete-btn">
-                        <i class="bi bi-trash"></i>
-                    </button>
+                    <div class="flex justify-between items-center gap-4">
+                        <!-- 카테고리 수정 버튼 -->
+                        <button class="text-blue-500 edit-btn"><i class="bi bi-pencil-square"></i></button>
+                        <button class="text-green-600 hidden confirm-btn"><i class="bi bi-check-lg text-xl"></i></button>
+                        <button class="text-gray-500 hidden cancel-btn"><i class="bi bi-x-lg"></i></button>
+                        <!-- 카테고리 삭제 버튼 -->
+                        <button class="text-red-500 delete-btn">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -76,8 +84,10 @@
 
             <!-- 저장 버튼 -->
             <div class="pt-4">
-                <button onclick="confirmSave()"
-                        class="w-full bg-[#123458] text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition">
+                <button type="button" id="saveBtn"
+                        onclick="confirmSave()"
+                        class="disabled:opacity-50 disabled:cursor-not-allowed w-full bg-[#123458]
+                        text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition" disabled>
                     저장
                 </button>
             </div>
