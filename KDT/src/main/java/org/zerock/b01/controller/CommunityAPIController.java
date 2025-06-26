@@ -63,4 +63,17 @@ public class CommunityAPIController {
             return ResponseEntity.badRequest().build();
         }
     }
+
+    @PutMapping("/invite-url/save/{cid}")
+    public ResponseEntity<?> updateInviteUrl(@PathVariable Long cid, @RequestBody Map<String, String> body) {
+        String inviteUrl = body.get("inviteUrl");
+
+        if (cid != null) {
+            communityService.updateInviteUrl(inviteUrl, cid);
+            return ResponseEntity.ok().build();
+        } else {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
 }

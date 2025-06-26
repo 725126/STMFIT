@@ -41,14 +41,14 @@
             <button th:if="${#authentication.name == community.creator.uId}"
                     th:attr="data-appid=${game.appid}"
                     onclick="goToPageAndSaveBack('/community/menu/' + this.dataset.appid)"
-                    class="absolute top-3 right-14 w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
+                    class="absolute top-3 right-[104px]  w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
                 <i class="bi bi-gear-fill text-lg"></i>
             </button>
 
             <!-- 디스코드 초대 버튼 -->
             <a th:if="${community.discordLinked}" th:href="${community.inviteUrl}" target="_blank"
-               class="absolute top-3 right-[104px] w-10 h-10 flex items-center justify-center bg-transparent rounded-full">
-                <img src="/img/discord-round-color-icon.svg" alt="Discord"
+               class="absolute top-3 right-14 w-10 h-10 flex items-center justify-center bg-transparent rounded-full">
+                <img th:src="@{${imgPath + '/discord-round-color-icon.svg'}}" alt="Discord Icon"
                      class="w-10 h-10 object-contain" />
             </a>
         </th:block>

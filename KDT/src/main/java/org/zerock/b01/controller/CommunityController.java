@@ -8,10 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.zerock.b01.domain.Category;
-import org.zerock.b01.domain.Community;
-import org.zerock.b01.domain.Game;
-import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.domain.*;
 import org.zerock.b01.repository.*;
 
 import java.security.Principal;
@@ -93,6 +90,33 @@ public class CommunityController {
         model.addAttribute("categories", categories);
 
         return "community/menu";
+    }
+
+    // [매니저 전용] 관리 메뉴 > 즐겨찾기한 유저
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/favorite/{cid}")
+    public String favorite(@PathVariable("cid") Long cid, Principal principal, Model model) {
+        // 커뮤니티 찾기
+        Optional<Community> communityOpt = communityRepository.findById(cid);
+
+        if (communityOpt.isEmpty()) {
+            return "redirect:/error/404";
+        }
+
+        Community community = communityOpt.get();
+
+        // 권한 확인
+        if (!community.getCreator().getUId().equals(principal.getName())) {
+            return "redirect:/error/forbidden"; // 접근 거부 페이지로 이동
+        }
+
+        // 즐겨찾기 유저 목록 가져오기
+        List<Favorite> favoriteList = favoriteRepository.findByCommunity(community);
+
+        model.addAttribute("favoriteList", favoriteList);
+        model.addAttribute("appid", community.getGame().getAppid());
+
+        return "community/favorite";
     }
 
     @GetMapping("/read")

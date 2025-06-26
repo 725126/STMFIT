@@ -38,10 +38,10 @@ public class AllOfDataController {
 
     @ModelAttribute
     public void Profile(Model model, Authentication auth, HttpServletRequest request) {
-
-
+        String imgPath = this.imgPath;
         String logoPath = imgPath.endsWith("/") ? imgPath + "logo-transparent.png" : imgPath + "/logo-transparent.png";
         String defaultPath = imgPath.endsWith("/") ? imgPath + "default.png" : imgPath + "/default.png";
+        model.addAttribute("imgPath", imgPath);
         model.addAttribute("logo", logoPath);
         model.addAttribute("default", defaultPath);
 

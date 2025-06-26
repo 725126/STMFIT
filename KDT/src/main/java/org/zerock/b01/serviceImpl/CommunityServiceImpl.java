@@ -1,5 +1,6 @@
 package org.zerock.b01.serviceImpl;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Category;
@@ -75,9 +76,28 @@ public class CommunityServiceImpl implements CommunityService {
     @Override
     public void renameCommunity(Long cid, String newName) {
         Community community = communityRepository.findById(cid)
-                .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티를 찾을 수 없습니다."));
+                .orElseThrow(() -> new IllegalArgumentException("[커뮤니티 이름 수정] 존재하지 않는 커뮤니티입니다."));
 
         community.changeName(newName);
+        communityRepository.save(community);
+    }
+
+    @Override
+    @Transactional
+    public void updateInviteUrl(String inviteUrl, Long communityId) {
+        Community community = communityRepository.findById(communityId)
+                .orElseThrow(() -> new IllegalArgumentException("[초대 링크 수정] 존재하지 않는 커뮤니티입니다."));
+
+        // 초대링크 저장
+        community.changeInviteUrl(inviteUrl);
+
+        // 비어있으면 연동 해제
+        if (inviteUrl == null || inviteUrl.trim().isEmpty()) {
+            community.changeDiscordLinked(false);
+        } else {
+            community.changeDiscordLinked(true);
+        }
+
         communityRepository.save(community);
     }
 }

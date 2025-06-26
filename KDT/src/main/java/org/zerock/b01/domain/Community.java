@@ -26,16 +26,24 @@ public class Community extends BaseEntity { // 커뮤니티
     @JoinColumn(name = "game_appid")
     private Game game;                   // 연동된 스팀 게임
 
-    private boolean discordLinked;       // 디스코드 연동 여부
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "creator_uid")
     private UserBy creator;              // 커뮤니티 만든 유저
+
+    private boolean discordLinked;       // 디스코드 초대링크 연동 여부
 
     @Column(nullable = true)
     private String inviteUrl; // 디스코드 초대 링크
 
     public void changeName(String newName) {
         this.name = newName;
+    }
+
+    public void changeInviteUrl(String newUrl) {
+        this.inviteUrl = newUrl;
+    }
+
+    public void changeDiscordLinked(boolean newDiscordLinked) {
+        this.discordLinked = newDiscordLinked;
     }
 }

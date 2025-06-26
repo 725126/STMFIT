@@ -31,6 +31,43 @@ function showToast(message) {
     }, 2000); // 2초 후 사라짐
 }
 
+// *** 확인 모달 ***
+document.getElementById("commonConfirmModal").addEventListener("click", function(e) {
+    e.stopPropagation();
+});
+
+function showConfirmModal({ message = "확인하시겠습니까?", onConfirm, onCancel }) {
+    const modal = document.getElementById("commonConfirmModal");
+    const messageEl = document.getElementById("commonModalMessage");
+    const cancelBtn = document.getElementById("commonModalCancelBtn");
+    const confirmBtn = document.getElementById("commonModalConfirmBtn");
+
+    messageEl.textContent = message;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+
+    // 이전 이벤트 제거 후 새로 설정
+    const newCancel = () => {
+        modal.classList.remove("flex");
+        modal.classList.add("hidden");
+        cancelBtn.removeEventListener('click', newCancel);
+        confirmBtn.removeEventListener('click', newConfirm);
+        if (onCancel) onCancel();
+    };
+
+    const newConfirm = () => {
+        modal.classList.remove("flex");
+        modal.classList.add("hidden");
+        cancelBtn.removeEventListener('click', newCancel);
+        confirmBtn.removeEventListener('click', newConfirm);
+        if (onConfirm) onConfirm();
+    };
+
+    cancelBtn.addEventListener('click', newCancel);
+    confirmBtn.addEventListener('click', newConfirm);
+}
+
+
 // *** 데모 유무 필터 ***
 document.querySelectorAll(".demo-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -205,3 +242,5 @@ function toggleFavorite(communityId) {
         }
     });
 }
+
+

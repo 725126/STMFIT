@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/basic.html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamFit | 즐겨찾기한 유저</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/basic.css" rel="stylesheet">
+    <link href="/css/main.css" rel="stylesheet">
+</head>
+<div layout:fragment="community-favorite"
+     class="mt-16 mb-24">
+    <!-- 상단 헤더 -->
+    <div class="sticky top-0 z-10 bg-white border-b px-4 py-3">
+        <div class="flex items-center justify-between">
+            <h1 class="text-lg font-bold text-[#123458]">즐겨찾기한 유저</h1>
+            <a th:data-url="@{'/community/menu/' + ${appid}}"
+               onclick="location.href=this.dataset.url"
+               class="text-gray-500 hover:text-gray-700">
+                <i class="bi bi-x-lg text-lg"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- 유저 목록 -->
+    <div class="p-4 space-y-4">
+        <!-- 검색창 -->
+        <div class="mt-2">
+            <div class="relative">
+                <i class="bi bi-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input type="text" placeholder="닉네임 또는 이메일 검색"
+                       oninput="filterUsers(this.value)"
+                       class="w-full pl-9 pr-3 py-2 border rounded bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#123458]"/>
+            </div>
+        </div>
+
+        <!-- 유저 카드 -->
+        <div th:each="favorite : ${favoriteList}"
+             class="bg-white rounded-lg border px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="프로필"
+                     class="w-12 h-12 rounded-full object-cover border"/>
+                <div>
+                    <div class="font-semibold text-gray-800 truncate"
+                         th:text="${favorite.user.getUName()}">플레이어닉
+                    </div>
+                    <div class="text-gray-500 text-xs truncate"
+                         th:text="${favorite.user.getUEmail()}">player123@email.com
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1"
+                         th:text="|즐겨찾기 등록: ${#temporals.format(favorite.regDate, 'yyyy.MM.dd')}|">즐겨찾기 등록: 2025.06.24
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button
+                        class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs">
+                    <i class="bi bi-slash-circle me-1"></i> 차단
+                </button>
+            </div>
+        </div>
+
+
+    </div>
+
+    <!-- 차단 확인 모달 -->
+    <div id="blockConfirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center">
+        <div class="bg-white w-80 rounded-lg p-5 text-center">
+            <p class="text-sm text-gray-700 mb-4">해당 유저를 차단하시겠습니까?</p>
+            <div class="flex justify-center gap-4">
+                <button onclick="closeModal()" class="px-4 py-2 bg-gray-200 rounded">취소</button>
+                <button id="confirmBlockBtn" class="px-4 py-2 bg-red-500 text-white rounded">차단</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/community/community-favorite.js"></script>
+</div>
+</html>

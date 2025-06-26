@@ -38,27 +38,111 @@ document.addEventListener("click", function (e) {
 });
 
 // *** 디스코드 링크 편집 ***
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('discordInviteUrl');
+    const initialValue =  document.getElementById("inviteLink").textContent;
+
+    input.addEventListener('input', () => {
+        if (input.value !== initialValue) {
+            input.dataset.changed = "true";
+            const discordSaveBtn = document.getElementById('discordSaveBtn');
+            enableSaveButton(discordSaveBtn);
+        } else {
+            input.dataset.changed = "false";
+            document.getElementById('discordSaveBtn').disabled = true;
+        }
+    });
+});
+
+// 디스코드 편집창 보이기
 function showInviteEdit() {
     document.getElementById("inviteDisplay").classList.add("hidden");
     document.getElementById("inviteEditBtn").classList.add("hidden");
     document.getElementById("inviteInputArea").classList.remove("hidden");
-    document.getElementById("inviteInput").value = ""; // 또는 기존 링크로 초기값 설정
+
+    updateAccordionHeight('accordionContent2');
 }
+
+// 유효성 검사 메세지 보임 여부 검사하여 아코디언 높이 재설정
+function observeHelpText(helpTextId, contentId) {
+    const target = document.getElementById(helpTextId);
+    if (!target) return;
+
+    const observer = new MutationObserver(() => {
+        updateAccordionHeight(contentId);
+    });
+
+    observer.observe(target, { attributes: true, attributeFilter: ['class'] });
+}
+
+// 초기 실행
+observeHelpText('discordLinkHelp', 'accordionContent2');
 
 // 편집 취소
 function cancelInviteEdit() {
     document.getElementById("inviteInputArea").classList.add("hidden");
     document.getElementById("inviteDisplay").classList.remove("hidden");
     document.getElementById("inviteEditBtn").classList.remove("hidden");
+
+    document.getElementById('discordInviteUrl').value = document.getElementById("inviteLink").textContent;
 }
 
-function confirmInviteEdit() {
-    const input = document.getElementById("inviteInput").value.trim();
-    if (input === "") return showToast("초대링크를 입력해주세요.");
+// 저장 버튼 클릭 시
+function confirmInviteDelete(cid) {
+    showConfirmModal({
+        message: "디스코드 연동을 해제하시겠습니까?",
+        onConfirm: () => confirmInviteEdit(cid, true)
+    });
+}
 
-    document.getElementById("inviteLink").textContent = `초대링크: ${input}`;
-    document.getElementById("inviteInputArea").classList.add("hidden");
-    document.getElementById("inviteDisplay").classList.remove("hidden");
+// 편집 적용
+function confirmInviteEdit(cid, deleted) {
+    const input = document.getElementById("discordInviteUrl");
+    let inputValue = input.value.trim();
+
+    if (!isDiscordLinkValid()) {
+        input.focus();
+        return;
+    }
+
+    if (deleted) {
+        inputValue = null;
+    }
+
+    // 서버 전송
+    fetch(`/api/community/invite-url/save/${cid}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ inviteUrl: inputValue })
+    })
+        .then(res => {
+            if (res.ok) {
+                showToast("[디코 URL] 저장 완료!");
+                // 저장 완료 후 비활성화
+                document.getElementById('discordSaveBtn').disabled = true;
+                if (deleted) {
+                    document.getElementById('discordInviteUrl').value = "";
+                    document.getElementById("inviteLink").textContent = "";
+                    document.getElementById("inviteDeleteBtn").disabled = true;
+                    document.getElementById("inviteEditBtn").textContent = "초대링크 등록";
+                    document.getElementById("copyBtn").classList.add("hidden");
+                } else {
+                    document.getElementById('discordInviteUrl').value = `${inputValue}`;
+                    document.getElementById("inviteLink").textContent = `${inputValue}`;
+                    document.getElementById("inviteDeleteBtn").disabled = false;
+                    document.getElementById("inviteEditBtn").textContent = "초대링크 수정";
+                    document.getElementById("copyBtn").classList.remove("hidden");
+                }
+                document.getElementById("inviteInputArea").classList.add("hidden");
+                document.getElementById("inviteDisplay").classList.remove("hidden");
+                document.getElementById("inviteEditBtn").classList.remove("hidden");
+            } else {
+                showToast("[디코 URL] 저장 실패 😢");
+            }
+        })
+        .catch(err => {
+            showToast("[디코 URL] 에러 발생: " + err);
+        });
 }
 
 // *** 디스코드 링크 복사 ***
@@ -75,7 +159,7 @@ function copyInviteLink() {
 
 // *** 카테고리 수정 ***
 const categoryList = document.getElementById('categoryList');
-const modal = document.getElementById('confirmModal');
+// const modal = document.getElementById('confirmModal');
 const MAX_CATEGORIES = 15;
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -90,7 +174,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // 카테고리 정렬 순서 변경
 function updateOrderNumbers() {
-    enableSaveButton();
+    const saveBtn = document.getElementById('saveBtn');
+    enableSaveButton(saveBtn);
 
     const orderNumbers = categoryList.querySelectorAll('.order-number');
     orderNumbers.forEach((el, i) => {
@@ -132,7 +217,8 @@ function bindEditButtons() {
             if (newName) {
                 nameSpan.textContent = newName;
                 row.setAttribute('data-name', newName);
-                enableSaveButton();
+                const saveBtn = document.getElementById('saveBtn');
+                enableSaveButton(saveBtn);
             }
 
             nameSpan.classList.remove('hidden');
@@ -163,7 +249,8 @@ function bindEditButtons() {
 
 // 카테고리 삭제
 function bindDeleteButtons() {
-    enableSaveButton();
+    const saveBtn = document.getElementById('saveBtn');
+    enableSaveButton(saveBtn);
 
     document.querySelectorAll('.delete-btn').forEach(btn => {
         btn.onclick = function (e) {
@@ -175,11 +262,14 @@ function bindDeleteButtons() {
             }
         };
     });
+
+    updateAccordionHeight('accordionContent1');
 }
 
 // 카테고리 추가
 function addCategory() {
-    enableSaveButton();
+    const saveBtn = document.getElementById('saveBtn');
+    enableSaveButton(saveBtn);
 
     const input = document.getElementById('newCategory');
     const value = input.value.trim();
@@ -206,24 +296,19 @@ function addCategory() {
     bindDeleteButtons();
 
     // 아코디언 콘텐츠 높이 재설정
-    const accordionContent = document.getElementById('accordionContent1');
-    if (accordionContent.classList.contains('open')) {
-        accordionContent.style.maxHeight = accordionContent.scrollHeight + 'px';
-    }
+    updateAccordionHeight('accordionContent1');
 }
 
-function confirmSave() {
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-}
-
-function closeModal() {
-    modal.classList.remove('flex');
-    modal.classList.add('hidden');
+// 저장 버튼 클릭 시
+function confirmCategorySave(cid) {
+    showConfirmModal({
+        message: "카테고리를 저장하시겠습니까?",
+        onConfirm: () => saveCategories(cid)
+    });
 }
 
 function saveCategories(cid) {
-    closeModal();
+    // closeModal();
 
     const list = document.querySelectorAll('#categoryList > div');
     const result = Array.from(list).map((el, i) => {
@@ -246,21 +331,29 @@ function saveCategories(cid) {
     })
         .then(res => {
             if (res.ok) {
-                showToast("저장 완료!");
+                showToast("[카테고리] 저장 완료!");
                 // 저장 완료 후 비활성화
                 document.getElementById('saveBtn').disabled = true;
             } else {
-                showToast("저장 실패 😢");
+                showToast("[카테고리] 저장 실패 😢");
             }
         })
         .catch(err => {
-            showToast("에러 발생: " + err);
+            showToast("[카테고리] 에러 발생: " + err);
         });
 }
 
-// 카테고리 저장 버튼 활성화
-function enableSaveButton() {
-    const btn = document.getElementById('saveBtn');
-    btn.disabled = false;
+// 저장 버튼 활성화
+function enableSaveButton(button) {
+    button.disabled = false;
 }
+
+// 아코디언 콘텐츠 높이 재설정
+function updateAccordionHeight(contentId) {
+    const accordionContent = document.getElementById(contentId);
+    if (accordionContent && accordionContent.classList.contains('open')) {
+        accordionContent.style.maxHeight = accordionContent.scrollHeight + 'px';
+    }
+}
+
 

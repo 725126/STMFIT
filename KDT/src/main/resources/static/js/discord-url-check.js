@@ -41,24 +41,26 @@ function getDiscordInviteLinkIfValid() {
     return checkbox.checked ? inviteUrlInput.value.trim() : null;
 }
 
-// ✅ 실시간 반응: input 입력마다 유효성 검사
+// 실시간 반응: input 입력마다 유효성 검사
 document.addEventListener("DOMContentLoaded", () => {
     const checkbox = document.getElementById("discordCheckbox");
     const inviteUrlInput = document.getElementById("discordInviteUrl");
     const helpText = document.getElementById("discordLinkHelp");
     const container = document.getElementById("discordLinkInputContainer");
 
-    if (!checkbox || !inviteUrlInput || !helpText || !container) return;
+    if (checkbox && container && helpText && inviteUrlInput) {
+        checkbox.addEventListener("change", function () {
+            if (this.checked) {
+                container.classList.remove("hidden");
+            } else {
+                container.classList.add("hidden");
+                helpText.classList.add("hidden");
+                inviteUrlInput.classList.remove("border-red-500");
+            }
+        });
+    }
 
-    checkbox.addEventListener("change", function () {
-        if (this.checked) {
-            container.classList.remove("hidden");
-        } else {
-            container.classList.add("hidden");
-            helpText.classList.add("hidden");
-            inviteUrlInput.classList.remove("border-red-500");
-        }
-    });
-
-    inviteUrlInput.addEventListener("input", isDiscordLinkValid);
+    if (inviteUrlInput) {
+        inviteUrlInput.addEventListener("input", isDiscordLinkValid);
+    }
 });

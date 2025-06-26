@@ -15,6 +15,8 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
 
     Optional<Favorite> findByUserAndCommunity(UserBy user, Community community);
 
+    List<Favorite> findByCommunity(Community community);
+
     List<Favorite> findByUser(UserBy user);
 
     @Query("SELECT f.community FROM Favorite f WHERE f.user.uId = :userId")

@@ -14,7 +14,7 @@
 </head>
 <body>
 <!-- 커뮤니티 만들기 페이지 start -->
-<div layout:fragment="create-community" class="pt-16">
+<div layout:fragment="create-community" class="my-16">
     <!-- 상단 헤더 -->
     <div class="flex items-center justify-between px-4 py-3 border-b">
         <div class="flex items-center gap-2">
@@ -118,8 +118,8 @@
             if (name && appid) {
                 const input = document.getElementById("gameInput");
                 input.value = name;
-                input.dataset.appid = appid; // 📌 커뮤니티 생성 시 이 값으로 서버에 전달할 수 있게
-                input.dispatchEvent(new Event('input')); // 📌 input 이벤트 강제 발생
+                input.dataset.appid = appid; // 커뮤니티 생성 시 이 값으로 서버에 전달할 수 있게
+                input.dispatchEvent(new Event('input')); // input 이벤트 강제 발생
                 document.getElementById("suggestions").classList.add("hidden");
             }
         });
