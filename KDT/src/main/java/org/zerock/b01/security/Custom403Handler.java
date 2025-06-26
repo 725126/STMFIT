@@ -16,8 +16,7 @@ public class Custom403Handler implements AccessDeniedHandler {
 
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
-                       AccessDeniedException accessDeniedException) throws IOException, ServletException
-    {
+                       AccessDeniedException accessDeniedException) throws IOException, ServletException {
         log.info("------------------------ACCESS DENIED------------------------");
         response.setStatus(HttpStatus.FORBIDDEN.value());
 
@@ -27,10 +26,8 @@ public class Custom403Handler implements AccessDeniedHandler {
         log.info("isJOSN: " + jsonRequest);
 
         //일반 request
-        if(!jsonRequest){
+        if (!jsonRequest) {
             response.sendRedirect("/mainPage/main?error=ACCESS_DENIED");
         }
     }
-
-
 }

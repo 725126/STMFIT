@@ -46,15 +46,16 @@ function selectOption(type, value) {
         selectedValues[type] = previousValue; // 필터 값 되돌리기
         sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues)); // sessionStorage 업데이트
         document.querySelector(`#btn-${type} .selected-text`).textContent = previousSelectedText; // UI 텍스트 되돌리기
+        // 시트가 다시 열리면 openBottomSheet에서 'selected' 클래스를 올바르게 설정해줄 것이므로, 여기서 추가 UI 조작은 필요 없음
         console.log(`${type} 필터가 이전 상태로 되돌려졌습니다:`, previousValue);
     };
 
     // (4) 'status'와 'discountCheck' 충돌 예외 처리
     if (type === 'status' && value === '출시예정' && document.getElementById('discountCheck').checked) {
         alert('할인 필터를 사용 중일 때는 출시 예정 게임을 볼 수 없습니다.');
-        revertCallback(); // 충돌 발생 시 필터 상태를 즉시 이전으로 되돌림
+        revertCallback(); // 경고 후 바로 이전 상태로 되돌림
         closeAllSheets(); // 시트 닫기
-        return; // fetchGames 호출하지 않고 함수 실행 중단
+        return; // 함수 실행 중단
     }
 
     // (5) 'price' 필터의 '직접 입력' 옵션 처리
@@ -69,10 +70,10 @@ function selectOption(type, value) {
         document.getElementById('price-custom-input').classList.add('hidden');
     }
 
-    closeAllSheets();
-    currentPage = 1;
+    closeAllSheets(); // 모든 시트 닫기
+    currentPage = 1; // 필터 변경 시 페이지 초기화
     hasNextPage = true;
-    fetchGames(currentPage, selectedTag.tag, revertCallback);
+    fetchGames(currentPage, selectedTag.tag, revertCallback); // (7) 콜백 함수 전달
 }
 
 
@@ -358,33 +359,6 @@ window.addEventListener('load', async () => {
             dCheck = storedDCheck === 'true';
             discountCheckbox.checked = dCheck; // UI 복원
         }
-
-        discountCheckbox.addEventListener('change', function() {
-            const previousDCheckState = dCheck; // 변경 전 상태 저장
-            dCheck = this.checked; // 전역 변수 업데이트
-
-            if (selectedValues.status === '출시예정' && dCheck) { // dCheck는 이미 새로운 상태
-                alert('출시 예정 게임에는 할인 필터를 적용할 수 없습니다.');
-
-                // (2) 충돌 발생 시 필터 상태를 즉시 이전으로 되돌림
-                this.checked = previousDCheckState; // UI 되돌리기
-                dCheck = previousDCheckState; // 전역 변수 되돌리기
-                console.log("할인 필터 충돌로 이전 상태로 되돌려졌습니다:", dCheck);
-                return; // fetchGames 호출하지 않고 함수 종료
-            }
-
-            // (3) 필터 상태를 이전으로 되돌릴 콜백 함수 정의 (검색 결과 없을 때 사용)
-            const revertCallback = () => {
-                this.checked = previousDCheckState; // UI 되돌리기
-                dCheck = previousDCheckState; // 전역 변수 되돌리기
-                hasNextPage = true; // 필터 되돌릴 때도 다음 페이지가 있을 수 있다고 가정
-                console.log("할인 필터가 검색 결과 없음으로 이전 상태로 되돌려졌습니다:", dCheck);
-            };
-
-            currentPage = 1; // 필터 변경 시 페이지 초기화
-            hasNextPage = true; // 필터 변경 시 hasNextPage를 true로 초기화
-            fetchGames(currentPage, selectedTag.tag, revertCallback);
-        });
     }
 
     // 커뮤니티 체크박스
@@ -395,21 +369,6 @@ window.addEventListener('load', async () => {
             cCheck = storedCCheck === 'true';
             communityCheckbox.checked = cCheck; // UI 복원
         }
-
-        communityCheckbox.addEventListener('change', function() {
-            const previousCCheckState = cCheck; // 변경 전 상태 저장
-            cCheck = this.checked; // 전역 변수 업데이트
-
-            const revertCallback = () => {
-                this.checked = previousCCheckState; // UI 되돌리기
-                cCheck = previousCCheckState; // 전역 변수 되돌리기
-                hasNextPage = true;
-                console.log("커뮤니티 필터가 이전 상태로 되돌려졌습니다:", cCheck);
-            };
-            currentPage = 1; // 필터 변경 시 페이지 초기화
-            hasNextPage = true;
-            fetchGames(currentPage, selectedTag.tag, revertCallback);
-        });
     }
 
     // 한국어 지원 체크박스
@@ -420,21 +379,6 @@ window.addEventListener('load', async () => {
             kCheck = storedKCheck === 'true';
             koreanSupportCheckbox.checked = kCheck; // UI 복원
         }
-
-        koreanSupportCheckbox.addEventListener('change', function() {
-            const previousKCheckState = kCheck; // 변경 전 상태 저장
-            kCheck = this.checked; // 전역 변수 업데이트
-
-            const revertCallback = () => {
-                this.checked = previousKCheckState; // UI 되돌리기
-                kCheck = previousKCheckState; // 전역 변수 되돌리기
-                hasNextPage = true;
-                console.log("한국어 지원 필터가 이전 상태로 되돌려졌습니다:", kCheck);
-            };
-            currentPage = 1; // 필터 변경 시 페이지 초기화
-            hasNextPage = true;
-            fetchGames(currentPage, selectedTag.tag, revertCallback);
-        });
     }
 
     // --- 장르 복원 및 이벤트 리스너 등록 (기존 코드 수정) ---
