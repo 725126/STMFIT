@@ -6,6 +6,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -56,7 +57,7 @@ public class AllOfDataController {
 
         UserByDTO userByDTO = null;
 
-        if (principal instanceof UserBySecurityDTO) {
+        if (auth instanceof UsernamePasswordAuthenticationToken) {
             // 스팀, 커스텀 유저디테일
             UserBySecurityDTO userDetails = (UserBySecurityDTO) principal;
             userByDTO = UserByDTO.builder()
@@ -66,7 +67,7 @@ public class AllOfDataController {
                     // 필요한 필드들 추가
                     .build();
 
-        } else if (principal instanceof org.springframework.security.oauth2.core.user.OAuth2User) {
+        } else if (auth instanceof OAuth2AuthenticationToken) {
             // 구글, 카카오 등 OAuth2User 처리
             org.springframework.security.oauth2.core.user.OAuth2User oauth2User = (org.springframework.security.oauth2.core.user.OAuth2User) principal;
 
@@ -80,7 +81,6 @@ public class AllOfDataController {
             model.addAttribute("userByDTO", userByDTO);
         }
     }
-
 
     // 전화번호 포맷팅 메서드
     private String formatPhoneNumber(String phoneNumber) {

@@ -21,7 +21,7 @@ public class UserBy extends BaseEntity {
     private String uEmail;
     private String userType;
 
-    private String url;
+    private String url; // 프로필사진
     private String url2;
 
     @ElementCollection(fetch = FetchType.LAZY)

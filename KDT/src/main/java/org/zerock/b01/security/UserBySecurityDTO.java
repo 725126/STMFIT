@@ -27,7 +27,7 @@ public class UserBySecurityDTO extends User implements OAuth2User {
 
     private Map<String, Object> props;
 
-    public UserBySecurityDTO(String uId, String uPw, String uName, String uEmail, String userType,
+    public UserBySecurityDTO(String uId, String uPw, String uName, String uEmail, String url, String userType,
                              Collection<? extends GrantedAuthority> authorities) {
 
         super(uId, uPw, authorities);
