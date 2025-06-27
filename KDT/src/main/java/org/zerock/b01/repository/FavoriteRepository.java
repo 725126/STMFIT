@@ -1,5 +1,7 @@
 package org.zerock.b01.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,4 +26,24 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
 
     @Query("SELECT f.community.cId, COUNT(f) FROM Favorite f GROUP BY f.community.cId")
     List<Object[]> getFavoriteCountsGroupedByCommunity();
+
+    @Query("SELECT f FROM Favorite f " +
+            "WHERE f.community = :community " +
+            "AND f.user.uId NOT IN (" +
+            "SELECT b.user.uId FROM Block b WHERE b.community = :community)")
+    List<Favorite> findByCommunityExcludingBlocked(@Param("community") Community community);
+
+    @Query("""
+                SELECT f FROM Favorite f 
+                WHERE f.community = :community
+                AND (:keyword IS NULL OR 
+                     LOWER(f.user.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR 
+                     LOWER(f.user.uEmail) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            """)
+    Page<Favorite> findByCommunityWithSearch(
+            @Param("community") Community community,
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
+
 }

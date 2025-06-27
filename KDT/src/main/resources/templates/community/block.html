@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/basic.html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamFit | 차단한 유저</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/basic.css" rel="stylesheet">
+</head>
+
+<div layout:fragment="community-block" class="mt-16 mb-24">
+    <!-- 상단 헤더 -->
+    <div class="sticky top-0 z-10 bg-white border-b px-4 py-3">
+        <div class="flex items-center justify-between">
+            <h1 class="text-lg font-bold text-[#123458]">차단 유저 관리</h1>
+            <a th:href="@{'/community/menu/' + ${appid}}"
+               class="text-gray-500 hover:text-gray-700">
+                <i class="bi bi-x-lg text-lg"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- 검색창 -->
+    <div class="p-4">
+        <div class="relative">
+            <i class="bi bi-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+            <input type="text" placeholder="닉네임 또는 이메일 검색"
+                   oninput="onSearch(this.value)"
+                   class="w-full pl-9 pr-3 py-2 border rounded bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#123458]"/>
+        </div>
+    </div>
+
+    <!-- 차단 유저 리스트 -->
+    <div id="blockList" class="px-4 space-y-4">
+        <div th:if="${#lists.isEmpty(blockedList)}" id="emptyMessage" class="text-center text-sm text-gray-500 mt-12 hidden">
+            <i class="bi bi-person-x text-2xl mb-2"></i><br>
+            현재 차단된 유저가 없습니다.
+        </div>
+    </div>
+
+    <!-- 무한스크롤 감지 -->
+    <div id="scrollEndTrigger" class="h-10"></div>
+
+
+    <!-- 검색 -->
+<!--    <div class="p-4">-->
+<!--        <div class="relative">-->
+<!--            <i class="bi bi-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>-->
+<!--            <input type="text" placeholder="닉네임 또는 이메일 검색"-->
+<!--                   oninput="filterBlockedUsers(this.value)"-->
+<!--                   class="w-full pl-9 pr-3 py-2 border rounded bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#123458]"/>-->
+<!--        </div>-->
+<!--    </div>-->
+
+    <!-- 차단 유저 목록 -->
+<!--    <div class="px-4 space-y-4" id="blockedUserList">-->
+<!--        <div th:if="${#lists.isEmpty(blockedList)}" class="text-center text-sm text-gray-500 mt-12">-->
+<!--            <i class="bi bi-person-x text-2xl mb-2"></i><br>-->
+<!--            현재 차단한 유저가 없습니다.-->
+<!--        </div>-->
+
+<!--        <div th:each="blocked : ${blockedList}"-->
+<!--             class="bg-white rounded-lg border px-4 py-3 flex items-center justify-between">-->
+<!--            <div class="flex items-center gap-3">-->
+<!--                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="프로필"-->
+<!--                     class="w-12 h-12 rounded-full object-cover border"/>-->
+<!--                <div>-->
+<!--                    <div class="font-semibold text-gray-800 truncate"-->
+<!--                         th:text="${blocked.user.getUName()}">닉네임</div>-->
+<!--                    <div class="text-gray-500 text-xs truncate"-->
+<!--                         th:text="${blocked.user.getUEmail()}">이메일</div>-->
+<!--                    <div class="text-xs text-gray-400 mt-1"-->
+<!--                         th:text="|차단일: ${#temporals.format(blocked.regDate, 'yyyy.MM.dd')}|">차단일</div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--            &lt;!&ndash; 유저 카드 하단 &ndash;&gt;-->
+<!--            <div class="flex gap-2">-->
+<!--                <button type="button"-->
+<!--                        th:attr="data-userid=${blocked.getUser().getUId()}, data-cid=${blocked.getCommunity().getCId()}"-->
+<!--                        onclick="confirmBlockUser(this.dataset.userid, this.dataset.cid, this)"-->
+<!--                        class="bg-red-500 text-white px-3 py-1 rounded text-xs hidden">-->
+<!--                    <i class="bi bi-slash-circle me-1"></i> 차단-->
+<!--                </button>-->
+<!--                <button type="button"-->
+<!--                        th:attr="data-userid=${blocked.getUser().getUId()}, data-cid=${blocked.getCommunity().getCId()}"-->
+<!--                        onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.cid, this)"-->
+<!--                        class="bg-gray-400 text-white px-3 py-1 rounded text-xs">-->
+<!--                    <i class="bi bi-unlock me-1"></i> 해제-->
+<!--                </button>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+
+    <script th:inline="javascript">
+        const communityId = [[${community.cId}]];
+    </script>
+
+    <script src="/js/community/community-block.js"></script>
+    <script src="/js/community/community-block-page.js"></script>
+</div>
+</html>

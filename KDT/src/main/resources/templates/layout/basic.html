@@ -96,6 +96,7 @@
     <div layout:fragment="community-write"></div>
     <div layout:fragment="community-menu"></div>
     <div layout:fragment="community-favorite"></div>
+    <div layout:fragment="community-block"></div>
 
     <!-- 게임목록 -->
     <div layout:fragment="game-list"></div>
@@ -149,9 +150,10 @@
 </nav>
 
 <!-- 토스트 -->
-<div id="toast" class="truncate fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-black text-white text-sm px-4 py-2
+<div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-black text-white text-sm px-4 py-2
             rounded shadow opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-    토스트 메세지
+    <span id="toastMessage" class="truncate block">토스트 메시지</span>
+    <a id="toastLink" href="#" class="ml-2 underline text-yellow-300 hidden">차단 목록 확인하기 →</a>
 </div>
 
 <!-- 확인 모달 -->

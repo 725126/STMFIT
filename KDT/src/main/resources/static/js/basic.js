@@ -19,6 +19,29 @@ function goToPageAndSaveBack(url) {
 }
 
 // *** 토스트 메세지 ***
+function showToast(message, linkUrl = null) {
+    const toast = document.getElementById("toast");
+    const toastMessage = document.getElementById("toastMessage");
+    const toastLink = document.getElementById("toastLink");
+
+    toastMessage.textContent = message;
+
+    if (linkUrl) {
+        toastLink.href = linkUrl;
+        toastLink.classList.remove("hidden");
+    } else {
+        toastLink.classList.add("hidden");
+    }
+
+    toast.classList.remove("opacity-0", "pointer-events-none");
+    toast.classList.add("opacity-100");
+
+    setTimeout(() => {
+        toast.classList.add("opacity-0", "pointer-events-none");
+        toast.classList.remove("opacity-100");
+    }, 4000);
+}
+/*
 function showToast(message) {
     const toast = document.getElementById("toast");
     toast.textContent = message;
@@ -30,6 +53,7 @@ function showToast(message) {
         toast.classList.add("opacity-0");
     }, 2000); // 2초 후 사라짐
 }
+ */
 
 // *** 확인 모달 ***
 document.getElementById("commonConfirmModal").addEventListener("click", function(e) {

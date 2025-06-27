@@ -40,7 +40,7 @@ document.addEventListener("click", function (e) {
 // *** 디스코드 링크 편집 ***
 document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('discordInviteUrl');
-    const initialValue =  document.getElementById("inviteLink").textContent;
+    const initialValue = document.getElementById("inviteLink").textContent;
 
     input.addEventListener('input', () => {
         if (input.value !== initialValue) {
@@ -72,7 +72,7 @@ function observeHelpText(helpTextId, contentId) {
         updateAccordionHeight(contentId);
     });
 
-    observer.observe(target, { attributes: true, attributeFilter: ['class'] });
+    observer.observe(target, {attributes: true, attributeFilter: ['class']});
 }
 
 // 초기 실행
@@ -112,8 +112,8 @@ function confirmInviteEdit(cid, deleted) {
     // 서버 전송
     fetch(`/api/community/invite-url/save/${cid}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ inviteUrl: inputValue })
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({inviteUrl: inputValue})
     })
         .then(res => {
             if (res.ok) {
@@ -326,7 +326,7 @@ function saveCategories(cid) {
 
     fetch(`/api/community/category/save/${cid}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(result)
     })
         .then(res => {

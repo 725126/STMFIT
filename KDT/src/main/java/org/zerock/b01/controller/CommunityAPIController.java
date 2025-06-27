@@ -5,11 +5,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.domain.Community;
-import org.zerock.b01.dto.CategoryDTO;
-import org.zerock.b01.dto.CommunityDTO;
+import org.zerock.b01.dto.*;
 import org.zerock.b01.repository.CommunityRepository;
+import org.zerock.b01.service.BlockService;
 import org.zerock.b01.service.CategoryService;
 import org.zerock.b01.service.CommunityService;
+import org.zerock.b01.service.FavoriteService;
 
 import java.security.Principal;
 import java.util.List;
@@ -22,7 +23,9 @@ import java.util.Optional;
 @RequestMapping("/api/community")
 public class CommunityAPIController {
     private final CommunityService communityService;
+    private final BlockService blockService;
     private final CategoryService categoryService;
+    private final FavoriteService favoriteService;
     private final CommunityRepository communityRepository;
 
     @PostMapping("/create")
@@ -74,6 +77,47 @@ public class CommunityAPIController {
         } else {
             return ResponseEntity.badRequest().build();
         }
+    }
+
+    // 즐겨찾기 유저 목록 페이징 조회
+    @GetMapping("/favorite")
+    public ResponseEntity<PageResponseDTO<CommunityUserDTO>> getFavoriteUsers(
+            @RequestParam Long cid,
+            @ModelAttribute PageRequestDTO requestDTO) {
+
+        log.info("Get favorite users: {}", requestDTO);
+        log.info("cid: {}", cid);
+
+        return ResponseEntity.ok(favoriteService.getFavoritesPaged(cid, requestDTO));
+    }
+
+    // 차단한 유저 목록 페이징 조회
+    @GetMapping("/block")
+    public ResponseEntity<PageResponseDTO<CommunityUserDTO>> getBlockedUsers(
+            @RequestParam Long cid,
+            @ModelAttribute PageRequestDTO requestDTO) {
+
+        return ResponseEntity.ok(blockService.getBlockedUsersPaged(cid, requestDTO));
+    }
+
+
+    // 즐겨찾기한 유저 > 차단
+    @PostMapping("/block/{cid}")
+    public ResponseEntity<?> blockUser(@PathVariable Long cid,
+                                       @RequestBody Map<String, String> body, Principal principal) {
+        String userId = body.get("userId");
+
+        blockService.blockUser(cid, userId, principal.getName());
+        return ResponseEntity.ok().build();
+    }
+
+    // 즐겨찾기한 유저 > 차단 해제
+    @PostMapping("/unblock/{cid}")
+    public ResponseEntity<?> unblockUser(@PathVariable Long cid,
+                                         @RequestBody Map<String, String> body, Principal principal) {
+        String userId = body.get("userId");
+        blockService.unblockUser(cid, userId, principal.getName());
+        return ResponseEntity.ok().build();
     }
 
 }

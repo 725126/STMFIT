@@ -10,10 +10,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.zerock.b01.domain.*;
 import org.zerock.b01.repository.*;
+import org.zerock.b01.service.BlockService;
 
 import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Log4j2
 @Controller
@@ -26,6 +29,8 @@ public class CommunityController {
     private final FavoriteRepository favoriteRepository;
     private final UserByRepository userByRepository;
     private final GameRepository gameRepository;
+    private final BlockRepository blockRepository;
+    private final BlockService blockService;
 
     // 커뮤니티 게시판
     @GetMapping("/list/{appid}")
@@ -40,6 +45,14 @@ public class CommunityController {
         }
 
         Community community = communityOpt.get();
+
+        // 차단 유저 접근 방지
+        if (principal != null) {
+            String userId = principal.getName();
+            if (blockService.isBlocked(community.getCId(), userId)) {
+                return "redirect:/error/404";
+            }
+        }
 
         // 카테고리 가져오기
         List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(community);
@@ -107,17 +120,57 @@ public class CommunityController {
 
         // 권한 확인
         if (!community.getCreator().getUId().equals(principal.getName())) {
-            return "redirect:/error/forbidden"; // 접근 거부 페이지로 이동
+            return "redirect:/error/forbidden"; // 접근 거부
         }
 
         // 즐겨찾기 유저 목록 가져오기
-        List<Favorite> favoriteList = favoriteRepository.findByCommunity(community);
+        List<Favorite> allFavorites = favoriteRepository.findByCommunity(community);
 
-        model.addAttribute("favoriteList", favoriteList);
+        // 차단된 유저 목록 가져오기
+        List<Block> blockedList = blockRepository.findAllByCommunity(community);
+        Set<String> blockedUserIds = blockedList.stream()
+                .map(block -> block.getUser().getUId())
+                .collect(Collectors.toSet());
+
+        // 차단되지 않은 유저만 필터링
+        List<Favorite> filteredFavorites = allFavorites.stream()
+                .filter(fav -> !blockedUserIds.contains(fav.getUser().getUId()))
+                .toList();
+
+        model.addAttribute("favoriteList", filteredFavorites);
+        model.addAttribute("community", community);
         model.addAttribute("appid", community.getGame().getAppid());
 
         return "community/favorite";
     }
+
+    // [매니저 전용] 관리 메뉴 > 차단 유저 목록 보기
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/block/{cid}")
+    public String blockList(@PathVariable("cid") Long cid, Principal principal, Model model) {
+        Optional<Community> communityOpt = communityRepository.findById(cid);
+
+        if (communityOpt.isEmpty()) {
+            return "redirect:/error/404";
+        }
+
+        Community community = communityOpt.get();
+
+        // 권한 확인
+        if (!community.getCreator().getUId().equals(principal.getName())) {
+            return "redirect:/error/forbidden"; // 접근 거부
+        }
+
+        // 차단된 유저 목록 조회
+        List<Block> blockedList = blockRepository.findAllByCommunity(community);
+
+        model.addAttribute("blockedList", blockedList);
+        model.addAttribute("community", community);
+        model.addAttribute("appid", community.getGame().getAppid());
+
+        return "community/block";
+    }
+
 
     @GetMapping("/read")
     public void read() {
