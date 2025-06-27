@@ -46,26 +46,29 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String email = null;
         String memberName = "";
         String userType = "";
+        String profileUrl = "";
 
         //여기서 정보 가져오기
         switch (clientName){
             case "kakao":
                 email = getKakao(paramMap)[0];
                 memberName = getKakao(paramMap)[1];
+                profileUrl = getKakao(paramMap)[2];
                 userType = "kakao";
                 break;
             case "google":
                 email = getGoogle(paramMap)[0];
                 memberName = getGoogle(paramMap)[1];
+                profileUrl = getGoogle(paramMap)[2];
                 userType = "google";
                 break;
         }
 
-        return generateDTO(email, paramMap, memberName, userType);
+        return generateDTO(email, paramMap, memberName, profileUrl, userType);
     }
 
     //회원추가도 DTO 객체랑 맞춰야됨 싀....
-    private UserBySecurityDTO generateDTO(String email, Map<String, Object> params, String memberName, String userType){
+    private UserBySecurityDTO generateDTO(String email, Map<String, Object> params, String memberName, String profileUrl, String userType){
         Optional<UserBy> result = userByRepository.findByUEmail(email);
 
         //데이터베이스에 해당 이메일 사용자가 없다면
@@ -76,6 +79,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                     .uName(memberName) //나중에 카카오에게 받은 이름
                     .uPw(passwordEncoder.encode("1111"))
                     .uEmail(email)
+                    .url(profileUrl)
                     .userType(userType) //나중에 회원전환 시 변경
                     .build();
 
@@ -84,7 +88,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
             //UserBySecurityDTO 구성 및 반환
             UserBySecurityDTO userBySecurityDTO =
-                    new UserBySecurityDTO(email, "1111", memberName, email, userType,
+                    new UserBySecurityDTO(email, "1111", memberName, email, profileUrl, userType,
                             Arrays.asList(new SimpleGrantedAuthority("ROLE_USER")));
             userBySecurityDTO.setProps(params);
 
@@ -98,6 +102,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                             userBy.getUPw(),
                             userBy.getUName(),
                             userBy.getUEmail(),
+                            userBy.getUrl(),
                             userBy.getUserType(),
                             userBy.getRoleSet()
                                     .stream().map(memberRole ->
@@ -110,27 +115,32 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     //paramMap은 Oth2에서 사용하는 키-값 쌍의 형식 데이터 구조
     //기업마다 데이터구조가 다름
-    private String[] getKakao(Map<String, Object> paramMap){
+    private String[] getKakao(Map<String, Object> paramMap) {
         log.info("KAKAO-------------------------------");
+
         Object value = paramMap.get("kakao_account");
         log.info(value);
 
         LinkedHashMap accountMap = (LinkedHashMap) value;
-        String[] kakaoData = new String[2];
+        String[] kakaoData = new String[3]; // 배열 크기 3으로 변경
         kakaoData[0] = (String) accountMap.get("email");
 
         Map<String, Object> profile = (Map<String, Object>) accountMap.get("profile");
         kakaoData[1] = (String) profile.get("nickname");
-        log.info("Email: " + kakaoData[0] + "  Name: " + kakaoData[1]);
+        kakaoData[2] = (String) profile.get("profile_image_url"); // 프로필 사진 URL 추가
+
+        log.info("Email: " + kakaoData[0] + "  Name: " + kakaoData[1] + "  Picture: " + kakaoData[2]);
         return kakaoData;
     }
 
     private String[] getGoogle(Map<String, Object> paramMap) {
         log.info("GOOGLE-------------------------------");
-        String[] googleData = new String[2];
+        String[] googleData = new String[4];
         googleData[0] = (String) paramMap.get("email");
         googleData[1] = (String) paramMap.get("name");
-        log.info("Email: " + googleData[0] + "Name: " + googleData[1]);
+        googleData[2] = (String) paramMap.get("picture");
+        googleData[3] = (String) paramMap.get("locale");
+        log.info("Email: " + googleData[0] + "Name: " + googleData[1] + "Picture: " + googleData[2] + "Locale: " + googleData[3]);
         return googleData;
     }
 }

@@ -13,26 +13,58 @@ function closeSearchPage() {
     document.getElementById('searchResults').innerHTML = '';
 }
 
-function searchGames(query) {
-    const results = [
-        { title: '엘든링 DLC', steamUrl: 'https://store.steampowered.com/app/1245620', communityId: '123', hasCommunity: true },
-        { title: '하데스', steamUrl: 'https://store.steampowered.com/app/1145360', communityId: '456', hasCommunity: true },
-        { title: '팔월의 블루', steamUrl: 'https://store.steampowered.com/app/999999', communityId: '999', hasCommunity: false },
-    ];
-    const filtered = results.filter(g => g.title.includes(query));
+async function searchGames(query) {
+    const list = document.getElementById("searchResults");
+    const input = document.getElementById("searchInput");
+
+    list.innerHTML = "";
+
+    if (query.trim() === "") {
+        list.classList.add("hidden");
+        return;
+    }
+
+    const res = await fetch(`/api/games/autocompleteSearch?query=${encodeURIComponent(query)}`);
+    if (!res.ok) {
+        list.classList.add("hidden");
+        return;
+    }
+
+    const games = await res.json(); // [{name: "스타듀밸리", appid: "12345"}, ...]
+
+    if (games.length === 0) {
+        list.classList.add("hidden");
+        return;
+    } else {
+        list.classList.remove("hidden");  // 이 부분 추가
+    }
+
+    const results = [];
+
+    games.forEach(game => {
+        results.push({
+            title: game.title,
+            steamUrl: game.steamUrl,
+            appId: game.appId,
+            communityCheck: game.communityCheck
+        });
+    });
+
+    console.log(results);
+
     const container = document.getElementById('searchResults');
     container.innerHTML = '';
-    filtered.forEach(game => {
+    results.forEach(game => {
         const div = document.createElement('li');
         div.className = 'bg-gray-100 rounded p-3 cursor-pointer hover:bg-gray-200';
-        div.innerHTML = `<div class='font-semibold'>🎮 ${game.title}</div><div class='text-sm text-gray-600'>${game.hasCommunity ? '커뮤니티 참여 가능' : '커뮤니티 없음'}</div>`;
+        div.innerHTML = `<div class='font-semibold'>🎮 ${game.title}</div><div class='text-sm text-gray-600'>${game.communityCheck === "true" ? '커뮤니티 O' : '커뮤니티 X'}</div>`;
         div.onclick = () => {
-            closeSearchPage();
-            openGameModal(game.title, game.hasCommunity, game.steamUrl, game.communityId);
+            openGameModal(game.title, game.steamUrl, game.appId);
         };
         container.appendChild(div);
     });
 }
+
 function slideLeft(id) {
     document.getElementById(id).scrollBy({ left: -300, behavior: 'smooth' });
 }

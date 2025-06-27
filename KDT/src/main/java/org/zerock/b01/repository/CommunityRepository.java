@@ -16,4 +16,7 @@ public interface CommunityRepository extends JpaRepository<Community, Long> {
 
     @Query("SELECT c FROM Community c WHERE c.creator.uId = :userId")
     List<Community> findByManager(@Param("userId") String userId);
+
+    @Query("SELECT CASE WHEN COUNT(c) > 0 THEN true ELSE false END FROM Community c WHERE c.game.appid = :appId")
+    Boolean communityCheck(@Param("appId") String appId);
 }

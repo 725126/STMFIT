@@ -556,3 +556,64 @@ function formatDateSelf(dateStr, pattern) {
 
 // 첫 로딩 시 실행
 fetchGames(1);
+
+// 검색창 버튼
+function toggleSearch(show) {
+    const searchBtn = document.getElementById('searchToggleBtn');
+    const searchBox = document.getElementById('searchBox');
+
+    if (show) {
+        searchBtn.classList.add('invisible');
+        searchBox.classList.remove('opacity-0', 'translate-y-4', 'invisible');
+    } else {
+        searchBtn.classList.remove('invisible');
+        searchBox.classList.add('opacity-0', 'translate-y-4', 'invisible');
+    }
+}
+
+async function showSuggestions(value) {
+    const list = document.getElementById("suggestions");
+    const input = document.getElementById("gameInput");
+    list.innerHTML = "";
+
+    if (value.trim() === "") {
+        list.classList.add("hidden");
+        return;
+    }
+
+    const res = await fetch(`/api/games/autocomplete?query=${encodeURIComponent(value)}`);
+    if (!res.ok) {
+        list.classList.add("hidden");
+        return;
+    }
+
+    const games = await res.json(); // [{name: "스타듀밸리", appid: "12345"}, ...]
+
+    if (games.length === 0) {
+        list.classList.add("hidden");
+        return;
+    }
+
+    games.forEach(game => {
+        const li = document.createElement("li");
+        li.textContent = game.name;
+        li.className = "px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer";
+        li.onclick = () => {
+            input.value = game.name;
+            input.dataset.appid = game.appid;
+            list.classList.add("hidden");
+
+            // 자동완성에서 선택한 경우에도 유효성 검사 강제 실행
+            isGameAppidValid();
+
+            // 커뮤니티 주소 input에 appid 세팅
+            const urlInput = document.getElementById("communityUrlInput");
+            if (urlInput) {
+                urlInput.value = `http://localhost:8080/community/list/${game.appid}`;
+            }
+        };
+        list.appendChild(li);
+    });
+
+    list.classList.remove("hidden");
+}

@@ -59,6 +59,7 @@ public class UserByServiceImpl implements UserByService {
                 user.getUPw() == null ? "" : user.getUPw(),
                 user.getUName(),
                 user.getUEmail(),
+                user.getUrl(),
                 user.getUserType(),
                 authorities
         );
@@ -66,6 +67,6 @@ public class UserByServiceImpl implements UserByService {
 
     public UserByDTO findUserByDTO(String uId){
         Optional<UserBy> userBy = userByRepository.findByUId(uId);
-        return modelMapper.map(userBy.get(), UserByDTO.class);
+        return modelMapper.map(userBy, UserByDTO.class);
     }
 }

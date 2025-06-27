@@ -16,14 +16,6 @@
 <body>
 <!-- 게임 목록 페이지 start -->
 <div layout:fragment="game-list" class="px-4 py-2 mt-16 mb-16">
-    <!-- ✅ 게임 카드 모달 -->
-    <div id="gameModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
-        <div class="bg-white rounded-xl w-80 p-6 shadow-xl space-y-4">
-            <h3 id="gameModalTitle" class="text-lg font-bold text-[#000]"></h3>
-            <div id="gameModalActions" class="space-y-2"></div>
-            <button onclick="closeGameModal()" class="w-full text-sm text-gray-500 mt-2">닫기</button>
-        </div>
-    </div>
 
     <!-- 장르 선택 -->
     <div class="mb-4 mt-2">
@@ -132,6 +124,39 @@
                     </div>
                 </div>
             </label>
+        </div>
+    </div>
+
+    <!-- ✅ 하단 floating 영역 전체 컨테이너 -->
+    <div class="fixed bottom-20 right-4 z-40 pointer-events-none">
+        <div class="relative flex flex-col items-end pointer-events-auto">
+            <!-- 검색 버튼과 검색창을 같은 자리에 겹치게 -->
+            <div class="relative">
+                <!-- 🔍 검색창 (처음엔 숨김) -->
+                <div id="searchBox"
+                     class="absolute bottom-0 right-0 transition-all duration-300 opacity-0 translate-y-4 invisible z-40">
+                    <div class="flex items-center bg-white border rounded-full shadow px-3 py-2 w-64">
+                        <i class="bi bi-search text-gray-400 text-lg mr-2"></i>
+                        <input type="text" id="gameInput" placeholder="게임 검색..."
+                               class="flex-grow border-none focus:outline-none text-sm bg-transparent"
+                               oninput="showSuggestions(this.value)"/>
+                        <ul id="suggestions"
+                            class="absolute left-0 right-0 bg-white border border-gray-300 rounded-lg shadow mt-1 hidden z-10 autocomplete-list">
+                        </ul>
+                        <button onclick="toggleSearch(false)"
+                                class="text-gray-400 hover:text-gray-600 text-lg ml-2">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 🔍 검색 토글 버튼 -->
+                <button onclick="toggleSearch(true)" id="searchToggleBtn"
+                        class="bg-gray-200 text-gray-800 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+
         </div>
     </div>
 

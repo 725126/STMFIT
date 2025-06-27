@@ -162,7 +162,7 @@ if (genreButtons != null) {
 document.addEventListener("DOMContentLoaded", () => {
     // 모달 HTML 삽입
     const modalHTML = `
-<div id="communityConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+<div id="communityConfirmModal" class="fixed inset-0 z-[1001] flex items-center justify-center bg-black bg-opacity-50 hidden">
     <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-xs text-center">
         <h2 class="text-lg font-semibold mb-4">커뮤니티가 존재하지 않습니다</h2>
         <p class="text-sm text-gray-600 mb-6">커뮤니티를 만드시겠습니까?</p>
