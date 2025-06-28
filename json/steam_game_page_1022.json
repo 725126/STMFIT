@@ -1,0 +1,952 @@
+[
+    {
+        "appid": "1421835",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 vorteX BGM『Get out!』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421835/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421835/header.jpg?t=1602659423",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421836",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 vorteX BGM『Move it!』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421836/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421836/header.jpg?t=1602659429",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421837",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Revolution BGM『Danger In Disguise』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421837/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421837/header.jpg?t=1602659452",
+        "rating": "사용자 평가 1개",
+        "review_score": "0",
+        "review_count": "1",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421838",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Revolution BGM『VS Aya (Theme of AYA)』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421838/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421838/header.jpg?t=1602659457",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421839",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Revolution BGM『VS Saki (Theme of SAKI)』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421839/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421839/header.jpg?t=1602659459",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421840",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Revolution BGM『VS Reiko』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421840/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421840/header.jpg?t=1602659464",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421841",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Revolution BGM『VS Misery』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421841/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421841/header.jpg?t=1602659468",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421842",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 SPECIAL BGM『VS MISERY -Mystery Tour Mix-』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421842/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421842/header.jpg?t=1602659503",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421843",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 SPECIAL BGM『Oh My Jee -Steel doll Remix-』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421843/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421843/header.jpg?t=1602659507",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421844",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Z ~KAGURA~ BGM『Two Deadly Girls』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421844/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421844/header.jpg?t=1602659511",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421845",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Z ~KAGURA~ BGM『Bounty Hunter』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421845/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421845/header.jpg?t=1602659515",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421846",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Z ~KAGURA~ BGM『A Brave New World』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421846/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421846/header.jpg?t=1602659566",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421847",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Z ~KAGURA~ BGM『Come on, Daredevil』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421847/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421847/header.jpg?t=1602659570",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421848",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Z ~KAGURA~ BGM『Bloody Daredevil』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421848/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421848/header.jpg?t=1602659574",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421849",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Z2 ~CHAOS~ BGM『ICHIBAN WA ME』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421849/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421849/header.jpg?t=1602659578",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421850",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Z2 ~CHAOS~ BGM『Sensitive Violence』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421850/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421850/header.jpg?t=1602659585",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421851",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Z2 ~CHAOS~ BGM『Fleshy Grim Reaper』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421851/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421851/header.jpg?t=1602659590",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421852",
+        "name": "오네찬바라 ORIGIN - 오네찬바라 Z2 ~CHAOS~ BGM『Stand by Undefined』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421852/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421852/header.jpg?t=1602659594",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421853",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『우로보로스 전투복 사이버 블루』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421853/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421853/header_koreana.jpg?t=1602659636",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421854",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『우로보로스 전투복 글래머러스 레드』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421854/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421854/header_koreana.jpg?t=1602659640",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421855",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『레이의 스파이 드레스』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421855/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421855/header_koreana.jpg?t=1602659644",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421856",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『레이의 스파이 드레스 레트로 브라운』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421856/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421856/header_koreana.jpg?t=1602659649",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421857",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『레이의 스파이 드레스 사이키 핑크』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421857/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421857/header_koreana.jpg?t=1602659653",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421858",
+        "name": "오네찬바라 ORIGIN - 레이 전용 무기『마이 뉴 블레이드 With NoNoNo!』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421858/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421858/header_koreana.jpg?t=1602659699",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421859",
+        "name": "오네찬바라 ORIGIN - 레이 전용 무기『노노노 박스』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421859/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421859/header_koreana.jpg?t=1602659703",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421860",
+        "name": "오네찬바라 ORIGIN - 레이 전용 엑스트라 미션『137호 전투 시험』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421860/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421860/header_koreana.jpg?t=1602659707",
+        "rating": "사용자 평가 1개",
+        "review_score": "0",
+        "review_count": "1",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421861",
+        "name": "오네찬바라 ORIGIN - 레이 전용 엑스트라 미션『제1회 고독 실험』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421861/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421861/header_koreana.jpg?t=1602659711",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421862",
+        "name": "오네찬바라 ORIGIN - 레이 전용 엑스트라 미션『제XX회 고독 실험』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421862/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421862/header_koreana.jpg?t=1602659715",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421863",
+        "name": "오네찬바라 ORIGIN - 레이 전용 엑스트라 미션『우로보로스 괴멸』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421863/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421863/header_koreana.jpg?t=1602659720",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421864",
+        "name": "오네찬바라 ORIGIN - 레이 전용 엑스트라 미션『사키』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421864/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421864/header_koreana.jpg?t=1602659743",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421865",
+        "name": "오네찬바라 ORIGIN - 레이 전용 엑스트라 미션『나의 아야』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421865/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421865/header_koreana.jpg?t=1602659747",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421866",
+        "name": "오네찬바라 ORIGIN - 아야 전용 코스튬『아야의 외출복』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421866/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421866/header_koreana.jpg?t=1602659801",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421867",
+        "name": "오네찬바라 ORIGIN - 아야 전용 코스튬『아야의 외출복 아즈키 레드』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421867/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421867/header_koreana.jpg?t=1602659805",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421868",
+        "name": "오네찬바라 ORIGIN - 아야 전용 코스튬『아야의 외출복 타피오카 블랙』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421868/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421868/header_koreana.jpg?t=1602659809",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421870",
+        "name": "오네찬바라 ORIGIN - 사키 전용 코스튬『아야의 선물』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421870/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421870/header_koreana.jpg?t=1602659813",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421872",
+        "name": "오네찬바라 ORIGIN - 사키 전용 코스튬『아야의 선물 동화 나라의 레드』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421872/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421872/header_koreana.jpg?t=1602659821",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421873",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『레이의 아르바이트 유니폼』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421873/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421873/header_koreana.jpg?t=1602659869",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421874",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『레이의 아르바이트 유니폼 웨스턴 블루』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421874/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421874/header_koreana.jpg?t=1602659873",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421875",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『레이의 아르바이트 유니폼 파이러트 레드』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421875/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421875/header_koreana.jpg?t=1602659878",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421876",
+        "name": "오네찬바라 ORIGIN - 아야 전용 코스튬『사키의 망상 오이란 레드』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421876/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421876/header_koreana.jpg?t=1602659881",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421877",
+        "name": "오네찬바라 ORIGIN - 아야 전용 코스튬『사키의 망상 니시키 옐로』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421877/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421877/header_koreana.jpg?t=1602659885",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421878",
+        "name": "오네찬바라 ORIGIN - 아야 전용 코스튬『사키의 망상 우루시 블랙』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421878/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421878/header_koreana.jpg?t=1602659890",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421880",
+        "name": "오네찬바라 ORIGIN - 사키 전용 코스튬『츠바키류 박살술 도복』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421880/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421880/header_koreana.jpg?t=1602659944",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421881",
+        "name": "오네찬바라 ORIGIN - 사키 전용 코스튬『츠바키류 박살술 도복 다크 네이비』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421881/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421881/header_koreana.jpg?t=1602659948",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421882",
+        "name": "오네찬바라 ORIGIN - 사키 전용 코스튬『츠바키류 박살술 도복 드래곤 오렌지』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421882/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421882/header_koreana.jpg?t=1602659953",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421883",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『레이의 라이더 슈트』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421883/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421883/header_koreana.jpg?t=1602659959",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421884",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『레이의 라이더 슈트 지오카키』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421884/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421884/header_koreana.jpg?t=1602659964",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421885",
+        "name": "오네찬바라 ORIGIN - 레이 전용 코스튬『레이의 라이더 슈트 데님 블루』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421885/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421885/header_koreana.jpg?t=1602659967",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421886",
+        "name": "오네찬바라 ORIGIN - 아야 전용 코스튬『꿈의 호스트 걸 아야』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421886/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421886/header_koreana.jpg?t=1602659972",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    },
+    {
+        "appid": "1421887",
+        "name": "오네찬바라 ORIGIN - 아야 전용 코스튬『꿈의 호스트 걸 아야 옴므 옐로』",
+        "demo": false,
+        "tags": [
+            "액션"
+        ],
+        "game_url": "https://store.steampowered.com/app/1421887/?l=koreana",
+        "thumbnail_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1421887/header_koreana.jpg?t=1602659975",
+        "rating": "",
+        "review_score": "",
+        "review_count": "0",
+        "price": "₩ 1,100",
+        "original_price": "₩ 1,100",
+        "discount": "0%",
+        "release_date": "2020-10-14",
+        "developer": "tamsoft",
+        "korean_support": true
+    }
+]

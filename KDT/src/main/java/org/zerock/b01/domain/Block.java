@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Block extends BaseEntity {
+    // type 추가
+    // 테이블 변경 >> 커뮤니티 유저 로
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
