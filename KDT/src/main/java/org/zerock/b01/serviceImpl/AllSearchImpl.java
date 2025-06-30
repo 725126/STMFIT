@@ -1,8 +1,7 @@
 package org.zerock.b01.serviceImpl;
 
 import com.querydsl.core.BooleanBuilder;
-import com.querydsl.core.types.dsl.CaseBuilder;
-import com.querydsl.core.types.dsl.StringTemplate;
+import com.querydsl.core.types.dsl.*;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.JPQLQuery;
 import lombok.extern.log4j.Log4j2;
@@ -16,10 +15,9 @@ import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.service.AllSearch;
 import java.time.format.DateTimeFormatter;
-import com.querydsl.core.types.dsl.Expressions;
-import com.querydsl.core.types.dsl.NumberExpression;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -55,6 +53,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         }
         return priceInt;
     }
+
 
     GameRepository gameRepository;
 
@@ -162,17 +161,39 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
 
 
         if (status != null && !status.isEmpty()) {
+            // STR_TO_DATE는 유효하지 않은 날짜 문자열에 대해 NULL을 반환
+            DateExpression<LocalDate> parsedReleaseDate = Expressions.dateTemplate(
+                    LocalDate.class,
+                    "STR_TO_DATE({0}, '%Y-%m-%d')", // 'yyyy-MM-dd' 형식으로 파싱 시도
+                    game.releaseDate
+            );
+
+            // 오늘 날짜를 QueryDSL 표현식으로 가져옴
+            LocalDate today = LocalDate.now();
+
             switch (status) {
                 case "전체":
                     break;
-                case "출시예정":
-                    booleanBuilder.and(
-                            game.releaseDate.eq("")
-                                    .or(game.releaseDate.isNull()));
-                    break;
                 case "출시됨":
-                default:
-                    booleanBuilder.and(game.releaseDate.ne("").and(game.releaseDate.isNotNull()));
+                    // releaseDate가 NULL이 아니고 (유효한 날짜 형식이고),
+                    // 그 날짜가 오늘을 포함하여 이전에 출시된 경우
+                    booleanBuilder.and(
+                            game.releaseDate.isNotNull() // 원본 문자열이 null이 아니고
+                                    .and(parsedReleaseDate.isNotNull()) // 날짜로 변환 가능하며
+                                    .and(parsedReleaseDate.loe(today)) // <--- 이 부분이 추가됨! (오늘 포함 이전)
+                    );
+                    break;
+                case "출시예정":
+                default: // 출시예정 또는 알 수 없는 상태
+                    // releaseDate가 NULL이거나, 비어있거나,
+                    // STR_TO_DATE로 변환 실패 (유효한 날짜 형식이 아님),
+                    // 또는 날짜는 유효하지만 오늘 이후인 경우
+                    booleanBuilder.and(
+                            game.releaseDate.isNull() // 원본 문자열이 null 이거나
+                                    .or(game.releaseDate.eq("")) // 비어있거나
+                                    .or(parsedReleaseDate.isNull()) // 날짜로 변환 불가능하거나
+                                    .or(parsedReleaseDate.gt(today)) // <--- 이 부분이 추가됨! (오늘 이후)
+                    );
                     break;
             }
         }
