@@ -4,12 +4,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Community;
+import org.zerock.b01.domain.CommunityUserType;
 import org.zerock.b01.domain.Favorite;
 import org.zerock.b01.dto.CommunityUserDTO;
 import org.zerock.b01.dto.PageRequestDTO;
 import org.zerock.b01.dto.PageResponseDTO;
-import org.zerock.b01.repository.BlockRepository;
 import org.zerock.b01.repository.CommunityRepository;
+import org.zerock.b01.repository.CommunityUserRepository;
 import org.zerock.b01.repository.FavoriteRepository;
 import org.zerock.b01.service.FavoriteService;
 
@@ -22,7 +23,7 @@ import java.util.stream.Collectors;
 public class FavoriteServiceImpl implements FavoriteService {
     private final FavoriteRepository favoriteRepository;
     private final CommunityRepository communityRepository;
-    private final BlockRepository blockRepository;
+    private final CommunityUserRepository communityUserRepository;
 
     @Override
     public PageResponseDTO<CommunityUserDTO> getFavoritesPaged(Long cid, PageRequestDTO pageRequestDTO) {
@@ -32,17 +33,19 @@ public class FavoriteServiceImpl implements FavoriteService {
         Page<Favorite> result = favoriteRepository.findByCommunityWithSearch(
                 community,
                 pageRequestDTO.getKeyword(),
-                pageRequestDTO.getPageable()
+                pageRequestDTO.getBase0Pageable()
         );
 
         // 차단 목록 조회
-        Set<String> blockedIds = blockRepository.findAllByCommunity(community).stream()
-                .map(block -> block.getUser().getUId())
+        Set<String> blockedIds = communityUserRepository.findAllByCommunity(community).stream()
+                .filter(cu -> cu.getType() == CommunityUserType.BLOCKED)
+                .map(cu -> cu.getUser().getUId())
                 .collect(Collectors.toSet());
 
         List<CommunityUserDTO> dtoList = result.getContent().stream()
                 .map(fav -> CommunityUserDTO.builder()
                         .nickname(fav.getUser().getUName())
+                        .userId(fav.getUser().getUId())
                         .email(fav.getUser().getUEmail())
                         .regDate(fav.getRegDate().toLocalDate().toString())
                         .blocked(blockedIds.contains(fav.getUser().getUId()))

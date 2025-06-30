@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.dto.*;
 import org.zerock.b01.repository.CommunityRepository;
-import org.zerock.b01.service.BlockService;
+import org.zerock.b01.service.CommunityUserService;
 import org.zerock.b01.service.CategoryService;
 import org.zerock.b01.service.CommunityService;
 import org.zerock.b01.service.FavoriteService;
@@ -23,7 +23,7 @@ import java.util.Optional;
 @RequestMapping("/api/community")
 public class CommunityAPIController {
     private final CommunityService communityService;
-    private final BlockService blockService;
+    private final CommunityUserService communityUserService;
     private final CategoryService categoryService;
     private final FavoriteService favoriteService;
     private final CommunityRepository communityRepository;
@@ -97,7 +97,7 @@ public class CommunityAPIController {
             @RequestParam Long cid,
             @ModelAttribute PageRequestDTO requestDTO) {
 
-        return ResponseEntity.ok(blockService.getBlockedUsersPaged(cid, requestDTO));
+        return ResponseEntity.ok(communityUserService.getBlockedUsersPaged(cid, requestDTO));
     }
 
 
@@ -107,7 +107,7 @@ public class CommunityAPIController {
                                        @RequestBody Map<String, String> body, Principal principal) {
         String userId = body.get("userId");
 
-        blockService.blockUser(cid, userId, principal.getName());
+        communityUserService.blockUser(cid, userId, principal.getName());
         return ResponseEntity.ok().build();
     }
 
@@ -116,7 +116,7 @@ public class CommunityAPIController {
     public ResponseEntity<?> unblockUser(@PathVariable Long cid,
                                          @RequestBody Map<String, String> body, Principal principal) {
         String userId = body.get("userId");
-        blockService.unblockUser(cid, userId, principal.getName());
+        communityUserService.unblockUser(cid, userId, principal.getName());
         return ResponseEntity.ok().build();
     }
 

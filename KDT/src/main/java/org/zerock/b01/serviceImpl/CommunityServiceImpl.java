@@ -3,15 +3,9 @@ package org.zerock.b01.serviceImpl;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.zerock.b01.domain.Category;
-import org.zerock.b01.domain.Community;
-import org.zerock.b01.domain.Game;
-import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.CommunityDTO;
-import org.zerock.b01.repository.CategoryRepository;
-import org.zerock.b01.repository.CommunityRepository;
-import org.zerock.b01.repository.GameRepository;
-import org.zerock.b01.repository.UserByRepository;
+import org.zerock.b01.repository.*;
 import org.zerock.b01.service.CommunityService;
 import org.zerock.b01.service.DiscordService;
 
@@ -25,6 +19,7 @@ public class CommunityServiceImpl implements CommunityService {
     private final GameRepository gameRepository;
     private final UserByRepository userByRepository;
     private final CategoryRepository categoryRepository;
+    private final CommunityUserRepository communityUserRepository;
     private final DiscordService discordService;
 
     private static final List<String> DEFAULT_CATEGORIES = List.of(
@@ -58,6 +53,15 @@ public class CommunityServiceImpl implements CommunityService {
                 .build();
 
         Community savedCommunity = communityRepository.save(community);
+
+        // 커뮤니티 유저 정보 저장
+        CommunityUser manager = CommunityUser.builder()
+                .community(savedCommunity)
+                .user(user)
+                .type(CommunityUserType.MANAGER)
+                .build();
+
+        communityUserRepository.save(manager);
 
         // 기본 카테고리 저장
         List<Category> categories = new ArrayList<>();
@@ -100,4 +104,5 @@ public class CommunityServiceImpl implements CommunityService {
 
         communityRepository.save(community);
     }
+
 }

@@ -66,6 +66,9 @@ function unblockUser(userId, cid, button) {
 
 function updateEmptyMessage(visible) {
     const emptyEl = document.getElementById("emptyMessage");
+
+    console.log("emptyMessage: " + visible);
+
     if (!emptyEl) return;
     emptyEl.classList.toggle("hidden", !visible);
 }
