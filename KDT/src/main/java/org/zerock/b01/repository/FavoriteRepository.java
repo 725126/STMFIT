@@ -29,9 +29,27 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
 
     @Query("SELECT f FROM Favorite f " +
             "WHERE f.community = :community " +
-            "AND f.user.uId NOT IN (" +
-            "SELECT b.user.uId FROM Block b WHERE b.community = :community)")
+            "AND f.user.uId NOT IN (SELECT cu.user.uId FROM CommunityUser cu WHERE cu.community = :community AND cu.type = 'BLOCKED')")
     List<Favorite> findByCommunityExcludingBlocked(@Param("community") Community community);
+
+    @Query("""
+                SELECT f FROM Favorite f
+                LEFT JOIN CommunityUser cu ON cu.user = f.user AND cu.community = :community
+                WHERE f.community = :community
+                  AND (:keyword IS NULL OR f.user.uName LIKE %:keyword% OR f.user.uEmail LIKE %:keyword%)
+                  AND (
+                      :status IS NULL OR :status = '' OR
+                      (:status = 'blocked' AND cu.type = 'BLOCKED') OR
+                      (:status = 'unblocked' AND (cu.type IS NULL OR cu.type <> 'BLOCKED'))
+                  )
+            """)
+    Page<Favorite> findFilteredFavorites(
+            @Param("community") Community community,
+            @Param("keyword") String keyword,
+            @Param("status") String status,
+            Pageable pageable
+    );
+
 
     @Query("""
                 SELECT f FROM Favorite f 

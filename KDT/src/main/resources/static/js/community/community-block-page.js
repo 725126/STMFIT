@@ -2,9 +2,30 @@ let page = 0;
 let isLoading = false;
 let hasNext = true;
 let keyword = "";
+let observerStarted = false;
 
 const listEl = document.getElementById("blockList");
 const observerTarget = document.getElementById("scrollEndTrigger");
+
+// ✅ 비어있는 목록 안내 메시지
+function updateEmptyMessage(visible) {
+    const emptyEl = document.getElementById("emptyMessage");
+    if (!emptyEl) return;
+    emptyEl.classList.toggle("hidden", !visible);
+}
+
+// ✅ 무한 스크롤용 감지기 등록
+function startObserver() {
+    const observer = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting && !isLoading && hasNext) {
+            console.log("📌 감지됨, 페이지:", page);
+            fetchBlockedUsers();
+        }
+    }, {
+        threshold: 0.5
+    });
+    observer.observe(observerTarget);
+}
 
 function fetchBlockedUsers() {
     if (isLoading || !hasNext) return;
@@ -13,10 +34,12 @@ function fetchBlockedUsers() {
     fetch(`/api/community/block?cid=${communityId}&page=${page}&size=10&keyword=${encodeURIComponent(keyword)}`)
         .then(res => res.json())
         .then(data => {
-            if (page === 0 && data.dtoList.length === 0) {
-                updateEmptyMessage(true); // 검색 결과 없음
+            console.log("📥 응답 내용 확인:", data);
+
+            if (page === 0 && (!data.dtoList || data.dtoList.length === 0)) {
+                updateEmptyMessage(true);
             } else {
-                updateEmptyMessage(false); // 유저 있음
+                updateEmptyMessage(false);
             }
 
             data.dtoList.forEach(user => {
@@ -48,23 +71,51 @@ function fetchBlockedUsers() {
                                     </div>
                                 `;
                 listEl.appendChild(card);
-            });
-            hasNext = data.next;
+
+                console.log("📌 listEl =", listEl);
+            })
+            hasNext = data.hasNext;
             page++;
+
+            // ✅ 첫 페치 이후 observer 한 번만 시작
+            if (!observerStarted) {
+                startObserver();
+                observerStarted = true;
+            }
+        })
+        .catch(err => {
+            console.error("❌ fetch 실패:", err);
+            updateEmptyMessage(true);
         })
         .finally(() => isLoading = false);
 }
 
-const observer = new IntersectionObserver(entries => {
-    if (entries[0].isIntersecting) fetchBlockedUsers();
-}, {threshold: 0.5});
-
-if (observerTarget) observer.observe(observerTarget);
-
+// ✅ 검색 입력 시
 function onSearch(input) {
     keyword = input.trim();
     page = 0;
     hasNext = true;
     listEl.innerHTML = '';
+    updateEmptyMessage(false);
     fetchBlockedUsers();
 }
+
+fetchBlockedUsers();
+
+// const observer = new IntersectionObserver(entries => {
+//     if (entries[0].isIntersecting) {
+//         console.log("📌 감지됨, 페이지:", page);
+//         isLoading = true;
+//         fetchBlockedUsers();
+//     }
+// }, {threshold: 0.5});
+//
+// if (observerTarget) observer.observe(observerTarget);
+//
+// function onSearch(input) {
+//     keyword = input.trim();
+//     page = 0;
+//     hasNext = true;
+//     listEl.innerHTML = '';
+//     fetchBlockedUsers();
+// }

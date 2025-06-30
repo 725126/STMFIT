@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.zerock.b01.domain.*;
 import org.zerock.b01.repository.*;
-import org.zerock.b01.service.BlockService;
+import org.zerock.b01.service.CommunityUserService;
 
 import java.security.Principal;
 import java.util.List;
@@ -29,8 +29,8 @@ public class CommunityController {
     private final FavoriteRepository favoriteRepository;
     private final UserByRepository userByRepository;
     private final GameRepository gameRepository;
-    private final BlockRepository blockRepository;
-    private final BlockService blockService;
+    private final CommunityUserRepository communityUserRepository;
+    private final CommunityUserService communityUserService;
 
     // 커뮤니티 게시판
     @GetMapping("/list/{appid}")
@@ -49,8 +49,12 @@ public class CommunityController {
         // 차단 유저 접근 방지
         if (principal != null) {
             String userId = principal.getName();
-            if (blockService.isBlocked(community.getCId(), userId)) {
-                return "redirect:/error/404";
+
+            CommunityUserType userType = communityUserService.getUserType(community.getCId(), userId);
+
+            if (userType == CommunityUserType.BLOCKED) {
+                log.warn("차단된 유저 접근 시도: 커뮤니티 ID = {}, 유저 ID = {}", community.getCId(), userId);
+                return "redirect:/error/forbidden";
             }
         }
 
@@ -83,20 +87,25 @@ public class CommunityController {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 게임입니다: " + appid));
 
         // 커뮤니티 찾기
-        Optional<Community> communityOpt = communityRepository.findByGame(game);
-        if (communityOpt.isEmpty()) {
-            return "redirect:/error/404";
-        }
+        Community community = communityRepository.findByGame(game)
+                .orElseThrow(() -> new IllegalArgumentException("커뮤니티 없음"));
 
-        Community community = communityOpt.get();
+        // 현재 로그인한 유저 정보
+        String currentUid = principal.getName();
+        UserBy user = userByRepository.findById(currentUid)
+                .orElseThrow(() -> new IllegalArgumentException("유저 없음"));
+
+        // 권한 확인
+        boolean isManager = communityUserRepository.findByCommunityAndUser(community, user)
+                .map(cu -> cu.getType() == CommunityUserType.MANAGER)
+                .orElse(false);
+
+        if (!isManager) {
+            return "redirect:/error/forbidden";
+        }
 
         // 카테고리 가져오기
         List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(community);
-
-        // 권한 확인
-        if (!community.getCreator().getUId().equals(principal.getName())) {
-            return "redirect:/error/forbidden"; // 접근 거부 페이지로 이동
-        }
 
         model.addAttribute("community", community);
         model.addAttribute("game", game);
@@ -126,10 +135,10 @@ public class CommunityController {
         // 즐겨찾기 유저 목록 가져오기
         List<Favorite> allFavorites = favoriteRepository.findByCommunity(community);
 
-        // 차단된 유저 목록 가져오기
-        List<Block> blockedList = blockRepository.findAllByCommunity(community);
-        Set<String> blockedUserIds = blockedList.stream()
-                .map(block -> block.getUser().getUId())
+        // 차단 목록 조회
+        Set<String> blockedUserIds = communityUserRepository.findAllByCommunity(community).stream()
+                .filter(cu -> cu.getType() == CommunityUserType.BLOCKED)
+                .map(cu -> cu.getUser().getUId())
                 .collect(Collectors.toSet());
 
         // 차단되지 않은 유저만 필터링
@@ -162,7 +171,9 @@ public class CommunityController {
         }
 
         // 차단된 유저 목록 조회
-        List<Block> blockedList = blockRepository.findAllByCommunity(community);
+        List<CommunityUser> blockedList = communityUserRepository.findByCommunityAndType(community, CommunityUserType.BLOCKED);
+
+        log.info("blockedList: {}", blockedList);
 
         model.addAttribute("blockedList", blockedList);
         model.addAttribute("community", community);

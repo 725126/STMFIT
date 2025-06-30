@@ -2,10 +2,33 @@ let page = 0;
 let isLoading = false;
 let hasNext = true;
 let keyword = "";
+let filterStatus = ""; // "", "blocked", "unblocked"
+let observerStarted = false;
 
-const listEl = document.getElementById("favoriteList"); // 유저 카드 리스트 영역
-const observerTarget = document.getElementById("scrollEndTrigger"); // 하단 감지 div
+const listEl = document.getElementById("favoriteList");
+const observerTarget = document.getElementById("scrollEndTrigger");
 
+// ✅ 비어있는 목록 안내 메시지
+function updateEmptyMessage(visible) {
+    const emptyEl = document.getElementById("emptyMessage");
+    if (!emptyEl) return;
+    emptyEl.classList.toggle("hidden", !visible);
+}
+
+// ✅ 무한 스크롤용 감지기 등록
+function startObserver() {
+    const observer = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting && !isLoading && hasNext) {
+            console.log("📌 감지됨, 페이지:", page);
+            fetchFavoriteUsers();
+        }
+    }, {
+        threshold: 0.5
+    });
+    observer.observe(observerTarget);
+}
+
+// ✅ 즐겨찾기 유저 목록 불러오기
 function fetchFavoriteUsers() {
     if (isLoading || !hasNext) return;
 
@@ -14,10 +37,12 @@ function fetchFavoriteUsers() {
     fetch(`/api/community/favorite?cid=${communityId}&page=${page}&size=10&keyword=${encodeURIComponent(keyword)}&status=${filterStatus}`)
         .then(res => res.json())
         .then(data => {
-            if (page === 0 && data.dtoList.length === 0) {
-                updateEmptyMessage(true); // 검색 결과 없음
+            console.log("📥 응답 내용 확인:", data);
+
+            if (page === 0 && (!data.dtoList || data.dtoList.length === 0)) {
+                updateEmptyMessage(true);
             } else {
-                updateEmptyMessage(false); // 유저 있음
+                updateEmptyMessage(false);
             }
 
             data.dtoList.forEach(user => {
@@ -36,7 +61,7 @@ function fetchFavoriteUsers() {
                     </div>
                     <div class="flex gap-2">
                         <button type="button"
-                                data-userid="${user.email}" data-cid="${communityId}"
+                                data-userid="${user.userId}" data-cid="${communityId}"
                                 onclick="confirmBlockUser(this.dataset.userid, this.dataset.cid, this)"
                                 class="bg-red-500 text-white px-3 py-1 rounded text-xs ${user.blocked ? 'hidden' : ''}">
                             <i class="bi bi-slash-circle me-1"></i> 차단
@@ -50,40 +75,38 @@ function fetchFavoriteUsers() {
                     </div>
                 `;
 
-                document.getElementById("favoriteList").appendChild(card);
+                listEl.appendChild(card);
             });
 
             hasNext = data.hasNext;
             page++;
+
+            // ✅ 첫 페치 이후 observer 한 번만 시작
+            if (!observerStarted) {
+                startObserver();
+                observerStarted = true;
+            }
+        })
+        .catch(err => {
+            console.error("❌ fetch 실패:", err);
+            updateEmptyMessage(true);
         })
         .finally(() => isLoading = false);
 }
 
-if (observerTarget) {
-    const observer = new IntersectionObserver(entries => {
-        if (entries[0].isIntersecting) fetchFavoriteUsers();
-    }, {
-        threshold: 0.5
-    });
-    observer.observe(observerTarget);
-}
-
-
-// 검색 이벤트
+// ✅ 검색 입력 시
 function onSearch(input) {
     keyword = input.trim();
     page = 0;
     hasNext = true;
     listEl.innerHTML = '';
+    updateEmptyMessage(false);
     fetchFavoriteUsers();
 }
 
-// 차단 유저 필터링
-let filterStatus = ""; // 전체, blocked, unblocked
-
+// ✅ 필터 버튼 클릭 시
 document.querySelectorAll(".filter-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-        // 버튼 스타일 갱신
         document.querySelectorAll(".filter-btn").forEach(b => {
             b.classList.remove("bg-[#123458]", "text-white");
             b.classList.add("bg-white", "text-gray-800", "border");
@@ -91,13 +114,14 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
         btn.classList.remove("bg-white", "text-gray-800", "border");
         btn.classList.add("bg-[#123458]", "text-white");
 
-        // 상태 변경
         filterStatus = btn.dataset.status;
         page = 0;
         hasNext = true;
         listEl.innerHTML = '';
+        updateEmptyMessage(false);
         fetchFavoriteUsers();
     });
 });
 
-
+// ✅ 최초 1회만 실행 (DOM 아래에 위치 시 자동 실행)
+fetchFavoriteUsers();

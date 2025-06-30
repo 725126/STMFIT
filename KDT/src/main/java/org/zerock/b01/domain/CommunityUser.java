@@ -11,12 +11,15 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Block extends BaseEntity {
-    // type 추가
-    // 테이블 변경 >> 커뮤니티 유저 로
+public class CommunityUser extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long cuId;
+
+    // 역할
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private CommunityUserType type;
 
     // 차단한 커뮤니티
     @ManyToOne(fetch = FetchType.LAZY)
