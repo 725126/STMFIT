@@ -25,12 +25,11 @@
         </button>
     </div>
 
-    <a href="#" class="flex items-center justify-between px-4 py-4 bg-white">
-        <span class="font-medium">관리 권한 위임</span>
+    <a th:href="@{/community/delegate/{id}(id=${community.getCId()})}" class="flex items-center justify-between px-4 py-4 bg-white">
+        <span class="font-medium">관리 권한 설정</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
-    <a th:href="@{/community/favorite/{id}(id=${community.getCId()})}"
-       class="flex items-center justify-between px-4 py-4 bg-white">
+    <a th:href="@{/community/favorite/{id}(id=${community.getCId()})}" class="flex items-center justify-between px-4 py-4 bg-white">
         <span class="font-medium">즐겨찾기한 유저 관리</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>

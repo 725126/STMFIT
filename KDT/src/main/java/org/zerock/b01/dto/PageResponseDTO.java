@@ -36,7 +36,7 @@ public class PageResponseDTO<E> {
         this.dtoList = dtoList;
 
         this.end = (int)(Math.ceil(this.page / 10.0)) * 10;
-        this.start = this.end - 9;
+        this.start = Math.max(this.end - 9, 1);
         int last = (int)(Math.ceil((total/(double)size)));
 
         this.end = end > last ? last:end;

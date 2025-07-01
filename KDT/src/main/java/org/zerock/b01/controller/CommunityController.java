@@ -182,6 +182,13 @@ public class CommunityController {
         return "community/block";
     }
 
+    @GetMapping("/delegate/{cid}")
+    public String delegate(@PathVariable("cid") Long cid, Principal principal, Model model) {
+        model.addAttribute("community", communityRepository.findById(cid));
+
+        return "community/delegate";
+    }
+
 
     @GetMapping("/read")
     public void read() {
@@ -190,12 +197,30 @@ public class CommunityController {
 
     @GetMapping("/reply")
     public void reply() {
+
         log.info("reply");
     }
 
-    @GetMapping("/write")
-    public void write() {
-        log.info("write");
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/write/{cid}")
+    public String write(@PathVariable("cid") Long cid, Principal principal, Model model) {
+        Optional<Community> communityOpt = communityRepository.findById(cid);
+
+        if (communityOpt.isEmpty()) {
+            return "redirect:/error/404";
+        }
+
+        Community community = communityOpt.get();
+
+        // 카테고리 가져오기
+        List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(community);
+
+        model.addAttribute("community", community);
+        model.addAttribute("categories", categories);
+
+        return "community/write";
     }
+
+
 
 }

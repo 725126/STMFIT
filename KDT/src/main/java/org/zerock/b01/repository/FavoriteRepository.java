@@ -27,21 +27,29 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
     @Query("SELECT f.community.cId, COUNT(f) FROM Favorite f GROUP BY f.community.cId")
     List<Object[]> getFavoriteCountsGroupedByCommunity();
 
-    @Query("SELECT f FROM Favorite f " +
-            "WHERE f.community = :community " +
-            "AND f.user.uId NOT IN (SELECT cu.user.uId FROM CommunityUser cu WHERE cu.community = :community AND cu.type = 'BLOCKED')")
-    List<Favorite> findByCommunityExcludingBlocked(@Param("community") Community community);
-
     @Query("""
-                SELECT f FROM Favorite f
-                LEFT JOIN CommunityUser cu ON cu.user = f.user AND cu.community = :community
+                SELECT f
+                FROM Favorite f
                 WHERE f.community = :community
-                  AND (:keyword IS NULL OR f.user.uName LIKE %:keyword% OR f.user.uEmail LIKE %:keyword%)
-                  AND (
-                      :status IS NULL OR :status = '' OR
-                      (:status = 'blocked' AND cu.type = 'BLOCKED') OR
-                      (:status = 'unblocked' AND (cu.type IS NULL OR cu.type <> 'BLOCKED'))
-                  )
+                AND (
+                    :keyword IS NULL OR :keyword = '' 
+                    OR f.user.uName LIKE %:keyword% OR f.user.uEmail LIKE %:keyword%
+                )
+                AND (
+                    :status IS NULL OR :status = '' 
+                    OR (
+                        :status = 'blocked' AND f.user.uId IN (
+                            SELECT cu.user.uId FROM CommunityUser cu 
+                            WHERE cu.community = :community AND cu.type = 'BLOCKED'
+                        )
+                    )
+                    OR (
+                        :status = 'unblocked' AND f.user.uId NOT IN (
+                            SELECT cu.user.uId FROM CommunityUser cu 
+                            WHERE cu.community = :community AND cu.type = 'BLOCKED'
+                        )
+                    )
+                )
             """)
     Page<Favorite> findFilteredFavorites(
             @Param("community") Community community,
@@ -50,18 +58,5 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
             Pageable pageable
     );
 
-
-    @Query("""
-                SELECT f FROM Favorite f 
-                WHERE f.community = :community
-                AND (:keyword IS NULL OR 
-                     LOWER(f.user.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR 
-                     LOWER(f.user.uEmail) LIKE LOWER(CONCAT('%', :keyword, '%')))
-            """)
-    Page<Favorite> findByCommunityWithSearch(
-            @Param("community") Community community,
-            @Param("keyword") String keyword,
-            Pageable pageable
-    );
 
 }
