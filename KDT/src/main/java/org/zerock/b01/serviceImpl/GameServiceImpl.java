@@ -10,12 +10,14 @@ import org.jsoup.select.Elements;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.Developer;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.domain.Tag;
 import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.steamDTO.SteamGameDTO;
 import org.zerock.b01.repository.DeveloperRepository;
+import org.zerock.b01.repository.FavoriteRepository;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.repository.TagRepository;
 import org.zerock.b01.service.GameService;
@@ -38,6 +40,7 @@ public class GameServiceImpl implements GameService {
     private final TagRepository tagRepository;
     private final DeveloperRepository developerRepository;
     private final ModelMapper modelMapper;
+    private final FavoriteRepository favoriteRepository;
 
 
     @Value("${org.zerock.upload.json}")
@@ -453,7 +456,12 @@ public class GameServiceImpl implements GameService {
 
             // 가격
             Element priceTag = doc.selectFirst("div.discount_final_price");
-            Element originalPriceTag = doc.selectFirst("div.game_purchase_price");
+            Element originalPriceTag;
+            if(doc.selectFirst("div.discount_original_price") == null) {
+                originalPriceTag = doc.selectFirst("div.game_purchase_price");
+            } else{
+                originalPriceTag = doc.selectFirst("div.discount_original_price");
+            }
             Element discountTag = doc.selectFirst("div.discount_pct");
 
             String price = priceTag != null ? priceTag.text().trim() : null;
@@ -513,8 +521,8 @@ public class GameServiceImpl implements GameService {
      * 데모 여부 확인: "체험판 다운로드" 버튼이 있는지 검사
      */
     private String checkDemoAvailable(Document doc) {
-        Element demoButton = doc.selectFirst("a.demo_above_purchase");
-        return (demoButton != null && demoButton.text().contains("체험판")) ? "Y" : "N";
+        Element demoButton = doc.selectFirst("div.demo_above_purchase");
+        return (demoButton != null) ? "Y" : "N";
     }
 
     /**
@@ -541,4 +549,10 @@ public class GameServiceImpl implements GameService {
         return false;
     }
 
+    public List<Community> findGameDTOs(){
+        List<Community> communities = favoriteRepository.findTopPopularCommunity();
+        return communities.stream()
+                .limit(12)
+                .collect(Collectors.toList());
+    }
 }

@@ -64,4 +64,12 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
             Pageable pageable
     );
 
+    @Query("""
+    SELECT f.community
+    FROM Favorite f
+    WHERE f.community IS NOT NULL
+    GROUP BY f.community
+    ORDER BY COUNT(DISTINCT f.user) DESC
+""")
+    List<Community> findTopPopularCommunity();
 }

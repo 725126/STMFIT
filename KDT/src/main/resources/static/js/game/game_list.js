@@ -2,7 +2,7 @@
 let currentPage = 1;
 let isLoading = false;
 let hasNextPage = true;
-let selectedTag = { tag: null };
+let selectedTag = [];
 let dCheck = false;
 let cCheck = false;
 let kCheck = false;
@@ -125,14 +125,8 @@ document.querySelectorAll(".genre-btn").forEach(btn => {
     btn.addEventListener("click", () => {
         const genre = btn.textContent.trim();
 
-        // 현재 선택된 장르가 클릭된 장르와 같으면 선택 취소 처리
-        if (selectedTag.tag === genre) {
-            selectedTag.tag = null;
-            sessionStorage.removeItem('selectedTag');
-        } else {
-            selectedTag.tag = genre;
-            sessionStorage.setItem('selectedTag', genre);
-        }
+        selectedTag.tag = genre;
+        sessionStorage.setItem('selectedTag', genre);
 
         // UI 업데이트: 모든 버튼에서 selected 클래스 제거 후 선택된 버튼만 추가
         document.querySelectorAll(".genre-btn").forEach(b => {
@@ -191,6 +185,7 @@ document.getElementById('koreanSupportCheck').addEventListener('change', async (
     sessionStorage.removeItem('currentPage');
     currentPage = 1;
     hasNextPage = true;
+    console.log(selectedTag.tag);
     await fetchGames(1, selectedTag.tag);
 });
 
@@ -209,8 +204,6 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
         koreanSupport: kCheck,
         // 필요한 추가 필드가 있으면 여기에 추가
     };
-
-    console.log(genre);
 
     const params = new URLSearchParams();
 
@@ -394,14 +387,6 @@ window.addEventListener('load', async () => {
             // 장르 버튼 클릭 이벤트 리스너
             btn.addEventListener('click', function() {
                 const previousSelectedTag = selectedTag.tag; // 변경 전 상태 저장
-                const newTag = this.textContent.trim();
-
-                // 이미 선택된 태그를 다시 클릭하면 선택 해제
-                if (selectedTag.tag === newTag) {
-                    selectedTag.tag = null;
-                } else {
-                    selectedTag.tag = newTag;
-                }
 
                 // UI 업데이트 (선택된 태그에만 'selected' 클래스 추가)
                 document.querySelectorAll(".genre-btn").forEach(b => {

@@ -1,5 +1,6 @@
 package org.zerock.b01.service;
 
+import org.zerock.b01.domain.Community;
 import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.steamDTO.SteamGameDTO;
 
@@ -13,4 +14,5 @@ public interface GameService {
     List<GameDTO> getGameListTop100(List<SteamGameDTO> forGameIds);
     List<GameDTO> getGameDTOsByGenre(List<String> genre);
     List<GameDTO> getGameDTOsForGenreWithRatingAll(List<String> tag);
+    List<Community> findGameDTOs();
 }
