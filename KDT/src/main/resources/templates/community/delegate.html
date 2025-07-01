@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/basic.html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamFit | 관리 권한 설정</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/basic.css" rel="stylesheet">
+</head>
+
+<div layout:fragment="community-delegate" class="mt-16 mb-24">
+    <!-- 상단 헤더 -->
+    <div class="sticky top-0 z-10 bg-white border-b px-4 py-3">
+        <div class="flex items-center justify-between">
+            <h1 class="text-lg font-bold text-[#123458]">관리 권한 설정</h1>
+            <a th:href="@{'/community/menu/' + ${community.get().getGame().getAppid()}}"
+               class="text-gray-500 hover:text-gray-700">
+                <i class="bi bi-x-lg text-lg"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="px-4 space-y-4">
+        <!-- 현재 매니저 표시 -->
+        <div class="my-6 bg-white rounded-lg border p-4">
+            <h2 class="font-semibold text-gray-700 mb-2 text-sm">현재 매니저</h2>
+            <div class="flex items-center gap-3">
+                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                     class="w-10 h-10 rounded-full border object-cover">
+                <div>
+                    <div class="text-gray-800 font-medium">매니저 닉네임</div>
+                    <div class="text-xs text-gray-500">manager@email.com</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 부매니저 목록 -->
+        <div class="mb-6 bg-white rounded-lg border p-4">
+            <h2 class="font-semibold text-gray-700 mb-2 text-sm">부매니저 목록</h2>
+            <div class="space-y-3" id="subManagerList">
+                <div class="flex items-center justify-between border-b pb-3">
+                    <div class="flex items-center gap-3">
+                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                             class="w-10 h-10 rounded-full border object-cover">
+                        <div>
+                            <div class="text-gray-800 font-medium">submanager1</div>
+                            <div class="text-xs text-gray-500">sub1@email.com</div>
+                        </div>
+                    </div>
+                    <button onclick="openConfirmModal('부매니저 권한을 취소하시겠습니까?', () => removeSubManager('sub1@email.com'))"
+                            class="text-xs text-gray-500 border px-3 py-1 rounded hover:text-red-500 hover:border-red-500">
+                        권한 취소
+                    </button>
+                </div>
+                <div class="flex items-center justify-between border-b pb-3">
+                    <div class="flex items-center gap-3">
+                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                             class="w-10 h-10 rounded-full border object-cover">
+                        <div>
+                            <div class="text-gray-800 font-medium">submanager1</div>
+                            <div class="text-xs text-gray-500">sub1@email.com</div>
+                        </div>
+                    </div>
+                    <button onclick="openConfirmModal('부매니저 권한을 취소하시겠습니까?', () => removeSubManager('sub1@email.com'))"
+                            class="text-xs text-gray-500 border px-3 py-1 rounded hover:text-red-500 hover:border-red-500">
+                        권한 취소
+                    </button>
+                </div>
+                <div class="flex items-center justify-between border-b pb-3">
+                    <div class="flex items-center gap-3">
+                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                             class="w-10 h-10 rounded-full border object-cover">
+                        <div>
+                            <div class="text-gray-800 font-medium">submanager1</div>
+                            <div class="text-xs text-gray-500">sub1@email.com</div>
+                        </div>
+                    </div>
+                    <button onclick="openConfirmModal('부매니저 권한을 취소하시겠습니까?', () => removeSubManager('sub1@email.com'))"
+                            class="text-xs text-gray-500 border px-3 py-1 rounded hover:text-red-500 hover:border-red-500">
+                        권한 취소
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 일반 유저 목록 -->
+        <div class="bg-white rounded-lg border p-4">
+            <h2 class="font-semibold text-gray-700 mb-2 text-sm">일반 회원 목록</h2>
+            <div class="space-y-3" id="memberList">
+                <div class="relative  flex items-center justify-between border-b pb-3 relative">
+                    <div class="flex items-center gap-3">
+                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                             class="w-10 h-10 rounded-full border object-cover">
+                        <div>
+                            <div class="text-gray-800 font-medium">player123</div>
+                            <div class="text-xs text-gray-500">player123@email.com</div>
+                        </div>
+                    </div>
+                    <!-- 세로 점 3개 버튼 -->
+                    <button onclick="toggleDropdown(this)" class="text-gray-500 text-xl"><i
+                            class="bi bi-three-dots-vertical"></i></button>
+                    <div class="dropdown-menu absolute right-0 top-8 mt-1 w-40 bg-white border rounded border hidden z-10">
+                        <button onclick="promoteToSubManager('player123@email.com')"
+                                class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">부매니저 지정
+                        </button>
+                        <button onclick="openConfirmModal('이 유저에게 매니저 권한을 위임하시겠습니까?', () => delegateToManager('player123@email.com'))"
+                                class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">매니저 권한 위임
+                        </button>
+                    </div>
+                </div>
+                <div class="relative  flex items-center justify-between border-b pb-3 relative">
+                    <div class="flex items-center gap-3">
+                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                             class="w-10 h-10 rounded-full border object-cover">
+                        <div>
+                            <div class="text-gray-800 font-medium">player123</div>
+                            <div class="text-xs text-gray-500">player123@email.com</div>
+                        </div>
+                    </div>
+                    <!-- 세로 점 3개 버튼 -->
+                    <button onclick="toggleDropdown(this)" class="text-gray-500 text-xl"><i
+                            class="bi bi-three-dots-vertical"></i></button>
+                    <div class="dropdown-menu absolute right-0 top-8 mt-1 w-40 bg-white border rounded border hidden z-10">
+                        <button onclick="promoteToSubManager('player123@email.com')"
+                                class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">부매니저 지정
+                        </button>
+                        <button onclick="openConfirmModal('이 유저에게 매니저 권한을 위임하시겠습니까?', () => delegateToManager('player123@email.com'))"
+                                class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">매니저 권한 위임
+                        </button>
+                    </div>
+                </div>
+                <div class="relative flex items-center justify-between border-b pb-3 relative">
+                    <div class="flex items-center gap-3">
+                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                             class="w-10 h-10 rounded-full border object-cover">
+                        <div>
+                            <div class="text-gray-800 font-medium">player123</div>
+                            <div class="text-xs text-gray-500">player123@email.com</div>
+                        </div>
+                    </div>
+                    <button onclick="toggleDropdown(this)" class="text-gray-500 text-xl"><i
+                            class="bi bi-three-dots-vertical"></i></button>
+                    <div class="dropdown-menu absolute right-0 top-8 mt-1 w-40 bg-white border rounded border hidden z-10">
+                        <button onclick="promoteToSubManager('player123@email.com')"
+                                class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">부매니저 지정
+                        </button>
+                        <button onclick="openConfirmModal('이 유저에게 매니저 권한을 위임하시겠습니까?', () => delegateToManager('player123@email.com'))"
+                                class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">매니저 권한 위임
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/toggle-dropdown.js"></script>
+    <script>
+        function delegateToManager(email) {
+            showToast(`${email}에게 매니저 권한이 위임되었습니다.`);
+        }
+
+        function removeSubManager(email) {
+            showToast(`${email}의 부매니저 권한이 해제되었습니다.`);
+        }
+
+        function promoteToSubManager(email) {
+            showToast(`${email}이(가) 부매니저로 지정되었습니다.`);
+        }
+    </script>
+</div>
+</html>
