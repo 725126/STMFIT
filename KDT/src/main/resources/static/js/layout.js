@@ -46,7 +46,8 @@ async function searchGames(query) {
             title: game.title,
             steamUrl: game.steamUrl,
             appId: game.appId,
-            communityCheck: game.communityCheck
+            communityCheck: game.communityCheck,
+            favoriteCount: game.favoriteCount
         });
     });
 
@@ -57,7 +58,8 @@ async function searchGames(query) {
     results.forEach(game => {
         const div = document.createElement('li');
         div.className = 'bg-gray-100 rounded p-3 cursor-pointer hover:bg-gray-200';
-        div.innerHTML = `<div class='font-semibold'>🎮 ${game.title}</div><div class='text-sm text-gray-600'>${game.communityCheck === "true" ? '커뮤니티 O' : '커뮤니티 X'}</div>`;
+        div.innerHTML = `<div class='font-semibold'>🎮 ${game.title}</div>
+<div class='text-sm text-gray-600'>${game.communityCheck === "true" ? '커뮤니티 O' : '커뮤니티 X'} / 유저 수 : ${game.favoriteCount}</div>`;
         div.onclick = () => {
             openGameModal(game.title, game.steamUrl, game.appId);
         };

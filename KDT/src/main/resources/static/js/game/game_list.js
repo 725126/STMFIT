@@ -61,7 +61,7 @@ function selectOption(type, value) {
     // (5) 'price' 필터의 '직접 입력' 옵션 처리
     if (type === 'price' && value === '직접 입력') {
         document.getElementById('price-custom-input').classList.remove('hidden'); // 커스텀 입력 필드 보이기
-        closeAllSheets(); // 시트 닫기
+        openBottomSheet(type);
         return; // fetchGames는 applyCustomPrice에서 호출되므로 여기서 중단
     }
 
