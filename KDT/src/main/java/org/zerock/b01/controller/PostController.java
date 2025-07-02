@@ -20,6 +20,7 @@ import java.util.Map;
 public class PostController {
     private final PostService postService;
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/create")
     public ResponseEntity<?> create(@RequestBody PostDTO postDTO, Principal principal) {
         try {
