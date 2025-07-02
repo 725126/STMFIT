@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Entity
 @Getter
 @Builder
@@ -30,4 +32,7 @@ public class Post extends BaseEntity {
     private String thumbnailUrl; // 썸네일 이미지 URL
 
     private int viewCount; // 조회수
+
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PostImage> images;
 }

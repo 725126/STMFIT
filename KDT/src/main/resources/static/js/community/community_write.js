@@ -52,22 +52,131 @@ const quill = new Quill('#editor-container', {
 
 let thumbnailImage = null;
 
-// ✅ 전역에 한 번만 등록
+// 썸네일 설정 함수
+function setThumbnail(img) {
+    document.querySelectorAll('#editor-container img').forEach(i => {
+        i.classList.remove('thumbnail-selected');
+    });
+    img.classList.add('thumbnail-selected');
+    thumbnailImage = img;
+}
+
+// 이미지 클릭 시 썸네일 변경
 document.querySelector('#editor-container').addEventListener('click', function (e) {
     if (e.target.tagName === 'IMG') {
-        document.querySelectorAll('#editor-container img').forEach(img => {
-            img.classList.remove('thumbnail-selected');
-        });
-        e.target.classList.add('thumbnail-selected');
-        thumbnailImage = e.target;
+        setThumbnail(e.target);
     }
 });
+
+// 이미지 삽입 감지: 에디터에 이미지 삽입된 후 자동 썸네일 지정
+const editor = document.querySelector('#editor-container');
+const observer = new MutationObserver((mutations) => {
+    mutations.forEach(mutation => {
+        mutation.addedNodes.forEach(node => {
+            if (node.tagName === 'IMG' && !thumbnailImage) {
+                setThumbnail(node); // 첫 이미지 자동 썸네일 지정
+            }
+        });
+    });
+});
+observer.observe(editor, { childList: true, subtree: true });
+
+// Quill 에디터 이미지 삽입 핸들링 (압축 포함)
+quill.getModule('toolbar').addHandler('image', () => {
+    const input = document.createElement('input');
+    input.setAttribute('type', 'file');
+    input.setAttribute('accept', 'image/*');
+    input.click();
+
+    input.onchange = async () => {
+        const file = input.files[0];
+        if (!file) return;
+
+        let compressedFile = file;
+
+        if (file.size > 300 * 1024) {
+            compressedFile = await compressImage(file, 0.7); // 300KB 초과 시 압축
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            const range = quill.getSelection(true);
+            quill.insertEmbed(range.index, 'image', reader.result);
+            quill.setSelection(range.index + 1);
+        };
+        reader.readAsDataURL(compressedFile);
+    };
+});
+
+// 이미지 압축 함수
+async function compressImage(file, initialQuality = 0.7) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        const canvas = document.createElement('canvas');
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            img.src = reader.result;
+        };
+
+        img.onerror = reject;
+
+        img.onload = () => {
+            const MAX_WIDTH = 1200;
+            const scale = Math.min(1, MAX_WIDTH / img.width);
+            const width = img.width * scale;
+            const height = img.height * scale;
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            let quality = initialQuality;
+
+            function tryCompress() {
+                canvas.toBlob((blob) => {
+                    if (blob.size <= 300 * 1024 || quality < 0.4) {
+                        resolve(blob); // 용량 만족하거나 더 낮추면 품질 손상 위험 → 종료
+                    } else {
+                        quality -= 0.1;
+                        tryCompress(); // 재귀적으로 다시 압축 시도
+                    }
+                }, 'image/jpeg', quality);
+            }
+
+            tryCompress(); // 첫 압축 시도
+        };
+
+        reader.readAsDataURL(file);
+    });
+}
+
+// 🔽 등록 시 썸네일 자동 수집 (예: hidden input 채워주기)
+document.querySelector('form')?.addEventListener('submit', function (e) {
+    const thumbInput = document.querySelector('input[name="thumbnailUrl"]');
+    if (thumbInput && thumbnailImage) {
+        thumbInput.value = thumbnailImage.getAttribute('src');
+    }
+});
+
+// ✅ 전역에 한 번만 등록
+// document.querySelector('#editor-container').addEventListener('click', function (e) {
+//     if (e.target.tagName === 'IMG') {
+//         document.querySelectorAll('#editor-container img').forEach(img => {
+//             img.classList.remove('thumbnail-selected');
+//         });
+//         e.target.classList.add('thumbnail-selected');
+//         thumbnailImage = e.target;
+//     }
+// });
 
 async function handlePostSubmit() {
     const contentHTML = quill.root.innerHTML;
     const parser = new DOMParser();
     const doc = parser.parseFromString(contentHTML, "text/html");
     const imgTags = doc.querySelectorAll("img");
+    let pid;
 
     let imageCount = 0;
 
@@ -81,8 +190,8 @@ async function handlePostSubmit() {
 
         if (src.startsWith("data:image")) {
             const blob = await (await fetch(src)).blob();
-            if (blob.size > 5 * 1024 * 1024) { // 720 * 1280 >> 저화질
-                showToast("이미지 최대 용량은 5MB입니다.");
+            if (blob.size > 1024 * 1024) {
+                showToast("이미지 최대 용량은 1MB입니다.");
                 return;
             }
 
@@ -121,8 +230,11 @@ async function handlePostSubmit() {
     });
 
     if (res.ok) {
+        const pid = await res.json();
         showToast("등록 완료!");
-        setTimeout(() => location.href = "/community/read", 1000);
+        setTimeout(() => {
+            location.href = `/community/read/${pid}`;
+        }, 1000);
     } else {
         showToast("등록 실패!");
     }
