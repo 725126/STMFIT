@@ -75,16 +75,16 @@ function slideRight(id) {
 }
 
 // 햄버거 버튼 > 드롭다운 메뉴
-// function toggleDropdown() {
-//     const dropdown = document.getElementById('dropdownMenu');
-//     dropdown.classList.toggle('hidden');
-// }
-//
+function toggleDropdown() {
+    const dropdown = document.getElementById('dropdownMenu');
+    dropdown.classList.toggle('hidden');
+}
+
 // // 바깥 클릭 시 닫기
-// window.addEventListener('click', function (e) {
-//     const menu = document.getElementById('dropdownMenu');
-//     const button = document.querySelector('button[onclick="toggleDropdown()"]');
-//     if (!menu.contains(e.target) && !button.contains(e.target)) {
-//         menu.classList.add('hidden');
-//     }
-// });
+window.addEventListener('click', function (e) {
+    const menu = document.getElementById('dropdownMenu');
+    const button = document.querySelector('button[onclick="toggleDropdown()"]');
+    if (!menu.contains(e.target) && !button.contains(e.target)) {
+        menu.classList.add('hidden');
+    }
+});

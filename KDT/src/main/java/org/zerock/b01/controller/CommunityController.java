@@ -31,6 +31,7 @@ public class CommunityController {
     private final GameRepository gameRepository;
     private final CommunityUserRepository communityUserRepository;
     private final CommunityUserService communityUserService;
+    private final PostRepository postRepository;
 
     // 커뮤니티 게시판
     @GetMapping("/list/{appid}")
@@ -189,6 +190,12 @@ public class CommunityController {
         return "community/delegate";
     }
 
+    @GetMapping("/read/myPost/{uId}")
+    public String myPost(@PathVariable("uId") String uId) {
+        String pId = postRepository.findByUIdForPId(uId);
+        log.info("글쓰기번호 {}", pId);
+        return "redirect:/community/read/" + pId;
+    }
 
     @GetMapping("/read")
     public void read() {

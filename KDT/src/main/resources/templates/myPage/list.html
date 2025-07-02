@@ -49,49 +49,27 @@
     <div id="tab-posts" class="tab-content divide-y px-3">
         <!-- 게시글 수 -->
         <div class="flex justify-between items-center text-sm text-gray-500 py-2">
-            <span>총 <strong>3</strong>건</span>
+            <span>총 <strong th:text="${#lists.size(myPost)}"></strong>건</span>
         </div>
         <!-- 게시글 카드  -->
-        <!-- 게시글 카드 리스트 -->
-        <div class="space-y-4 pt-4">
-            <!-- 게시글 카드 1 -->
+        <div th:each="post : ${myPost}" class="space-y-4 pt-4">
+            <a th:href="@{/community/read/myPost/{uId}(uId=${post.writer.uId})}" class="block">
             <div class="flex items-start border-b pb-3">
                 <div class="mr-3 shrink-0">
-                    <img src="https://www.nintendo.com/kr/assets/img/header/gheader-itemlist-img-software-switch2-01.webp"
-                         alt="유저 프로필" class="rounded w-16 h-16 object-cover"/>
+                    <img th:src="@{${post.thumbnailUrl}}"
+                         alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="block w-full font-semibold truncate">[후기] 엘든링 DLC 미쳤다 ㄹㅇ</p>
-                    <div class="text-sm text-gray-800 mt-0.5">by tarnishedK</div>
-                    <div class="text-xs text-gray-500 mt-1">2시간 전 · 조회 321 · <i class="bi bi-chat"></i> 5</div>
+                    <p class="block w-full font-semibold truncate" th:text="${post.title}"></p>
+                    <div class="text-sm text-gray-800 mt-0.5" th:text="${post.writer.uName}"></div>
+                    <div class="text-xs text-gray-500 mt-1">
+                        <span th:text="${post.timeAgo}"></span>
+                        · <span>조회 321</span>
+                        · <span><i class="bi bi-chat"></i> 5</span>
+                    </div>
                 </div>
             </div>
-
-            <!-- 게시글 카드 2 -->
-            <div class="flex items-start border-b pb-3">
-                <div class="mr-3 shrink-0">
-                    <img src="https://cdn.gametoc.co.kr/news/photo/202203/65409_206858_300.jpg" alt="유저 프로필"
-                         class="rounded w-16 h-16 object-cover"/>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="block w-full font-semibold truncate">[질문] 헬다이버2 사양 이거면 가능?</p>
-                    <div class="text-sm text-gray-800 mt-0.5">by directstrike</div>
-                    <div class="text-xs text-gray-500 mt-1">5시간 전 · 조회 147 · <i class="bi bi-chat"></i> 3</div>
-                </div>
-            </div>
-
-            <!-- 게시글 카드 3 -->
-            <div class="flex items-start border-b pb-3">
-                <div class="mr-3 shrink-0">
-                    <img src="https://cdn.newstap.co.kr/news/photo/202208/171633_278435_453.jpg" alt="유저 프로필"
-                         class="rounded w-16 h-16 object-cover"/>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="block w-full font-semibold truncate">[정보] 스팀 여름 할인 시작일 유출됨</p>
-                    <div class="text-sm text-gray-800 mt-0.5">by leakfinder</div>
-                    <div class="text-xs text-gray-500 mt-1">10시간 전 · 조회 399 · <i class="bi bi-chat"></i> 12</div>
-                </div>
-            </div>
+            </a>
         </div>
     </div>
 
@@ -106,11 +84,6 @@
             <p class="text-sm mt-1">와 이건 무조건 참고해야겠어요!</p>
             <p class="text-xs text-gray-500 mt-1">2025.06.09 · 조회 38 · <i class="bi bi-chat-dots"></i> 1</p>
         </div>
-        <div class="py-3">
-            <p class="text-sm font-semibold">[자유] 전장 큐 대기시간 미쳤네</p>
-            <p class="text-sm mt-1">이 글 보고 저도 바로 접속했어요ㅋㅋ</p>
-            <p class="text-xs text-gray-500 mt-1">2025.06.08 · 조회 91 · <i class="bi bi-chat-dots"></i> 3</p>
-        </div>
     </div>
 
     <!-- 좋아요 -->
@@ -120,7 +93,6 @@
             <span>총 <strong>3</strong>건</span>
         </div>
         <div class="space-y-4 pt-4">
-            <!-- 게시글 카드 7 -->
             <div class="flex items-start border-b pb-3">
                 <div class="mr-3 shrink-0">
                     <img src="https://www.gamey.kr/news/photo/202304/3004960_109898_511.jpg" alt="유저 프로필"
@@ -130,33 +102,6 @@
                     <p class="block w-full font-semibold truncate">[정보] 파밍 루트 최신 버전 공유</p>
                     <div class="text-sm text-gray-800 mt-0.5">by hunterx</div>
                     <div class="text-xs text-gray-500 mt-1">7시간 전 · 조회 212 · <i class="bi bi-chat"></i> 4</div>
-                </div>
-            </div>
-
-            <!-- 게시글 카드 8 -->
-            <div class="flex items-start border-b pb-3">
-                <div class="mr-3 shrink-0">
-                    <img src="https://dimg.donga.com/ugc/CDB/WEEKLY/Article/5e/9e/34/09/5e9e34090d5ed2738276.jpg"
-                         alt="유저 프로필"
-                         class="rounded w-16 h-16 object-cover"/>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="block w-full font-semibold truncate">[잡담] 오늘도 랭크 떨어짐ㅋㅋ</p>
-                    <div class="text-sm text-gray-800 mt-0.5">by saltyplayer</div>
-                    <div class="text-xs text-gray-500 mt-1">9시간 전 · 조회 85 · <i class="bi bi-chat"></i> 2</div>
-                </div>
-            </div>
-
-            <!-- 게시글 카드 9 -->
-            <div class="flex items-start border-b pb-3">
-                <div class="mr-3 shrink-0">
-                    <img src="https://cdn.tgdaily.co.kr/news/photo/202411/336348_115263_3821.jpg" alt="유저 프로필"
-                         class="rounded w-16 h-16 object-cover"/>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="block w-full font-semibold truncate">[팬아트] 내 캐릭터 그려봤어요 🎨</p>
-                    <div class="text-sm text-gray-800 mt-0.5">by artistfox</div>
-                    <div class="text-xs text-gray-500 mt-1">12시간 전 · 조회 179 · <i class="bi bi-chat"></i> 8</div>
                 </div>
             </div>
         </div>
@@ -262,7 +207,6 @@
     <!-- JS -->
     <script src="/js/myPage/myPage_list.js"></script>
     <script src="/js/toggle-dropdown.js"></script>
-    <script src="/js/favor-star.js"></script>
 </div>
 <!-- 마이페이지 end -->
 </body>

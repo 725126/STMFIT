@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.zerock.b01.domain.Category;
+import org.zerock.b01.domain.UserBy;
 
 @Data
 @Builder
@@ -13,4 +15,9 @@ public class PostDTO {
     private Long caId;
     private String title;
     private String content;
+    private UserBy writer;
+    private Category category;
+    private String thumbnailUrl; // 썸네일 이미지 URL
+    private int viewCount; // 조회수
+    private String timeAgo;
 }

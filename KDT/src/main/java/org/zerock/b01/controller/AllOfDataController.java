@@ -3,6 +3,7 @@ package org.zerock.b01.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -13,17 +14,23 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.zerock.b01.domain.Notice;
+import org.zerock.b01.domain.Post;
+import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.dto.UserByDTO;
+import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
 import org.zerock.b01.service.NoticeService;
 import org.zerock.b01.service.UserByService;
 
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Log4j2
 @Controller
@@ -32,6 +39,8 @@ import java.util.List;
 public class AllOfDataController {
 
     private final UserByService userByService;
+    private final PostRepository postRepository;
+    private final ModelMapper modelMapper;
 
 
     @Value("${org.zerock.upload.image}")
@@ -77,7 +86,20 @@ public class AllOfDataController {
         }
 
         if (userByDTO != null) {
-            log.info("test2 " + userByDTO);
+            List<Post> myPost = postRepository.findByUIdForPost(userByDTO.getUId());
+            List<PostDTO> myPostDTOs = myPost.stream().map(post -> {
+                PostDTO dto = modelMapper.map(post, PostDTO.class);
+                dto.setCaId(post.getPid());
+                dto.setTitle(post.getTitle());
+                dto.setContent(post.getContent());
+                dto.setWriter(post.getWriter());
+                dto.setCategory(post.getCategory());
+                dto.setThumbnailUrl(post.getCategory().getCommunity().getGame().getThumbnailUrl());
+                dto.setTimeAgo(calculateTimeAgo(post.getRegDate()));
+                return dto;
+            }).collect(Collectors.toList());
+
+            model.addAttribute("myPost", myPostDTOs);
             model.addAttribute("userByDTO", userByDTO);
         }
     }
@@ -113,6 +135,21 @@ public class AllOfDataController {
             } catch (DateTimeParseException e) {
                 return "";
             }
+        }
+    }
+
+    public static String calculateTimeAgo(LocalDateTime regDate) {
+        LocalDateTime now = LocalDateTime.now();
+        Duration duration = Duration.between(regDate, now);
+
+        if (duration.toMinutes() < 1) {
+            return "방금 전";
+        } else if (duration.toHours() < 1) {
+            return duration.toMinutes() + "분 전";
+        } else if (duration.toHours() < 24) {
+            return duration.toHours() + "시간 전";
+        } else {
+            return duration.toDays() + "일 전";
         }
     }
 }
