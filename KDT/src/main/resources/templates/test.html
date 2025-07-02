@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamFit | 경품 추첨 돌림판</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .pointer {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 20px solid #dc2626;
+            z-index: 10;
+        }
+        .wheel-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: auto;
+        }
+        svg {
+            transform: rotate(-90deg);
+            transition: none;
+        }
+        .label {
+            font-size: 12px;
+            font-weight: bold;
+            text-anchor: middle;
+            dominant-baseline: middle;
+            fill: #fff;
+        }
+        .highlight {
+            stroke: #fff;
+            stroke-width: 4;
+            opacity: 0.85;
+        }
+        .firework {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: yellow;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: explode 0.8s ease-out forwards;
+            z-index: 50;
+        }
+        @keyframes explode {
+            to {
+                opacity: 0;
+                transform: translate(var(--dx), var(--dy)) scale(0.5);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center">
+<h1 class="text-xl font-bold text-[#123458] mb-6">🎉 경품 추첨 돌림판</h1>
+
+<div class="wheel-container">
+    <div class="pointer"></div>
+    <svg id="wheel" viewBox="0 0 300 300" class="rounded-full"></svg>
+</div>
+
+<button onclick="spinWheel()"
+        class="mt-8 bg-[#123458] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition">
+    돌리기!
+</button>
+
+<!-- 결과 모달 -->
+<div id="resultModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-lg w-80 p-6 text-center">
+        <div class="text-lg font-bold mb-4">🎊 축하합니다! 🎊</div>
+        <div id="resultText" class="text-xl font-semibold text-[#123458] mb-4"></div>
+        <button onclick="closeResultModal()"
+                class="px-4 py-2 rounded bg-[#123458] text-white hover:bg-[#0f2e4a]">
+            확인
+        </button>
+    </div>
+</div>
+
+<script>
+    const items = ["스타벅스", "문화상품권", "꽝", "기프티콘", "텀블러", "1000P", "커피쿠폰", "쿠팡캐시"];
+    const colors = ["#ef4444", "#f59e0b", "#84cc16", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899"];
+    const svg = document.getElementById("wheel");
+    const itemCount = items.length;
+    const angle = 360 / itemCount;
+
+    let currentRotation = 0;
+    let sectorPaths = [];
+
+    function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+        const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+        return {
+            x: centerX + (radius * Math.cos(angleInRadians)),
+            y: centerY + (radius * Math.sin(angleInRadians))
+        };
+    }
+
+    function describeArc(x, y, radius, startAngle, endAngle) {
+        const start = polarToCartesian(x, y, radius, endAngle);
+        const end = polarToCartesian(x, y, radius, startAngle);
+        const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+        return [
+            "M", x, y,
+            "L", start.x, start.y,
+            "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y,
+            "Z"
+        ].join(" ");
+    }
+
+    function drawWheel() {
+        svg.innerHTML = "";
+        sectorPaths = [];
+        const radius = 140;
+        items.forEach((label, i) => {
+            const startAngle = i * angle;
+            const endAngle = (i + 1) * angle;
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", describeArc(150, 150, radius, startAngle, endAngle));
+            path.setAttribute("fill", colors[i % colors.length]);
+            svg.appendChild(path);
+            sectorPaths.push(path);
+
+            const textAngle = (startAngle + endAngle) / 2;
+            const pos = polarToCartesian(150, 150, 100, textAngle);
+            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            text.setAttribute("x", pos.x);
+            text.setAttribute("y", pos.y);
+            text.setAttribute("transform", `rotate(${textAngle}, ${pos.x}, ${pos.y})`);
+            text.setAttribute("class", "label");
+            text.textContent = label;
+            svg.appendChild(text);
+        });
+    }
+
+    drawWheel();
+
+    function highlightSector(index) {
+        sectorPaths.forEach((path, i) => {
+            path.classList.remove("highlight");
+            if (i === index) {
+                path.classList.add("highlight");
+            }
+        });
+    }
+
+    function showResultModal(msg) {
+        document.getElementById("resultText").innerText = msg;
+        document.getElementById("resultModal").classList.remove("hidden");
+        document.getElementById("resultModal").classList.add("flex");
+        triggerFireworks();
+    }
+
+    function closeResultModal() {
+        document.getElementById("resultModal").classList.remove("flex");
+        document.getElementById("resultModal").classList.add("hidden");
+    }
+
+    function triggerFireworks() {
+        for (let i = 0; i < 15; i++) {
+            const firework = document.createElement("div");
+            firework.className = "firework";
+            firework.style.left = "50%";
+            firework.style.top = "50%";
+            firework.style.setProperty("--dx", `${(Math.random() - 0.5) * 300}px`);
+            firework.style.setProperty("--dy", `${(Math.random() - 0.5) * 300}px`);
+            document.body.appendChild(firework);
+            setTimeout(() => firework.remove(), 800);
+        }
+    }
+
+    let isSpinning = false;
+    function spinWheel() {
+        if (isSpinning) return;
+        isSpinning = true;
+
+        const wheelEl = document.getElementById("wheel");
+        const index = Math.floor(Math.random() * itemCount);
+
+        const extraRotations = 5 * 360;
+        const targetRotation = (360 - index * angle - angle / 2);
+        const totalRotation = currentRotation + extraRotations + targetRotation;
+
+        wheelEl.style.transition = "transform 5s cubic-bezier(0.33, 1, 0.68, 1)";
+        wheelEl.style.transform = `rotate(${totalRotation}deg)`;
+
+        setTimeout(() => {
+            const normalized = totalRotation % 360;
+            const corrected = (normalized + 360) % 360;
+            const finalIndex = Math.floor((360 - corrected - angle / 2 + 360) % 360 / angle);
+
+            highlightSector(finalIndex);
+            showResultModal(`당첨: ${items[finalIndex]}`);
+            currentRotation = totalRotation;
+            isSpinning = false;
+        }, 5200);
+    }
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
     // "C:\\upload" 에 저장된 이미지를
-    // "/upload/img" 에서 조회 가능하도록 함
+    // "/upload/post/img" 에서 조회 가능하도록 함
     @Value("${org.zerock.upload.path}")
     private String uploadPath;
 
