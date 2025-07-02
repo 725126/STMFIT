@@ -143,95 +143,50 @@
 
     <!-- 게시글 목록 -->
     <div class="p-4 space-y-4">
-        <!-- 게시글 카드 1 -->
-        <div class="flex items-start border-b pb-3">
-            <!-- 프로필 이미지 -->
+
+        <!-- 게시글 카드 -->
+        <div th:each="post : ${posts}" class="flex items-start border-b pb-3">
+            <!-- 썸네일 -->
             <div class="mr-3 shrink-0">
-                <img src="https://i.namu.wiki/i/gg0dWa1-hlv7emBrudv3NCeuB8lkbEit0BkybiwGuBXVdDU7UBfcL-lRMNCnHcMsfsLtxB8EaGl_fsHCX6m3Xw.webp"
-                     alt="유저 프로필" class="rounded w-16 h-16 object-cover" />
+                <img th:src="${post.thumbnailUrl != null ? post.thumbnailUrl : '/img/default-thumbnail.png'}"
+                     alt="썸네일 이미지"
+                     class="rounded w-16 h-16 object-cover" />
             </div>
 
-            <!-- 오른쪽 텍스트 영역 -->
+            <!-- 본문 -->
             <div class="flex-1 min-w-0">
                 <!-- 제목 -->
-                <p class="block w-full font-semibold truncate whitespace-nowrap overflow-hidden">
-                    [질문] 흑마 도트 순서 요즘도 그대로인가요?
-                </p>
+                <a th:href="@{'/community/read/' + ${post.pid}}">
+                    <p class="block w-full font-semibold truncate">
+                        [[${'[' + post.category.caName + '] ' + post.title}]]
+                    </p>
+                </a>
 
-                <!-- 닉네임 -->
-                <div class="text-sm text-gray-800 mt-0.5">by mageplayer</div>
+                <!-- 작성자 -->
+                <div class="text-sm text-gray-800 mt-0.5">
+                    by [[${post.writer.uName}]]
+                </div>
 
                 <!-- 메타 정보 -->
                 <div class="text-xs text-gray-500 mt-1">
-                    3분 전 · 조회 12 · <i class="bi bi-chat"></i> 2
+                    [[${#temporals.format(post.regDate, 'yyyy.MM.dd HH:mm')}]] · 조회 [[${post.viewCount}]] ·
+                    <i class="bi bi-chat"></i> 0
                 </div>
             </div>
         </div>
 
-        <!-- 게시글 카드 2 -->
-        <div class="flex items-start border-b pb-3">
-            <div class="mr-3 shrink-0">
-                <img src="https://cdn.gametoc.co.kr/news/photo/202310/76420_235999_4315.jpg" alt="유저 프로필"
-                     class="rounded w-16 h-16 object-cover" />
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="block w-full font-semibold truncate">[정보] 7.0 패치 주요 변경점 요약</p>
-                <div class="text-sm text-gray-800 mt-0.5">by gamerinfo</div>
-                <div class="text-xs text-gray-500 mt-1">10분 전 · 조회 54 · <i class="bi bi-chat"></i> 5</div>
-            </div>
-        </div>
-
-        <!-- 게시글 카드 3 -->
-        <div class="flex items-start border-b pb-3">
-            <div class="mr-3 shrink-0">
-                <img src="https://cdn.khgames.co.kr/news/photo/202411/234341_268881_1612.jpeg" alt="유저 프로필"
-                     class="rounded w-16 h-16 object-cover" />
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="block w-full font-semibold truncate">[자유] 요즘 모험록 사는 사람 많네</p>
-                <div class="text-sm text-gray-800 mt-0.5">by moogle_love</div>
-                <div class="text-xs text-gray-500 mt-1">1시간 전 · 조회 98 · <i class="bi bi-chat"></i> 7</div>
-            </div>
-        </div>
-
-        <!-- 게시글 카드 4 -->
-        <div class="flex items-start border-b pb-3">
-            <div class="mr-3 shrink-0">
-                <img src="https://i.ytimg.com/vi/GaZu4kzFcZ8/maxresdefault.jpg" alt="유저 프로필"
-                     class="rounded w-16 h-16 object-cover" />
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="block w-full font-semibold truncate">[팬픽] 알트 키우는 만화 1화ㅋㅋ</p>
-                <div class="text-sm text-gray-800 mt-0.5">by pixelfan</div>
-                <div class="text-xs text-gray-500 mt-1">2시간 전 · 조회 112 · <i class="bi bi-chat"></i> 9</div>
-            </div>
-        </div>
-
-        <!-- 게시글 카드 5 -->
-        <div class="flex items-start border-b pb-3">
-            <div class="mr-3 shrink-0">
-                <img src="https://cdn.akamai.steamstatic.com/steam/apps/413150/header.jpg" alt="유저 프로필"
-                     class="rounded w-16 h-16 object-cover" />
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="block w-full font-semibold truncate">[공략] 스타듀밸리 낚시 마스터하는 법</p>
-                <div class="text-sm text-gray-800 mt-0.5">by farmerlee</div>
-                <div class="text-xs text-gray-500 mt-1">4시간 전 · 조회 176 · <i class="bi bi-chat"></i> 3</div>
-            </div>
-        </div>
-
         <!-- 게시글 카드 6 -->
-        <div class="flex items-start border-b pb-3">
-            <div class="mr-3 shrink-0">
-                <img src="https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg" alt="유저 프로필"
-                     class="rounded w-16 h-16 object-cover" />
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="block w-full font-semibold truncate">[질문] 도타2 초보인데 어디부터 해야 돼요??</p>
-                <div class="text-sm text-gray-800 mt-0.5">by dotalearn</div>
-                <div class="text-xs text-gray-500 mt-1">6시간 전 · 조회 240 · <i class="bi bi-chat"></i> 6</div>
-            </div>
-        </div>
+<!--        <div class="flex items-start border-b pb-3">-->
+<!--            <div class="mr-3 shrink-0">-->
+<!--                <img src="https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg" alt="유저 프로필"-->
+<!--                     class="rounded w-16 h-16 object-cover" />-->
+<!--            </div>-->
+<!--            <div class="flex-1 min-w-0">-->
+<!--                <p class="block w-full font-semibold truncate">[질문] 도타2 초보인데 어디부터 해야 돼요??</p>-->
+<!--                <div class="text-sm text-gray-800 mt-0.5">by dotalearn</div>-->
+<!--                <div class="text-xs text-gray-500 mt-1">6시간 전 · 조회 240 · <i class="bi bi-chat"></i> 6</div>-->
+<!--            </div>-->
+<!--        </div>-->
     </div>
 
     <!-- ✅ 하단 floating 영역 전체 컨테이너 -->

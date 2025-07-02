@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Slf4j
+
 @Service
 @Log4j2
 @RequiredArgsConstructor
@@ -30,7 +30,6 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     @Override
     public PageResponseDTO<CommunityUserDTO> getFavoritesPaged(Long cid, PageRequestDTO pageRequestDTO) {
-        log.info("pageRequestDTO: {}", pageRequestDTO);
 
         Community community = communityRepository.findById(cid)
                 .orElseThrow(() -> new IllegalArgumentException("커뮤니티가 존재하지 않음"));
@@ -41,8 +40,6 @@ public class FavoriteServiceImpl implements FavoriteService {
                 pageRequestDTO.getStatus(),
                 pageRequestDTO.getBase0Pageable()
         );
-
-        log.info("[즐겨찾기한 유저 목록] result={}", result.toString());
 
         // 차단 목록 조회
         Set<String> blockedIds = communityUserRepository.findAllByCommunity(community).stream()

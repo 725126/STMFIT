@@ -2,9 +2,11 @@ package org.zerock.b01.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,6 +33,7 @@ public class CommunityController {
     private final GameRepository gameRepository;
     private final CommunityUserRepository communityUserRepository;
     private final CommunityUserService communityUserService;
+    private final PostRepository postRepository;
 
     // 커뮤니티 게시판
     @GetMapping("/list/{appid}")
@@ -71,8 +74,12 @@ public class CommunityController {
             isFavorite = favoriteRepository.existsByUserAndCommunity(user, community);
         }
 
+        // 게시글 데이터 가져오기
+        List<Post> posts = postRepository.findByCommunityId(community.getCId());
+
         model.addAttribute("community", community);
         model.addAttribute("categories", categories);
+        model.addAttribute("posts", posts);
         model.addAttribute("isFavorite", isFavorite);
         model.addAttribute("game", game);
 
@@ -189,12 +196,6 @@ public class CommunityController {
         return "community/delegate";
     }
 
-
-    @GetMapping("/read")
-    public void read() {
-        log.info("read");
-    }
-
     @GetMapping("/reply")
     public void reply() {
 
@@ -222,5 +223,19 @@ public class CommunityController {
     }
 
 
+    @GetMapping("/read/{pid}")
+    public String read(@PathVariable("pid") Long pid, Principal principal, Model model) {
+        Optional<Post> postOpt = postRepository.findById(pid);
+
+        if (postOpt.isEmpty()) {
+            return "redirect:/error/404";
+        }
+
+        Post post = postOpt.get();
+
+        model.addAttribute("post", post);
+
+        return "community/read";
+    }
 
 }

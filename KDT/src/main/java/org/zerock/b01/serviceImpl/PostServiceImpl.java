@@ -4,6 +4,7 @@ import groovy.util.logging.Log4j2;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Category;
 import org.zerock.b01.domain.Post;
@@ -33,13 +34,15 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public void create(PostDTO postDTO, String writerId) {
+    public Long create(PostDTO postDTO, String writerId) {
         UserBy writer = userByRepository.findById(writerId)
                 .orElseThrow(() -> new IllegalArgumentException("[write] 존재하지 않는 사용자입니다."));
         Category category = categoryRepository.findById(postDTO.getCaId())
                 .orElseThrow(() -> new IllegalArgumentException("[write] 존재하지 않는 카테고리입니다."));
 
         String thumbnailUrl = extractThumbnailUrl(postDTO.getContent());
+
+        Long pid = null;
 
         log.info("thumbnailUrl: {}", thumbnailUrl);
 
@@ -52,7 +55,7 @@ public class PostServiceImpl implements PostService {
                 .viewCount(0)
                 .build();
 
-        postRepository.save(post);
+        pid = postRepository.save(post).getPid();
 
         // 1. 에디터에서 사용한 이미지 추출
         List<String> imageUrls = extractImageUrls(postDTO.getContent());
@@ -72,6 +75,8 @@ public class PostServiceImpl implements PostService {
             postImageRepository.save(image);
             count++;
         }
+
+        return pid;
     }
 
     private List<String> extractImageUrls(String html) {
@@ -102,10 +107,20 @@ public class PostServiceImpl implements PostService {
                 }
             }
         }
-        return "썸네일 없슴";
+        return null;
     }
 
+    @Transactional
+    public String deletePost(Long pid, String currentUid) {
+        Post post = postRepository.findById(pid)
+                .orElseThrow(() -> new IllegalArgumentException("해당 게시글이 존재하지 않습니다."));
 
+        if (!post.getWriter().getUId().equals(currentUid)) {
+            throw new AccessDeniedException("삭제 권한이 없습니다.");
+        }
 
+        postRepository.delete(post);
 
+        return post.getCategory().getCommunity().getGame().getAppid();
+    }
 }

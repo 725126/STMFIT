@@ -2,7 +2,6 @@ package org.zerock.b01.serviceImpl;
 
 import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -12,7 +11,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 
-@Slf4j
 @Service
 @Log4j2
 @RequiredArgsConstructor
@@ -21,8 +19,8 @@ public class FileUploadServiceImpl implements FileUploadService {
     @Value("${org.zerock.upload.path}") // ✅ 실제 저장 경로
     private String uploadPath;
 
-    @Value("${org.zerock.upload.image}") // ✅ URL로 반환될 경로
-    private String uploadUrlPath;
+    @Value("${org.zerock.upload.imageUrl}") // ✅ URL로 반환될 경로
+    private String uploadImageUrl;
 
     @Override
     public String uploadImage(MultipartFile file) throws IOException {
@@ -41,6 +39,6 @@ public class FileUploadServiceImpl implements FileUploadService {
         file.transferTo(saveFile);
 
         // 반환: 클라이언트가 접근할 URL
-        return uploadUrlPath + "/" + newName;
+        return uploadImageUrl + "/" + newName;
     }
 }
