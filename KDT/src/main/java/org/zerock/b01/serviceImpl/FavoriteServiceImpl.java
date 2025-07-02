@@ -2,15 +2,13 @@ package org.zerock.b01.serviceImpl;
 
 import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.CommunityUserType;
 import org.zerock.b01.domain.Favorite;
-import org.zerock.b01.dto.CommunityUserDTO;
-import org.zerock.b01.dto.PageRequestDTO;
-import org.zerock.b01.dto.PageResponseDTO;
+import org.zerock.b01.dto.*;
 import org.zerock.b01.repository.CommunityRepository;
 import org.zerock.b01.repository.CommunityUserRepository;
 import org.zerock.b01.repository.FavoriteRepository;
@@ -28,6 +26,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     private final FavoriteRepository favoriteRepository;
     private final CommunityRepository communityRepository;
     private final CommunityUserRepository communityUserRepository;
+    private final ModelMapper modelMapper;
 
     @Override
     public PageResponseDTO<CommunityUserDTO> getFavoritesPaged(Long cid, PageRequestDTO pageRequestDTO) {
@@ -72,5 +71,4 @@ public class FavoriteServiceImpl implements FavoriteService {
                 .total((int) result.getTotalElements())
                 .build();
     }
-
 }

@@ -59,4 +59,25 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
     );
 
 
+    @Query("""
+                SELECT f FROM Favorite f 
+                WHERE f.community = :community
+                AND (:keyword IS NULL OR 
+                     LOWER(f.user.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR 
+                     LOWER(f.user.uEmail) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            """)
+    Page<Favorite> findByCommunityWithSearch(
+            @Param("community") Community community,
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
+
+    @Query("""
+    SELECT f.community
+    FROM Favorite f
+    WHERE f.community IS NOT NULL
+    GROUP BY f.community
+    ORDER BY COUNT(DISTINCT f.user) DESC
+""")
+    List<Community> findTopPopularCommunity();
 }

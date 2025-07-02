@@ -164,107 +164,23 @@
         <!-- ✅ [7] 유저 기반 커뮤니티 추천 -->
         <section class="px-4">
             <h2 class="text-lg font-semibold mb-2">인기 커뮤니티</h2>
+
+            <!-- 이 grid는 1번만 존재 -->
             <div class="grid grid-cols-4 gap-4 text-xs">
-
-                <!-- 커뮤니티 1 -->
-                <div class="flex flex-col items-center relative cursor-pointer">
-                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
-                        <img src="https://cdn.akamai.steamstatic.com/steam/apps/413150/header.jpg"
-                             class="w-full h-full object-cover"/>
-                        <span
-                                class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
+                <!-- 각 커뮤니티 1칸씩 반복 -->
+                <div th:each="community, iterState : ${favorites}"
+                     th:if="${iterState.index < 12}"
+                     class="flex flex-col items-center relative cursor-pointer">
+                    <div class="w-16 h-8 rounded-2xl overflow-hidden relative">
+                        <img th:src="${community.game.thumbnailUrl}"
+                             th:alt="${community.game.name}"
+                             th:attr="data-name=${community.game.name}, data-url=${community.game.gameUrl}, data-appid=${community.game.appid}"
+                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"/>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
                     </div>
                     <div class="text-center mt-1 leading-tight">
-                        [스타듀밸리]<br>
-                        <span>스듀 팬클럽</span>
-                    </div>
-                </div>
-
-                <!-- 커뮤니티 2 -->
-                <div class="flex flex-col items-center relative cursor-pointer">
-                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
-                        <img src="https://cdn.akamai.steamstatic.com/steam/apps/730/header.jpg"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="text-center mt-1 leading-tight">
-                        [CS:GO]<br>
-                        CS:GO 전략 톡
-                    </div>
-                </div>
-
-                <!-- 커뮤니티 3 -->
-                <div class="flex flex-col items-center relative cursor-pointer">
-                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
-                        <img src="https://cdn.akamai.steamstatic.com/steam/apps/1174180/header.jpg"
-                             class="w-full h-full object-cover"/>
-                        <span
-                                class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
-                    </div>
-                    <div class="text-center mt-1 leading-tight">
-                        [RDR2]<br>
-                        RDR2 세계관 토론
-                    </div>
-                </div>
-
-                <!-- 커뮤니티 4 -->
-                <div class="flex flex-col items-center relative cursor-pointer">
-                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
-                        <img src="https://cdn.akamai.steamstatic.com/steam/apps/275850/header.jpg"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="text-center mt-1 leading-tight">
-                        [노맨즈스카이]<br>
-                        노맨스 유저모임
-                    </div>
-                </div>
-
-                <!-- 커뮤니티 5 -->
-                <div class="flex flex-col items-center relative cursor-pointer">
-                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
-                        <img src="https://cdn.akamai.steamstatic.com/steam/apps/1506830/header.jpg"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="text-center mt-1 leading-tight">
-                        [밸런타이너즈]<br>
-                        밸런타타 RPG길드
-                    </div>
-                </div>
-
-                <!-- 커뮤니티 6 -->
-                <div class="flex flex-col items-center relative cursor-pointer">
-                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
-                        <img src="https://cdn.akamai.steamstatic.com/steam/apps/1086940/header.jpg"
-                             class="w-full h-full object-cover"/>
-                        <span
-                                class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
-                    </div>
-                    <div class="text-center mt-1 leading-tight">
-                        [발더스게이트3]<br>
-                        발더게게 공략방
-                    </div>
-                </div>
-
-                <!-- 커뮤니티 7 -->
-                <div class="flex flex-col items-center relative cursor-pointer">
-                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
-                        <img src="https://cdn.akamai.steamstatic.com/steam/apps/242760/header.jpg"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="text-center mt-1 leading-tight">
-                        [더 포레스트]<br>
-                        더포레레 생존캠프
-                    </div>
-                </div>
-
-                <!-- 커뮤니티 8 -->
-                <div class="flex flex-col items-center relative cursor-pointer">
-                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
-                        <img src="https://cdn.akamai.steamstatic.com/steam/apps/1245620/header.jpg"
-                             class="w-full h-full object-cover"/>
-                    </div>
-                    <div class="text-center mt-1 leading-tight">
-                        [엘든 링]<br>
-                        던전&보스 공략방
+                        <span th:text="${community.game.name}"></span><br>
+                        <span th:text="${community.name}"></span>
                     </div>
                 </div>
             </div>
