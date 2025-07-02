@@ -196,6 +196,18 @@ public class CommunityController {
         return "community/delegate";
     }
 
+    @GetMapping("/read/myPost/{uId}")
+    public String myPost(@PathVariable("uId") String uId) {
+        String pId = postRepository.findByUIdForPId(uId);
+        log.info("글쓰기번호 {}", pId);
+        return "redirect:/community/read/" + pId;
+    }
+
+    @GetMapping("/read")
+    public void read() {
+        log.info("read");
+    }
+
     @GetMapping("/reply")
     public void reply() {
 
