@@ -81,7 +81,7 @@ async function handlePostSubmit() {
 
         if (src.startsWith("data:image")) {
             const blob = await (await fetch(src)).blob();
-            if (blob.size > 5 * 1024 * 1024) {
+            if (blob.size > 5 * 1024 * 1024) { // 720 * 1280 >> 저화질
                 showToast("이미지 최대 용량은 5MB입니다.");
                 return;
             }
