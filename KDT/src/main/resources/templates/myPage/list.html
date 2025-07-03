@@ -63,7 +63,7 @@
                     <div class="text-sm text-gray-800 mt-0.5" th:text="${post.writer.uName}"></div>
                     <div class="text-xs text-gray-500 mt-1">
                         <span th:text="${post.timeAgo}"></span>
-                        · <span>조회 321</span>
+                        · 조회 <span th:text="${post.viewCount}">321</span>
                         · <span><i class="bi bi-chat"></i> 5</span>
                     </div>
                 </div>
@@ -115,31 +115,20 @@
         <!-- ✅ 본인이 운영 중인 커뮤니티 -->
         <div class="flex justify-between items-center text-sm text-gray-500 py-2">
             <span class="text-gray-800 font-semibold">운영 중인 커뮤니티</span>
-            <span class="text-gray-800 font-semibold">2건</span>
+            <span class="text-gray-800 font-semibold"><strong th:text="${#lists.size(myCommunity)}"></strong> 건</span>
         </div>
 
         <!-- 내 커뮤니티 카드 1 -->
-        <div class="flex items-center gap-3 py-3 bg-[#F9F9F9] rounded-lg px-2">
-            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg" alt="GTA V"
+        <div th:each="mycommu : ${myCommunity}" class="flex items-center gap-3 py-3 bg-[#F9F9F9] rounded-lg px-2">
+            <img th:src="@{${mycommu.game.thumbnailUrl}}"
+                 alt="community card"
                  class="w-12 h-12 rounded-lg object-cover"/>
             <div class="flex-1 min-w-0">
-                <p class="font-semibold text-sm truncate">[GTA V] 로스산토스 모터클럽</p>
-                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 1,833명
-                    · 게시글 911개</p>
-            </div>
-            <button class="text-gray-500 hover:text-[#123458] pe-2">
-                <i class="bi bi-box-arrow-up-right text-lg"></i>
-            </button>
-        </div>
-
-        <!-- 내 커뮤니티 카드 2 -->
-        <div class="flex items-center gap-3 py-3 bg-[#F9F9F9] rounded-lg px-2">
-            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/292030/header.jpg" alt="Witcher"
-                 class="w-12 h-12 rounded-lg object-cover"/>
-            <div class="flex-1 min-w-0">
-                <p class="font-semibold text-sm truncate">[위쳐3] 리얼RPG 생활연구소</p>
-                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 721명 ·
-                    게시글 312개</p>
+                <p class="font-semibold text-sm truncate" th:text="${mycommu.game.name}"></p>
+                <span th:text="${mycommu.name}"></span>
+                <p class="text-xs text-gray-500">
+                    <i class="bi bi-star-fill"></i><span th:text="${mycommu.favorites}">1,833</span>명
+                    · 게시글 <span th:text="${mycommu.posts}"></span>개</p>
             </div>
             <button class="text-gray-500 hover:text-[#123458] pe-2">
                 <i class="bi bi-box-arrow-up-right text-lg"></i>
@@ -149,58 +138,29 @@
         <!-- 일반 커뮤니티 -->
         <div class="flex justify-between items-center text-sm text-gray-500 py-2">
             <span class="text-gray-800 font-semibold">일반 커뮤니티</span>
-            <span class="text-gray-800 font-semibold">3건</span>
+            <span class="text-gray-800 font-semibold"><strong th:text="${#lists.size(myFavorites)}"></strong> 건</span>
         </div>
 
         <!-- 커뮤니티 카드 1 -->
-        <div class="flex items-center gap-3 py-3">
-            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg" alt="CSGO"
+        <div th:each="myfavor : ${myFavorites}" class="flex items-center gap-3 py-3">
+            <img th:src="@{${myfavor.game.thumbnailUrl}}"
+                 alt="myFavorites"
                  class="w-12 h-12 rounded-lg object-cover"/>
             <div class="flex-1 min-w-0">
-                <p class="font-semibold text-sm truncate">[Counter-Strike] 룰루랄라</p>
-                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 1,294명 · 게시글 823개</p>
+                <p class="font-semibold text-sm truncate" th:text="${myfavor.game.name}"></p>
+                <span th:text="${myfavor.name}"></span>
+                <p class="text-xs text-gray-500">
+                    <i class="bi bi-star-fill"></i><span th:text="${myfavor.favorites}"></span>명
+                    · 게시글 <span th:text="${myfavor.posts}"></span>개</p>
             </div>
             <!-- 즐겨찾기 버튼 (여러 개 중 하나) -->
-            <button onclick="toggleFavorite(this)"
+            <button th:onclick="|toggleFavorite(${myfavor.cId})|"
                     class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
-                    data-game-id="123">
-                <i class="favorite-icon bi bi-star-fill"></i>
+                    th:data-game-id="${myfavor.game.appid}">
+                <i th:id="'favoriteIcon-' + ${myfavor.cId}"
+                   th:classappend="${isFavorite} ? 'bi-star-fill text-yellow-300' : 'bi-star' "
+                   class="bi text-lg"></i>
             </button>
-
-        </div>
-
-        <!-- 커뮤니티 카드 2 -->
-        <div class="flex items-center gap-3 py-3">
-            <img src="https://cdn.akamai.steamstatic.com/steam/apps/413150/header.jpg" alt="Stardew"
-                 class="w-12 h-12 rounded-lg object-cover"/>
-            <div class="flex-1 min-w-0">
-                <p class="font-semibold text-sm truncate">[스타듀밸리] 스듀 팜 라이프</p>
-                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 932명 · 게시글 401개</p>
-            </div>
-            <!-- 즐겨찾기 버튼 (여러 개 중 하나) -->
-            <button onclick="toggleFavorite(this)"
-                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
-                    data-game-id="123">
-                <i class="favorite-icon bi bi-star-fill"></i>
-            </button>
-
-        </div>
-
-        <!-- 커뮤니티 카드 3 -->
-        <div class="flex items-center gap-3 py-3">
-            <img src="https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg" alt="Dota"
-                 class="w-12 h-12 rounded-lg object-cover"/>
-            <div class="flex-1 min-w-0">
-                <p class="font-semibold text-sm truncate">[도타2] 도타타 전략 연구소</p>
-                <p class="text-xs text-gray-500"><i class="bi bi-star-fill"></i> 2,504명 · 게시글 1,102개</p>
-            </div>
-            <!-- 즐겨찾기 버튼 (여러 개 중 하나) -->
-            <button onclick="toggleFavorite(this)"
-                    class="favorite-btn text-2xl text-yellow-400 hover:text-yellow-400 transition-colors duration-200"
-                    data-game-id="123">
-                <i class="favorite-icon bi bi-star-fill"></i>
-            </button>
-
         </div>
     </div>
     <!-- JS -->

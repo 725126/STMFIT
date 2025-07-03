@@ -41,6 +41,7 @@ public class FavoriteAPIController {
                 .community(community)
                 .build();
 
+        community.addFavorite();
         favoriteRepository.save(favorite);
 
         return ResponseEntity.ok("즐겨찾기 완료");
@@ -59,6 +60,7 @@ public class FavoriteAPIController {
         Favorite favorite = favoriteRepository.findByUserAndCommunity(user, community)
                 .orElseThrow(() -> new RuntimeException("즐겨찾기 내역 없음"));
 
+        community.minusFavorite();
         favoriteRepository.delete(favorite);
         return ResponseEntity.ok("즐겨찾기 취소");
     }

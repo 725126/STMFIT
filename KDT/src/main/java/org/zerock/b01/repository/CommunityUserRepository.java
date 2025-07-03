@@ -46,5 +46,6 @@ public interface CommunityUserRepository extends JpaRepository<CommunityUser, Lo
     @Query("SELECT cu.user.uId FROM CommunityUser cu WHERE cu.community = :community AND cu.type = 'BLOCKED'")
     Set<String> findBlockedUserIdsByCommunity(@Param("community") Community community);
 
-
+    @Query("select c from Community c where c.creator.uId =:uId")
+    List<Community> findCommunityByCreator(@Param("uId") String uId);
 }

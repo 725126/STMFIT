@@ -80,4 +80,7 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
     ORDER BY COUNT(DISTINCT f.user) DESC
 """)
     List<Community> findTopPopularCommunity();
+
+    @Query("SELECT c FROM Community c, Favorite f WHERE f.user.uId = :uId and c.cId = f.community.cId")
+    List<Community> findCommunitiesByUId(@Param("uId") String uId);
 }
