@@ -75,3 +75,29 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 });
+
+const floatingBtn = document.getElementById("floatingBtnGroup");
+const paginationBox = document.getElementById("paginationBox");
+
+const observer = new IntersectionObserver(
+    (entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                // 페이지네이션이 보이면 더 위로!
+                floatingBtn.classList.remove("bottom-20");
+                floatingBtn.classList.add("bottom-64");
+            } else {
+                // 안 보이면 원위치
+                floatingBtn.classList.remove("bottom-64");
+                floatingBtn.classList.add("bottom-20");
+            }
+        });
+    },
+    {
+        root: null, // viewport 기준
+        threshold: 0.1, // 10%만 보여도 감지
+    }
+);
+
+observer.observe(paginationBox);
+

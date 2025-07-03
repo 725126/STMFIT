@@ -2,6 +2,9 @@ package org.zerock.b01.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -43,7 +46,9 @@ public class CommunityController {
     // 커뮤니티 게시판
     @GetMapping("/list/{appid}")
     public String viewCommunity(@PathVariable("appid") String appid, Principal principal,
-                                @ModelAttribute PageRequestDTO pageRequestDTO, Model model) {
+                                @RequestParam(defaultValue = "0") int page,
+                                @RequestParam(defaultValue = "12") int size,
+                                Model model) {
         Game game = gameRepository.findById(appid)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 게임입니다: " + appid));
 
@@ -81,15 +86,16 @@ public class CommunityController {
         }
 
         // 게시글 데이터 가져오기
-        List<Post> posts = postRepository.findByCommunityId(community.getCId());
+//        List<Post> posts = postRepository.findByCommunityId(community.getCId());
 
-        PageResponseDTO<PostDTO> pageResult = postService.getPagedPosts(community.getCId(), pageRequestDTO);
+        Pageable pageable = PageRequest.of(page, size);
 
-        log.info("list data: {}", pageResult);
+        Page<Post> posts = postRepository.findByCommunityIdPaged(community.getCId(), pageable);
 
-        model.addAttribute("pageRequestDTO", pageRequestDTO);
-        model.addAttribute("currentPage", pageRequestDTO.getPage());
-        model.addAttribute("totalPages", pageResult.getTotal());
+        log.info("list data: {}", posts);
+
+        model.addAttribute("currentPage", posts.getNumber() + 1);
+        model.addAttribute("totalPages", posts.getTotalPages());
 
         model.addAttribute("community", community);
         model.addAttribute("categories", categories);

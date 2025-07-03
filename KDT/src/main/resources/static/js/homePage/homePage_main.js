@@ -22,7 +22,7 @@ function renderGames(games) {
     // 최대 12개까지만 렌더링
     games.slice(0, 12).forEach(game => {
         const card = document.createElement('div');
-        card.className = "inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer";
+        card.className = "inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg overflow-hidden cursor-pointer";
 
         card.innerHTML = `
             <div class="aspect-[4/3] w-full bg-gray-100 relative">
@@ -41,9 +41,9 @@ function renderGames(games) {
             : `<div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">무료</div>`}
                 </div>
 
-                <<img src="${game.thumbnailUrl}" alt="${game.name}"
+                <img src="${game.thumbnailUrl}" alt="${game.name}"
                      data-name="${game.name}" data-url="${game.gameUrl}" data-appid="${game.appid}"
-                     onclick="openGameModal('${game.name}', '${game.gameUrl}', '${game.appid}')"/>
+                     onclick="openGameModal('${game.name}', '${game.gameUrl}', '${game.appid}')" class="w-full h-full object-cover cursor-pointer"/>
             </div>
 
             <div class="px-2 py-1 space-y-0.5">

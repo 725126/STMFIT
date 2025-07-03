@@ -10,10 +10,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <link href="/css/basic.css" rel="stylesheet">
-    <link href="/css/main.css" rel="stylesheet">
 </head>
 
-<div layout:fragment="community-list" class="mt-16 mb-12">
+<div layout:fragment="community-list" class="mt-16 mb-20">
     <div class="relative">
         <!-- 배너 이미지 -->
         <img th:src="${game.getThumbnailUrl()}" alt="커뮤니티 배너"
@@ -173,10 +172,6 @@
                     · 조회 [[${post.viewCount}]] · <i class="bi bi-chat"></i> 0
                 </div>
 
-                <!--                <div class="text-xs text-gray-500 mt-1">-->
-                <!--                    [[${#temporals.format(post.regDate, 'yyyy.MM.dd HH:mm')}]] · 조회 [[${post.viewCount}]] ·-->
-                <!--                    <i class="bi bi-chat"></i> 0-->
-                <!--                </div>-->
             </div>
             <!-- 썸네일 -->
             <div class="me-3 shrink-0" th:if="${post.thumbnailUrl != null}">
@@ -186,58 +181,78 @@
             </div>
         </div>
 
-        <!-- 게시글 카드 6 -->
-        <!--        <div class="flex items-start border-b pb-3">-->
-        <!--            <div class="mr-3 shrink-0">-->
-        <!--                <img src="https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg" alt="유저 프로필"-->
-        <!--                     class="rounded w-16 h-16 object-cover" />-->
-        <!--            </div>-->
-        <!--            <div class="flex-1 min-w-0">-->
-        <!--                <p class="block w-full font-semibold truncate">[질문] 도타2 초보인데 어디부터 해야 돼요??</p>-->
-        <!--                <div class="text-sm text-gray-800 mt-0.5">by dotalearn</div>-->
-        <!--                <div class="text-xs text-gray-500 mt-1">6시간 전 · 조회 240 · <i class="bi bi-chat"></i> 6</div>-->
-        <!--            </div>-->
-        <!--        </div>-->
     </div>
 
-    <!-- 페이지네이션 -->
-    <th:block th:replace="layout/pagination :: paginationFragment"></th:block>
-
     <!-- ✅ 하단 floating 영역 전체 컨테이너 -->
-    <div class="fixed bottom-20 right-4 z-40 pointer-events-none">
-        <div class="relative flex flex-col items-end pointer-events-auto">
-
+    <!-- 버튼 묶음 컨테이너 -->
+    <div id="floatingBtnGroup" class="fixed bottom-20 right-4 z-40 pointer-events-none transition-all duration-500 ease-in-out">
+        <div class="relative flex flex-col items-end pointer-events-auto space-y-2">
             <!-- ✏️ 글쓰기 버튼 -->
             <a th:href="@{/community/write/{id}(id=${community.getCId()})}"
-               class="mb-2 bg-[#123458] text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
+               class="bg-[#123458] text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
                 <i class="bi bi-pencil"></i>
             </a>
 
-            <!-- 검색 버튼과 검색창을 같은 자리에 겹치게 -->
+            <!-- 검색 버튼 (토글) -->
             <div class="relative">
-                <!-- 🔍 검색창 (처음엔 숨김) -->
+                <!-- 검색창 -->
                 <div id="searchBox"
-                     class="absolute bottom-0 right-0 transition-all duration-300 opacity-0 translate-y-4 invisible z-40">
+                     class="absolute right-0 bottom-0 transition-all duration-300 opacity-0 invisible translate-y-4 z-40">
                     <div class="flex items-center bg-white border rounded-full shadow px-3 py-2 w-64">
                         <i class="bi bi-search text-gray-400 text-lg mr-2"></i>
                         <input type="text" placeholder="커뮤니티 검색..."
                                class="flex-grow border-none focus:outline-none text-sm bg-transparent"/>
-                        <button onclick="toggleSearch(false)"
-                                class="text-gray-400 hover:text-gray-600 text-lg ml-2">
+                        <button onclick="toggleSearch(false)" class="text-gray-400 hover:text-gray-600 text-lg ml-2">
                             <i class="bi bi-x-lg"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- 🔍 검색 토글 버튼 -->
                 <button onclick="toggleSearch(true)" id="searchToggleBtn"
-                        class="bg-gray-200 text-gray-800 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
+                        class="bg-gray-200 text-gray-800 w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl">
                     <i class="bi bi-search"></i>
                 </button>
             </div>
-
         </div>
     </div>
+
+    <!--    <div class="fixed bottom-20 right-4 z-40 pointer-events-none">-->
+<!--        <div class="relative flex flex-col items-end pointer-events-auto">-->
+
+<!--            &lt;!&ndash; ✏️ 글쓰기 버튼 &ndash;&gt;-->
+<!--            <a th:href="@{/community/write/{id}(id=${community.getCId()})}"-->
+<!--               class="mb-2 bg-[#123458] text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">-->
+<!--                <i class="bi bi-pencil"></i>-->
+<!--            </a>-->
+
+<!--            &lt;!&ndash; 검색 버튼과 검색창을 같은 자리에 겹치게 &ndash;&gt;-->
+<!--            <div class="relative">-->
+<!--                &lt;!&ndash; 🔍 검색창 (처음엔 숨김) &ndash;&gt;-->
+<!--                <div id="searchBox"-->
+<!--                     class="absolute bottom-0 right-0 transition-all duration-300 opacity-0 translate-y-4 invisible z-40">-->
+<!--                    <div class="flex items-center bg-white border rounded-full shadow px-3 py-2 w-64">-->
+<!--                        <i class="bi bi-search text-gray-400 text-lg mr-2"></i>-->
+<!--                        <input type="text" placeholder="커뮤니티 검색..."-->
+<!--                               class="flex-grow border-none focus:outline-none text-sm bg-transparent"/>-->
+<!--                        <button onclick="toggleSearch(false)"-->
+<!--                                class="text-gray-400 hover:text-gray-600 text-lg ml-2">-->
+<!--                            <i class="bi bi-x-lg"></i>-->
+<!--                        </button>-->
+<!--                    </div>-->
+<!--                </div>-->
+
+<!--                &lt;!&ndash; 🔍 검색 토글 버튼 &ndash;&gt;-->
+<!--                <button onclick="toggleSearch(true)" id="searchToggleBtn"-->
+<!--                        class="bg-gray-200 text-gray-800 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">-->
+<!--                    <i class="bi bi-search"></i>-->
+<!--                </button>-->
+<!--            </div>-->
+
+<!--        </div>-->
+<!--    </div>-->
+
+    <!-- 페이지네이션 -->
+    <th:block th:replace="layout/pagination :: paginationFragment"></th:block>
 
     <script src="/js/community/community_list.js"></script>
 </div>

@@ -293,7 +293,7 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
 
         // 카드 div 생성
         const cardDiv = document.createElement('div');
-        cardDiv.className = 'cardListInner bg-white rounded-lg shadow hover:scale-105 transition-transform cursor-pointer';
+        cardDiv.className = 'cardListInner bg-white rounded-lg shadow cursor-pointer overflow-hidden';
 
         cardDiv.innerHTML = `
             <div class="aspect-[4/3] w-full bg-gray-100 relative">
@@ -306,18 +306,18 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
                 </button>
 
                 <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
-                    ${(discount !== '0' && discount !== '') ? `<div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">${originalPrice}</div>` : ''}
-                    <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">${originalPrice === '0' ? '무료' : price}</div>
+                    ${(discount !== '0' && discount !== '') ? `<div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">₩ ${originalPrice}</div>` : ''}
+                    <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">${originalPrice === '0' ? '무료' : '₩ ' + price}</div>
                 </div>
 
                 <img src="${thumbnailUrl}" alt="${name}" 
                     data-name="${name}" data-url="${gameUrl}" data-appid="${appid}"
                     onclick="openGameModal('${name}', '${gameUrl}', '${appid}')" 
-                    onerror="this.onerror=null; this.src='${defaultThumbnail}'"/>
+                    onerror="this.onerror=null; this.src='${defaultThumbnail}'" class="w-full h-full object-cover cursor-pointer"/>
             </div>
             <div class="px-2 py-1 space-y-0.5">
                 <div class="text-[12px] font-semibold text-gray-800 truncate">${name}</div>
-                <div class="text-[10px] text-gray-500">발매일: ${formatDateSelf(releaseDate, 'yyyy-MM-dd')}</div>
+                <div class="text-[10px] text-gray-500">${formatDateSelf(releaseDate, 'yyyy-MM-dd')}</div>
             </div>
         `;
 

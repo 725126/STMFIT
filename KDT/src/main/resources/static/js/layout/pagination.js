@@ -5,7 +5,8 @@ function createPagination(total, current) {
     const createBtn = (text, page, isActive = false) => {
         const btn = document.createElement("button");
         btn.textContent = text;
-        btn.className = `page-btn${isActive ? " active" : ""}`;
+        btn.className = `truncate page-btn${isActive ? " active" : ""}`;
+        btn.title = `${page}페이지로 이동`;
         btn.onclick = () => {
             currentPage = page;
             updateUI();
@@ -13,31 +14,68 @@ function createPagination(total, current) {
         return btn;
     };
 
-    for (let i = 1; i <= total; i++) {
-        if (
-            i === 1 ||
-            i === total ||
-            (i >= current - 1 && i <= current + 1)
-        ) {
-            container.appendChild(createBtn(i, i, i === current));
-        } else if (
-            (i === current - 2 && current > 3) ||
-            (i === current + 2 && current < total - 2)
-        ) {
-            const dots = document.createElement("span");
-            dots.className = "dots";
-            dots.textContent = "...";
+    const maxVisiblePages = current <= 999 ? 5 : 3;
+    let startPage = Math.max(1, current - 2);
+    let endPage = Math.min(total, current + 2);
+
+    // 페이지가 적을 경우 범위 조정
+    if (endPage - startPage < maxVisiblePages - 1) {
+        if (startPage === 1) {
+            endPage = Math.min(total, startPage + maxVisiblePages - 1);
+        } else if (endPage === total) {
+            startPage = Math.max(1, total - maxVisiblePages + 1);
+        }
+    }
+
+    // 첫 페이지 항상 출력
+    if (startPage > 1) {
+        container.appendChild(createBtn(1, 1, current === 1));
+        if (startPage > 2) {
+            const dots = document.createElement("button");
+            dots.className = "dots disabled:cursor-not-allowed";
+            dots.textContent = "···";
             container.appendChild(dots);
         }
+    }
+
+    // 중심 페이지 출력
+    for (let i = startPage; i <= endPage; i++) {
+        container.appendChild(createBtn(i, i, i === current));
+    }
+
+    // 마지막 페이지 항상 출력
+    if (endPage < total) {
+        if (endPage < total - 1) {
+            const dots = document.createElement("button");
+            dots.className = "dots";
+            dots.textContent = "···";
+            container.appendChild(dots);
+        }
+        container.appendChild(createBtn(total, total, current === total));
     }
 }
 
 function updateUI() {
     createPagination(totalPages, currentPage);
-    document.getElementById("prevBtn").classList.toggle("disabled", currentPage === 1);
-    document.getElementById("nextBtn").classList.toggle("disabled", currentPage === totalPages);
-    document.getElementById("gotoSelect").value = currentPage;
 
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const isFirst = currentPage === 1;
+    const isLast = currentPage === totalPages;
+
+    // prev 버튼
+    prevBtn.classList.toggle("disabled", isFirst);
+    prevBtn.disabled = isFirst;
+
+    // next 버튼
+    nextBtn.classList.toggle("disabled", isLast);
+    nextBtn.disabled = isLast;
+
+    // 현재 페이지 값 입력창 반영
+    document.getElementById("gotoInput").value = currentPage;
+
+    // 페이지 버튼 클릭 이벤트 설정
     document.querySelectorAll(".page-btn").forEach(btn => {
         btn.onclick = () => {
             const page = parseInt(btn.textContent) - 1;
@@ -66,32 +104,30 @@ document.getElementById("nextBtn").onclick = () => {
     }
 };
 
+Inputmask({
+    alias: "integer",
+    allowMinus: false,
+    min: 1,
+    max: totalPages,
+    rightAlign: false,
+    placeholder: ""
+}).mask("#gotoInput");
+
+// 이동 버튼 클릭
 document.getElementById("goBtn").onclick = () => {
-    const selected = parseInt(document.getElementById("gotoSelect").value);
-    if (!isNaN(selected)) {
-        goToPage(selected - 1);
+    const value = parseInt(document.getElementById("gotoInput").value);
+    if (!isNaN(value) && value >= 1 && value <= totalPages) {
+        goToPage(value - 1); // 0-based
+    } else {
+        showToast("1 ~ " + totalPages + " 사이 정수를 입력해 주세요");
     }
 };
-
 
 function goToPage(targetPage) {
     const url = new URL(window.location.href);
     const params = new URLSearchParams(url.search);
-
     params.set("page", targetPage);
     location.href = url.pathname + "?" + params.toString();
 }
 
-
-function populateSelect() {
-    const select = document.getElementById("gotoSelect");
-    for (let i = 1; i <= totalPages; i++) {
-        const option = document.createElement("option");
-        option.value = i;
-        option.textContent = i;
-        select.appendChild(option);
-    }
-}
-
-populateSelect();
 updateUI();

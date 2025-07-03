@@ -59,6 +59,4 @@ public class PostController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("수정 실패");
         }
     }
-
-
 }

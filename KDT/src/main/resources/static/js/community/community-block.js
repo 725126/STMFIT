@@ -27,9 +27,6 @@ function blockUser(userId, cid, button) {
                 if (unblockBtn) {
                     unblockBtn.classList.remove("hidden");
                 }
-                // setTimeout(() => {
-                //     location.reload();
-                // }, 1000); // 1초 후 새로고침
             } else {
                 showToast("[차단] 실패");
             }

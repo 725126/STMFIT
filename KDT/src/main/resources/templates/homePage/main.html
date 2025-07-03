@@ -12,7 +12,7 @@
     <link href="/css/main.css" rel="stylesheet">
 </head>
 
-<div layout:fragment="main" class="bg-[#f1f1f1] text-[#030303]">
+<div layout:fragment="main" class="text-[#030303]">
 
     <main class="pt-20 pb-24">
         <!-- ✅ [5] 출시 예정 게임 슬라이드 -->
@@ -29,7 +29,7 @@
                 <div class="flex items-center space-x-2">
                     <!-- 모바일용 더보기 버튼 -->
                     <a href="/game/list"
-                       class="sm:hidden text-xs px-2 py-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 transition">더보기</a>
+                       class="sm:hidden text-xs px-2 py-1 rounded-full border border-gray-300 text-gray-600 bg-white">더보기</a>
                     <button onclick="slideLeft('releaseSlider')">
                         <i class="bi bi-chevron-left text-xl"></i>
                     </button>
@@ -43,11 +43,11 @@
                 <!-- ✅ 미니 게임 카드 -->
                 <div th:each="game, iterState : ${gameDTOResents}"
                      th:if="${iterState.index < 12}"
-                     class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer">
+                     class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg border overflow-hidden cursor-pointer">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
                         <!-- 🔁 발매일로부터 지난 날짜 계산해서 표시 -->
                         <button type="button"
-                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1"
                                 th:attr="data-id=${game.appid}"
                                 onclick="location.href='/steam/update/game?gameid=' + this.dataset.id + '&returnUrl=' + window.location.pathname;">
                             <i class="bi bi-arrow-clockwise"></i>
@@ -60,11 +60,11 @@
                             <!-- 원가 -->
                             <div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300"
                                  th:if="${game.discount != '0'}"
-                                 th:text="${game.getOriginalPrice()}"></div>
+                                 th:text="'₩ ' + ${game.getOriginalPrice()}"></div>
                             <!-- 할인가 -->
                             <th:block th:if="${game.price != '0'}">
                             <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
-                                 th:text="${game.price}"></div>
+                                 th:text="'₩ ' + ${game.price}"></div>
                             </th:block>
                             <th:block th:if="${game.price == '0'}">
                                 <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
@@ -73,9 +73,9 @@
                         </div>
 
                         <!-- 썸네일 -->
-                        <<img th:src="${game.thumbnailUrl}" th:alt="${game.name}"
+                        <img th:src="${game.thumbnailUrl}" th:alt="${game.name}"
                               th:attr="data-name=${game.name}, data-url=${game.gameUrl}, data-appid=${game.appid}"
-                              onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"/>
+                              onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" class="w-full h-full object-cover cursor-pointer"/>
                     </div>
 
                     <div class="px-2 py-1 space-y-0.5">
@@ -101,7 +101,7 @@
                 <div class="flex items-center space-x-2">
                     <!-- 모바일 더보기 버튼 -->
                     <a href="/game/list"
-                       class="sm:hidden text-xs px-2 py-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 transition">
+                       class="sm:hidden text-xs px-2 py-1 rounded-full border border-gray-300 text-gray-600 bg-white">
                         더보기
                     </a>
                     <button onclick="slideLeft('genreSlider')">
@@ -118,7 +118,7 @@
             <div id="genreSlider" class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex scroll-hidden">
                 <div th:each="game, iterState : ${gameDTOs}"
                      th:if="${iterState.index < 12}"
-                     class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg shadow overflow-hidden cursor-pointer">
+                     class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg border overflow-hidden cursor-pointer">
                     <div class="aspect-[4/3] w-full bg-gray-100 relative">
                         <!-- 🔁 발매일로부터 지난 날짜 계산해서 표시 -->
                         <button type="button"
@@ -134,11 +134,11 @@
                             <!-- 원가 -->
                             <div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300"
                                  th:if="${game.discount != '0'}"
-                                 th:text="${game.getOriginalPrice()}"></div>
+                                 th:text="'₩ ' + ${game.getOriginalPrice()}"></div>
                             <!-- 할인가 -->
                             <th:block th:if="${game.price != '0'}">
                                 <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
-                                     th:text="${game.price}"></div>
+                                     th:text="'₩ ' + ${game.price}"></div>
                             </th:block>
                             <th:block th:if="${game.price == '0'}">
                                 <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
@@ -147,9 +147,9 @@
                         </div>
 
                         <!-- 썸네일 -->
-                        <<img th:src="${game.thumbnailUrl}" th:alt="${game.name}"
+                        <img th:src="${game.thumbnailUrl}" th:alt="${game.name}"
                               th:attr="data-name=${game.name}, data-url=${game.gameUrl}, data-appid=${game.appid}"
-                              onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" />
+                              onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" class="w-full h-full object-cover cursor-pointer" />
                     </div>
 
                     <div class="px-2 py-1 space-y-0.5">
@@ -171,15 +171,15 @@
                 <div th:each="community, iterState : ${favorites}"
                      th:if="${iterState.index < 12}"
                      class="flex flex-col items-center relative cursor-pointer">
-                    <div class="w-16 h-8 rounded-2xl overflow-hidden relative">
+                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
                         <img th:src="${community.game.thumbnailUrl}"
                              th:alt="${community.game.name}"
                              th:attr="data-name=${community.game.name}, data-url=${community.game.gameUrl}, data-appid=${community.game.appid}"
-                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"/>
+                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" class="w-full h-full object-cover cursor-pointer"/>
                         <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
                     </div>
                     <div class="text-center mt-1 leading-tight">
-                        <span th:text="${community.game.name}"></span><br>
+                        <span th:text=" '[' + ${community.game.name} + ']'"></span><br>
                         <span th:text="${community.name}"></span>
                     </div>
                 </div>
