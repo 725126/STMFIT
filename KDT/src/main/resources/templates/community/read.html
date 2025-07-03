@@ -18,7 +18,9 @@
     <!-- 상단 바 -->
     <div class="flex items-center justify-between px-4 py-3 bg-white shadow">
         <div class="flex items-center gap-2">
-            <button onclick="history.back()"><i class="bi bi-arrow-left text-xl"></i></button>
+            <button th:attr="data-appid=${post.category.community.game.appid}"
+                    th:onclick="|location.href='/community/list/' + this.dataset.appid|">
+                <i class="bi bi-arrow-left text-xl"></i></button>
             <h1 class="text-lg font-semibold"
                 th:title="${post.category.community.game.name}"
                 th:text="${post.category.community.name}">
@@ -71,12 +73,13 @@
                 <!-- 드롭다운 미니 메뉴 -->
                 <div class="dropdown-menu hidden absolute right-0 mt-2 w-28 bg-white border border-gray-200 rounded shadow text-sm z-50">
                     <ul class="py-1">
-                        <li><a href="#" class="block px-4 py-2 hover:bg-gray-100"
+                        <li><a th:href="@{'/community/edit/' + ${post.pid}}"
+                               class="block px-4 py-2 hover:bg-gray-100"
                                th:if="${#authentication.name == post.writer.getUId()}">수정</a></li>
                         <li>
                             <a href="javascript:void(0);"
                                class="block px-4 py-2 hover:bg-gray-100 text-red-500"
-                               th:if="${#authentication.name == post.writer.uId}"
+                               th:if="${#authentication.name == post.writer.getUId()}"
                                th:attr="data-pid=${post.pid}"
                                onclick="confirmDelete(this.dataset.pid)">삭제</a>
                         </li>

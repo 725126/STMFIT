@@ -66,3 +66,12 @@ function submitCommunityName(cid) {
             }
         });
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".post-card").forEach(card => {
+        card.addEventListener("click", function () {
+            const url = this.dataset.url;
+            if (url) location.href = url;
+        });
+    });
+});

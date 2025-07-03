@@ -4,12 +4,17 @@ import groovy.util.logging.Log4j2;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Category;
 import org.zerock.b01.domain.Post;
 import org.zerock.b01.domain.PostImage;
 import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.dto.CommunityUserDTO;
+import org.zerock.b01.dto.PageRequestDTO;
+import org.zerock.b01.dto.PageResponseDTO;
 import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.repository.CategoryRepository;
 import org.zerock.b01.repository.PostImageRepository;
@@ -21,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -79,6 +85,59 @@ public class PostServiceImpl implements PostService {
         return pid;
     }
 
+    @Override
+    @Transactional
+    public void update(Long pid, PostDTO postDTO, String writerId) {
+        Post post = postRepository.findById(pid)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 게시글"));
+
+        if (!post.getWriter().getUId().equals(writerId)) {
+            throw new AccessDeniedException("작성자만 수정할 수 있습니다.");
+        }
+
+        Category category = categoryRepository.findById(postDTO.getCaId())
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 카테고리"));
+
+        postDTO.setCategory(category);
+        postDTO.setThumbnailUrl(extractThumbnailUrl(postDTO.getContent()));
+
+        post.edit(postDTO);
+
+        // 1. 기존 이미지 URL 목록 (DB에 저장된)
+        List<String> existingImageUrls = post.getImages().stream()
+                .map(PostImage::getImageUrl)
+                .toList();
+
+        // 2. 현재 본문에서 사용된 이미지 URL
+        List<String> currentImageUrls = extractImageUrls(postDTO.getContent());
+
+        // 3. 삭제된 이미지 URL 추출 (기존 - 현재)
+        List<String> deletedUrls = existingImageUrls.stream()
+                .filter(url -> !currentImageUrls.contains(url))
+                .toList();
+
+        // 4. 삭제 대상 PostImage만 필터링
+        List<PostImage> toRemove = post.getImages().stream()
+                .filter(img -> deletedUrls.contains(img.getImageUrl()))
+                .toList();
+
+        // 5. 삭제 대상 제거 (orphanRemoval 자동 적용)
+        post.getImages().removeAll(toRemove);
+
+        // 6. 현재 이미지 중 DB에 없는 새 이미지만 추가
+        List<String> alreadyRegistered = post.getImages().stream()
+                .map(PostImage::getImageUrl)
+                .toList();
+
+        List<PostImage> toAdd = currentImageUrls.stream()
+                .filter(url -> !alreadyRegistered.contains(url))
+                .map(url -> PostImage.builder().post(post).imageUrl(url).build())
+                .toList();
+
+        post.getImages().addAll(toAdd);
+
+    }
+
     private List<String> extractImageUrls(String html) {
         List<String> result = new ArrayList<>();
         Pattern pattern = Pattern.compile("<img[^>]+src=[\"']?([^\"'>]+)[\"']?");
@@ -123,4 +182,35 @@ public class PostServiceImpl implements PostService {
 
         return post.getCategory().getCommunity().getGame().getAppid();
     }
+
+    public PageResponseDTO<PostDTO> getPagedPosts(Long cid, PageRequestDTO pageRequestDTO) {
+        Pageable pageable = pageRequestDTO.getBase0Pageable();
+
+        log.info("pageable: {}", pageable);
+
+        Page<Post> pageResult = postRepository.findByCommunityIdPaged(cid, pageable);
+
+        log.info("list data(getPagedPosts): {}", pageResult.getContent());
+
+        List<PostDTO> dtoList = pageResult.getContent().stream()
+                .map(post -> PostDTO.builder()
+                        .pId(post.getPid())
+                        .title(post.getTitle())
+                        .writer(post.getWriter())
+                        .viewCount(post.getViewCount())
+                        .category(post.getCategory())
+                        .modDate(post.getModDate())
+                        .build()
+                )
+                .collect(Collectors.toList());
+
+        log.info("list data(dtoList): {}", dtoList);
+
+        return PageResponseDTO.<PostDTO>withAll()
+                .pageRequestDTO(pageRequestDTO)
+                .dtoList(dtoList)
+                .total((int) pageResult.getTotalElements())
+                .build();
+    }
+
 }

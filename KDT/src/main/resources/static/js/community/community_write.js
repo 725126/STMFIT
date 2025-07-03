@@ -64,9 +64,13 @@ function setThumbnail(img) {
 // 이미지 클릭 시 썸네일 변경
 document.querySelector('#editor-container').addEventListener('click', function (e) {
     if (e.target.tagName === 'IMG') {
-        setThumbnail(e.target);
+        // 현재 이미지가 이미 썸네일이면 아무 것도 안 함 (해제 불가)
+        if (thumbnailImage === e.target) return;
+
+        setThumbnail(e.target); // 썸네일 재지정
     }
 });
+
 
 // 이미지 삽입 감지: 에디터에 이미지 삽입된 후 자동 썸네일 지정
 const editor = document.querySelector('#editor-container');
@@ -160,58 +164,50 @@ document.querySelector('form')?.addEventListener('submit', function (e) {
     }
 });
 
-// ✅ 전역에 한 번만 등록
-// document.querySelector('#editor-container').addEventListener('click', function (e) {
-//     if (e.target.tagName === 'IMG') {
-//         document.querySelectorAll('#editor-container img').forEach(img => {
-//             img.classList.remove('thumbnail-selected');
-//         });
-//         e.target.classList.add('thumbnail-selected');
-//         thumbnailImage = e.target;
-//     }
-// });
+// 수정 모드 여부 판단
+// const isEditMode = typeof pid !== "undefined";
 
 async function handlePostSubmit() {
     const contentHTML = quill.root.innerHTML;
     const parser = new DOMParser();
     const doc = parser.parseFromString(contentHTML, "text/html");
     const imgTags = doc.querySelectorAll("img");
-    let pid;
 
     let imageCount = 0;
 
     for (const img of imgTags) {
+        const src = img.getAttribute("src");
+
+        // 기존 업로드된 이미지면 pass
+        if (!src.startsWith("data:image")) continue;
+
         if (imageCount >= 3) {
             showToast("이미지는 최대 3장까지만 등록 가능합니다.");
             return;
         }
 
-        const src = img.getAttribute("src");
-
-        if (src.startsWith("data:image")) {
-            const blob = await (await fetch(src)).blob();
-            if (blob.size > 1024 * 1024) {
-                showToast("이미지 최대 용량은 1MB입니다.");
-                return;
-            }
-
-            const formData = new FormData();
-            formData.append("image", blob, `image${Date.now()}.png`);
-
-            const res = await fetch("/api/image/upload", {
-                method: "POST",
-                body: formData,
-            });
-
-            if (!res.ok) {
-                showToast("이미지 업로드 실패");
-                return;
-            }
-
-            const { imageUrl } = await res.json();
-            img.setAttribute("src", imageUrl);
-            imageCount++;
+        const blob = await (await fetch(src)).blob();
+        if (blob.size > 1024 * 1024) {
+            showToast("이미지 최대 용량은 1MB입니다.");
+            return;
         }
+
+        const formData = new FormData();
+        formData.append("image", blob, `image${Date.now()}.png`);
+
+        const res = await fetch("/api/image/upload", {
+            method: "POST",
+            body: formData,
+        });
+
+        if (!res.ok) {
+            showToast("이미지 업로드 실패");
+            return;
+        }
+
+        const { imageUrl } = await res.json();
+        img.setAttribute("src", imageUrl);
+        imageCount++;
     }
 
     const finalContent = doc.body.innerHTML;
@@ -223,22 +219,144 @@ async function handlePostSubmit() {
         return;
     }
 
-    const res = await fetch("/api/post/create", {
-        method: "POST",
+    // 삭제된 이미지 식별
+    if (typeof existingImageUrls !== "undefined" && Array.isArray(existingImageUrls)) {
+        const deletedImages = existingImageUrls.filter(url => !currentImageUrls.includes(url));
+
+        if (deletedImages.length > 0) {
+            await fetch("/api/image/delete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(deletedImages)
+            });
+        }
+    }
+
+    const requestBody = { caId, title, content: finalContent };
+
+    const isEditMode = typeof pid !== "undefined";
+    const url = isEditMode ? `/api/post/update/${pid}` : "/api/post/create";
+    const method = isEditMode ? "PUT" : "POST";
+
+    const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ caId, title, content: finalContent })
+        body: JSON.stringify(requestBody),
     });
 
     if (res.ok) {
-        const pid = await res.json();
-        showToast("등록 완료!");
+        const targetPid = isEditMode ? pid : await res.json();
+        showToast(isEditMode ? "수정 완료!" : "등록 완료!");
         setTimeout(() => {
-            location.href = `/community/read/${pid}`;
+            location.href = `/community/read/${targetPid}`;
         }, 1000);
     } else {
-        showToast("등록 실패!");
+        showToast(isEditMode ? "수정 실패!" : "등록 실패!");
     }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (typeof postContent !== "undefined") {
+        quill.root.innerHTML = postContent;
+
+        // 썸네일 이미지 class 재설정
+        document.querySelectorAll('#editor-container img').forEach(img => {
+            if (img.classList.contains("thumbnail-selected")) {
+                thumbnailImage = img;
+            }
+        });
+    }
+});
+// async function handlePostSubmit() {
+//     const contentHTML = quill.root.innerHTML;
+//     const parser = new DOMParser();
+//     const doc = parser.parseFromString(contentHTML, "text/html");
+//     const imgTags = doc.querySelectorAll("img");
+//
+//     let imageCount = 0;
+//
+//     for (const img of imgTags) {
+//         if (imageCount >= 3) {
+//             showToast("이미지는 최대 3장까지만 등록 가능합니다.");
+//             return;
+//         }
+//
+//         const src = img.getAttribute("src");
+//
+//         if (src.startsWith("data:image")) {
+//             const blob = await (await fetch(src)).blob();
+//             if (blob.size > 1024 * 1024) {
+//                 showToast("이미지 최대 용량은 1MB입니다.");
+//                 return;
+//             }
+//
+//             const formData = new FormData();
+//             formData.append("image", blob, `image${Date.now()}.png`);
+//
+//             const res = await fetch("/api/image/upload", {
+//                 method: "POST",
+//                 body: formData,
+//             });
+//
+//             if (!res.ok) {
+//                 showToast("이미지 업로드 실패");
+//                 return;
+//             }
+//
+//             const { imageUrl } = await res.json();
+//             img.setAttribute("src", imageUrl);
+//             imageCount++;
+//         }
+//     }
+//
+//     const finalContent = doc.body.innerHTML;
+//     const title = document.querySelector("input[placeholder='제목']").value.trim();
+//     const caId = document.getElementById("selectedBoard").dataset.id;
+//
+//     if (!caId || !title || !finalContent) {
+//         showToast("카테고리, 제목, 내용을 모두 입력해주세요.");
+//         return;
+//     }
+//
+//     const requestBody = { caId, title, content: finalContent };
+//
+//     const url = isEditMode ? `/api/post/update/${pid}` : "/api/post/create";
+//     const method = isEditMode ? "PUT" : "POST";
+//
+//     const res = await fetch(url, {
+//         method,
+//         headers: { "Content-Type": "application/json" },
+//         body: JSON.stringify(requestBody)
+//     });
+//
+//     if (res.ok) {
+//         const targetPid = isEditMode ? pid : await res.json();
+//         showToast(isEditMode ? "수정 완료!" : "등록 완료!");
+//         setTimeout(() => {
+//             location.href = `/community/read/${targetPid}`;
+//         }, 1000);
+//     } else {
+//         showToast(isEditMode ? "수정 실패!" : "등록 실패!");
+//     }
+//
+//     // const res = await fetch("/api/post/create", {
+//     //     method: "POST",
+//     //     headers: { "Content-Type": "application/json" },
+//     //     body: JSON.stringify({ caId, title, content: finalContent })
+//     // });
+//     //
+//     // if (res.ok) {
+//     //     const pid = await res.json();
+//     //     showToast("등록 완료!");
+//     //     setTimeout(() => {
+//     //         location.href = `/community/read/${pid}`;
+//     //     }, 1000);
+//     // } else {
+//     //     showToast("등록 실패!");
+//     // }
+// }
+
+
 
 
 

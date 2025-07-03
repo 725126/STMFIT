@@ -17,13 +17,14 @@
     <div class="relative">
         <!-- 배너 이미지 -->
         <img th:src="${game.getThumbnailUrl()}" alt="커뮤니티 배너"
-             class="w-full h-48 object-cover" />
+             class="w-full h-48 object-cover"/>
 
         <!-- 🔙 뒤로가기 버튼 -->
-        <button class="absolute top-3 left-3 bg-black bg-opacity-50 text-white p-2 rounded-full" onclick="goBack(); return false;" id="backLink">
+        <button class="absolute top-3 left-3 bg-black bg-opacity-50 text-white p-2 rounded-full"
+                onclick="goBack(); return false;" id="backLink">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                  stroke="currentColor" class="w-5 h-5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
             </svg>
         </button>
 
@@ -49,7 +50,7 @@
             <a th:if="${community.discordLinked}" th:href="${community.inviteUrl}" target="_blank"
                class="absolute top-3 right-14 w-10 h-10 flex items-center justify-center bg-transparent rounded-full">
                 <img th:src="@{${imgPath + '/discord-round-color-icon.svg'}}" alt="Discord Icon"
-                     class="w-10 h-10 object-contain" />
+                     class="w-10 h-10 object-contain"/>
             </a>
         </th:block>
 
@@ -62,7 +63,7 @@
                     <!-- 스팀 페이지 이동 버튼 -->
                     <a th:href="${game.gameUrl}" target="_blank">
                         <img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" alt="Steam"
-                             class="w-8 h-8 object-contain" />
+                             class="w-8 h-8 object-contain"/>
                     </a>
                     <!-- 커뮤니티명 영역 -->
                     <span id="communityName" th:text="${community.name}">커뮤니티명</span>
@@ -145,14 +146,8 @@
     <div class="p-4 space-y-4">
 
         <!-- 게시글 카드 -->
-        <div th:each="post : ${posts}" class="flex items-start border-b pb-3">
-            <!-- 썸네일 -->
-            <div class="mr-3 shrink-0">
-                <img th:src="${post.thumbnailUrl != null ? post.thumbnailUrl : '/img/default-thumbnail.png'}"
-                     alt="썸네일 이미지"
-                     class="rounded w-16 h-16 object-cover" />
-            </div>
-
+        <div th:each="post : ${posts}" class="flex items-start border-b pb-3 cursor-pointer post-card"
+             th:attr="data-url='/community/read/' + ${post.pid}">
             <!-- 본문 -->
             <div class="flex-1 min-w-0">
                 <!-- 제목 -->
@@ -169,25 +164,44 @@
 
                 <!-- 메타 정보 -->
                 <div class="text-xs text-gray-500 mt-1">
-                    [[${#temporals.format(post.regDate, 'yyyy.MM.dd HH:mm')}]] · 조회 [[${post.viewCount}]] ·
-                    <i class="bi bi-chat"></i> 0
+                    <span th:if="${post.modDate.toLocalDate().isEqual(T(java.time.LocalDate).now())}"
+                          th:text="${#temporals.format(post.modDate, 'HH:mm')}">
+                    </span>
+                    <span th:unless="${post.modDate.toLocalDate().isEqual(T(java.time.LocalDate).now())}"
+                          th:text="${#temporals.format(post.modDate, 'yy.MM.dd')}">
+                    </span>
+                    · 조회 [[${post.viewCount}]] · <i class="bi bi-chat"></i> 0
                 </div>
+
+                <!--                <div class="text-xs text-gray-500 mt-1">-->
+                <!--                    [[${#temporals.format(post.regDate, 'yyyy.MM.dd HH:mm')}]] · 조회 [[${post.viewCount}]] ·-->
+                <!--                    <i class="bi bi-chat"></i> 0-->
+                <!--                </div>-->
+            </div>
+            <!-- 썸네일 -->
+            <div class="me-3 shrink-0" th:if="${post.thumbnailUrl != null}">
+                <img th:src="${post.thumbnailUrl}"
+                     alt="썸네일 이미지"
+                     class="rounded w-16 h-16 object-cover"/>
             </div>
         </div>
 
         <!-- 게시글 카드 6 -->
-<!--        <div class="flex items-start border-b pb-3">-->
-<!--            <div class="mr-3 shrink-0">-->
-<!--                <img src="https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg" alt="유저 프로필"-->
-<!--                     class="rounded w-16 h-16 object-cover" />-->
-<!--            </div>-->
-<!--            <div class="flex-1 min-w-0">-->
-<!--                <p class="block w-full font-semibold truncate">[질문] 도타2 초보인데 어디부터 해야 돼요??</p>-->
-<!--                <div class="text-sm text-gray-800 mt-0.5">by dotalearn</div>-->
-<!--                <div class="text-xs text-gray-500 mt-1">6시간 전 · 조회 240 · <i class="bi bi-chat"></i> 6</div>-->
-<!--            </div>-->
-<!--        </div>-->
+        <!--        <div class="flex items-start border-b pb-3">-->
+        <!--            <div class="mr-3 shrink-0">-->
+        <!--                <img src="https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg" alt="유저 프로필"-->
+        <!--                     class="rounded w-16 h-16 object-cover" />-->
+        <!--            </div>-->
+        <!--            <div class="flex-1 min-w-0">-->
+        <!--                <p class="block w-full font-semibold truncate">[질문] 도타2 초보인데 어디부터 해야 돼요??</p>-->
+        <!--                <div class="text-sm text-gray-800 mt-0.5">by dotalearn</div>-->
+        <!--                <div class="text-xs text-gray-500 mt-1">6시간 전 · 조회 240 · <i class="bi bi-chat"></i> 6</div>-->
+        <!--            </div>-->
+        <!--        </div>-->
     </div>
+
+    <!-- 페이지네이션 -->
+    <th:block th:replace="layout/pagination :: paginationFragment"></th:block>
 
     <!-- ✅ 하단 floating 영역 전체 컨테이너 -->
     <div class="fixed bottom-20 right-4 z-40 pointer-events-none">
@@ -207,7 +221,7 @@
                     <div class="flex items-center bg-white border rounded-full shadow px-3 py-2 w-64">
                         <i class="bi bi-search text-gray-400 text-lg mr-2"></i>
                         <input type="text" placeholder="커뮤니티 검색..."
-                               class="flex-grow border-none focus:outline-none text-sm bg-transparent" />
+                               class="flex-grow border-none focus:outline-none text-sm bg-transparent"/>
                         <button onclick="toggleSearch(false)"
                                 class="text-gray-400 hover:text-gray-600 text-lg ml-2">
                             <i class="bi bi-x-lg"></i>

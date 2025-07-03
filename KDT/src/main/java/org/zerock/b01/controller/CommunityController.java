@@ -6,15 +6,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.domain.*;
+import org.zerock.b01.dto.PageRequestDTO;
+import org.zerock.b01.dto.PageResponseDTO;
+import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.repository.*;
 import org.zerock.b01.service.CommunityUserService;
+import org.zerock.b01.service.PostService;
 
 import java.security.Principal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -34,10 +38,12 @@ public class CommunityController {
     private final CommunityUserRepository communityUserRepository;
     private final CommunityUserService communityUserService;
     private final PostRepository postRepository;
+    private final PostService postService;
 
     // 커뮤니티 게시판
     @GetMapping("/list/{appid}")
-    public String viewCommunity(@PathVariable("appid") String appid, Principal principal, Model model) {
+    public String viewCommunity(@PathVariable("appid") String appid, Principal principal,
+                                @ModelAttribute PageRequestDTO pageRequestDTO, Model model) {
         Game game = gameRepository.findById(appid)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 게임입니다: " + appid));
 
@@ -76,6 +82,14 @@ public class CommunityController {
 
         // 게시글 데이터 가져오기
         List<Post> posts = postRepository.findByCommunityId(community.getCId());
+
+        PageResponseDTO<PostDTO> pageResult = postService.getPagedPosts(community.getCId(), pageRequestDTO);
+
+        log.info("list data: {}", pageResult);
+
+        model.addAttribute("pageRequestDTO", pageRequestDTO);
+        model.addAttribute("currentPage", pageRequestDTO.getPage());
+        model.addAttribute("totalPages", pageResult.getTotal());
 
         model.addAttribute("community", community);
         model.addAttribute("categories", categories);
@@ -248,6 +262,30 @@ public class CommunityController {
         model.addAttribute("post", post);
 
         return "community/read";
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/edit/{pid}")
+    public String edit(@PathVariable("pid") Long pid, Principal principal, Model model) {
+        Post post = postRepository.findById(pid)
+                .orElseThrow(() -> new IllegalArgumentException("게시글이 존재하지 않습니다."));
+
+        if (!post.getWriter().getUId().equals(principal.getName())) {
+            return "redirect:/error/forbidden";
+        }
+
+        List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(post.getCategory().getCommunity());
+
+        List<String> imageUrls = post.getImages().stream()
+                .map(PostImage::getImageUrl)
+                .toList();
+
+        model.addAttribute("existingImageUrls", imageUrls);
+        model.addAttribute("post", post);
+        model.addAttribute("categories", categories);
+        model.addAttribute("community", post.getCategory().getCommunity());
+
+        return "community/edit";
     }
 
 }

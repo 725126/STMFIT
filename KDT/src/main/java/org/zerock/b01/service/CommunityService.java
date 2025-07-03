@@ -4,6 +4,7 @@ import org.zerock.b01.domain.CommunityUserType;
 import org.zerock.b01.dto.CommunityDTO;
 
 import java.util.List;
+import java.time.LocalDateTime;
 
 public interface CommunityService {
     String createCommunity(CommunityDTO dto, String loginUid);
