@@ -20,10 +20,6 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query("select p.pid from Post p where p.writer.uId =:uId")
     String findByUIdForPId(String uId);
-    // @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid ORDER BY p.modDate DESC")
-    // List<Post> findByCommunityId(@Param("cid") Long cid);
-
-    @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid ORDER BY p.modDate DESC")
 
     @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid ORDER BY p.regDate DESC")
     List<Post> findByCommunityId(@Param("cid") Long cid);
