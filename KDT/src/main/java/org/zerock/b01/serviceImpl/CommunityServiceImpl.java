@@ -2,16 +2,21 @@ package org.zerock.b01.serviceImpl;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.CommunityDTO;
+import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.repository.*;
 import org.zerock.b01.service.CommunityService;
 import org.zerock.b01.service.DiscordService;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
+@Log4j2
 @Service
 @RequiredArgsConstructor
 public class CommunityServiceImpl implements CommunityService {
@@ -21,10 +26,13 @@ public class CommunityServiceImpl implements CommunityService {
     private final CategoryRepository categoryRepository;
     private final CommunityUserRepository communityUserRepository;
     private final DiscordService discordService;
+    private final PostRepository postRepository;
 
     private static final List<String> DEFAULT_CATEGORIES = List.of(
             "공지", "자유", "파티", "정보", "공략", "질문", "팬아트", "건의"
     );
+    private final ModelMapper modelMapper;
+    private final FavoriteRepository favoriteRepository;
 
     @Override
     public String createCommunity(CommunityDTO dto, String loginUid) {
@@ -105,4 +113,35 @@ public class CommunityServiceImpl implements CommunityService {
         communityRepository.save(community);
     }
 
+    @Override
+    public List<CommunityDTO> findCreateCommunity(String uId){
+        return communityUserRepository.findCommunityByCreator(uId).stream().map(community -> {
+            CommunityDTO dto = modelMapper.map(community, CommunityDTO.class);
+            dto.setCId(community.getCId());
+            dto.setName(community.getName());
+            dto.setUrl(community.getUrl());
+            dto.setGame(community.getGame());
+            dto.setCreator(community.getCreator());
+            dto.setDiscordLinked(community.isDiscordLinked());
+            dto.setInviteUrl(community.getInviteUrl());
+            dto.setPosts(postRepository.findPostCountFromCommunity(community.getCId()));
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CommunityDTO> findFavoritesCommunity(String uId){
+        return favoriteRepository.findCommunitiesByUId(uId).stream().map(community -> {
+            CommunityDTO dto = modelMapper.map(community, CommunityDTO.class);
+            dto.setCId(community.getCId());
+            dto.setName(community.getName());
+            dto.setUrl(community.getUrl());
+            dto.setGame(community.getGame());
+            dto.setCreator(community.getCreator());
+            dto.setDiscordLinked(community.isDiscordLinked());
+            dto.setInviteUrl(community.getInviteUrl());
+            dto.setPosts(postRepository.findPostCountFromCommunity(community.getCId()));
+            return dto;
+        }).collect(Collectors.toList());
+    }
 }

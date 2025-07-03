@@ -86,20 +86,6 @@ public class AllOfDataController {
         }
 
         if (userByDTO != null) {
-            List<Post> myPost = postRepository.findByUIdForPost(userByDTO.getUId());
-            List<PostDTO> myPostDTOs = myPost.stream().map(post -> {
-                PostDTO dto = modelMapper.map(post, PostDTO.class);
-                dto.setCaId(post.getPid());
-                dto.setTitle(post.getTitle());
-                dto.setContent(post.getContent());
-                dto.setWriter(post.getWriter());
-                dto.setCategory(post.getCategory());
-                dto.setThumbnailUrl(post.getCategory().getCommunity().getGame().getThumbnailUrl());
-                dto.setTimeAgo(calculateTimeAgo(post.getRegDate()));
-                return dto;
-            }).collect(Collectors.toList());
-
-            model.addAttribute("myPost", myPostDTOs);
             model.addAttribute("userByDTO", userByDTO);
         }
     }
@@ -135,21 +121,6 @@ public class AllOfDataController {
             } catch (DateTimeParseException e) {
                 return "";
             }
-        }
-    }
-
-    public static String calculateTimeAgo(LocalDateTime regDate) {
-        LocalDateTime now = LocalDateTime.now();
-        Duration duration = Duration.between(regDate, now);
-
-        if (duration.toMinutes() < 1) {
-            return "방금 전";
-        } else if (duration.toHours() < 1) {
-            return duration.toMinutes() + "분 전";
-        } else if (duration.toHours() < 24) {
-            return duration.toHours() + "시간 전";
-        } else {
-            return duration.toDays() + "일 전";
         }
     }
 }
