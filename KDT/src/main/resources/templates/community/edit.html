@@ -29,7 +29,7 @@
       <span th:text="'[' + ${community.game.name} + ']'"></span>
       - 수정
     </div>
-    <button class="text-[#0065F8] font-bold text-sm">등록</button>
+    <button class="text-[#0065F8] font-bold text-sm">수정</button>
   </div>
 
   <!-- 게시판 선택 -->
@@ -62,7 +62,8 @@
 
   <!-- 제목 입력 -->
   <div class="p-4">
-    <input type="text" placeholder="제목" class="w-full border-b pb-2 text-base font-semibold outline-none" />
+    <input type="text" placeholder="제목" th:value="${post.title}"
+           class="w-full border-b pb-2 text-base font-semibold outline-none" />
   </div>
 
   <!-- Quill Editor 영역 -->
@@ -71,15 +72,24 @@
     <span class="text-[11px] text-gray-400">* 첨부된 이미지 클릭 시, 썸네일로 지정됩니다.</span>
   </div>
 
+  <input type="hidden" id="existingImageUrls"
+         th:value="${#strings.arrayJoin(existingImageUrls, ',')}" />
+
   <!-- 하단 등록 버튼 -->
   <div class="mt-5 px-4">
     <button onclick="handlePostSubmit()"
-            class="w-full bg-[#0065F8] text-white font-semibold py-3 rounded-md">등록</button>
+            class="w-full bg-[#0065F8] text-white font-semibold py-3 rounded-md">수정</button>
   </div>
 
   <!-- JS -->
   <script th:inline="javascript">
-    const postContent = [[${post.content}]];
+    const postContent = /*[[${post.content}]]*/ "";
+    const pid = [[${post.pid}]];
+    const caId = [[${post.category.caId}]];
+    const caName = [[${post.category.caName}]];
+    document.addEventListener("DOMContentLoaded", () => {
+      selectBoard(caName); // 카테고리 선택 초기화
+    });
   </script>
   <script src="/js/community/community_write.js" defer></script>
 </div>

@@ -98,5 +98,7 @@ public class PageRequestDTO {
         return link;
     }
 
-
+    public int getSafePage() {
+        return page < 0 ? 0 : page;
+    }
 }

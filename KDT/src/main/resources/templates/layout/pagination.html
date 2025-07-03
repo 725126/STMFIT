@@ -1,0 +1,26 @@
+<th:block th:fragment="paginationFragment">
+    <!-- 페이지네이션 CSS -->
+    <link rel="stylesheet" th:href="@{/css/pagination.css}">
+
+    <!-- 페이지네이션 start -->
+    <div class="pagination-box z-5 fixed bottom-16 w-full flex justify-between items-center py-2">
+        <div class="pagination-container">
+            <button class="nav-btn" id="prevBtn"><i class="bi bi-chevron-left"></i></button>
+            <div class="pagination" id="pagination"></div>
+            <button class="nav-btn" id="nextBtn"><i class="bi bi-chevron-right"></i></button>
+
+            <div class="goto-page">
+                <select id="gotoSelect"></select>
+                <button id="goBtn">GO</button>
+            </div>
+        </div>
+    </div>
+    <!-- 페이지네이션 end -->
+
+    <script th:inline="javascript">
+        const currentPage = [[${currentPage}]];
+        const totalPages = [[${totalPages}]];
+    </script>
+    <!-- 페이지네이션 JS -->
+    <script src="/js/layout/pagination.js"></script>
+</th:block>

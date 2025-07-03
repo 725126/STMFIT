@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.service.PostService;
@@ -35,6 +36,7 @@ public class PostController {
     @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/delete/{pid}")
     public ResponseEntity<Map<String, String>> deletePost(@PathVariable("pid") Long pid, Principal principal) {
+        log.info("Deleting post: {}", pid);
         String appid = postService.deletePost(pid, principal.getName());
 
         Map<String, String> response = new HashMap<>();
@@ -42,5 +44,21 @@ public class PostController {
 
         return ResponseEntity.ok(response);
     }
+
+    @PreAuthorize("isAuthenticated()")
+    @PutMapping("/update/{pid}")
+    public ResponseEntity<?> update(@PathVariable("pid") Long pid,
+                                    @RequestBody PostDTO postDTO,
+                                    Principal principal) {
+        try {
+            log.info("Updating post pid: {}", pid);
+            log.info("Updating post: {}", postDTO);
+            postService.update(pid, postDTO, principal.getName());
+            return ResponseEntity.ok("수정 완료");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("수정 실패");
+        }
+    }
+
 
 }

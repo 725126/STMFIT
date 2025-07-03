@@ -41,19 +41,6 @@ function showToast(message, linkUrl = null) {
         toast.classList.remove("opacity-100");
     }, 4000);
 }
-/*
-function showToast(message) {
-    const toast = document.getElementById("toast");
-    toast.textContent = message;
-    toast.classList.remove("opacity-0");
-    toast.classList.add("opacity-100");
-
-    setTimeout(() => {
-        toast.classList.remove("opacity-100");
-        toast.classList.add("opacity-0");
-    }, 2000); // 2초 후 사라짐
-}
- */
 
 // *** 확인 모달 ***
 document.getElementById("commonConfirmModal").addEventListener("click", function(e) {
@@ -267,4 +254,21 @@ function toggleFavorite(communityId) {
     });
 }
 
+// *** 드롭다운 ***
+// 해당 페이지 구현 시 basic과 통일
+function toggleDropdown(btn) {
+    const menu = btn.nextElementSibling;
+    const isOpen = menu.classList.contains("block");
+    document.querySelectorAll('.dropdown-menu').forEach(el => el.classList.add('hidden'));
+    if (!isOpen) {
+        menu.classList.remove('hidden');
+        menu.classList.add('block');
+    }
+}
+// 바깥 클릭 시 닫기
+document.addEventListener('click', function (e) {
+    if (!e.target.closest('.dropdown-menu') && !e.target.closest('button[onclick="toggleDropdown(this)"]')) {
+        document.querySelectorAll('.dropdown-menu').forEach(el => el.classList.add('hidden'));
+    }
+});
 

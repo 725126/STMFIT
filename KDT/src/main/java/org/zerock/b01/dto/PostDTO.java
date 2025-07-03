@@ -7,17 +7,21 @@ import lombok.NoArgsConstructor;
 import org.zerock.b01.domain.Category;
 import org.zerock.b01.domain.UserBy;
 
+import java.time.LocalDateTime;
+
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class PostDTO {
     private Long caId;
+    private Long pId;
     private String title;
     private String content;
     private UserBy writer;
     private Category category;
     private String thumbnailUrl; // 썸네일 이미지 URL
+    private LocalDateTime modDate;
     private int viewCount; // 조회수
     private String timeAgo;
 }
