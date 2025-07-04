@@ -13,7 +13,7 @@
 </head>
 
 <!-- 커뮤니티 게시글 보기 페이지 start -->
-<div class="mt-16 mb-28" layout:fragment="community-read">
+<div class="mt-16" th:classappend="${#authentication.name} ? 'mb-28' : 'mb-20'" layout:fragment="community-read">
     <!-- 상단 바 -->
     <div class="flex items-center justify-between px-4 py-3 bg-white shadow">
         <div class="flex items-center gap-2">
@@ -53,7 +53,8 @@
 
             <!-- 왼쪽: 프로필 이미지 + 닉네임/날짜 -->
             <div class="flex items-center gap-x-3">
-                <img th:src="${#strings.isEmpty(post.writer.url) ? 'https://cdn-icons-png.flaticon.com/512/149/149071.png' : post.writer.url}" alt="프로필"
+                <img th:src="${#strings.isEmpty(post.writer.url) ? 'https://cdn-icons-png.flaticon.com/512/149/149071.png' : post.writer.url}"
+                     alt="프로필"
                      class="w-10 h-10 rounded-full object-cover"/>
                 <div class="flex flex-col">
                     <span class="font-medium" th:text="${post.writer.getUName()}">닉네임</span>
@@ -97,7 +98,8 @@
         <div class="flex justify-between items-center text-sm text-gray-600 mt-4">
             <button th:attr="data-appid=${post.category.community.game.appid}"
                     th:onclick="|location.href='/community/list/' + this.dataset.appid|"
-                    class="flex items-center gap-1"><i class="bi bi-list"></i> 목록으로</button>
+                    class="flex items-center gap-1"><i class="bi bi-list"></i> 목록으로
+            </button>
             <div class="flex items-center gap-4">
                 <button class="flex items-center gap-1"><i class="bi bi-heart"></i> 0</button>
                 <button class="flex items-center gap-1 relative">
@@ -109,155 +111,55 @@
     </div>
 
     <!-- 댓글 섹션 -->
+    <!-- 댓글 리스트 -->
     <section class="border-t bg-white p-4 space-y-4">
         <!-- 댓글 리스트 -->
         <div class="space-y-4">
-            <!-- 댓글 1 -->
-            <div class="flex gap-3 items-start relative">
+            <div th:each="comment : ${comments}" class="flex gap-3 items-start relative">
                 <!-- 프로필 이미지 -->
-                <img src="https://i.pravatar.cc/40?img=5" alt="프로필" class="w-8 h-8 rounded-full object-cover">
+                <img th:src="${comment.profileUrl}" alt="프로필" class="w-8 h-8 rounded-full object-cover"/>
 
+                <!-- 내용 -->
                 <div class="flex-1">
                     <div class="flex items-center gap-2 text-sm">
-                        <span class="font-medium text-gray-800">지구과학</span>
+                        <span class="font-medium text-gray-800" th:text="${comment.nickname}">닉네임</span>
                     </div>
-                    <p class="text-sm mt-1">와 나이스</p>
+                    <p class="text-sm mt-1" th:utext="${comment.content}">내용</p>
                     <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
-                        <span>2025.06.07. 14:04</span>
-                        <button>답글쓰기</button>
-                        <button><i class="bi bi-heart"></i></button>
+                        <span th:text="${comment.date}">작성일</span>
+                        <button><i class="bi bi-hand-thumbs-up"></i></button>
                     </div>
                 </div>
 
-                <!-- 세로 점 3개 버튼 -->
-                <div class="relative">
-                    <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
-                        <i class="bi bi-three-dots-vertical"></i>
-                    </button>
-
-                    <!-- 드롭다운 메뉴 -->
-                    <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 댓글 2 -->
-            <div class="flex gap-3 items-start relative mt-4">
-                <img src="https://i.pravatar.cc/40?img=12" alt="프로필" class="w-8 h-8 rounded-full object-cover">
-                <div class="flex-1">
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="font-medium text-gray-800">토성꼬리</span>
-                    </div>
-                    <p class="text-sm mt-1">이거 정보 진짜 유용하네!</p>
-                    <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
-                        <span>2025.06.08. 09:42</span>
-                        <button>답글쓰기</button>
-                        <button><i class="bi bi-heart"></i></button>
-                    </div>
-                </div>
+                <!-- 점 3개 버튼 (수정/삭제/신고) -->
                 <div class="relative">
                     <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
                         <i class="bi bi-three-dots-vertical"></i>
                     </button>
                     <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
+                        <button th:if="${#authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
+                        <button th:if="${#authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
+                        <button th:if="${#authentication.name != comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
                     </div>
                 </div>
             </div>
-
-            <!-- 댓글 3 -->
-            <div class="flex gap-3 items-start relative mt-4">
-                <img src="https://i.pravatar.cc/40?img=24" alt="프로필" class="w-8 h-8 rounded-full object-cover">
-                <div class="flex-1">
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="font-medium text-gray-800">헬파이어</span>
-                    </div>
-                    <p class="text-sm mt-1">진짜 꿀팁이다. 공유 감사!</p>
-                    <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
-                        <span>2025.06.08. 17:20</span>
-                        <button>답글쓰기</button>
-                        <button><i class="bi bi-heart"></i></button>
-                    </div>
-                </div>
-                <div class="relative">
-                    <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
-                        <i class="bi bi-three-dots-vertical"></i>
-                    </button>
-                    <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 댓글 4 -->
-            <div class="flex gap-3 items-start relative mt-4">
-                <img src="https://i.pravatar.cc/40?img=16" alt="프로필" class="w-8 h-8 rounded-full object-cover">
-                <div class="flex-1">
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="font-medium text-gray-800">겜돌이</span>
-                    </div>
-                    <p class="text-sm mt-1">ㅋㅋㅋ 이거 완전 공감</p>
-                    <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
-                        <span>2025.06.09. 00:33</span>
-                        <button>답글쓰기</button>
-                        <button><i class="bi bi-heart"></i></button>
-                    </div>
-                </div>
-                <div class="relative">
-                    <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
-                        <i class="bi bi-three-dots-vertical"></i>
-                    </button>
-                    <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 댓글 5 -->
-            <div class="flex gap-3 items-start relative mt-4">
-                <img src="https://i.pravatar.cc/40?img=9" alt="프로필" class="w-8 h-8 rounded-full object-cover">
-                <div class="flex-1">
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="font-medium text-gray-800">큐브의달인</span>
-                    </div>
-                    <p class="text-sm mt-1">아 이건 진짜 저장각이다</p>
-                    <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
-                        <span>2025.06.09. 11:12</span>
-                        <button>답글쓰기</button>
-                        <button><i class="bi bi-heart"></i></button>
-                    </div>
-                </div>
-                <div class="relative">
-                    <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
-                        <i class="bi bi-three-dots-vertical"></i>
-                    </button>
-                    <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
-                        <button class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
-                    </div>
-                </div>
-            </div>
-
         </div>
-        <div class="flex justify-between text-sm text-[#123458] font-medium border-t pt-4 mt-4">
+
+        <!-- 더보기 버튼 -->
+        <div id="nextComment" class="flex justify-between text-sm text-[#123458] font-medium border-t pt-4 mt-4">
             <button>다음 댓글 더보기</button>
-            <button>마지막 댓글로</button>
+            <button id="goToLastComment">
+                마지막 댓글로
+            </button>
         </div>
     </section>
     <!-- 댓글 작성 -->
-    <th:block th:replace="~{layout/reply :: replyWriteFragment}"></th:block>
-
+    <th:block th:replace="~{layout/comment :: commentWriteFragment}"></th:block>
     <script src="/js/community/community_read.js"></script>
+    <script th:inline="javascript">
+        const pid = [[${post.pid}]];
+        const lastPage = [[${lastPage}]];
+    </script>
 </div>
 <!-- 커뮤니티 게시글 보기 페이지 end -->
 </html>

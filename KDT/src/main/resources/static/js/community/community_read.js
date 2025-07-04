@@ -18,3 +18,23 @@ function confirmDelete(pid) {
         }
     });
 }
+
+// 댓글 입력창 클릭 시 댓글 페이지로 이동
+document.addEventListener("DOMContentLoaded", () => {
+    const commentInput = document.getElementById("commentInput");
+    if (commentInput && commentInput.hasAttribute("readonly")) {
+        commentInput.addEventListener("click", () => {
+            window.location.href = `/community/comment/${pid}`;
+        });
+    }
+});
+
+// 마지막 댓글로
+document.getElementById("nextComment").addEventListener("click", (e) => {
+    window.location.href = `/community/comment/${pid}`;
+});
+
+// 마지막 댓글로
+document.getElementById("goToLastComment").addEventListener("click", (e) => {
+    window.location.href = `/community/comment/${pid}?page=${lastPage}&scroll=last`;
+});

@@ -1,5 +1,6 @@
 package org.zerock.b01.controller;
 
+import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
+@Log4j2
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/community")
