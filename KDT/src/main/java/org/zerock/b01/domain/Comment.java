@@ -27,5 +27,7 @@ public class Comment extends BaseEntity { // 댓글
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
-    private UserBy writer;
+    private UserBy user;
+
+    private int recommendCount; // 추천 수
 }

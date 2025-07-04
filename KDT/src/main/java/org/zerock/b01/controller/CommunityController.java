@@ -11,10 +11,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.domain.*;
+import org.zerock.b01.dto.CommentDTO;
 import org.zerock.b01.dto.PageRequestDTO;
 import org.zerock.b01.dto.PageResponseDTO;
 import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.repository.*;
+import org.zerock.b01.service.CommentService;
 import org.zerock.b01.service.CommunityUserService;
 import org.zerock.b01.service.PostService;
 
@@ -39,9 +41,10 @@ public class CommunityController {
     private final UserByRepository userByRepository;
     private final GameRepository gameRepository;
     private final CommunityUserRepository communityUserRepository;
-    private final CommunityUserService communityUserService;
     private final PostRepository postRepository;
-    private final PostService postService;
+    private final CommentRepository commentRepository;
+    private final CommunityUserService communityUserService;
+    private final CommentService commentService;
 
     // 커뮤니티 게시판
     @GetMapping("/list/{appid}")
@@ -86,10 +89,7 @@ public class CommunityController {
         }
 
         // 게시글 데이터 가져오기
-//        List<Post> posts = postRepository.findByCommunityId(community.getCId());
-
         Pageable pageable = PageRequest.of(page, size);
-
         Page<Post> posts = postRepository.findByCommunityIdPaged(community.getCId(), pageable);
 
         log.info("list data: {}", posts);
@@ -264,8 +264,21 @@ public class CommunityController {
         }
 
         Post post = postOpt.get();
+        List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 10);
+        int totalComments = commentRepository.countVisibleByPostId(pid);
+        int temp = totalComments % 10;
+        int lastPage = totalComments / 10;
 
+        if (temp > 0) {
+            lastPage++;
+        }
+
+        log.info("lastPage: {}", lastPage);
+
+        model.addAttribute("lastPage", lastPage);
         model.addAttribute("post", post);
+        model.addAttribute("comments", comments);
+        model.addAttribute("isReadPage", true);
 
         return "community/read";
     }
@@ -292,6 +305,26 @@ public class CommunityController {
         model.addAttribute("community", post.getCategory().getCommunity());
 
         return "community/edit";
+    }
+
+    @GetMapping("/comment/{pid}")
+    public String comment(@PathVariable("pid") Long pid, Principal principal, Model model) {
+        Optional<Post> postOpt = postRepository.findById(pid);
+
+        if (postOpt.isEmpty()) {
+            return "redirect:/error/404";
+        }
+
+        Post post = postOpt.get();
+        List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 10);
+        int totalComments = commentRepository.countVisibleByPostId(pid);
+
+        model.addAttribute("post", post);
+        model.addAttribute("comments", comments);
+        model.addAttribute("totalComments", totalComments);
+        model.addAttribute("currentUserId", principal.getName());
+
+        return "community/comment";
     }
 
 }

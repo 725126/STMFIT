@@ -1,0 +1,17 @@
+package org.zerock.b01.repository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.zerock.b01.domain.Comment;
+import org.zerock.b01.dto.CommentDTO;
+
+public interface CommentRepository extends JpaRepository<Comment, Long> {
+    @Query("SELECT c FROM Comment c WHERE c.post.pid = :pid AND c.hidden = false ORDER BY c.regDate ASC")
+    Page<Comment> findByPostId(@Param("pid") Long postId, Pageable pageable);
+
+    @Query("SELECT COUNT(c) FROM Comment c WHERE c.post.pid = :postId AND c.hidden = false")
+    int countVisibleByPostId(@Param("postId") Long postId);
+}
