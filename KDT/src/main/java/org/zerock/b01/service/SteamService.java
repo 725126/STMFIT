@@ -4,15 +4,28 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.zerock.b01.domain.MemberRole;
+import org.zerock.b01.domain.UserBy;
 import org.zerock.b01.dto.UserByDTO;
 import org.zerock.b01.dto.steamDTO.SteamApiResponseDTO;
+import org.zerock.b01.repository.UserByRepository;
+import org.zerock.b01.security.UserBySecurityDTO;
+
+import java.util.Collection;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Log4j2
 @Service
 public class SteamService {
 
+    private final UserByRepository userByRepository;
     @Value("${steam.api-key}")
     private String apiKey;
 
@@ -22,6 +35,11 @@ public class SteamService {
     private final RestTemplate restTemplate = new RestTemplate();
     private final ModelMapper modelMapper = new ModelMapper();
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    public SteamService(UserByRepository userByRepository) {
+        this.userByRepository = userByRepository;
+    }
 
     public String generateSteamLoginUrl() {
         return "https://steamcommunity.com/openid/login"
@@ -33,11 +51,14 @@ public class SteamService {
                 + "&openid.claimed_id=http://specs.openid.net/auth/2.0/identifier_select";
     }
 
-    public UserByDTO getSteamUserProfile(String steamId) {
+    public UserBySecurityDTO getSteamUserProfile(String steamId) {
         String url = "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/" +
                 "?key=" + apiKey + "&steamids=" + steamId;
 
         String json = restTemplate.getForObject(url, String.class);
+
+        Optional<UserBy> optionalUser = userByRepository.findByUId(steamId);
+        UserBy user;
 
         try {
             SteamApiResponseDTO apiResponse = objectMapper.readValue(json, SteamApiResponseDTO.class);
@@ -45,20 +66,49 @@ public class SteamService {
             if (apiResponse.getResponse() != null && !apiResponse.getResponse().getPlayers().isEmpty()) {
                 SteamApiResponseDTO.Player player = apiResponse.getResponse().getPlayers().get(0);
 
-                // UserByDTO에 매핑 (regDate, modDate 등은 현재 시간으로 세팅)
-                UserByDTO dto = UserByDTO.builder()
-                        .uId(player.getSteamid())
-                        .uName(player.getPersonaname())
-                        .url(player.getAvatarfull())
-                        .url2(player.getProfileurl())
-                        .regDate(java.time.LocalDateTime.now())
-                        .modDate(java.time.LocalDateTime.now())
-                        .build();
+                if (optionalUser.isEmpty()) {
+                    log.info("새 Steam 유저, DB에 등록: " + steamId);
 
-                return dto;
+                    user = UserBy.builder()
+                            .uId(player.getSteamid())
+                            .uName(player.getPersonaname())
+                            .uPw(passwordEncoder.encode("1111"))
+                            .url(player.getAvatarfull())
+                            .url2(player.getProfileurl())
+                            .userType("steam")
+                            .roleSet(Set.of(MemberRole.USER))
+                            .build();
+
+                    userByRepository.save(user);
+                } else {
+                    user = optionalUser.get();
+                }
             } else {
                 throw new RuntimeException("Steam API 응답에 유저 정보가 없습니다.");
             }
+
+            Collection<? extends GrantedAuthority> authorities = user.getRoleSet().stream()
+                    .map(role -> (GrantedAuthority) () -> "ROLE_" + role.name())
+                    .collect(Collectors.toSet());
+
+            UserBySecurityDTO usDTO = new UserBySecurityDTO(
+                    user.getUId(),
+                    user.getUPw() == null ? "" : user.getUPw(),
+                    user.getUName(),
+                    user.getUEmail(),
+                    user.getUrl(),
+                    user.getUrl2(),
+                    user.getUserType(),
+                    authorities
+            );
+
+            log.info("필드 값123: url={}, url2={}, userType={}",
+                    user == null ? "user==null" : user.getUrl(),
+                    user == null ? "user==null" : user.getUrl2(),
+                    user == null ? "user==null" : user.getUserType());
+
+            return usDTO;
+
         } catch (Exception e) {
             throw new RuntimeException("Steam API JSON 파싱 실패", e);
         }

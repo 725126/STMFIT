@@ -27,43 +27,7 @@ import java.util.stream.Collectors;
 public class UserByServiceImpl implements UserByService {
 
     private final UserByRepository userByRepository;
-    private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
-
-    public UserBySecurityDTO loadUserBySteamId(String steamId) {
-        Optional<UserBy> optionalUser = userByRepository.findByUId(steamId);
-
-        UserBy user;
-        if (optionalUser.isEmpty()) {
-            log.info("새 Steam 유저, DB에 등록: " + steamId);
-
-            user = UserBy.builder()
-                    .uId(steamId)
-                    .uPw(passwordEncoder.encode("1111"))
-                    .uName("SteamUser_" + steamId)  // 기본 이름 세팅, 나중에 프로필에서 업데이트 가능
-                    .userType("steam")
-                    .roleSet(Set.of(MemberRole.USER))
-                    .build();
-
-            userByRepository.save(user);
-        } else {
-            user = optionalUser.get();
-        }
-
-        Collection<? extends GrantedAuthority> authorities = user.getRoleSet().stream()
-                .map(role -> (GrantedAuthority) () -> "ROLE_" + role.name())
-                .collect(Collectors.toSet());
-
-        return new UserBySecurityDTO(
-                user.getUId(),
-                user.getUPw() == null ? "" : user.getUPw(),
-                user.getUName(),
-                user.getUEmail(),
-                user.getUrl(),
-                user.getUserType(),
-                authorities
-        );
-    }
 
     public UserByDTO findUserByDTO(String uId){
         Optional<UserBy> userBy = userByRepository.findByUId(uId);
