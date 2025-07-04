@@ -39,6 +39,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                         userBy.getUName(),
                         userBy.getUEmail(),
                         userBy.getUrl(),
+                        userBy.getUrl2(),
                         userBy.getUserType(),
                         userBy.getRoleSet()
                                 .stream().map(memberRole ->
@@ -46,8 +47,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                                 .collect(Collectors.toList())
                 );
 
-        log.info("userBySecurityDTO");
-        log.info(userBySecurityDTO);
+        log.info("로그인인증정보 {}", userBySecurityDTO);
 
         return userBySecurityDTO;
     }

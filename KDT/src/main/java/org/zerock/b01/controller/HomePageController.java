@@ -71,7 +71,7 @@ public class HomePageController {
         String steamId = steamService.extractSteamIdFromClaimedId(claimedId); // 64비트 Steam ID
 
         // Spring Security 인증 처리
-        UserBySecurityDTO userDetails = userByService.loadUserBySteamId(steamId); // UserDetails 구현체
+        UserBySecurityDTO userDetails = steamService.getSteamUserProfile(steamId); // UserDetails 구현체
         Authentication authentication = new UsernamePasswordAuthenticationToken(
                 userDetails,
                 null,

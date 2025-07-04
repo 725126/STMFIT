@@ -80,6 +80,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                     .uPw(passwordEncoder.encode("1111"))
                     .uEmail(email)
                     .url(profileUrl)
+                    .url2("none")
                     .userType(userType) //나중에 회원전환 시 변경
                     .build();
 
@@ -88,7 +89,8 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
             //UserBySecurityDTO 구성 및 반환
             UserBySecurityDTO userBySecurityDTO =
-                    new UserBySecurityDTO(email, "1111", memberName, email, profileUrl, userType,
+                    new UserBySecurityDTO(email, "1111", memberName, email,
+                            profileUrl, "none", userType,
                             Arrays.asList(new SimpleGrantedAuthority("ROLE_USER")));
             userBySecurityDTO.setProps(params);
 
@@ -103,6 +105,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                             userBy.getUName(),
                             userBy.getUEmail(),
                             userBy.getUrl(),
+                            userBy.getUrl2(),
                             userBy.getUserType(),
                             userBy.getRoleSet()
                                     .stream().map(memberRole ->

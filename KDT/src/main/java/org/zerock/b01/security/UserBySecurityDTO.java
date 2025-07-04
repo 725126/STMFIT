@@ -20,14 +20,15 @@ public class UserBySecurityDTO extends User implements OAuth2User {
     private String uPw;
     private String uName;
     private String uEmail;
-    private String userType;
 
     private String url;
     private String url2;
 
+    private String userType;
     private Map<String, Object> props;
 
-    public UserBySecurityDTO(String uId, String uPw, String uName, String uEmail, String url, String userType,
+    public UserBySecurityDTO(String uId, String uPw, String uName, String uEmail,
+                             String url, String url2, String userType,
                              Collection<? extends GrantedAuthority> authorities) {
 
         super(uId, uPw, authorities);
@@ -36,6 +37,8 @@ public class UserBySecurityDTO extends User implements OAuth2User {
         this.uPw = uPw;
         this.uName = uName;
         this.uEmail = uEmail;
+        this.url = url;
+        this.url2 = url2;
         this.userType = userType;
     }
 

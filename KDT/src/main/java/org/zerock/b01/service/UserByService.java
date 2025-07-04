@@ -7,6 +7,5 @@ import org.zerock.b01.security.UserBySecurityDTO;
 import java.util.List;
 
 public interface UserByService {
-    UserBySecurityDTO loadUserBySteamId(String steamId);
     UserByDTO findUserByDTO(String uId);
 }
