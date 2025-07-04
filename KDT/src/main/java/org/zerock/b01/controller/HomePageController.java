@@ -3,35 +3,23 @@ package org.zerock.b01.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.zerock.b01.domain.Community;
-import org.zerock.b01.dto.CalendarDTO;
 import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.UserByDTO;
-import org.zerock.b01.dto.steamDTO.SteamGameDTO;
-import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
 import org.zerock.b01.service.GameService;
 import org.zerock.b01.service.SteamService;
 import org.zerock.b01.service.SteamSpyService;
 import org.zerock.b01.service.UserByService;
-
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Map;
 
 @Log4j2
 @Controller
@@ -42,7 +30,6 @@ public class HomePageController {
     private final UserByService userByService;
     private final SteamSpyService steamSpyService;
     private final SteamService steamService;
-    private final RestTemplate restTemplate = new RestTemplate();
     private final GameService gameService;
 
     @GetMapping("/main")
@@ -52,7 +39,6 @@ public class HomePageController {
         List<GameDTO> top100s = gameService.getGameListTop100(steamSpyService.viewTop100In2Weeks());
         List<Community> favorites = gameService.findGameDTOs();
 
-        log.info("좋아하는게임: {}", favorites);
         log.info("인기작 확인 top100 {}", top100s); //게임이 없어서 찾기가 안됨
 
         model.addAttribute("favorites", favorites);
@@ -83,7 +69,6 @@ public class HomePageController {
             HttpServletRequest request
     ) {
         String steamId = steamService.extractSteamIdFromClaimedId(claimedId); // 64비트 Steam ID
-        UserByDTO userByDTO = steamService.getSteamUserProfile(steamId);
 
         // Spring Security 인증 처리
         UserBySecurityDTO userDetails = userByService.loadUserBySteamId(steamId); // UserDetails 구현체
