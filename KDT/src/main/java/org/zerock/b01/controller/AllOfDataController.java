@@ -106,7 +106,9 @@ public class AllOfDataController {
 
         public long dateDiffFromNow(String dateStr) {
             try {
-                LocalDate date = LocalDate.parse(dateStr, FORMATTER);
+                LocalDateTime dateTime = LocalDateTime.parse(dateStr); // ISO 8601 포맷
+                LocalDate date = dateTime.toLocalDate();
+                log.info("데이트 {}", date);
                 return ChronoUnit.DAYS.between(date, LocalDate.now());
             } catch (DateTimeParseException e) {
                 return 0; // 혹은 -1로 오류 표시
