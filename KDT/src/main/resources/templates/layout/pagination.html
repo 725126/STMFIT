@@ -23,16 +23,16 @@
                 <div class="pagination flex justify-between items-center w-full max-w-md mx-auto gap-1" id="pagination"></div>
             </div>
 
-            <!-- 페이지 번호 선택하여 이동 묶음 -->
-            <div class="goto-page flex justify-center items-center w-full max-w-[300px] gap-2 mt-2 mx-auto">
+            <!-- 페이지 번호 입력하여 이동 묶음 -->
+            <div class="goto-page flex justify-center items-center w-full max-w-[300px] gap-1 mt-2 mx-auto">
                 <input id="gotoInput"
                        type="text"
-                       class="flex-1 h-10 border rounded-md text-center text-sm"
+                       class="flex-1 h-8 px-2 border rounded-md text-center text-sm"
                        inputmode="numeric"
                        placeholder="1" />
-                <span class="inline-flex items-center justify-center text-gray-600 text-sm h-10" th:text="' / ' + ${totalPages}"></span>
+                <span class="inline-flex items-center justify-center text-gray-600 text-sm h-8">/ [[${totalPages}]]</span>
                 <button id="goBtn"
-                        class="flex-1 h-10 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm">
+                        class="flex-1 h-8 px-2 text-sm text-blue-500 rounded-md hover:bg-blue-50 bg-white">
                     이동
                 </button>
             </div>

@@ -137,9 +137,9 @@
                         <i class="bi bi-three-dots-vertical"></i>
                     </button>
                     <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
-                        <button th:if="${#authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
-                        <button th:if="${#authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
-                        <button th:if="${#authentication.name != comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
+                        <button th:if="${#authentication.name != null && #authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
+                        <button th:if="${#authentication.name != null && #authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
+                        <button th:if="${#authentication.name != #authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
                     </div>
                 </div>
             </div>
