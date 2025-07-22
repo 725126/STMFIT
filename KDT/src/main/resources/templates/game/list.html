@@ -23,6 +23,9 @@
 
     <!-- 필터 섹션 -->
     <div class="px-3 py-2 bg-white text-sm border-y flex justify-between">
+        <button id="btn-reset" onclick="restAllSheets()" class="flex items-center text-gray-800 font-medium">
+            <span class="selected-text">초기화</span>
+        </button>
         <button id="btn-sort" onclick="openBottomSheet('sort')" class="flex items-center text-gray-800 font-medium">
             <span class="selected-text">정렬</span>
             <i class="bi bi-caret-down-fill text-xs ml-1"></i>
@@ -131,29 +134,59 @@
         <div class="relative flex flex-col items-end pointer-events-auto">
             <!-- 검색 버튼과 검색창을 같은 자리에 겹치게 -->
             <div class="relative">
-                <!-- 🔍 검색창 (처음엔 숨김) -->
-                <div id="searchBox"
-                     class="absolute bottom-0 right-0 transition-all duration-300 opacity-0 translate-y-4 invisible z-40">
-                    <div class="flex items-center bg-white border rounded-full shadow px-3 py-2 w-64">
-                        <i class="bi bi-search text-gray-400 text-lg mr-2"></i>
-                        <input type="text" id="gameInput" placeholder="게임 검색..."
-                               class="flex-grow border-none focus:outline-none text-sm bg-transparent"
-                               oninput="showSuggestions(this.value)"/>
-                        <ul id="suggestions"
-                            class="absolute left-0 right-0 bg-white border border-gray-300 rounded-lg shadow mt-1 hidden z-10 autocomplete-list">
-                        </ul>
-                        <button onclick="toggleSearch(false)"
-                                class="text-gray-400 text-lg ml-2">
-                            <i class="bi bi-x-lg"></i>
+                <!-- 🕹️ 게임 등록 창 -->
+                <div id="registerBox"
+                     class="absolute bottom-24 right-0 transition-all duration-300 opacity-0 translate-y-4 invisible z-50">
+                    <div class="flex flex-col bg-white border rounded-xl shadow p-4 w-72 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-sm font-semibold">게임 등록</h3>
+                            <button onclick="toggleRegister(false)" class="text-gray-400 text-lg">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                        <input type="text" id="gameUrlInput" placeholder="Steam URL"
+                               class="w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring" />
+                        <button onclick="submitGame()" class="bg-blue-500 text-white py-2 rounded-md text-sm hover:bg-blue-600">
+                            등록
                         </button>
                     </div>
                 </div>
 
-                <!-- 🔍 검색 토글 버튼 -->
-                <button onclick="toggleSearch(true)" id="searchToggleBtn"
-                        class="bg-gray-200 text-gray-800 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
-                    <i class="bi bi-search"></i>
-                </button>
+                <!-- 🔍 검색창 (처음엔 숨김) -->
+                <div id="searchBox"
+                     class="absolute bottom-0 right-0 transition-all duration-300 opacity-0 translate-y-4 invisible z-50">
+                    <div class="flex items-center bg-white border rounded-full shadow px-3 py-2 w-96">
+                        <i class="bi bi-search text-gray-400 text-lg mr-2"></i>
+                        <input type="text" id="gameInput" placeholder="게임 검색..."
+                               class="flex-grow border-none focus:outline-none text-sm bg-transparent"/>
+                        <div class="flex space-x-2 ml-2">
+                            <button onclick="showSuggestions()"
+                                    class="text-gray-400 text-lg">
+                                <i class="bi bi-search-heart"></i>
+                            </button>
+                            <button onclick="toggleSearch(false)"
+                                    class="text-gray-400 text-lg">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="floatingBtnGroup" class="fixed bottom-20 right-4 z-40 pointer-events-none transition-all duration-500 ease-in-out">
+                    <div class="relative flex flex-col items-end pointer-events-auto space-y-2">
+                        <!--  게임등록 토글 버튼 -->
+                        <button onclick="toggleRegister(true)" id="registerToggleBtn"
+                                class="bg-gray-200 text-gray-800 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
+                            <i class="bi bi-cloud-plus-fill"></i>
+                        </button>
+
+                        <!-- 🔍 검색 토글 버튼 -->
+                        <button onclick="toggleSearch(true)" id="searchToggleBtn"
+                                class="bg-gray-200 text-gray-800 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
 
         </div>
