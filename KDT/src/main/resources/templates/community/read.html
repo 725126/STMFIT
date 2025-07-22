@@ -13,13 +13,14 @@
 </head>
 
 <!-- 커뮤니티 게시글 보기 페이지 start -->
-<div class="mt-16" th:classappend="${#authentication.name} ? 'mb-28' : 'mb-20'" layout:fragment="community-read">
+<div class="mt-16" th:classappend="${userByDTO != null} ? 'mb-28' : 'mb-16'" layout:fragment="community-read">
     <!-- 상단 바 -->
     <div class="flex items-center justify-between px-4 py-3 bg-white shadow">
         <div class="flex items-center gap-2">
             <button th:attr="data-appid=${post.category.community.game.appid}"
                     th:onclick="|location.href='/community/list/' + this.dataset.appid|">
-                <i class="bi bi-arrow-left text-xl"></i></button>
+                <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
+            </button>
             <h1 class="text-lg font-semibold"
                 th:title="${post.category.community.game.name}"
                 th:text="${post.category.community.name}">
@@ -28,8 +29,8 @@
         <div>
             <!-- 즐겨찾기 버튼 -->
             <button id="favoriteBtn" onclick="toggleFavorite()"
-                    class="text-2xl text-yeollow-400 hover:text-yellow-400 transition-colors duration-200">
-                <i id="favoriteIcon" class="bi bi-star"></i>
+                    class="flex items-center justify-center w-6 h-6">
+                <i id="favoriteIcon" data-lucide="star" class="w-6 h-6 stroke-[1.5]"></i>
             </button>
         </div>
     </div>
@@ -37,19 +38,20 @@
     <!-- 게시글 컨테이너 -->
     <div class="p-4">
         <!-- 브레드크럼 형식 게시판명 -->
-        <div class="text-sm text-[#0065F8] mb-2">
+        <div class="text-sm text-[#0065F8] mb-2 inline-flex">
             <a href="/community/free" class="hover:underline hover:text-[#123458] transition-colors"
                th:text="${post.category.caName}"></a>
-            <span class="mx-1 text-[#0065F8]">></span>
+            <span class="mx-1 text-[#0065F8] flex items-center justify-center">
+                <i data-lucide="chevron-right" class="w-4 h-4 stroke-[1.5]"></i>
+            </span>
         </div>
 
         <!-- 게시글 제목 -->
         <h2 class="text-xl font-semibold leading-snug mb-3"
-            th:text="'[' + ${post.category.caName} + '] ' + ${post.title}">[
-            카테고리명] 제목
+            th:text="'[' + ${post.category.caName} + '] ' + ${post.title}">[카테고리명] 제목
         </h2>
         <!-- 작성자 정보 -->
-        <div class="flex items-center justify-between text-sm text-gray-600 mb-4 px-3 py-2 border-b">
+        <div class="flex items-center justify-between text-sm text-gray-600 mb-4 px-3 py-2 border-b -mx-4">
 
             <!-- 왼쪽: 프로필 이미지 + 닉네임/날짜 -->
             <div class="flex items-center gap-x-3">
@@ -66,8 +68,8 @@
 
             <!-- 오른쪽: 세로 점 3개 버튼 -->
             <div class="relative">
-                <button onclick="toggleDropdown(this)" class="text-xl text-gray-500 hover:text-[#123458] transition">
-                    <i class="bi bi-three-dots-vertical"></i>
+                <button onclick="toggleDropdown(this)" class="text-gray-500">
+                    <i data-lucide="more-vertical" class="w-6 h-6 stroke-[1.5]"></i>
                 </button>
 
                 <!-- 드롭다운 미니 메뉴 -->
@@ -98,14 +100,20 @@
         <div class="flex justify-between items-center text-sm text-gray-600 mt-4">
             <button th:attr="data-appid=${post.category.community.game.appid}"
                     th:onclick="|location.href='/community/list/' + this.dataset.appid|"
-                    class="flex items-center gap-1"><i class="bi bi-list"></i> 목록으로
+                    class="flex items-center justify-center gap-1">
+                <i data-lucide="list" class="w-4 h-4 stroke-[1.5]"></i> 목록으로
             </button>
+
             <div class="flex items-center gap-4">
-                <button class="flex items-center gap-1"><i class="bi bi-heart"></i> 0</button>
-                <button class="flex items-center gap-1 relative">
-                    <i class="bi bi-chat"></i> 3
+                <button class="flex items-center gap-1">
+                    <i data-lucide="heart" class="w-4 h-4 stroke-[1.5]"></i> 0
                 </button>
-                <button><i class="bi bi-share"></i></button>
+                <button class="flex items-center gap-1 relative">
+                    <i data-lucide="message-circle" class="w-4 h-4 stroke-[1.5]"></i> 3
+                </button>
+                <button>
+                    <i data-lucide="share-2" class="w-4 h-4 stroke-[1.5]"></i>
+                </button>
             </div>
         </div>
     </div>
@@ -125,29 +133,35 @@
                         <span class="font-medium text-gray-800" th:text="${comment.nickname}">닉네임</span>
                     </div>
                     <p class="text-sm mt-1" th:utext="${comment.content}">내용</p>
+
                     <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
                         <span th:text="${comment.date}">작성일</span>
-                        <button><i class="bi bi-hand-thumbs-up"></i></button>
+                        <button class="text-gray-400">
+                            <i data-lucide="thumbs-up" class="w-[14px] h-[14px] stroke-[1.5]"></i>
+                        </button>
                     </div>
                 </div>
 
                 <!-- 점 3개 버튼 (수정/삭제/신고) -->
                 <div class="relative">
-                    <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
-                        <i class="bi bi-three-dots-vertical"></i>
+                    <button onclick="toggleDropdown(this)" class="text-gray-500">
+                        <i data-lucide="more-vertical" class="w-5 h-5 stroke-[1.5]"></i>
                     </button>
                     <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
-                        <button th:if="${#authentication.name != null && #authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
-                        <button th:if="${#authentication.name != null && #authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
-                        <button th:if="${#authentication.name != #authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
+                        <button th:if="${#authentication != null and #authentication.name == comment.userId}"
+                                class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
+                        <button th:if="${#authentication != null and #authentication.name == comment.userId}"
+                                class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
+                        <button th:if="${#authentication != null and #authentication.name != comment.userId}"
+                                class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- 더보기 버튼 -->
-        <div id="nextComment" class="flex justify-between text-sm text-[#123458] font-medium border-t pt-4 mt-4">
-            <button>다음 댓글 더보기</button>
+        <div class="flex justify-between text-sm text-[#123458] font-medium border-t pt-4 px-4 mt-4 -mx-4">
+            <button id="nextComment">다음 댓글 더보기</button>
             <button id="goToLastComment">
                 마지막 댓글로
             </button>
@@ -158,7 +172,7 @@
     <script src="/js/community/community_read.js"></script>
     <script th:inline="javascript">
         const pid = [[${post.pid}]];
-        const lastPage = [[${lastPage}]];
+        const lastPageUrl = [[${lastPageUrl}]];
     </script>
 </div>
 <!-- 커뮤니티 게시글 보기 페이지 end -->

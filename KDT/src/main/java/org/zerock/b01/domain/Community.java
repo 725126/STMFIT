@@ -39,10 +39,12 @@ public class Community extends BaseEntity { // 커뮤니티
     private Long favorites = 0L;
 
     public void addFavorite() {
+        if (favorites == null) favorites = 0L;
         favorites++;
     }
 
     public void minusFavorite() {
+        if (favorites == null || favorites == 0L) return;
         favorites--;
     }
 

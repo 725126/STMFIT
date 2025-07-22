@@ -5,7 +5,7 @@ function createPagination(total, current) {
     const createBtn = (text, page, isActive = false) => {
         const btn = document.createElement("button");
         btn.textContent = text;
-        btn.className = `truncate page-btn${isActive ? " active" : ""}`;
+        btn.className = `truncate w-8 h-8 text-gray-800 page-btn${isActive ? " active bg-[#123458] text-white rounded-full font-semibold" : ""}`;
         btn.title = `${page}페이지로 이동`;
         btn.onclick = () => {
             currentPage = page;
@@ -13,6 +13,11 @@ function createPagination(total, current) {
         };
         return btn;
     };
+
+    const paginationWrapper = document.getElementById("pagination");
+
+    // 기존 버튼 렌더링 전 컨테이너 비우기
+    paginationWrapper.innerHTML = "";
 
     const maxVisiblePages = current <= 999 ? 5 : 3;
     let startPage = Math.max(1, current - 2);
@@ -27,20 +32,25 @@ function createPagination(total, current) {
         }
     }
 
+    // 👇 갭 조절 로직: 시작 페이지와 끝 페이지가 총 페이지와 얼마나 가까운지 계산
+    const needTightGap = (startPage > 2 && endPage < total - 1);
+    paginationWrapper.classList.remove("gap-2", "gap-0");
+    paginationWrapper.classList.add(needTightGap ? "gap-0" : "gap-2");
+
     // 첫 페이지 항상 출력
     if (startPage > 1) {
-        container.appendChild(createBtn(1, 1, current === 1));
+        paginationWrapper.appendChild(createBtn(1, 1, current === 1));
         if (startPage > 2) {
             const dots = document.createElement("button");
-            dots.className = "dots disabled:cursor-not-allowed";
+            dots.className = "dots w-8 h-8 disabled:cursor-not-allowed";
             dots.textContent = "···";
-            container.appendChild(dots);
+            paginationWrapper.appendChild(dots);
         }
     }
 
     // 중심 페이지 출력
     for (let i = startPage; i <= endPage; i++) {
-        container.appendChild(createBtn(i, i, i === current));
+        paginationWrapper.appendChild(createBtn(i, i, i === current));
     }
 
     // 마지막 페이지 항상 출력
@@ -49,9 +59,9 @@ function createPagination(total, current) {
             const dots = document.createElement("button");
             dots.className = "dots";
             dots.textContent = "···";
-            container.appendChild(dots);
+            paginationWrapper.appendChild(dots);
         }
-        container.appendChild(createBtn(total, total, current === total));
+        paginationWrapper.appendChild(createBtn(total, total, current === total));
     }
 }
 

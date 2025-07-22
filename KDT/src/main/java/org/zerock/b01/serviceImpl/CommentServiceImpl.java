@@ -1,10 +1,12 @@
 package org.zerock.b01.serviceImpl;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Comment;
 import org.zerock.b01.domain.Post;
@@ -58,7 +60,7 @@ public class CommentServiceImpl implements CommentService {
     @Override
     public List<CommentDTO> getCommentsForPost(Long postId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<Comment> result = commentRepository.findByPostId(postId, pageable);
+        Page<Comment> result = commentRepository.findPagedByPostId(postId, pageable);
 
         return result.getContent().stream().map(comment -> CommentDTO.builder()
                         .userId(comment.getUser().getUId())
@@ -72,4 +74,18 @@ public class CommentServiceImpl implements CommentService {
                         .build())
                 .toList();
     }
+
+    @Transactional
+    public void updateComment(Long commentId, String content, String userId) {
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new IllegalArgumentException("댓글이 존재하지 않습니다."));
+
+        // 작성자 확인
+        if (!comment.getUser().getUId().equals(userId)) {
+            throw new AccessDeniedException("수정 권한이 없습니다.");
+        }
+
+        comment.edit(content); // 수정
+    }
+
 }

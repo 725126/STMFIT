@@ -264,18 +264,20 @@ public class CommunityController {
         }
 
         Post post = postOpt.get();
-        List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 10);
-        int totalComments = commentRepository.countVisibleByPostId(pid);
-        int temp = totalComments % 10;
-        int lastPage = totalComments / 10;
+        List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 12);
 
-        if (temp > 0) {
+        int totalComments = commentRepository.countVisibleByPostId(pid);
+        int lastPage = totalComments / 12;
+        if (totalComments % 12 > 0) {
             lastPage++;
         }
 
-        log.info("lastPage: {}", lastPage);
 
-        model.addAttribute("lastPage", lastPage);
+        String lastPageUrl = "/community/comment/" + pid + "?page=" + (lastPage - 1) + "&scroll=last";
+
+        log.info("lastPageUrl: {}", lastPageUrl);
+
+        model.addAttribute("lastPageUrl", lastPageUrl);
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
         model.addAttribute("isReadPage", true);
@@ -288,9 +290,10 @@ public class CommunityController {
     public String edit(@PathVariable("pid") Long pid, Principal principal, Model model) {
         Post post = postRepository.findById(pid)
                 .orElseThrow(() -> new IllegalArgumentException("게시글이 존재하지 않습니다."));
-
-        if (!post.getWriter().getUId().equals(principal.getName())) {
-            return "redirect:/error/forbidden";
+        if (principal != null) {
+            if (!post.getWriter().getUId().equals(principal.getName())) {
+                return "redirect:/error/forbidden";
+            }
         }
 
         List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(post.getCategory().getCommunity());
@@ -308,22 +311,33 @@ public class CommunityController {
     }
 
     @GetMapping("/comment/{pid}")
-    public String comment(@PathVariable("pid") Long pid, Principal principal, Model model) {
+    public String comment(@PathVariable("pid") Long pid, Principal principal,
+                          @RequestParam(defaultValue = "0") int page,
+                          @RequestParam(defaultValue = "12") int size,
+                          Model model) {
         Optional<Post> postOpt = postRepository.findById(pid);
 
         if (postOpt.isEmpty()) {
             return "redirect:/error/404";
         }
 
+        // 댓글 데이터 가져오기
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Comment> comments = commentRepository.findPagedByPostId(pid, pageable);
+
+        log.info("comments data: {}", comments);
+
+        model.addAttribute("currentPage", comments.getNumber() + 1);
+        model.addAttribute("totalPages", comments.getTotalPages());
+
         Post post = postOpt.get();
-        List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 10);
         int totalComments = commentRepository.countVisibleByPostId(pid);
+        model.addAttribute("totalComments", totalComments);
 
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
-        model.addAttribute("totalComments", totalComments);
-        model.addAttribute("currentUserId", principal.getName());
 
+//        List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 10);
         return "community/comment";
     }
 

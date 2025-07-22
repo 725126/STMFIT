@@ -18,7 +18,9 @@
     <div class="p-4 border-b flex items-center">
         <input type="text" id="searchInput" placeholder="게임 검색..." class="w-full border px-4 py-2 rounded-md"
                oninput="searchGames(this.value)" autofocus>
-        <button class="ml-2 text-gray-500" onclick="closeSearchPage()"><i class="bi bi-x-lg text-xl"></i></button>
+        <button class="ml-2 text-gray-500" onclick="closeSearchPage()">
+            <i data-lucide="x" class="w-6 h-6 stroke-[1.5]"></i>
+        </button>
     </div>
     <ul id="searchResults" class="p-4 space-y-3 overflow-y-auto flex-1"></ul>
 </div>
@@ -43,29 +45,38 @@
                        class="w-full pl-4 pr-10 py-1.5 bg-gray-100 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#123458]">
                 <button class="pr-2 absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
                         onclick="openSearchPage()" aria-readonly="true">
-                    <i class="bi bi-search text-lg"></i>
+                    <i data-lucide="search" class="w-5 h-5 stroke-[1.5]"></i>
                 </button>
             </div>
         </div>
 
         <!-- 햄버거 메뉴 -->
         <div class="relative">
-            <button onclick="toggleDropdown(this)" class="text-2xl text-gray-700">
-                <i class="bi bi-list"></i>
+            <button onclick="toggleDropdown(this)" class="flex items-center justify-center w-6 h-6 text-gray-700">
+                <i data-lucide="menu" class="w-6 h-6 stroke-[1.5]"></i>
             </button>
 
             <!-- ✅ 드롭다운 메뉴 -->
             <div id="dropdownMenu"
-                 class="hidden absolute right-0 mt-2 w-52 bg-white border border-gray-200 rounded-md shadow-lg text-sm z-50">
+                 class="dropdown-menu hidden absolute right-0 mt-2 w-52 bg-white border border-gray-200 rounded-md shadow-lg text-sm z-50">
                 <ul class="py-2">
                     <th:block th:if="${userByDTO != null}">
-                        <li><a href="/myPage/list" class="flex items-center px-4 py-2 hover:bg-gray-100"><i
-                                class="bi bi-person me-2"></i> 마이페이지</a></li>
-                        <li><a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100"><i
-                                class="bi bi-bell me-2"></i> 알림 <span
-                                class="ml-auto text-[#123458] font-bold">(1)</span></a></li>
-                        <li><a href="/favorite/list" class="flex items-center px-4 py-2 hover:bg-gray-100"><i
-                                class="bi bi-star me-2"></i> 즐겨찾기</a></li>
+                        <li>
+                            <a href="/myPage/list" class="flex items-center px-4 py-2">
+                                <i data-lucide="user" class="w-4 h-4 stroke-[1.5] me-2"></i> 마이페이지
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-2">
+                                <i data-lucide="bell" class="w-4 h-4 stroke-[1.5] me-2"></i> 알림
+                                <span class="ml-auto text-[#123458] font-bold">(1)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/favorite/list" class="flex items-center px-4 py-2">
+                                <i data-lucide="star" class="w-4 h-4 stroke-[1.5] me-2"></i> 즐겨찾기
+                            </a>
+                        </li>
                         <hr class="my-1">
                     </th:block>
                     <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">공지사항</a></li>
@@ -117,35 +128,35 @@
 </main>
 
 <!-- ✅ [8] 하단 고정 탭바 -->
-<nav class="fixed bottom-0 w-full bg-white border-t flex justify-between items-center py-2 shadow-inner z-30">
+<nav class="fixed bottom-0 w-full bg-white border-t flex justify-between items-center py-3 shadow-inner z-30">
 
-    <a href="/game/list" class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
-        <i class="bi bi-controller text-xl"></i>
+    <a href="/game/list" class="flex-1 flex flex-col items-center text-sm text-gray-600">
+        <i data-lucide="gamepad" class="w-5 h-5 stroke-[1.5]"></i>
         게임
     </a>
-    <a href="/calendar/list" class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
-        <i class="bi bi-calendar-event text-xl"></i>
+    <a href="/calendar/list" class="flex-1 flex flex-col items-center text-sm text-gray-600">
+        <i data-lucide="calendar-days" class="w-5 h-5 stroke-[1.5]"></i>
         캘린더
     </a>
     <a href="/homePage/main" class="flex-1 flex flex-col items-center text-sm text-[#030303]">
-        <i class="bi bi-house-door-fill text-xl"></i>
+        <i data-lucide="home" class="w-5 h-5 stroke-[1.5]"></i>
         홈
     </a>
 
-    <a href="/favorite/list" class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]"
+    <a href="/favorite/list" class="flex-1 flex flex-col items-center text-sm text-gray-600"
        onclick="sessionStorage.setItem('prevUrl', window.location.href)">
-        <i class="bi bi-people-fill text-xl"></i>
+        <i data-lucide="users" class="w-5 h-5 stroke-[1.5]"></i>
         커뮤니티
     </a>
     <th:block th:if="${userByDTO == null}">
-        <a href="/homePage/login" class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
-            <i class="bi bi-box-arrow-in-right text-xl"></i>
+        <a href="/homePage/login" class="flex-1 flex flex-col items-center text-sm text-gray-600">
+            <i data-lucide="log-in" class="w-5 h-5 stroke-[1.5]"></i>
             로그인
         </a>
     </th:block>
     <th:block th:unless="${userByDTO == null}">
-        <a href="/logout" class="flex-1 flex flex-col items-center text-sm text-gray-600 hover:text-[#123458]">
-            <i class="bi bi-box-arrow-right text-xl"></i>
+        <a href="/logout" class="flex-1 flex flex-col items-center text-sm text-gray-600">
+            <i data-lucide="log-out" class="w-5 h-5 stroke-[1.5]"></i>
             로그아웃
         </a>
     </th:block>
@@ -190,5 +201,5 @@
 <script src="/js/steam/steamDataLoad.js" defer></script>
 <script src="/js/basic.js"></script>
 <script src="/js/genre-format.js" defer></script>
-
+<script src="https://unpkg.com/lucide@latest"></script>
 </html>

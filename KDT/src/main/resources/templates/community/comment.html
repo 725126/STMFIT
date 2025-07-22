@@ -13,12 +13,13 @@
 </head>
 <body>
 <!-- 댓글 페이지 start -->
-<div class="mt-16" th:classappend="${#authentication.name} ? 'mb-28' : 'mb-24'" layout:fragment="community-reply">
+<div class="mt-16" th:classappend="${userByDTO != null} ? 'mb-32' : 'mb-24'" layout:fragment="community-reply">
     <!-- 댓글 페이지 헤더 -->
     <div class="bg-[#0065F8] text-white px-4 py-3 text-sm font-semibold flex items-center justify-between">
-        <button th:attr="data-pid=${post.pid}"
+        <button class="flex items-center"
+                th:attr="data-pid=${post.pid}"
                 th:onclick="|location.href='/community/read/' + this.dataset.pid|">
-            <i class="bi bi-arrow-left text-lg"></i>
+            <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
         </button>
         <span class="text-base" th:text="${'댓글 ' + totalComments}"></span>
         <div class="w-6"></div>
@@ -26,7 +27,8 @@
 
     <!-- 서브타이틀 -->
     <div class="text-xs text-center text-gray-500 py-1 border-b">
-        <i class="bi bi-controller"></i> [[${post.category.community.name}]] - [[${post.title}]]
+        <i data-lucide="gamepad" class="w-[14px] h-[14px] stroke-[1.5] inline-block align-middle"></i>
+        [[${post.category.community.name}]] - [[${post.title}]]
     </div>
 
     <!-- 정렬 탭 -->
@@ -36,62 +38,89 @@
             <button class="text-gray-500">최신순</button>
         </div>
         <div class="flex items-center gap-1 text-gray-600">
-            <i class="bi bi-bell"></i>
+            <i data-lucide="bell" class="w-4 h-4 stroke-[1.5]"></i>
             <span>관심글 댓글 알림</span>
             <label class="inline-flex items-center cursor-pointer ml-1">
-                <input type="checkbox" class="sr-only peer">
-                <div class="w-9 h-5 bg-gray-300 rounded-full peer peer-checked:bg-[#0065F8] relative transition">
-                    <div
-                            class="w-4 h-4 bg-white rounded-full shadow absolute top-0.5 left-0.5 peer-checked:translate-x-4 transition">
-                    </div>
+                <input type="checkbox" class="sr-only peer"/>
+                <div class="relative inline-block w-9 h-5 bg-gray-300 rounded-full">
+                    <input id="toggle-switch" type="checkbox"
+                           class="peer appearance-none w-9 h-5 bg-gray-300 rounded-full
+                    checked:bg-[#0065F8] transition-colors duration-200 cursor-pointer" />
+                    <label for="toggle-switch"
+                           class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full border border-gray-300 shadow-sm
+                    transition-transform duration-200 cursor-pointer peer-checked:translate-x-4">
+                    </label>
                 </div>
             </label>
         </div>
     </div>
 
-    <!-- 댓글 1 -->
-    <div class="px-4 py-2 divide-y text-sm comment-box">
-        <div class="flex gap-3 items-start relative py-2" th:each="comment : ${comments}">
-            <img th:src="${comment.profileUrl}" alt="프로필" class="w-8 h-8 rounded-full object-cover">
+    <!-- 댓글 -->
+    <div class="px-4 py-3 divide-y text-sm comment-box">
+        <div class="flex gap-3 items-start relative py-2" th:each="comment : ${comments}" th:attr="id='comment-' + ${comment.coId}">
+            <img th:src="${comment.user.url}" alt="프로필" class="w-8 h-8 rounded-full object-cover">
             <div class="flex-1">
                 <div class="flex items-center gap-2 text-sm">
-                    <span class="font-medium text-gray-800" th:text="${comment.nickname}">닉네임</span>
+                    <span class="font-medium text-gray-800" th:text="${comment.user.getUName()}">닉네임</span>
                 </div>
-                <p class="text-sm mt-1" th:utext="${comment.content}">내용</p>
+                <p class="text-sm mt-1 comment-content" th:utext="${comment.content}">내용</p>
                 <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
-                    <span th:text="${comment.date}"></span>
-                    <button><i class="bi bi-hand-thumbs-up"></i></button>
+                    <span th:text="${#temporals.format(comment.regDate, 'yyyy.MM.dd. HH:mm')}">작성일</span>
+                    <button class="text-gray-400">
+                        <i data-lucide="thumbs-up" class="w-[14px] h-[14px] stroke-[1.5]"></i>
+                    </button>
                 </div>
             </div>
-            <div class="relative">
-                <button onclick="toggleDropdown(this)" class="text-gray-500 hover:text-gray-800">
+            <div class="relative" th:if="${#authentication != null}">
+                <button onclick="toggleDropdown(this)" class="text-gray-500">
                     <i class="bi bi-three-dots-vertical"></i>
                 </button>
                 <div
                         class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
-                    <button th:if="${#authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
-                    <button th:if="${#authentication.name == comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
-                    <button th:if="${#authentication.name != comment.userId}" class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
+                    <button th:if="${#authentication.name == comment.user.UId}"
+                            class="block w-full text-left px-3 py-2"
+                            onclick="openEditModal(this)"
+                            th:attr="data-comment-id=${comment.coId},
+                                     data-nickname=${comment.user.getUName()},
+                                     data-profile-url=${comment.user.url},
+                                     data-date=${#temporals.format(comment.regDate, 'yyyy.MM.dd. HH:mm')},
+                                     data-content=${comment.content}">수정
+                    </button>
+                    <button th:if="${#authentication.name == comment.user.UId}"
+                            class="block w-full text-left px-3 py-2">삭제
+                    </button>
+                    <button th:if="${#authentication.name != comment.user.UId}"
+                            class="block w-full text-left px-3 py-2">신고
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="max-w-lg mx-auto mt-16 mb-28 bg-white shadow rounded-xl p-6 hidden">
+    <!-- 구분선 -->
+    <div class="border-t border-gray-200 mb-6"></div>
+
+    <!-- 페이지네이션 영역 추가 -->
+    <th:block th:replace="~{layout/pagination :: paginationFragment}"></th:block>
+
+    <div id="commentEditModal" class="max-w-lg mx-auto mb-28 bg-white rounded-xl p-6 hidden">
+        <!-- 구분선 -->
+        <div class="border-t border-gray-200 mb-4 -mx-6"></div>
         <!-- 헤더 -->
         <div class="flex items-center justify-between border-b pb-3 mb-4">
             <h2 class="text-lg font-bold text-[#123458]">댓글 수정</h2>
-            <button onclick="history.back()" class="text-gray-400 hover:text-gray-600">
-                <i class="bi bi-x-lg"></i>
+            <button onclick="closeEditModal()" class="text-gray-400 flex items-center">
+                <i data-lucide="x" class="w-5 h-5 stroke-[1.5]"></i>
             </button>
         </div>
 
         <!-- 프로필 + 닉네임 -->
         <div class="flex items-center gap-3 mb-4">
-            <img src="https://i.pravatar.cc/40?img=5" alt="프로필" class="w-10 h-10 rounded-full object-cover">
+            <img id="editProfileImg" src="https://i.pravatar.cc/40?img=5" alt="프로필"
+                 class="w-10 h-10 rounded-full object-cover">
             <div>
-                <div class="font-medium">지구과학</div>
-                <div class="text-xs text-gray-400">2025.07.04. 15:12</div>
+                <div id="editNickname" class="font-medium">지구과학</div>
+                <div id="editDate" class="text-xs text-gray-400">2025.07.04. 15:12</div>
             </div>
         </div>
 
@@ -102,7 +131,7 @@
 
         <!-- 액션 버튼 -->
         <div class="flex justify-end mt-4 gap-2">
-            <button onclick="history.back()"
+            <button onclick="closeEditModal()"
                     class="px-4 py-2 rounded bg-gray-200 text-gray-800 hover:bg-gray-300 text-sm font-semibold">
                 취소
             </button>
@@ -112,13 +141,49 @@
             </button>
         </div>
     </div>
+
     <!-- 댓글 작성 -->
     <th:block th:replace="~{layout/comment :: commentWriteFragment}"></th:block>
     <!-- JS -->
     <script src="/js/community/community_comment.js"></script>
     <script th:inline="javascript">
         const pid = [[${post.pid}]];
-        const currentUserId = [[${#authentication.name != null ? #authentication.name : 'null'}]];
+
+        // 마지막 페이지 + 스크롤 플래그가 있을 경우 맨 아래로 이동
+        window.addEventListener("DOMContentLoaded", () => {
+            const url = new URL(window.location.href); // ✅ url 정의 추가
+            const params = url.searchParams;
+
+            if (params.get("scroll") === "last") {
+                window.scrollTo({top: document.body.scrollHeight, behavior: "smooth"});
+
+                // scroll=last 제거
+                params.delete("scroll");
+                history.replaceState(null, "", url.toString());
+            }
+
+            // const hash = window.location.hash;
+            //
+            // function scrollToTarget(hash) {
+            //     const target = document.querySelector(hash);
+            //     if (target) {
+            //         target.classList.add("ring", "ring-[#0065F8]", "rounded-md");
+            //         target.scrollIntoView({ behavior: "smooth", block: "start" });
+            //
+            //         setTimeout(() => {
+            //             target.classList.remove("ring", "ring-[#0065F8]");
+            //         }, 1500);
+            //     } else {
+            //         // 아직 DOM에 안 생겼을 경우 다음 프레임에서 다시 시도
+            //         requestAnimationFrame(() => scrollToTarget(hash));
+            //     }
+            // }
+            //
+            // if (hash.startsWith("#comment-")) {
+            //     scrollToTarget(hash);
+            // }
+
+        });
     </script>
     <!-- 댓글 페이지 end -->
 </div>

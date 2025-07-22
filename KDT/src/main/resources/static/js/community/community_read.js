@@ -29,12 +29,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-// 마지막 댓글로
+// 댓글 목록으로
 document.getElementById("nextComment").addEventListener("click", (e) => {
     window.location.href = `/community/comment/${pid}`;
 });
 
 // 마지막 댓글로
 document.getElementById("goToLastComment").addEventListener("click", (e) => {
-    window.location.href = `/community/comment/${pid}?page=${lastPage}&scroll=last`;
+    location.href = lastPageUrl.toString();
 });

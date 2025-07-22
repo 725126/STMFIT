@@ -21,10 +21,7 @@
         <!-- 🔙 뒤로가기 버튼 -->
         <button class="absolute top-3 left-3 bg-black bg-opacity-50 text-white p-2 rounded-full"
                 onclick="goBack(); return false;" id="backLink">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                 stroke="currentColor" class="w-5 h-5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
-            </svg>
+            <i data-lucide="chevron-left" class="w-6 h-6 stroke-[1.5]"></i>
         </button>
 
         <!-- 로그인한 사용자에게만 보이는 버튼 -->
@@ -42,7 +39,8 @@
                     th:attr="data-appid=${game.appid}"
                     onclick="goToPageAndSaveBack('/community/menu/' + this.dataset.appid)"
                     class="absolute top-3 right-[104px]  w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
-                <i class="bi bi-gear-fill text-lg"></i>
+                <!--                <i class="bi bi-gear-fill text-lg"></i>-->
+                <i data-lucide="settings" class="w-5 h-5 stroke-[1.5]"></i>
             </button>
 
             <!-- 디스코드 초대 버튼 -->
@@ -162,15 +160,16 @@
                 </div>
 
                 <!-- 메타 정보 -->
-                <div class="text-xs text-gray-500 mt-1">
+                <div class="text-xs text-gray-500 mt-1 flex items-center">
                     <span th:if="${post.modDate.toLocalDate().isEqual(T(java.time.LocalDate).now())}"
-                          th:text="${#temporals.format(post.modDate, 'HH:mm')}">
-                    </span>
+                          th:text="${#temporals.format(post.modDate, 'HH:mm')}"></span>
                     <span th:unless="${post.modDate.toLocalDate().isEqual(T(java.time.LocalDate).now())}"
-                          th:text="${#temporals.format(post.modDate, 'yy.MM.dd')}">
-                    </span>
-                    · 조회 [[${post.viewCount}]] · <i class="bi bi-chat"></i> 0
+                          th:text="${#temporals.format(post.modDate, 'yy.MM.dd')}"></span>
+                    · 조회 [[${post.viewCount}]] ·&nbsp;
+                    <i data-lucide="message-circle"
+                       class="w-[14px] h-[14px] stroke-[1.5] inline-block align-middle me-1"></i> 0
                 </div>
+
 
             </div>
             <!-- 썸네일 -->
@@ -185,12 +184,13 @@
 
     <!-- ✅ 하단 floating 영역 전체 컨테이너 -->
     <!-- 버튼 묶음 컨테이너 -->
-    <div id="floatingBtnGroup" class="fixed bottom-20 right-4 z-40 pointer-events-none transition-all duration-500 ease-in-out">
+    <div id="floatingBtnGroup"
+         class="fixed bottom-20 right-4 z-40 pointer-events-none transition-all duration-500 ease-in-out">
         <div class="relative flex flex-col items-end pointer-events-auto space-y-2">
             <!-- ✏️ 글쓰기 버튼 -->
             <a th:href="@{/community/write/{id}(id=${community.getCId()})}"
                class="bg-[#123458] text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
-                <i class="bi bi-pencil"></i>
+                <i data-lucide="pencil" class="w-5 h-5 stroke-[1.5]"></i>
             </a>
 
             <!-- 검색 버튼 (토글) -->
@@ -203,53 +203,18 @@
                         <input type="text" placeholder="커뮤니티 검색..."
                                class="flex-grow border-none focus:outline-none text-sm bg-transparent"/>
                         <button onclick="toggleSearch(false)" class="text-gray-400 hover:text-gray-600 text-lg ml-2">
-                            <i class="bi bi-x-lg"></i>
+                            <i data-lucide="x" class="w-5 h-5 stroke-[1.5]"></i>
                         </button>
                     </div>
                 </div>
 
                 <button onclick="toggleSearch(true)" id="searchToggleBtn"
                         class="bg-gray-200 text-gray-800 w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl">
-                    <i class="bi bi-search"></i>
+                    <i data-lucide="search" class="w-5 h-5 stroke-[1.5]"></i>
                 </button>
             </div>
         </div>
     </div>
-
-    <!--    <div class="fixed bottom-20 right-4 z-40 pointer-events-none">-->
-<!--        <div class="relative flex flex-col items-end pointer-events-auto">-->
-
-<!--            &lt;!&ndash; ✏️ 글쓰기 버튼 &ndash;&gt;-->
-<!--            <a th:href="@{/community/write/{id}(id=${community.getCId()})}"-->
-<!--               class="mb-2 bg-[#123458] text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">-->
-<!--                <i class="bi bi-pencil"></i>-->
-<!--            </a>-->
-
-<!--            &lt;!&ndash; 검색 버튼과 검색창을 같은 자리에 겹치게 &ndash;&gt;-->
-<!--            <div class="relative">-->
-<!--                &lt;!&ndash; 🔍 검색창 (처음엔 숨김) &ndash;&gt;-->
-<!--                <div id="searchBox"-->
-<!--                     class="absolute bottom-0 right-0 transition-all duration-300 opacity-0 translate-y-4 invisible z-40">-->
-<!--                    <div class="flex items-center bg-white border rounded-full shadow px-3 py-2 w-64">-->
-<!--                        <i class="bi bi-search text-gray-400 text-lg mr-2"></i>-->
-<!--                        <input type="text" placeholder="커뮤니티 검색..."-->
-<!--                               class="flex-grow border-none focus:outline-none text-sm bg-transparent"/>-->
-<!--                        <button onclick="toggleSearch(false)"-->
-<!--                                class="text-gray-400 hover:text-gray-600 text-lg ml-2">-->
-<!--                            <i class="bi bi-x-lg"></i>-->
-<!--                        </button>-->
-<!--                    </div>-->
-<!--                </div>-->
-
-<!--                &lt;!&ndash; 🔍 검색 토글 버튼 &ndash;&gt;-->
-<!--                <button onclick="toggleSearch(true)" id="searchToggleBtn"-->
-<!--                        class="bg-gray-200 text-gray-800 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">-->
-<!--                    <i class="bi bi-search"></i>-->
-<!--                </button>-->
-<!--            </div>-->
-
-<!--        </div>-->
-<!--    </div>-->
 
     <!-- 페이지네이션 -->
     <th:block th:replace="layout/pagination :: paginationFragment"></th:block>

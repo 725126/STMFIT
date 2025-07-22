@@ -1,3 +1,8 @@
+// 아이콘 로드
+document.addEventListener("DOMContentLoaded", () => {
+    lucide.createIcons();
+});
+
 // *** 뒤로가기 ***
 // 페이지 이동 버튼에 onclick="sessionStorage.setItem('prevUrl', window.location.href)" 넣어서 이전 페이지 url을 세션에 저장
 // 뒤로가기 버튼에 onclick="goBack(); return false;" 넣어서 사용
@@ -258,13 +263,17 @@ function toggleFavorite(communityId) {
 // 해당 페이지 구현 시 basic과 통일
 function toggleDropdown(btn) {
     const menu = btn.nextElementSibling;
-    const isOpen = menu.classList.contains("block");
+    const isHidden = menu.classList.contains("hidden");
+
+    // 모든 드롭다운 닫기
     document.querySelectorAll('.dropdown-menu').forEach(el => el.classList.add('hidden'));
-    if (!isOpen) {
+
+    // 현재 메뉴만 열기
+    if (isHidden) {
         menu.classList.remove('hidden');
-        menu.classList.add('block');
     }
 }
+
 // 바깥 클릭 시 닫기
 document.addEventListener('click', function (e) {
     if (!e.target.closest('.dropdown-menu') && !e.target.closest('button[onclick="toggleDropdown(this)"]')) {

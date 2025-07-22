@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.zerock.b01.dto.CommentDTO;
 
 @Entity
 @Getter
@@ -30,4 +31,8 @@ public class Comment extends BaseEntity { // 댓글
     private UserBy user;
 
     private int recommendCount; // 추천 수
+
+    public void edit(String content) {
+        this.content = content;
+    }
 }
