@@ -15,7 +15,7 @@
 <!-- 커뮤니티 게시글 보기 페이지 start -->
 <div class="mt-16" th:classappend="${userByDTO != null} ? 'mb-28' : 'mb-16'" layout:fragment="community-read">
     <!-- 상단 바 -->
-    <div class="flex items-center justify-between px-4 py-3 bg-white shadow">
+    <div class="flex items-center justify-between px-4 py-3 shadow bg-[#123458] text-white">
         <div class="flex items-center gap-2">
             <button th:attr="data-appid=${post.category.community.game.appid}"
                     th:onclick="|location.href='/community/list/' + this.dataset.appid|">
@@ -28,7 +28,7 @@
         </div>
         <div>
             <!-- 즐겨찾기 버튼 -->
-            <button id="favoriteBtn" onclick="toggleFavorite()"
+            <button th:if="${userByDTO != null}" id="favoriteBtn" onclick="toggleFavorite()"
                     class="flex items-center justify-center w-6 h-6">
                 <i id="favoriteIcon" data-lucide="star" class="w-6 h-6 stroke-[1.5]"></i>
             </button>
@@ -47,7 +47,7 @@
         </div>
 
         <!-- 게시글 제목 -->
-        <h2 class="text-xl font-semibold leading-snug mb-3"
+        <h2 class="text-xl font-semibold leading-snug my-2"
             th:text="'[' + ${post.category.caName} + '] ' + ${post.title}">[카테고리명] 제목
         </h2>
         <!-- 작성자 정보 -->
@@ -106,10 +106,11 @@
 
             <div class="flex items-center gap-4">
                 <button class="flex items-center gap-1">
-                    <i data-lucide="heart" class="w-4 h-4 stroke-[1.5]"></i> 0
+                    <i data-lucide="heart" class="w-4 h-4 stroke-[1.5] me-1"></i>0
                 </button>
                 <button class="flex items-center gap-1 relative">
-                    <i data-lucide="message-circle" class="w-4 h-4 stroke-[1.5]"></i> 3
+                    <i data-lucide="message-circle" class="w-4 h-4 stroke-[1.5] me-1">
+                    </i><span th:text="${comments.size()}"></span>
                 </button>
                 <button>
                     <i data-lucide="share-2" class="w-4 h-4 stroke-[1.5]"></i>
@@ -123,6 +124,14 @@
     <section class="border-t bg-white p-4 space-y-4">
         <!-- 댓글 리스트 -->
         <div class="space-y-4">
+            <div th:if="${comments == null or comments.size() < 1}" id="emptyMessage" class="text-center text-sm text-gray-500 mt-12 px-4">
+                <div class="flex flex-col items-center justify-center">
+                    <i data-lucide="message-circle-off" class="w-8 h-8 mb-3 stroke-[1.5] text-gray-400"></i>
+                    <p class="text-base font-medium text-gray-600">아직 댓글이 없어요</p>
+                    <p class="text-sm text-gray-400 mt-1">가장 먼저 의견을 남겨보세요!</p>
+                </div>
+            </div>
+
             <div th:each="comment : ${comments}" class="flex gap-3 items-start relative">
                 <!-- 프로필 이미지 -->
                 <img th:src="${comment.profileUrl}" alt="프로필" class="w-8 h-8 rounded-full object-cover"/>
@@ -143,7 +152,7 @@
                 </div>
 
                 <!-- 점 3개 버튼 (수정/삭제/신고) -->
-                <div class="relative">
+                <div th:if="${userByDTO != null}" class="relative">
                     <button onclick="toggleDropdown(this)" class="text-gray-500">
                         <i data-lucide="more-vertical" class="w-5 h-5 stroke-[1.5]"></i>
                     </button>
@@ -160,7 +169,7 @@
         </div>
 
         <!-- 더보기 버튼 -->
-        <div class="flex justify-between text-sm text-[#123458] font-medium border-t pt-4 px-4 mt-4 -mx-4">
+        <div th:if="${comments != null and !comments.isEmpty()}" class="flex justify-between text-sm text-[#123458] font-medium border-t pt-4 px-4 mt-4 -mx-4">
             <button id="nextComment">다음 댓글 더보기</button>
             <button id="goToLastComment">
                 마지막 댓글로

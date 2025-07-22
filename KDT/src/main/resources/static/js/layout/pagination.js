@@ -34,8 +34,8 @@ function createPagination(total, current) {
 
     // 👇 갭 조절 로직: 시작 페이지와 끝 페이지가 총 페이지와 얼마나 가까운지 계산
     const needTightGap = (startPage > 2 && endPage < total - 1);
-    paginationWrapper.classList.remove("gap-2", "gap-0");
-    paginationWrapper.classList.add(needTightGap ? "gap-0" : "gap-2");
+    paginationWrapper.classList.remove("gap-3", "gap-2");
+    paginationWrapper.classList.add(needTightGap ? "gap-2" : "gap-3");
 
     // 첫 페이지 항상 출력
     if (startPage > 1) {

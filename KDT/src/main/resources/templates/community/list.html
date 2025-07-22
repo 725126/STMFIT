@@ -21,7 +21,7 @@
         <!-- 🔙 뒤로가기 버튼 -->
         <button class="absolute top-3 left-3 bg-black bg-opacity-50 text-white p-2 rounded-full"
                 onclick="goBack(); return false;" id="backLink">
-            <i data-lucide="chevron-left" class="w-6 h-6 stroke-[1.5]"></i>
+            <i data-lucide="chevron-left" class="w-8 h-8 stroke-[1.5]"></i>
         </button>
 
         <!-- 로그인한 사용자에게만 보이는 버튼 -->
@@ -188,7 +188,8 @@
          class="fixed bottom-20 right-4 z-40 pointer-events-none transition-all duration-500 ease-in-out">
         <div class="relative flex flex-col items-end pointer-events-auto space-y-2">
             <!-- ✏️ 글쓰기 버튼 -->
-            <a th:href="@{/community/write/{id}(id=${community.getCId()})}"
+            <a th:if="${userByDTO != null}"
+               th:href="@{/community/write/{id}(id=${community.getCId()})}"
                class="bg-[#123458] text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
                 <i data-lucide="pencil" class="w-5 h-5 stroke-[1.5]"></i>
             </a>
@@ -218,6 +219,9 @@
 
     <!-- 페이지네이션 -->
     <th:block th:replace="layout/pagination :: paginationFragment"></th:block>
+    <script th:inline="javascript">
+        const postSize = [[${posts.content.size()}]];
+    </script>
 
     <script src="/js/community/community_list.js"></script>
 </div>

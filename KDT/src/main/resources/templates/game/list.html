@@ -89,13 +89,16 @@
         <!-- 할인 여부 -->
         <div class="flex items-center gap-1">
             <span class="text-gray-600">할인</span>
-            <label class="inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="discountCheck" class="sr-only peer"/>
-                <div
-                        class="w-9 h-5 bg-gray-200 peer-focus:ring-1 peer-focus:ring-[#123458] rounded-full peer peer-checked:bg-[#123458] relative transition-all">
-                    <div
-                            class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transform peer-checked:translate-x-4 transition">
-                    </div>
+            <label class="inline-flex items-center cursor-pointer ml-1">
+                <input type="checkbox" id="discountCheckbox" class="sr-only peer"/>
+                <div class="relative inline-block w-9 h-5 bg-gray-300 rounded-full">
+                    <input id="discountCheck" type="checkbox"
+                           class="peer appearance-none w-9 h-5 bg-gray-300 rounded-full
+                    checked:bg-[#123458] transition-colors duration-200 cursor-pointer" />
+                    <label for="discountCheck"
+                           class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full border border-gray-300 shadow-sm
+                    transition-transform duration-200 cursor-pointer peer-checked:translate-x-4">
+                    </label>
                 </div>
             </label>
         </div>
@@ -103,13 +106,16 @@
         <!-- 커뮤니티 여부 -->
         <div class="flex items-center gap-1">
             <span class="text-gray-600">커뮤니티</span>
-            <label class="inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="communityCheck" class="sr-only peer"/>
-                <div
-                        class="w-9 h-5 bg-gray-200 peer-focus:ring-1 peer-focus:ring-[#123458] rounded-full peer peer-checked:bg-[#123458] relative transition-all">
-                    <div
-                            class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transform peer-checked:translate-x-4 transition">
-                    </div>
+            <label class="inline-flex items-center cursor-pointer ml-1">
+                <input type="checkbox" id="communityCheckbox" class="sr-only peer"/>
+                <div class="relative inline-block w-9 h-5 bg-gray-300 rounded-full">
+                    <input id="communityCheck" type="checkbox"
+                           class="peer appearance-none w-9 h-5 bg-gray-300 rounded-full
+                    checked:bg-[#123458] transition-colors duration-200 cursor-pointer" />
+                    <label for="communityCheck"
+                           class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full border border-gray-300 shadow-sm
+                    transition-transform duration-200 cursor-pointer peer-checked:translate-x-4">
+                    </label>
                 </div>
             </label>
         </div>
@@ -117,13 +123,16 @@
         <!-- 한국어 지원 -->
         <div class="flex items-center gap-1">
             <span class="text-gray-600">한글</span>
-            <label class="inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="koreanSupportCheck" class="sr-only peer"/>
-                <div
-                        class="w-9 h-5 bg-gray-200 peer-focus:ring-1 peer-focus:ring-[#123458] rounded-full peer peer-checked:bg-[#123458] relative transition-all">
-                    <div
-                            class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transform peer-checked:translate-x-4 transition">
-                    </div>
+            <label class="inline-flex items-center cursor-pointer ml-1">
+                <input type="checkbox" id="koreanSupportCheckbox" class="sr-only peer"/>
+                <div class="relative inline-block w-9 h-5 bg-gray-300 rounded-full">
+                    <input id="koreanSupportCheck" type="checkbox"
+                           class="peer appearance-none w-9 h-5 bg-gray-300 rounded-full
+                    checked:bg-[#123458] transition-colors duration-200 cursor-pointer" />
+                    <label for="koreanSupportCheck"
+                           class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full border border-gray-300 shadow-sm
+                    transition-transform duration-200 cursor-pointer peer-checked:translate-x-4">
+                    </label>
                 </div>
             </label>
         </div>
@@ -151,11 +160,12 @@
                         </button>
                     </div>
                 </div>
-                
+
+
                 <!-- 🔍 검색창 (처음엔 숨김) -->
                 <div id="searchBox"
                      class="absolute bottom-0 right-0 transition-all duration-300 opacity-0 translate-y-4 invisible z-50">
-                    <div class="flex items-center bg-white border rounded-full shadow px-3 py-2 w-96">
+                    <div class="flex items-center bg-white border rounded-full shadow px-3 py-2 w-80">
                         <i class="bi bi-search text-gray-400 text-lg mr-2"></i>
                         <input type="text" id="gameInput" placeholder="게임 검색..."
                                class="flex-grow border-none focus:outline-none text-sm bg-transparent"/>
@@ -176,8 +186,9 @@
                     <div class="relative flex flex-col items-end pointer-events-auto space-y-2">
                         <!--  게임등록 토글 버튼 -->
                         <button onclick="toggleRegister(true)" id="registerToggleBtn"
-                                class="bg-gray-200 text-gray-800 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
-                            <i class="bi bi-cloud-plus-fill"></i>
+                                class="bg-[#123458] text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
+<!--                            <i class="bi bi-cloud-plus-fill"></i>-->
+                            <i data-lucide="cloud-upload" class="w-6 h-6 stroke-[1.5]"></i>
                         </button>
 
                         <!-- 🔍 검색 토글 버튼 -->
