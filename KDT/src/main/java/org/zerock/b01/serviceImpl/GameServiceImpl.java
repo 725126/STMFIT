@@ -295,6 +295,10 @@ public class GameServiceImpl implements GameService {
             originalPrice = dto.getOriginalPrice().replace("₩", "").trim();
         }
 
+        if(price.equals("0") && !originalPrice.equals("0")){
+            price = originalPrice;
+        }
+
         String rating = dto.getRating();
         if(rating.equalsIgnoreCase("N/A")){
             rating = "사용자 평가 없음";

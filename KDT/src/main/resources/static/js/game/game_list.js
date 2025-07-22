@@ -11,7 +11,8 @@ let kCheck = false;
 const selectedValues = {
     sort: '최신',
     status: '출시됨',
-    price: '전체'
+    price: '전체',
+    keyword: ''
 };
 
 function openBottomSheet(type) {
@@ -29,6 +30,33 @@ function closeAllSheets() {
     ['sort', 'status', 'price'].forEach(id => {
         document.getElementById(`sheet-${id}`).classList.add("hidden");
     });
+}
+
+function restAllSheets() {
+    // 무한 스크롤 처리
+    currentPage = 1;
+    isLoading = false;
+    hasNextPage = true;
+    selectedTag = [];
+    dCheck = false;
+    cCheck = false;
+    kCheck = false;
+
+// 드롭다운 필터 상태
+    selectedValues['sort'] = '최신';
+    selectedValues['status'] = '출시됨';
+    selectedValues['price'] = '전체';
+    selectedValues['keyword'] = '';
+    sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues));
+    selectOption('sort', selectedValues['sort']);
+    selectOption('status', selectedValues['status']);
+    selectOption('price', selectedValues['price']);
+
+    document.getElementById('discountCheck').checked = false;
+    document.getElementById('communityCheck').checked = false;
+    document.getElementById('koreanSupportCheck').checked = false;
+
+    fetchGames(1, selectedTag.tag);
 }
 
 function selectOption(type, value) {
@@ -198,6 +226,7 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
         sort: selectedValues.sort,
         status: selectedValues.status,
         price: selectedValues.price,
+        keyword: selectedValues.keyword,
         tags: genre ? [genre] : undefined,
         discount: dCheck,
         communityCheck: cCheck,
@@ -250,7 +279,9 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
 
     // (7) dtoList가 배열이 아니거나 비어있을 경우
     if (!Array.isArray(dataResponse.dtoList) || dataResponse.dtoList.length === 0) {
-        alert('필터에 해당하는 게임이 없습니다.');
+        if(selectedValues['keyword'] === ''){
+            alert('필터에 해당하는 게임이 없습니다.');
+        }
         console.error("dtoList가 배열이 아니거나 비어있음", dataResponse); // 콘솔 메시지 수정
         if (revertFilterCallback) { // (8) 게임이 없을 경우 필터 되돌리기
             revertFilterCallback();
@@ -542,6 +573,20 @@ function formatDateSelf(dateStr, pattern) {
 // 첫 로딩 시 실행
 fetchGames(1);
 
+// 게임등록창 버튼
+function toggleRegister(show) {
+    const registerBtn = document.getElementById('registerToggleBtn');
+    const registerBox = document.getElementById('registerBox');
+
+    if (show) {
+        registerBtn.classList.add('invisible');
+        registerBox.classList.remove('opacity-0', 'translate-y-4', 'invisible');
+    } else {
+        registerBtn.classList.remove('invisible');
+        registerBox.classList.add('opacity-0', 'translate-y-4', 'invisible');
+    }
+}
+
 // 검색창 버튼
 function toggleSearch(show) {
     const searchBtn = document.getElementById('searchToggleBtn');
@@ -556,49 +601,40 @@ function toggleSearch(show) {
     }
 }
 
-async function showSuggestions(value) {
-    const list = document.getElementById("suggestions");
+async function submitGame() {
+    const url = document.getElementById('gameUrlInput').value.trim();
+
+    if (!url) {
+        alert('url을 입력해주세요.');
+        return;
+    }
+
+    const res = await fetch(`/api/games/register?url=${encodeURIComponent(url)}`);
+
+    if(!res.ok){
+        const errorData = await res.json();
+        alert(errorData.name + "는 " + errorData.error);
+        return;
+    } else {
+        alert('성공적으로 등록되었습니다.');
+        toggleRegister(false);
+    }
+}
+
+async function showSuggestions() {
     const input = document.getElementById("gameInput");
-    list.innerHTML = "";
 
-    if (value.trim() === "") {
-        list.classList.add("hidden");
-        return;
-    }
+    const res = await fetch(`/api/games/findGames?query=${encodeURIComponent(input.value)}`);
 
-    const res = await fetch(`/api/games/autocomplete?query=${encodeURIComponent(value)}`);
     if (!res.ok) {
-        list.classList.add("hidden");
-        return;
+        const errorArray = await res.json();
+        if (Array.isArray(errorArray) && errorArray[0]?.error) {
+            alert(errorArray[0].error);
+        } else {
+            alert("알 수 없는 오류가 발생했습니다.");
+        }
+    } else {
+        selectedValues['keyword'] = input.value;
+        await fetchGames(1, selectedTag.tag);
     }
-
-    const games = await res.json(); // [{name: "스타듀밸리", appid: "12345"}, ...]
-
-    if (games.length === 0) {
-        list.classList.add("hidden");
-        return;
-    }
-
-    games.forEach(game => {
-        const li = document.createElement("li");
-        li.textContent = game.name;
-        li.className = "px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer";
-        li.onclick = () => {
-            input.value = game.name;
-            input.dataset.appid = game.appid;
-            list.classList.add("hidden");
-
-            // 자동완성에서 선택한 경우에도 유효성 검사 강제 실행
-            isGameAppidValid();
-
-            // 커뮤니티 주소 input에 appid 세팅
-            const urlInput = document.getElementById("communityUrlInput");
-            if (urlInput) {
-                urlInput.value = `http://localhost:8080/community/list/${game.appid}`;
-            }
-        };
-        list.appendChild(li);
-    });
-
-    list.classList.remove("hidden");
 }
