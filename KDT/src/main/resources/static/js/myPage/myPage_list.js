@@ -42,12 +42,6 @@ function openMyProfileModal(button) {
     // 입력 필드에 데이터 채우기
     document.getElementById('modalUIdInput').value = userObj.uid || ''; // uid는 읽기 전용으로 가정
     document.getElementById('modalUNameInput').value = userObj.uname || '';
-    document.getElementById('modalUEmailInput').value = userObj.uemail || '';
-
-    // 비밀번호 필드는 보안상 기존 값을 채우지 않음.
-    // 사용자가 새 비밀번호를 입력할 때만 변경되도록 비워둠.
-    document.getElementById('modalNewPwInput').value = '';
-    document.getElementById('modalConfirmPwInput').value = '';
 
     // 기존의 스팀 페이지 이동 버튼과 커뮤니티 버튼은
     // 정보 수정 모달에서는 필요 없을 수 있으므로 actionsDiv를 재구성
@@ -74,14 +68,14 @@ function openMyProfileModal(button) {
         event.preventDefault(); // 기본 폼 제출 방지
 
         const updatedUName = document.getElementById('modalUNameInput').value;
-        const updatedUEmail = document.getElementById('modalUEmailInput').value;
-        const newPassword = document.getElementById('modalNewPwInput').value;
-        const confirmPassword = document.getElementById('modalConfirmPwInput').value;
+        const updatedBirthday = document.getElementById('modalBirthdayInput').value;
+        const modalPhoneInput = document.getElementById('modalPhoneInput').value;
 
-        // 비밀번호 유효성 검사 (변경 시)
-        if (newPassword && newPassword !== confirmPassword) {
-            alert('새 비밀번호와 확인 비밀번호가 일치하지 않습니다.');
-            return;
+        let updateGender = null;
+        if (document.getElementById('genderMale').checked) {
+            updateGender = '남';
+        } else if (document.getElementById('genderFemale').checked) {
+            updateGender = '여';
         }
 
         // TODO: 여기에 서버로 업데이트된 정보를 전송하는 AJAX 로직을 구현
@@ -109,8 +103,9 @@ function openMyProfileModal(button) {
         console.log('업데이트 요청 데이터:', {
             uid: userObj.uid,
             uname: updatedUName,
-            uemail: updatedUEmail,
-            newPassword: newPassword
+            birthday: updatedBirthday,
+            uPhone: modalPhoneInput,
+            gender: updateGender
         });
         alert('정보 수정 로직 (콘솔 확인)');
         document.getElementById('myProfileModal').classList.add('hidden'); // 테스트용으로 모달 닫기
