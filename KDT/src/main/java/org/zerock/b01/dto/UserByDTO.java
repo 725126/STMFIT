@@ -19,6 +19,10 @@ public class UserByDTO {
     private String uEmail;
     private String userType;
 
+    private String birthday;
+    private String uPhone;
+    private String gender;
+
     private String url;
     private String url2;
 

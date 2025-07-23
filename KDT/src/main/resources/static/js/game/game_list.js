@@ -6,6 +6,7 @@ let selectedTag = [];
 let dCheck = false;
 let cCheck = false;
 let kCheck = false;
+let checkedPoint = '';
 
 // 드롭다운 필터 상태
 const selectedValues = {
@@ -174,6 +175,7 @@ document.querySelectorAll(".genre-btn").forEach(btn => {
 // 할인 체크 확인
 document.getElementById('discountCheck').addEventListener('change', async () => {
     dCheck = document.getElementById('discountCheck').checked;
+    checkedPoint = 'dCheck';
     sessionStorage.setItem('discountCheck', dCheck);
     const status = selectedValues.status;
 
@@ -195,6 +197,7 @@ document.getElementById('discountCheck').addEventListener('change', async () => 
 // 커뮤니티 체크 확인
 document.getElementById('communityCheck').addEventListener('change', async () => {
     cCheck = document.getElementById('communityCheck').checked;
+    checkedPoint = 'cCheck';
     sessionStorage.setItem('communityCheck', cCheck);
 
     sessionStorage.removeItem('scrollPos');
@@ -207,6 +210,7 @@ document.getElementById('communityCheck').addEventListener('change', async () =>
 // 한국어지원 체크 확인
 document.getElementById('koreanSupportCheck').addEventListener('change', async () => {
     kCheck = document.getElementById('koreanSupportCheck').checked;
+    checkedPoint = 'kCheck';
     sessionStorage.setItem('koreanSupportCheck', kCheck);
 
     sessionStorage.removeItem('scrollPos');
@@ -282,6 +286,19 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
         if(selectedValues['keyword'] === ''){
             alert('필터에 해당하는 게임이 없습니다.');
         }
+
+        if(checkedPoint !== ''){
+            console.log(checkedPoint);
+            switch (checkedPoint){
+                case 'dCheck' : document.getElementById('discountCheck').checked = false; dCheck = false; break;
+                case 'cCheck' : document.getElementById('communityCheck').checked = false; cCheck = false; break;
+                case 'kCheck' : document.getElementById('koreanSupportCheck').checked = false; kCheck = false; break;
+                default : break;
+            }
+            checkedPoint = '';
+            fetchGames(1, selectedTag.tag);
+        }
+
         console.error("dtoList가 배열이 아니거나 비어있음", dataResponse); // 콘솔 메시지 수정
         if (revertFilterCallback) { // (8) 게임이 없을 경우 필터 되돌리기
             revertFilterCallback();
@@ -375,35 +392,35 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
 window.addEventListener('load', async () => {
     // --- 체크박스 상태 복원 및 이벤트 리스너 등록 ---
 
-    // 할인 체크박스
-    const discountCheckbox = document.getElementById('discountCheck');
-    if (discountCheckbox) {
-        const storedDCheck = sessionStorage.getItem('discountCheck');
-        if (storedDCheck !== null) {
-            dCheck = storedDCheck === 'true';
-            discountCheckbox.checked = dCheck; // UI 복원
-        }
-    }
-
-    // 커뮤니티 체크박스
-    const communityCheckbox = document.getElementById('communityCheck');
-    if (communityCheckbox) {
-        const storedCCheck = sessionStorage.getItem('communityCheck');
-        if (storedCCheck !== null) {
-            cCheck = storedCCheck === 'true';
-            communityCheckbox.checked = cCheck; // UI 복원
-        }
-    }
-
-    // 한국어 지원 체크박스
-    const koreanSupportCheckbox = document.getElementById('koreanSupportCheck');
-    if (koreanSupportCheckbox) {
-        const storedKCheck = sessionStorage.getItem('koreanSupportCheck');
-        if (storedKCheck !== null) {
-            kCheck = storedKCheck === 'true';
-            koreanSupportCheckbox.checked = kCheck; // UI 복원
-        }
-    }
+    // // 할인 체크박스
+    // const discountCheckbox = document.getElementById('discountCheck');
+    // if (discountCheckbox) {
+    //     const storedDCheck = sessionStorage.getItem('discountCheck');
+    //     if (storedDCheck !== null) {
+    //         dCheck = storedDCheck === 'true';
+    //         discountCheckbox.checked = dCheck; // UI 복원
+    //     }
+    // }
+    //
+    // // 커뮤니티 체크박스
+    // const communityCheckbox = document.getElementById('communityCheck');
+    // if (communityCheckbox) {
+    //     const storedCCheck = sessionStorage.getItem('communityCheck');
+    //     if (storedCCheck !== null) {
+    //         cCheck = storedCCheck === 'true';
+    //         communityCheckbox.checked = cCheck; // UI 복원
+    //     }
+    // }
+    //
+    // // 한국어 지원 체크박스
+    // const koreanSupportCheckbox = document.getElementById('koreanSupportCheck');
+    // if (koreanSupportCheckbox) {
+    //     const storedKCheck = sessionStorage.getItem('koreanSupportCheck');
+    //     if (storedKCheck !== null) {
+    //         kCheck = storedKCheck === 'true';
+    //         koreanSupportCheckbox.checked = kCheck; // UI 복원
+    //     }
+    // }
 
     // --- 장르 복원 및 이벤트 리스너 등록 (기존 코드 수정) ---
     const storedTag = sessionStorage.getItem('selectedTag');
@@ -569,9 +586,6 @@ function formatDateSelf(dateStr, pattern) {
         .replace('MM', month)
         .replace('dd', day);
 }
-
-// 첫 로딩 시 실행
-fetchGames(1);
 
 // 게임등록창 버튼
 function toggleRegister(show) {
