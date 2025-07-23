@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     lucide.createIcons();
 });
 
-// *** 페이지 이동 (페이드 효과) ***
+// *** 페이지 이동 (슬라이드) ***
 function slideAndNavigate(url) {
     const overlay = document.getElementById("pageTransition");
     overlay.classList.add("active");

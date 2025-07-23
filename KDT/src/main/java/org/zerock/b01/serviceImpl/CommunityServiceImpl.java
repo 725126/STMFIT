@@ -32,8 +32,9 @@ public class CommunityServiceImpl implements CommunityService {
     private final PostRepository postRepository;
 
     private static final List<String> DEFAULT_CATEGORIES = List.of(
-            "공지", "자유", "파티", "정보", "공략", "질문", "팬아트", "건의"
+            "공지", "자유", "공략", "질문"
     );
+    
     private final ModelMapper modelMapper;
     private final FavoriteRepository favoriteRepository;
 
