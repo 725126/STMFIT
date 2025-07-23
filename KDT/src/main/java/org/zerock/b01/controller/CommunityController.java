@@ -43,6 +43,7 @@ public class CommunityController {
     private final CommunityUserRepository communityUserRepository;
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
+    private final CommentRecommendRepository commentRecommendRepository;
     private final CommunityUserService communityUserService;
     private final CommentService commentService;
 
@@ -282,6 +283,22 @@ public class CommunityController {
         model.addAttribute("comments", comments);
         model.addAttribute("isReadPage", true);
 
+        // ✅ 로그인한 유저가 추천한 댓글 ID 맵 구성
+        if (principal != null) {
+            String userId = principal.getName();
+            UserBy user = userByRepository.findById(userId).orElse(null);
+
+            if (user != null) {
+                List<Long> commentIds = comments.stream().map(CommentDTO::getCommentId).toList();
+                List<CommentRecommend> recommends = commentRecommendRepository.findByUserAndComment_CoIdIn(user, commentIds);
+                Set<Long> recommendedCommentIds = recommends.stream()
+                        .map(r -> r.getComment().getCoId())
+                        .collect(Collectors.toSet());
+
+                model.addAttribute("recommendedCommentIds", recommendedCommentIds);
+            }
+        }
+
         return "community/read";
     }
 
@@ -337,7 +354,22 @@ public class CommunityController {
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
 
-//        List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 10);
+        // ✅ 로그인한 유저가 추천한 댓글 ID 맵 구성
+        if (principal != null) {
+            String userId = principal.getName();
+            UserBy user = userByRepository.findById(userId).orElse(null);
+
+            if (user != null) {
+                List<Long> commentIds = comments.stream().map(Comment::getCoId).toList();
+                List<CommentRecommend> recommends = commentRecommendRepository.findByUserAndComment_CoIdIn(user, commentIds);
+                Set<Long> recommendedCommentIds = recommends.stream()
+                        .map(r -> r.getComment().getCoId())
+                        .collect(Collectors.toSet());
+
+                model.addAttribute("recommendedCommentIds", recommendedCommentIds);
+            }
+        }
+
         return "community/comment";
     }
 

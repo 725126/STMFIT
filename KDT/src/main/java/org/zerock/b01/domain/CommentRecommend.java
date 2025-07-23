@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"comment_id", "user_id"}))
-public class CommentRecommend { // 댓글 추천
+public class CommentRecommend extends BaseEntity { // 댓글 추천
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long clId;

@@ -121,10 +121,10 @@
 
     <!-- 댓글 섹션 -->
     <!-- 댓글 리스트 -->
-    <section class="border-t bg-white p-4 space-y-4">
+    <section class="border-t bg-white">
         <!-- 댓글 리스트 -->
-        <div class="space-y-4">
-            <div th:if="${comments == null or comments.size() < 1}" id="emptyMessage" class="text-center text-sm text-gray-500 mt-12 px-4">
+        <div class="">
+            <div th:if="${comments == null or comments.size() < 1}" id="emptyMessage" class="text-center text-sm text-gray-500 pt-12 px-4">
                 <div class="flex flex-col items-center justify-center">
                     <i data-lucide="message-circle-off" class="w-8 h-8 mb-3 stroke-[1.5] text-gray-400"></i>
                     <p class="text-base font-medium text-gray-600">아직 댓글이 없어요</p>
@@ -132,7 +132,9 @@
                 </div>
             </div>
 
-            <div th:each="comment : ${comments}" class="flex gap-3 items-start relative">
+            <div th:each="comment : ${comments}"
+                 th:classappend="${#authentication.name == comment.userId ? 'bg-[#f1f5f9]' : ''}"
+                 class="flex gap-3 items-start relative p-3">
                 <!-- 프로필 이미지 -->
                 <img th:src="${comment.profileUrl}" alt="프로필" class="w-8 h-8 rounded-full object-cover"/>
 
@@ -143,33 +145,23 @@
                     </div>
                     <p class="text-sm mt-1" th:utext="${comment.content}">내용</p>
 
-                    <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
-                        <span th:text="${comment.date}">작성일</span>
-                        <button class="text-gray-400">
+                    <div class="flex items-center gap-2 text-xs text-gray-400 mt-1">
+                        <span class="whitespace-nowrap leading-none" th:text="${comment.date}">작성일</span>
+                        <button type="button" class="recommend-btn flex items-center"
+                                th:attr="id='comment-recommend-' + ${comment.commentId}"
+                                th:disabled="${userByDTO == null or #authentication.name == null}"
+                                th:classappend="|${#lists.contains(recommendedCommentIds, comment.commentId) ? 'text-[#0065F8]' : 'text-gray-400'}|"
+                                th:onclick="|recommendComment(${comment.commentId})|">
                             <i data-lucide="thumbs-up" class="w-[14px] h-[14px] stroke-[1.5]"></i>
+                            <span class="count ml-1 leading-none">[[${comment.recommendCount}]]</span>
                         </button>
-                    </div>
-                </div>
-
-                <!-- 점 3개 버튼 (수정/삭제/신고) -->
-                <div th:if="${userByDTO != null}" class="relative">
-                    <button onclick="toggleDropdown(this)" class="text-gray-500">
-                        <i data-lucide="more-vertical" class="w-5 h-5 stroke-[1.5]"></i>
-                    </button>
-                    <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
-                        <button th:if="${#authentication != null and #authentication.name == comment.userId}"
-                                class="block w-full text-left px-3 py-2 hover:bg-gray-100">수정</button>
-                        <button th:if="${#authentication != null and #authentication.name == comment.userId}"
-                                class="block w-full text-left px-3 py-2 hover:bg-gray-100">삭제</button>
-                        <button th:if="${#authentication != null and #authentication.name != comment.userId}"
-                                class="block w-full text-left px-3 py-2 hover:bg-gray-100">신고</button>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- 더보기 버튼 -->
-        <div th:if="${comments != null and !comments.isEmpty()}" class="flex justify-between text-sm text-[#123458] font-medium border-t pt-4 px-4 mt-4 -mx-4">
+        <div th:if="${comments != null and !comments.isEmpty()}" class="flex justify-between text-sm text-[#123458] font-medium border-t py-4 px-4 mt-0">
             <button id="nextComment">다음 댓글 더보기</button>
             <button id="goToLastComment">
                 마지막 댓글로

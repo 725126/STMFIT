@@ -1,37 +1,41 @@
-document.querySelector("form").addEventListener("submit", async function (e) {
-    e.preventDefault();
+const commentForm = document.querySelector("form");
 
-    const input = document.getElementById("commentInput");
-    const content = input.value.trim();
+if (commentForm != null) {
+    commentForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
 
-    if (!content) {
-        showToast("댓글을 입력해주세요.");
-        return;
-    }
+        const input = document.getElementById("commentInput");
+        const content = input.value.trim();
 
-    const res = await fetch("/api/comment/create", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({postId: pid, content})
+        if (!content) {
+            showToast("댓글을 입력해주세요.");
+            return;
+        }
+
+        const res = await fetch("/api/comment/create", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({postId: pid, content})
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            input.value = "";
+
+            const lastPage = data.totalPages;
+
+            // 마지막 페이지로 이동
+            const url = new URL(window.location.href);
+            url.searchParams.set("page", lastPage - 1);
+            url.searchParams.set("scroll", "last");
+            location.href = url.toString();
+
+            document.querySelector(".comment-box").insertAdjacentHTML("beforeend", newComment);
+        } else {
+            showToast("댓글 등록에 실패했어요.");
+        }
     });
-
-    if (res.ok) {
-        const data = await res.json();
-        input.value = "";
-
-        const lastPage = data.totalPages;
-
-        // 마지막 페이지로 이동
-        const url = new URL(window.location.href);
-        url.searchParams.set("page", lastPage - 1);
-        url.searchParams.set("scroll", "last");
-        location.href = url.toString();
-
-        document.querySelector(".comment-box").insertAdjacentHTML("beforeend", newComment);
-    } else {
-        showToast("댓글 등록에 실패했어요.");
-    }
-});
+}
 
 let editingCommentId = null;
 
@@ -106,4 +110,30 @@ async function submitCommentEdit() {
         showToast("댓글 수정 중 오류가 발생했습니다.");
     }
 }
+
+function confirmDeleteComment(commentId) {
+    showConfirmModal({
+        message: "댓글을 삭제하시겠습니까?",
+        onConfirm: () => deleteComment(commentId)
+    });
+}
+
+async function deleteComment(commentId) {
+    try {
+        const response = await fetch(`/api/comment/delete/${commentId}`, {
+            method: 'DELETE'
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            showToast("댓글이 삭제되었습니다.");
+            document.getElementById(`comment-${commentId}`)?.remove(); // DOM 제거
+        } else {
+            showToast(result.message || "삭제 실패");
+        }
+    } catch (error) {
+        showToast("요청 중 오류 발생");
+    }
+}
+
 
