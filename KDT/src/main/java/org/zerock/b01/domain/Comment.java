@@ -30,9 +30,18 @@ public class Comment extends BaseEntity { // 댓글
     @JoinColumn(name = "user_id")
     private UserBy user;
 
-    private int recommendCount; // 추천 수
+    @Column(nullable = false)
+    private int recommendCount = 0;
 
     public void edit(String content) {
         this.content = content;
+    }
+
+    public void increaseRecommend() {
+        recommendCount++;
+    }
+
+    public void decreaseRecommend() {
+        recommendCount--;
     }
 }

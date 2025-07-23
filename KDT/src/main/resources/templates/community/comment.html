@@ -56,22 +56,29 @@
     </div>
 
     <!-- 댓글 -->
-    <div class="px-4 py-3 divide-y text-sm comment-box">
-        <div class="flex gap-3 items-start relative py-2" th:each="comment : ${comments}" th:attr="id='comment-' + ${comment.coId}">
+    <div class="divide-y text-sm comment-box">
+        <div class="flex gap-3 items-start relative px-4 py-3" th:each="comment : ${comments}"
+             th:classappend="${#authentication.name == comment.user.UId ? 'bg-[#f1f5f9]' : ''}"
+             th:attr="id='comment-' + ${comment.coId}">
             <img th:src="${comment.user.url}" alt="프로필" class="w-8 h-8 rounded-full object-cover">
             <div class="flex-1">
                 <div class="flex items-center gap-2 text-sm">
                     <span class="font-medium text-gray-800" th:text="${comment.user.getUName()}">닉네임</span>
                 </div>
                 <p class="text-sm mt-1 comment-content" th:utext="${comment.content}">내용</p>
-                <div class="flex items-center text-xs text-gray-400 mt-1 space-x-2">
-                    <span th:text="${#temporals.format(comment.regDate, 'yyyy.MM.dd. HH:mm')}">작성일</span>
-                    <button class="text-gray-400">
+                <div class="flex items-center gap-2 text-xs text-gray-400 mt-1">
+                    <span class="whitespace-nowrap leading-none" th:text="${#temporals.format(comment.regDate, 'yyyy.MM.dd. HH:mm')}">작성일</span>
+                    <button type="button" class="recommend-btn flex items-center"
+                            th:attr="id='comment-recommend-' + ${comment.coId}"
+                            th:disabled="${userByDTO == null or #authentication.name == null}"
+                            th:classappend="|${#lists.contains(recommendedCommentIds, comment.coId) ? 'text-[#0065F8]' : 'text-gray-400'}|"
+                            th:onclick="|recommendComment(${comment.coId})|">
                         <i data-lucide="thumbs-up" class="w-[14px] h-[14px] stroke-[1.5]"></i>
+                        <span class="count ml-1 leading-none">[[${comment.recommendCount}]]</span>
                     </button>
                 </div>
             </div>
-            <div class="relative" th:if="${#authentication != null}">
+            <div class="relative" th:if="${userByDTO != null}">
                 <button onclick="toggleDropdown(this)" class="text-gray-500">
                     <i class="bi bi-three-dots-vertical"></i>
                 </button>
@@ -87,6 +94,7 @@
                                      data-content=${comment.content}">수정
                     </button>
                     <button th:if="${#authentication.name == comment.user.UId}"
+                            th:onclick="|confirmDeleteComment(${comment.coId})|"
                             class="block w-full text-left px-3 py-2">삭제
                     </button>
                     <button th:if="${#authentication.name != comment.user.UId}"
@@ -119,7 +127,7 @@
             <img id="editProfileImg" src="https://i.pravatar.cc/40?img=5" alt="프로필"
                  class="w-10 h-10 rounded-full object-cover">
             <div>
-                <div id="editNickname" class="font-medium">지구과학</div>
+                <div id="editNickname" class="font-medium">닉네임</div>
                 <div id="editDate" class="text-xs text-gray-400">2025.07.04. 15:12</div>
             </div>
         </div>
@@ -127,7 +135,7 @@
         <!-- 댓글 수정 입력창 -->
         <textarea id="commentEdit" rows="4"
                   class="w-full border rounded-lg px-4 py-3 text-sm input-focus resize-none"
-                  placeholder="수정할 내용을 입력하세요.">와 나이스</textarea>
+                  placeholder="수정할 내용을 입력하세요.">내용</textarea>
 
         <!-- 액션 버튼 -->
         <div class="flex justify-end mt-4 gap-2">
@@ -161,28 +169,6 @@
                 params.delete("scroll");
                 history.replaceState(null, "", url.toString());
             }
-
-            // const hash = window.location.hash;
-            //
-            // function scrollToTarget(hash) {
-            //     const target = document.querySelector(hash);
-            //     if (target) {
-            //         target.classList.add("ring", "ring-[#0065F8]", "rounded-md");
-            //         target.scrollIntoView({ behavior: "smooth", block: "start" });
-            //
-            //         setTimeout(() => {
-            //             target.classList.remove("ring", "ring-[#0065F8]");
-            //         }, 1500);
-            //     } else {
-            //         // 아직 DOM에 안 생겼을 경우 다음 프레임에서 다시 시도
-            //         requestAnimationFrame(() => scrollToTarget(hash));
-            //     }
-            // }
-            //
-            // if (hash.startsWith("#comment-")) {
-            //     scrollToTarget(hash);
-            // }
-
         });
     </script>
     <!-- 댓글 페이지 end -->

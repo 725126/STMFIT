@@ -24,7 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const commentInput = document.getElementById("commentInput");
     if (commentInput && commentInput.hasAttribute("readonly")) {
         commentInput.addEventListener("click", () => {
-            window.location.href = `/community/comment/${pid}`;
+            slideAndNavigate(`/community/comment/${pid}`);
+            // window.location.href = `/community/comment/${pid}`;
         });
     }
 });

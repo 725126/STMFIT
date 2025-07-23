@@ -1,7 +1,16 @@
-// 아이콘 로드
+// *** 아이콘 로드 ***
 document.addEventListener("DOMContentLoaded", () => {
     lucide.createIcons();
 });
+
+// *** 페이지 이동 (페이드 효과) ***
+function slideAndNavigate(url) {
+    const overlay = document.getElementById("pageTransition");
+    overlay.classList.add("active");
+    setTimeout(() => {
+        location.href = url;
+    }, 400); // 400ms 후 이동
+}
 
 // *** 뒤로가기 ***
 // 페이지 이동 버튼에 onclick="sessionStorage.setItem('prevUrl', window.location.href)" 넣어서 이전 페이지 url을 세션에 저장
@@ -10,9 +19,11 @@ function goBack() {
     const prevUrl = sessionStorage.getItem('prevUrl');
     if (prevUrl) {
         sessionStorage.removeItem('prevUrl');
-        window.location.href = prevUrl;
+        slideAndNavigate(prevUrl);
+        // window.location.href = prevUrl;
     } else {
-        window.location.href = '/homePage/main'; // fallback
+        slideAndNavigate('/homePage/main');
+        // window.location.href = '/homePage/main'; // fallback
     }
 }
 
@@ -20,7 +31,7 @@ function goBack() {
 // 페이지 이동 버튼 태그가 a가 아닌 경우, 이동 url을 매개변수로 받아 페이지 이동과 이전 링크 세션 저장을 동시에
 function goToPageAndSaveBack(url) {
     sessionStorage.setItem('prevUrl', window.location.href);
-    location.href = url;
+    slideAndNavigate(url);
 }
 
 // *** 토스트 메세지 ***
@@ -280,4 +291,35 @@ document.addEventListener('click', function (e) {
         document.querySelectorAll('.dropdown-menu').forEach(el => el.classList.add('hidden'));
     }
 });
+
+// *** 댓글 추천 ***
+async function recommendComment(commentId) {
+    console.log("recommend Comment coId: " + commentId);
+
+    let btn = document.getElementById(`comment-recommend-${commentId}`);
+    if (!btn || btn.disabled) return;
+
+    const res = await fetch(`/api/comment/recommend/${commentId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" }
+    });
+
+    const result = await res.json();
+
+    if (result.result === "success") {
+        btn.querySelector(".count").textContent = result.count;
+        console.log("recommend Comment recommended: " + result.recommended);
+
+        if (result.recommended) {
+            btn.classList.remove("text-gray-400");
+            btn.classList.add("text-[#0065F8]");
+        } else {
+            btn.classList.remove("text-[#0065F8]");
+            btn.classList.add("text-gray-400");
+        }
+    } else {
+        showToast("추천에 실패했어요.");
+    }
+}
+
 

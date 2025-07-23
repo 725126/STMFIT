@@ -79,6 +79,7 @@ document.addEventListener("DOMContentLoaded", function () {
 const floatingBtn = document.getElementById("floatingBtnGroup");
 const paginationBox = document.getElementById("paginationBox");
 
+console.log(postSize);
 
 if (postSize > 4) {
     const observer = new IntersectionObserver(
@@ -100,7 +101,9 @@ if (postSize > 4) {
             threshold: 0.3, // 30%만 보여도 감지
         }
     );
+
+    observer.observe(paginationBox);
 }
 
-observer.observe(paginationBox);
+
 
