@@ -8,13 +8,20 @@ import org.springframework.data.repository.query.Param;
 import org.zerock.b01.domain.Comment;
 import org.zerock.b01.dto.CommentDTO;
 
+import java.util.List;
+
 public interface CommentRepository extends JpaRepository<Comment, Long> {
-    @Query("SELECT c FROM Comment c WHERE c.post.pid = :pid AND c.hidden = false ORDER BY c.regDate ASC")
-    Page<Comment> findPagedByPostId(@Param("pid") Long postId, Pageable pageable);
+    //    @Query("SELECT c FROM Comment c WHERE c.post.pid = :pid AND c.hidden = false ORDER BY c.regDate ASC")
+//    Page<Comment> findPagedByPostId(@Param("pid") Long postId, Pageable pageable);
+    @Query("SELECT c FROM Comment c WHERE c.post.pid = :pid AND c.hidden = false")
+    Page<Comment> findPagedByPostId(@Param("pid") Long pid, Pageable pageable);
 
     @Query("SELECT c FROM Comment c WHERE c.post.pid = :pid AND c.hidden = false ORDER BY c.regDate DESC ")
     Page<Comment> findPagedByPostIdDesc(@Param("pid") Long postId, Pageable pageable);
 
     @Query("SELECT COUNT(c) FROM Comment c WHERE c.post.pid = :postId AND c.hidden = false")
     int countVisibleByPostId(@Param("postId") Long postId);
+
+    @Query("SELECT c.post.pid, COUNT(c) FROM Comment c WHERE c.post.pid IN :postIds GROUP BY c.post.pid")
+    List<Object[]> countByPostIds(@Param("postIds") List<Long> postIds);
 }

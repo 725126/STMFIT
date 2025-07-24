@@ -43,4 +43,8 @@ public class Post extends BaseEntity {
         this.category = postDTO.getCategory();
         this.thumbnailUrl = postDTO.getThumbnailUrl();
     }
+
+    public void increaseViewCount() {
+        this.viewCount++;
+    }
 }

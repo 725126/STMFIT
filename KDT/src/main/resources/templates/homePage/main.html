@@ -39,7 +39,7 @@
                 </div>
             </div>
             <div id="releaseSlider"
-                 class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex scroll-hidden">
+                 class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex">
                 <!-- ✅ 미니 게임 카드 -->
                 <div th:each="game, iterState : ${gameDTOResents}"
                      th:if="${iterState.index < 12}"
@@ -115,7 +115,7 @@
 
             <div class="mb-3">
                 <th:block th:replace="~{layout/genre :: genreSelectFragment}"></th:block></div>
-            <div id="genreSlider" class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex scroll-hidden">
+            <div id="genreSlider" class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex">
                 <div th:each="game, iterState : ${gameDTOs}"
                      th:if="${iterState.index < 12}"
                      class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg border overflow-hidden cursor-pointer">

@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.dto.PostDTO;
+import org.zerock.b01.service.PostLikeService;
 import org.zerock.b01.service.PostService;
 
 import java.security.Principal;
@@ -19,6 +20,7 @@ import java.util.Map;
 @RequestMapping("/api/post")
 public class PostController {
     private final PostService postService;
+    private final PostLikeService postLikeService;
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/create")
@@ -58,5 +60,30 @@ public class PostController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("수정 실패");
         }
+    }
+
+    @PostMapping("/like/{postId}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Map<String, Object>> toggleLike(@PathVariable Long postId,
+                                                          Principal principal) {
+        boolean liked = postLikeService.toggleLike(postId, principal.getName());
+        long count = postLikeService.countLikes(postId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("liked", liked);
+        response.put("likeCount", count);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/like/count/{postId}")
+    public ResponseEntity<Long> getCount(@PathVariable Long postId) {
+        return ResponseEntity.ok(postLikeService.countLikes(postId));
+    }
+
+    @GetMapping("/like/check/{postId}")
+    public ResponseEntity<Boolean> check(@PathVariable Long postId, Principal principal) {
+        if (principal == null) return ResponseEntity.ok(false);
+        return ResponseEntity.ok(postLikeService.isLikedByUser(postId, principal.getName()));
     }
 }

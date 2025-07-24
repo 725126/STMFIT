@@ -1,9 +1,6 @@
 <th:block th:fragment="paginationFragment">
-    <!-- 페이지네이션 CSS -->
-    <!--    <link rel="stylesheet" th:href="@{/css/pagination.css}">-->
-
     <!-- 페이지네이션 start -->
-    <div id="paginationBox" class="pagination-box space-y-3">
+    <div th:if="${totalPages > 0}" id="paginationBox" class="pagination-box space-y-3">
 
         <!-- Prev / Next -->
         <div class="flex justify-center gap-6 items-center text-gray-600">
@@ -43,8 +40,15 @@
 
     <!-- 페이지네이션 end -->
     <script th:inline="javascript">
+        /*<![CDATA[*/
         const currentPage = [[${currentPage}]];
         const totalPages = [[${totalPages}]];
+
+        if (totalPages <= 0) {
+            // 페이지네이션 관련 DOM 조작 막기
+            document.getElementById("paginationBox").style.display = "none";
+        }
+        /*]]>*/
     </script>
     <!-- 페이지네이션 JS -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

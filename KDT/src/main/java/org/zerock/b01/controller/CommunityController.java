@@ -1,20 +1,19 @@
 package org.zerock.b01.controller;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.domain.*;
-import org.zerock.b01.dto.CommentDTO;
-import org.zerock.b01.dto.PageRequestDTO;
-import org.zerock.b01.dto.PageResponseDTO;
-import org.zerock.b01.dto.PostDTO;
+import org.zerock.b01.dto.*;
 import org.zerock.b01.repository.*;
 import org.zerock.b01.service.CommentService;
 import org.zerock.b01.service.CommunityUserService;
@@ -25,6 +24,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -52,6 +52,7 @@ public class CommunityController {
     public String viewCommunity(@PathVariable("appid") String appid, Principal principal,
                                 @RequestParam(defaultValue = "0") int page,
                                 @RequestParam(defaultValue = "12") int size,
+                                @RequestParam(required = false) String category,
                                 Model model) {
         Game game = gameRepository.findById(appid)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 게임입니다: " + appid));
@@ -90,13 +91,31 @@ public class CommunityController {
         }
 
         // 게시글 데이터 가져오기
+        // 카테고리 필터링
         Pageable pageable = PageRequest.of(page, size);
-        Page<Post> posts = postRepository.findByCommunityIdPaged(community.getCId(), pageable);
+        Page<Post> posts;
+        if (category == null || category.equals("전체")) {
+            posts = postRepository.findByCommunityIdPaged(community.getCId(), pageable);
+        } else {
+            posts = postRepository.findByCommunityAndCategoryNamePaged(community, category, pageable);
+        }
+
+        List<Post> postList = posts.getContent();
+        Map<Long, Long> commentCountMap = commentRepository.countByPostIds(
+                postList.stream().map(Post::getPid).toList()
+        ).stream().collect(Collectors.toMap(
+                obj -> (Long) obj[0],
+                obj -> (Long) obj[1]
+        ));
+
+        model.addAttribute("commentCountMap", commentCountMap);
+        model.addAttribute("posts", posts);
 
         log.info("list data: {}", posts);
 
         model.addAttribute("currentPage", posts.getNumber() + 1);
         model.addAttribute("totalPages", posts.getTotalPages());
+        model.addAttribute("currentCategory", category);
 
         model.addAttribute("community", community);
         model.addAttribute("categories", categories);
@@ -224,17 +243,6 @@ public class CommunityController {
         return "redirect:/community/read/" + pId;
     }
 
-    @GetMapping("/read")
-    public void read() {
-        log.info("read");
-    }
-
-    @GetMapping("/reply")
-    public void reply() {
-
-        log.info("reply");
-    }
-
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/write/{cid}")
     public String write(@PathVariable("cid") Long cid, Principal principal, Model model) {
@@ -255,9 +263,10 @@ public class CommunityController {
         return "community/write";
     }
 
-
+    @Transactional
     @GetMapping("/read/{pid}")
     public String read(@PathVariable("pid") Long pid, Principal principal, Model model) {
+        postRepository.incrementViewCount(pid);
         Optional<Post> postOpt = postRepository.findById(pid);
 
         if (postOpt.isEmpty()) {
@@ -265,6 +274,7 @@ public class CommunityController {
         }
 
         Post post = postOpt.get();
+
         List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 12);
 
         int totalComments = commentRepository.countVisibleByPostId(pid);
@@ -331,6 +341,7 @@ public class CommunityController {
     public String comment(@PathVariable("pid") Long pid, Principal principal,
                           @RequestParam(defaultValue = "0") int page,
                           @RequestParam(defaultValue = "12") int size,
+                          @RequestParam(defaultValue = "oldest") String sort,
                           Model model) {
         Optional<Post> postOpt = postRepository.findById(pid);
 
@@ -339,7 +350,8 @@ public class CommunityController {
         }
 
         // 댓글 데이터 가져오기
-        Pageable pageable = PageRequest.of(page, size);
+        Sort sortOption = sort.equals("latest") ? Sort.by(Sort.Direction.DESC, "regDate") : Sort.by(Sort.Direction.ASC, "regDate");
+        Pageable pageable = PageRequest.of(page, size, sortOption);
         Page<Comment> comments = commentRepository.findPagedByPostId(pid, pageable);
 
         log.info("comments data: {}", comments);
@@ -353,6 +365,7 @@ public class CommunityController {
 
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
+        model.addAttribute("currentSort", sort);
 
         // ✅ 로그인한 유저가 추천한 댓글 ID 맵 구성
         if (principal != null) {

@@ -63,6 +63,7 @@
                     <span class="text-gray-400 text-xs"
                           th:text="${#temporals.format(post.regDate, 'yyyy.MM.dd. HH:mm')} + ' · 조회 ' + ${post.viewCount}">
                     </span>
+                    <span th:if="${post.modDate.isAfter(post.regDate)}" class="text-[10px] text-gray-400 ml-1">(수정됨)</span>
                 </div>
             </div>
 
@@ -103,15 +104,22 @@
                     class="flex items-center justify-center gap-1">
                 <i data-lucide="list" class="w-4 h-4 stroke-[1.5]"></i> 목록으로
             </button>
-
             <div class="flex items-center gap-4">
-                <button class="flex items-center gap-1">
-                    <i data-lucide="heart" class="w-4 h-4 stroke-[1.5] me-1"></i>0
+                <!-- 좋아요 버튼 -->
+                <button id="likeBtn"
+                        th:disabled="${userByDTO == null or #authentication.name == null}"
+                        th:attr="data-pid=${post.pid}"
+                        class="flex items-center gap-1 text-gray-600"
+                        onclick="toggleLike()">
+                    <i id="heartIcon" data-lucide="heart" class="w-5 h-5 stroke-[1.5]"></i>
+                    <span id="likeCount">0</span>
                 </button>
+                <!-- 댓글 수 표시 -->
                 <button class="flex items-center gap-1 relative">
                     <i data-lucide="message-circle" class="w-4 h-4 stroke-[1.5] me-1">
                     </i><span th:text="${comments.size()}"></span>
                 </button>
+                <!-- 공유 버튼 -->
                 <button>
                     <i data-lucide="share-2" class="w-4 h-4 stroke-[1.5]"></i>
                 </button>
@@ -150,7 +158,7 @@
                         <button type="button" class="recommend-btn flex items-center"
                                 th:attr="id='comment-recommend-' + ${comment.commentId}"
                                 th:disabled="${userByDTO == null or #authentication.name == null}"
-                                th:classappend="|${#lists.contains(recommendedCommentIds, comment.commentId) ? 'text-[#0065F8]' : 'text-gray-400'}|"
+                                th:classappend="|${recommendedCommentIds != null and  #lists.contains(recommendedCommentIds, comment.commentId) ? 'text-[#0065F8]' : 'text-gray-400'}|"
                                 th:onclick="|recommendComment(${comment.commentId})|">
                             <i data-lucide="thumbs-up" class="w-[14px] h-[14px] stroke-[1.5]"></i>
                             <span class="count ml-1 leading-none">[[${comment.recommendCount}]]</span>
