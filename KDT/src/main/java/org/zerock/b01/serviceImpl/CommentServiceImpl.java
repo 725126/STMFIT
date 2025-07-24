@@ -3,6 +3,7 @@ package org.zerock.b01.serviceImpl;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,15 +15,18 @@ import org.zerock.b01.domain.CommentRecommend;
 import org.zerock.b01.domain.Post;
 import org.zerock.b01.domain.UserBy;
 import org.zerock.b01.dto.CommentDTO;
+import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.repository.CommentRecommendRepository;
 import org.zerock.b01.repository.CommentRepository;
 import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.service.CommentService;
+import org.zerock.b01.service.TimeService;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +35,7 @@ public class CommentServiceImpl implements CommentService {
     private final UserByRepository userByRepository;
     private final CommentRepository commentRepository;
     private final CommentRecommendRepository commentRecommendRepository;
+    private final ModelMapper modelMapper;
 
     @Override
     public CommentDTO createComment(CommentDTO commentDTO, String userId) {
@@ -79,6 +84,24 @@ public class CommentServiceImpl implements CommentService {
                         .date(comment.getRegDate().format(DateTimeFormatter.ofPattern("yyyy.MM.dd. HH:mm")))
                         .build())
                 .toList();
+    }
+
+    @Override
+    public List<CommentDTO> getCommentsForUser(String uId) {
+        return commentRepository.findCommentByUId(uId).stream().map(comment -> {
+            CommentDTO dto = modelMapper.map(comment, CommentDTO.class);
+            dto.setCommentId(comment.getCoId());
+            dto.setPostId(comment.getPost().getPid());
+            dto.setUserId(comment.getUser().getUId());
+            dto.setContent(comment.getContent());
+            dto.setNickname(comment.getUser().getUName());
+            dto.setProfileUrl(comment.getUser().getUrl());
+            dto.setRecommendCount(comment.getRecommendCount());
+            dto.setPost(comment.getPost());
+            dto.setDate(comment.getRegDate().format(DateTimeFormatter.ofPattern("yyyy.MM.dd. HH:mm")));
+            dto.setTimeAgo(TimeService.calculateTimeAgo(comment.getRegDate()));
+            return dto;
+        }).collect(Collectors.toList());
     }
 
     @Transactional

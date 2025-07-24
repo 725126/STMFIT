@@ -2,6 +2,7 @@ package org.zerock.b01.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.jsoup.Jsoup;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,12 +14,16 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.zerock.b01.domain.Post;
+import org.zerock.b01.dto.CommentDTO;
 import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.dto.UserByDTO;
+import org.zerock.b01.repository.CommentRepository;
 import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
+import org.zerock.b01.service.CommentService;
 import org.zerock.b01.service.CommunityService;
+import org.zerock.b01.service.TimeService;
 import org.zerock.b01.service.UserByService;
 
 import java.time.Duration;
@@ -37,6 +42,8 @@ public class MyPageController {
     private final PostRepository postRepository;
     private final ModelMapper modelMapper;
     private final CommunityService communityService;
+    private final CommentService commentService;
+    private final CommentRepository commentRepository;
 
     @GetMapping("/list")
     public void list(Model model, Authentication auth) {
@@ -67,37 +74,26 @@ public class MyPageController {
         if (userByDTO != null) {
             List<PostDTO> myPostDTOs = postRepository.findByUIdForPost(userByDTO.getUId()).stream().map(post -> {
                 PostDTO dto = modelMapper.map(post, PostDTO.class);
-                dto.setCaId(post.getPid());
-                dto.setTitle(post.getTitle());
-                dto.setContent(post.getContent());
+                dto.setPId(post.getPid());
+                dto.setCaId(post.getCategory().getCaId());
+                dto.setTitle(Jsoup.parse(post.getTitle()).text());
+                dto.setContent(Jsoup.parse(post.getContent()).text());
                 dto.setWriter(post.getWriter());
                 dto.setCategory(post.getCategory());
+                dto.setCommentCount(commentRepository.findCommentCountByPostId(post.getPid()));
                 dto.setThumbnailUrl(post.getCategory().getCommunity().getGame().getThumbnailUrl());
-                dto.setTimeAgo(calculateTimeAgo(post.getRegDate()));
+                dto.setTimeAgo(TimeService.calculateTimeAgo(post.getRegDate()));
                 return dto;
             }).collect(Collectors.toList());
 
             List<CommunityDTO> myCommunities = communityService.findCreateCommunity(userByDTO.getUId());
             List<CommunityDTO> myFavoritesCommunity = communityService.findFavoritesCommunity(userByDTO.getUId());
+            List<CommentDTO> myComments = commentService.getCommentsForUser(userByDTO.getUId());
 
             model.addAttribute("myFavorites", myFavoritesCommunity);
             model.addAttribute("myCommunity", myCommunities);
             model.addAttribute("myPost", myPostDTOs);
-        }
-    }
-
-    public static String calculateTimeAgo(LocalDateTime regDate) {
-        LocalDateTime now = LocalDateTime.now();
-        Duration duration = Duration.between(regDate, now);
-
-        if (duration.toMinutes() < 1) {
-            return "방금 전";
-        } else if (duration.toHours() < 1) {
-            return duration.toMinutes() + "분 전";
-        } else if (duration.toHours() < 24) {
-            return duration.toHours() + "시간 전";
-        } else {
-            return duration.toDays() + "일 전";
+            model.addAttribute("myComment", myComments);
         }
     }
 }

@@ -14,8 +14,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PostDTO {
-    private Long caId;
     private Long pId;
+    private Long caId;
     private String title;
     private String content;
     private UserBy writer;
@@ -23,5 +23,6 @@ public class PostDTO {
     private String thumbnailUrl; // 썸네일 이미지 URL
     private LocalDateTime modDate;
     private int viewCount; // 조회수
+    private int commentCount;
     private String timeAgo;
 }

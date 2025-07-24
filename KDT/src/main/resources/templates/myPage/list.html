@@ -78,19 +78,20 @@
         </div>
         <!-- 게시글 카드  -->
         <div th:each="post : ${myPost}" class="space-y-4 pt-4">
-            <a th:href="@{/community/read/myPost/{uId}(uId=${post.writer.uId})}" class="block">
+            <a th:href="@{/community/read/findMyPost/{postId}(postId=${post.pId})}" class="block">
             <div class="flex items-start border-b pb-3">
                 <div class="mr-3 shrink-0">
                     <img th:src="@{${post.thumbnailUrl}}"
                          alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="block w-full font-semibold truncate" th:text="${post.title}"></p>
-                    <div class="text-sm text-gray-800 mt-0.5" th:text="${post.writer.uName}"></div>
+                    <p class="block w-full font-semibold truncate shortContent" th:text="${post.title}"></p>
+                    <span class="shortContent" th:text="${post.content}"></span>
                     <div class="text-xs text-gray-500 mt-1">
                         <span th:text="${post.timeAgo}"></span>
                         · 조회 <span th:text="${post.viewCount}">321</span>
                         · <span><i class="bi bi-chat"></i> 5</span>
+                        · <span><i th:text="${post.category.community.game.name}"></i> </span>
                     </div>
                 </div>
             </div>
@@ -100,14 +101,28 @@
 
     <!-- 작성댓글 -->
     <div id="tab-comments" class="tab-content hidden divide-y px-3">
-        <!-- 게시글 수 -->
+        <!-- 댓글 수 -->
         <div class="flex justify-between items-center text-sm text-gray-500 py-2">
-            <span>총 <strong>2</strong>건</span>
+            <span>총 <strong th:text="${#lists.size(myComment)}"></strong>건</span>
         </div>
-        <div class="py-3">
-            <p class="text-sm font-semibold">[정보] 7.0 패치 주요 변경점 요약</p>
-            <p class="text-sm mt-1">와 이건 무조건 참고해야겠어요!</p>
-            <p class="text-xs text-gray-500 mt-1">2025.06.09 · 조회 38 · <i class="bi bi-chat-dots"></i> 1</p>
+        <div th:each="comment : ${myComment}" class="space-y-4 pt-4">
+            <a th:href="@{/community/read/findMyPost/{postId}(postId=${comment.postId})}" class="block">
+                <div class="flex items-start border-b pb-3">
+                    <div class="mr-3 shrink-0">
+                        <img th:src="@{${comment.post.category.community.game.thumbnailUrl}}"
+                             alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="block w-full font-semibold truncate shortContent" th:text="${comment.post.title}"></p>
+                        <div class="text-sm text-gray-800 mt-0.5 shortContent" th:text="${comment.content}"></div>
+                        <div class="text-xs text-gray-500 mt-1">
+                            <span th:text="${comment.timeAgo}"></span>
+                            · 좋아요 <span th:text="${comment.recommendCount}">321</span>
+                            · <span th:text="${comment.post.category.community.game.name}"></span>
+                        </div>
+                    </div>
+                </div>
+            </a>
         </div>
     </div>
 

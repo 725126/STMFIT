@@ -79,6 +79,14 @@
                         </li>
                         <hr class="my-1">
                     </th:block>
+                    <th:block th:unless="${userByDTO != null}">
+                        <li>
+                            <a href="/homePage/login" class="flex items-center px-4 py-2">
+                                로그인
+                            </a>
+                        </li>
+                        <hr class="my-1">
+                    </th:block>
                     <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">공지사항</a></li>
                     <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">자주 묻는 질문</a></li>
                     <li><a onclick="pathFileDownLoad('/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">게임데이터 저장</a></li>

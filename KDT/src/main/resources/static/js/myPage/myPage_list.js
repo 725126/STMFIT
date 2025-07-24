@@ -115,3 +115,11 @@ function openMyProfileModal(button) {
 function closeMyProfileModal() {
     document.getElementById('myProfileModal').classList.add('hidden');
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    const elements = document.querySelectorAll('.shortContent');
+    elements.forEach(el => {
+        const text = el.textContent;
+        el.textContent = text.length > 20 ? text.slice(0, 20) + '...' : text;
+    });
+});

@@ -224,6 +224,12 @@ public class CommunityController {
         return "redirect:/community/read/" + pId;
     }
 
+    @GetMapping("/read/findMyPost/{postId}")
+    public String findMyPost(@PathVariable("postId") Long postId) {
+        log.info("포스트아이디 {}", postId);
+        return "redirect:/community/read/" + postId;
+    }
+
     @GetMapping("/read")
     public void read() {
         log.info("read");
