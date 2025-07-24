@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>커뮤니티 검색 결과</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white">
+<!-- 상단 검색 바 -->
+<header class="fixed top-0 left-0 w-full bg-[#123458] p-3 flex items-center gap-2 z-20">
+  <button type="button" class="p-2" aria-label="뒤로">
+    <!-- 백버튼 SVG -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6" />
+    </svg>
+  </button>
+  <div class="flex-1">
+    <input
+            type="text"
+            placeholder="검색어를 입력하세요..."
+            class="w-full rounded-md bg-green-100 px-3 py-2 focus:outline-none text-sm"
+    />
+  </div>
+</header>
+
+<main class="pt-16 pb-8">
+  <!-- 키워드 안내 -->
+  <div class="px-4 py-2 text-gray-700 font-medium">판타지 라이프 키워드로 쓴 글</div>
+
+  <!-- 필터 선택 -->
+  <div class="px-4 py-2 flex gap-2">
+    <select class="flex-1 border rounded px-3 py-2 text-sm">
+      <option>전체 게시판</option>
+    </select>
+    <select class="flex-1 border rounded px-3 py-2 text-sm">
+      <option>전체 게시글</option>
+    </select>
+  </div>
+
+</main>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const tabs = document.querySelectorAll('#tabs li');
+    const panels = [
+      document.getElementById('panel-0'),
+      document.getElementById('panel-1'),
+      document.getElementById('panel-2'),
+    ];
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const idx = parseInt(tab.getAttribute('data-index'), 10);
+        // 탭 스타일 초기화
+        tabs.forEach(t => t.classList.remove('border-green-500', 'border-b-2', 'font-semibold'));
+        tab.classList.add('border-green-500', 'border-b-2', 'font-semibold');
+        // 패널 토글
+        panels.forEach((panel, i) => {
+          panel.classList.toggle('hidden', i !== idx);
+        });
+      });
+    });
+  });
+</script>
+</body>
+</html>

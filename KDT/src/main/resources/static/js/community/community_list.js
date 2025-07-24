@@ -105,5 +105,69 @@ if (postSize > 4) {
     observer.observe(paginationBox);
 }
 
+function filterByCategory(categoryName) {
+    const url = new URL(window.location.href);
+    if (categoryName === '전체') {
+        url.searchParams.delete('category');
+    } else {
+        url.searchParams.set('category', categoryName);
+    }
+    url.searchParams.set('page', 0); // 페이지 초기화
+    window.location.href = url.toString();
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const selected = document.getElementById("selectedCategory");
+    if (selected) {
+        selected.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+});
+
+function submitSearch() {
+    const input = document.getElementById("searchKeyword");
+    const keyword = input.value.trim();
+    if (!keyword) return;
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("keyword", keyword);
+    url.searchParams.set("page", 0); // 검색했으니 첫 페이지부터
+
+    window.location.href = url.toString();
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("searchKeyword");
+
+    input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault(); // 폼 제출 방지
+            submitSearch(); // 검색 함수 호출
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const tabs = document.querySelectorAll('#tabs li');
+    const panels = [
+        document.getElementById('panel-0'),
+        document.getElementById('panel-1'),
+        document.getElementById('panel-2'),
+    ];
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const idx = parseInt(tab.getAttribute('data-index'), 10);
+            // 탭 스타일 초기화
+            tabs.forEach(t => t.classList.remove('border-green-500', 'border-b-2', 'font-semibold'));
+            tab.classList.add('border-green-500', 'border-b-2', 'font-semibold');
+            // 패널 토글
+            panels.forEach((panel, i) => {
+                panel.classList.toggle('hidden', i !== idx);
+            });
+        });
+    });
+});
+
+
 
 

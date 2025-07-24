@@ -98,14 +98,19 @@
 
     <!-- 필터 메뉴 -->
     <!-- ✅ 커뮤니티 카테고리 메뉴 (슬라이드 + 전체보기 버튼) -->
-    <div
-            class="flex items-center overflow-x-auto whitespace-nowrap bg-white p-2 border-b text-sm scroll-smooth scroll-hidden">
+    <div class="flex items-center overflow-x-auto whitespace-nowrap bg-white p-2 border-b text-sm scroll-smooth">
         <!-- 카테고리 버튼들 -->
-        <button onclick="toggleCategoryModal()" class="text-[#123458] font-semibold px-3 py-1 mr-2">≡</button>
-        <button class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">전체</button>
+        <button onclick="filterByCategory('전체')"
+                th:classappend="${currentCategory == null or currentCategory == '전체'} ? ' font-semibold text-[#123458]' : ' text-gray-700'"
+                class="px-3 py-1 mr-2 font-medium whitespace-nowrap">전체</button>
+
         <button th:each="category : ${categories}"
-                th:text="${category.getCaName()}"
-                class="px-3 py-1 mr-2 text-gray-700 font-medium whitespace-nowrap">
+                th:text="${category.caName}"
+                th:id="${currentCategory == category.caName ? 'selectedCategory' : null}"
+                th:attr="data-category=${category.caName}"
+                onclick="filterByCategory(this.dataset.category)"
+                th:classappend="${currentCategory == category.caName} ? ' font-semibold text-[#123458]' : ' text-gray-700'"
+                class="px-3 py-1 mr-2 font-medium whitespace-nowrap">
         </button>
     </div>
 
@@ -120,9 +125,14 @@
                 </button>
             </div>
             <div class="grid grid-cols-3 gap-3 text-sm">
-                <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">전체</button>
+                <button class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200"
+                        onclick="filterByCategory('전체')">
+                    전체
+                </button>
                 <button th:each="category : ${categories}"
                         th:text="${category.getCaName()}"
+                        th:attr="data-category=${category.caName}"
+                        onclick="filterByCategory(this.dataset.category)"
                         class="py-2 px-3 bg-gray-100 rounded hover:bg-gray-200">
                 </button>
             </div>
@@ -161,15 +171,15 @@
 
                 <!-- 메타 정보 -->
                 <div class="text-xs text-gray-500 mt-1 flex items-center">
-                    <span th:if="${post.modDate.toLocalDate().isEqual(T(java.time.LocalDate).now())}"
-                          th:text="${#temporals.format(post.modDate, 'HH:mm')}"></span>
-                    <span th:unless="${post.modDate.toLocalDate().isEqual(T(java.time.LocalDate).now())}"
-                          th:text="${#temporals.format(post.modDate, 'yy.MM.dd')}"></span>
+                    <span th:if="${post.regDate.toLocalDate().isEqual(T(java.time.LocalDate).now())}"
+                          th:text="${#temporals.format(post.regDate, 'HH:mm')}"></span>
+                    <span th:unless="${post.regDate.toLocalDate().isEqual(T(java.time.LocalDate).now())}"
+                          th:text="${#temporals.format(post.regDate, 'yy.MM.dd')}"></span>
                     · 조회 [[${post.viewCount}]] ·&nbsp;
                     <i data-lucide="message-circle"
-                       class="w-[14px] h-[14px] stroke-[1.5] inline-block align-middle me-1"></i> 0
+                       class="w-[14px] h-[14px] stroke-[1.5] inline-block align-middle me-1"></i>&nbsp;
+                    <span th:text="${commentCountMap[post.pid] != null ? commentCountMap[post.pid] : 0}">0</span>
                 </div>
-
 
             </div>
             <!-- 썸네일 -->

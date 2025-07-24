@@ -136,4 +136,20 @@ async function deleteComment(commentId) {
     }
 }
 
+function changeSort(sortType, event) {
+    if (event) event.preventDefault(); // 혹시 모를 새로고침 방지
+
+    if (sortType === currentSort) return;
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort', sortType);
+    url.searchParams.set('page', 0);
+
+    window.location.href = url.toString(); // 이동
+}
+
+
+
+
+
 

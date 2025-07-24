@@ -30,12 +30,60 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
+const nextComment = document.getElementById("nextComment");
 // 댓글 목록으로
-document.getElementById("nextComment").addEventListener("click", (e) => {
-    window.location.href = `/community/comment/${pid}`;
-});
+if (nextComment != null) {
+    nextComment.addEventListener("click", (e) => {
+        window.location.href = `/community/comment/${pid}`;
+    });
+}
 
 // 마지막 댓글로
-document.getElementById("goToLastComment").addEventListener("click", (e) => {
-    location.href = lastPageUrl.toString();
+const goToLastComment = document.getElementById("goToLastComment");
+if (goToLastComment != null) {
+    goToLastComment.addEventListener("click", (e) => {
+        location.href = lastPageUrl.toString();
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const pid = document.getElementById("likeBtn").dataset.pid;
+
+    fetch(`/api/post/like/count/${pid}`)
+        .then(res => res.json())
+        .then(count => {
+            document.getElementById("likeCount").textContent = count;
+        });
+
+    fetch(`/api/post/like/check/${pid}`)
+        .then(res => res.json())
+        .then(isLiked => {
+            if (isLiked) {
+                document.getElementById("heartIcon").setAttribute("data-lucide", "heart");
+                document.getElementById("heartIcon").classList.add("fill-pink-500", "stroke-pink-500");
+            }
+            lucide.createIcons();
+        });
 });
+
+function toggleLike() {
+    const pid = document.getElementById("likeBtn").dataset.pid;
+
+    fetch(`/api/post/like/${pid}`, {method: "POST"})
+        .then(res => res.json())
+        .then(data => {
+            const icon = document.getElementById("heartIcon");
+            const countSpan = document.getElementById("likeCount");
+
+            countSpan.textContent = data.likeCount;
+
+            if (data.liked) {
+                icon.classList.add("fill-pink-500", "stroke-pink-500");
+            } else {
+                icon.classList.remove("fill-pink-500", "stroke-pink-500");
+                showToast("좋아요를 취소했어요.");
+            }
+            lucide.createIcons();
+        })
+        .catch(() => showToast("로그인이 필요해요."));
+}
