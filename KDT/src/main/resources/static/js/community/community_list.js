@@ -2,13 +2,15 @@
 function toggleSearch(show) {
     const searchBtn = document.getElementById('searchToggleBtn');
     const searchBox = document.getElementById('searchBox');
+    const input     = document.getElementById('searchInput');
 
     if (show) {
         searchBtn.classList.add('invisible');
-        searchBox.classList.remove('opacity-0', 'translate-y-4', 'invisible');
+        searchBox.classList.remove('opacity-0','translate-y-4','invisible');
+        input.focus();  // ← 여기에 포커스 추가
     } else {
         searchBtn.classList.remove('invisible');
-        searchBox.classList.add('opacity-0', 'translate-y-4', 'invisible');
+        searchBox.classList.add('opacity-0','translate-y-4','invisible');
     }
 }
 
@@ -67,15 +69,6 @@ function submitCommunityName(cid) {
         });
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".post-card").forEach(card => {
-        card.addEventListener("click", function () {
-            const url = this.dataset.url;
-            if (url) location.href = url;
-        });
-    });
-});
-
 const floatingBtn = document.getElementById("floatingBtnGroup");
 const paginationBox = document.getElementById("paginationBox");
 
@@ -117,36 +110,21 @@ function filterByCategory(categoryName) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+    // 게시글 이동
+    document.querySelectorAll(".post-card").forEach(card => {
+        card.addEventListener("click", function () {
+            const url = this.dataset.url;
+            if (url) location.href = url;
+        });
+    });
+
+    // 카테고리
     const selected = document.getElementById("selectedCategory");
     if (selected) {
         selected.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
     }
-});
 
-function submitSearch() {
-    const input = document.getElementById("searchKeyword");
-    const keyword = input.value.trim();
-    if (!keyword) return;
-
-    const url = new URL(window.location.href);
-    url.searchParams.set("keyword", keyword);
-    url.searchParams.set("page", 0); // 검색했으니 첫 페이지부터
-
-    window.location.href = url.toString();
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-    const input = document.getElementById("searchKeyword");
-
-    input.addEventListener("keydown", function (event) {
-        if (event.key === "Enter") {
-            event.preventDefault(); // 폼 제출 방지
-            submitSearch(); // 검색 함수 호출
-        }
-    });
-});
-
-document.addEventListener('DOMContentLoaded', () => {
+    // 탭메뉴
     const tabs = document.querySelectorAll('#tabs li');
     const panels = [
         document.getElementById('panel-0'),
@@ -159,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const idx = parseInt(tab.getAttribute('data-index'), 10);
             // 탭 스타일 초기화
             tabs.forEach(t => t.classList.remove('border-green-500', 'border-b-2', 'font-semibold'));
-            tab.classList.add('border-green-500', 'border-b-2', 'font-semibold');
+            tab.classList.add('border-[#123458]', 'border-b-2', 'font-semibold');
             // 패널 토글
             panels.forEach((panel, i) => {
                 panel.classList.toggle('hidden', i !== idx);
@@ -168,6 +146,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+function searchCommunityByType(type) {
+    if (keyword === "") {
+        showToast("검색어를 입력해주세요.");
+        return;
+    }
 
+    const url = new URL(window.location.href);
+    url.searchParams.set('keyword', keyword);
+    url.searchParams.set('dataType', type);
+
+    console.log("🔍 검색 URL:", url);
+    window.location.href = url.toString();
+}
 
 

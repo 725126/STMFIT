@@ -37,13 +37,51 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                                                    @Param("category") String category,
                                                    Pageable pageable);
 
-    @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid AND p.title LIKE %:keyword%")
-    Page<Post> searchByCommunityIdAndKeyword(@Param("cid") Long cid, @Param("keyword") String keyword, Pageable pageable);
+    // 검색 전용
+    // 🔍 제목만 검색
+    Page<Post> findByCategory_CommunityAndTitleContaining(Community community, String keyword, Pageable pageable);
 
-    @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid AND p.title LIKE %:keyword% AND p.category.caName = :category")
-    Page<Post> searchByCommunityIdAndKeywordAndCategory(@Param("cid") Long cid,
-                                                        @Param("keyword") String keyword,
-                                                        @Param("category") String category,
-                                                        Pageable pageable);
+    // 🔍 작성자 검색 (커스텀 쿼리)
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.writer.uName LIKE %:keyword%")
+    Page<Post> findByCommunityAndWriterNameContaining(@Param("community") Community community,
+                                                      @Param("keyword") String keyword,
+                                                      Pageable pageable);
+
+    // 🔍 제목 + 본문 통합 검색
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND (p.title LIKE %:keyword% OR p.content LIKE %:keyword%)")
+    Page<Post> findByCommunityAndTitleOrContentContaining(@Param("community") Community community,
+                                                          @Param("keyword") String keyword,
+                                                          Pageable pageable);
+
+    // 🔍 제목 + 카테고리 필터
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.category.caName = :category AND p.title LIKE %:keyword%")
+    Page<Post> findByCommunityAndCategoryNameAndTitleContaining(@Param("community") Community community,
+                                                                @Param("category") String category,
+                                                                @Param("keyword") String keyword,
+                                                                Pageable pageable);
+
+    // 🔍 작성자 + 카테고리 필터
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.category.caName = :category AND p.writer.uName LIKE %:keyword%")
+    Page<Post> findByCommunityAndCategoryNameAndWriterNameContaining(@Param("community") Community community,
+                                                                     @Param("category") String category,
+                                                                     @Param("keyword") String keyword,
+                                                                     Pageable pageable);
+
+    // 🔍 제목 + 본문 통합 + 카테고리 필터
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.category.caName = :category AND (p.title LIKE %:keyword% OR p.content LIKE %:keyword%)")
+    Page<Post> findByCommunityAndCategoryNameAndTitleOrContentContaining(@Param("community") Community community,
+                                                                         @Param("category") String category,
+                                                                         @Param("keyword") String keyword,
+                                                                         Pageable pageable);
+
+
+//    @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid AND p.title LIKE %:keyword%")
+//    Page<Post> searchByCommunityIdAndKeyword(@Param("cid") Long cid, @Param("keyword") String keyword, Pageable pageable);
+//
+//    @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid AND p.title LIKE %:keyword% AND p.category.caName = :category")
+//    Page<Post> searchByCommunityIdAndKeywordAndCategory(@Param("cid") Long cid,
+//                                                        @Param("keyword") String keyword,
+//                                                        @Param("category") String category,
+//                                                        Pageable pageable);
 
 }

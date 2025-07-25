@@ -21,4 +21,12 @@ public interface PostLikeRepository extends JpaRepository<PostLike, Long> {
     List<Post> findLikePosts(@Param("uId") String uId);
 
     String user(UserBy user);
+    @Query("""
+                SELECT pr.post.pid, COUNT(pr)
+                FROM PostLike pr
+                WHERE pr.post.pid IN :postIds
+                GROUP BY pr.post.pid
+            """)
+    List<Object[]> countByPostIds(@Param("postIds") List<Long> postIds);
+
 }

@@ -81,7 +81,7 @@
                 <div class="flex items-center gap-2 text-sm">
                     <span class="font-medium text-gray-800" th:text="${comment.user.getUName()}">닉네임</span>
                 </div>
-                <p class="text-sm mt-1 comment-content" th:utext="${comment.content}">내용</p>
+                <p class="text-sm mt-1 comment-content" th:text="${comment.content}">내용</p>
                 <div class="flex items-center gap-2 text-xs text-gray-400 mt-1">
                     <span class="whitespace-nowrap leading-none" th:text="${#temporals.format(comment.regDate, 'yyyy.MM.dd. HH:mm')}">작성일</span>
                     <button type="button" class="recommend-btn flex items-center"
