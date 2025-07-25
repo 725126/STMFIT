@@ -1,4 +1,9 @@
-// 마이페이지 JS
+let currentPage = 1;
+let isLoading = false;
+let hasNextPage = true;
+let viewType = ['post', 'comment', 'likePost', 'favorite'];
+let currentTab = 'posts'; // 기본 탭
+
 // 프로필 이미지 변경
 function changeProfileImage(event) {
     const file = event.target.files[0];
@@ -12,21 +17,20 @@ function changeProfileImage(event) {
 
 // 탭 스크립트
 function showTab(tabId, clickedBtn) {
-    // 모든 탭 콘텐츠 숨김
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'))
-
-    // 선택한 탭만 표시
-    document.getElementById('tab-' + tabId).classList.remove('hidden')
-
-    // 탭 버튼 스타일 초기화
+    document.querySelectorAll('.tab-content').forEach(div => div.classList.add('hidden'));
     document.querySelectorAll('#profileTabs button').forEach(btn => {
-        btn.classList.remove('font-semibold', 'border-b-2', 'border-black')
-        btn.classList.add('text-gray-500')
-    })
+        btn.classList.remove('border-black', 'font-semibold');
+        btn.classList.add('text-gray-500');
+    });
 
-    // 클릭한 버튼 스타일 적용
-    clickedBtn.classList.add('font-semibold', 'border-b-2', 'border-black')
-    clickedBtn.classList.remove('text-gray-500')
+    document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+    clickedBtn.classList.add('border-black', 'font-semibold');
+    clickedBtn.classList.remove('text-gray-500');
+
+    // 새 탭 클릭 시 초기화
+    currentTab = tabId;
+    currentPage = 1;
+    hasNextPage = true;
 }
 
 function openMyProfileModal(button) {
@@ -123,3 +127,82 @@ document.addEventListener('DOMContentLoaded', () => {
         el.textContent = text.length > 20 ? text.slice(0, 20) + '...' : text;
     });
 });
+
+window.addEventListener('scroll', () => {
+    if (isLoading || !hasNextPage) return;
+
+    const scrollTop = window.scrollY;
+    const windowHeight = window.innerHeight;
+    const fullHeight = document.documentElement.scrollHeight;
+
+    if (scrollTop + windowHeight >= fullHeight - 100) {
+        loadMoreData();
+    }
+});
+
+function loadMoreData() {
+    isLoading = true;
+    const url = `/myPage/${currentTab}?page=${currentPage + 1}`;
+
+    fetch(url)
+        .then(res => res.json())
+        .then(data => {
+            if (!data || data.length === 0) {
+                hasNextPage = false;
+                return;
+            }
+
+            currentPage++;
+            const container = document.getElementById(`tab-${currentTab}`);
+            data.forEach(item => {
+                const el = createItemElement(item, currentTab);
+                container.appendChild(el);
+            });
+        })
+        .catch(err => console.error('무한스크롤 오류:', err))
+        .finally(() => {
+            isLoading = false;
+        });
+}
+
+function createItemElement(item, tab) {
+    const div = document.createElement('div');
+    div.className = 'space-y-4 pt-4';
+
+    if (tab === 'posts' || tab === 'likePost') {
+        div.innerHTML = `
+            <a href="/community/read/findMyPost/${item.pId}" class="block">
+                <div class="flex items-start border-b pb-3">
+                    <div class="mr-3 shrink-0">
+                        <img src="${item.thumbnailUrl}" alt="썸네일" class="rounded w-16 h-16 object-cover"/>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="block w-full font-semibold truncate shortContent">${item.title}</p>
+                        <span class="shortContent">${item.content}</span>
+                        <div class="text-xs text-gray-500 mt-1">
+                            ${item.timeAgo} · <i class="bi bi-chat"></i> ${item.commentCount} · <i>${item.categoryName}</i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        `;
+    } else if (tab === 'comment') {
+        div.innerHTML = `
+            <a href="/community/read/findMyPost/${item.postId}" class="block">
+                <div class="flex items-start border-b pb-3">
+                    <div class="mr-3 shrink-0">
+                        <img src="${item.thumbnailUrl}" alt="썸네일" class="rounded w-16 h-16 object-cover"/>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="block w-full font-semibold truncate shortContent">${item.postTitle}</p>
+                        <div class="text-sm text-gray-800 mt-0.5 shortContent">${item.content}</div>
+                        <div class="text-xs text-gray-500 mt-1">
+                            ${item.timeAgo} · 좋아요 ${item.recommendCount} · ${item.categoryName}
+                        </div>
+                    </div>
+                </div>
+            </a>
+        `;
+    }
+    return div;
+}

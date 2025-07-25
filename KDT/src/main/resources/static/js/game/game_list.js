@@ -390,38 +390,6 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
 
 //무한스크롤 전용 자동 앵커
 window.addEventListener('load', async () => {
-    // --- 체크박스 상태 복원 및 이벤트 리스너 등록 ---
-
-    // // 할인 체크박스
-    // const discountCheckbox = document.getElementById('discountCheck');
-    // if (discountCheckbox) {
-    //     const storedDCheck = sessionStorage.getItem('discountCheck');
-    //     if (storedDCheck !== null) {
-    //         dCheck = storedDCheck === 'true';
-    //         discountCheckbox.checked = dCheck; // UI 복원
-    //     }
-    // }
-    //
-    // // 커뮤니티 체크박스
-    // const communityCheckbox = document.getElementById('communityCheck');
-    // if (communityCheckbox) {
-    //     const storedCCheck = sessionStorage.getItem('communityCheck');
-    //     if (storedCCheck !== null) {
-    //         cCheck = storedCCheck === 'true';
-    //         communityCheckbox.checked = cCheck; // UI 복원
-    //     }
-    // }
-    //
-    // // 한국어 지원 체크박스
-    // const koreanSupportCheckbox = document.getElementById('koreanSupportCheck');
-    // if (koreanSupportCheckbox) {
-    //     const storedKCheck = sessionStorage.getItem('koreanSupportCheck');
-    //     if (storedKCheck !== null) {
-    //         kCheck = storedKCheck === 'true';
-    //         koreanSupportCheckbox.checked = kCheck; // UI 복원
-    //     }
-    // }
-
     // --- 장르 복원 및 이벤트 리스너 등록 (기존 코드 수정) ---
     const storedTag = sessionStorage.getItem('selectedTag');
     if (storedTag) {

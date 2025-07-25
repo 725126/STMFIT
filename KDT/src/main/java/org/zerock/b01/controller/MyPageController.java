@@ -21,10 +21,7 @@ import org.zerock.b01.dto.UserByDTO;
 import org.zerock.b01.repository.CommentRepository;
 import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
-import org.zerock.b01.service.CommentService;
-import org.zerock.b01.service.CommunityService;
-import org.zerock.b01.service.TimeService;
-import org.zerock.b01.service.UserByService;
+import org.zerock.b01.service.*;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -44,6 +41,7 @@ public class MyPageController {
     private final CommunityService communityService;
     private final CommentService commentService;
     private final CommentRepository commentRepository;
+    private final PostLikeService postLikeService;
 
     @GetMapping("/list")
     public void list(Model model, Authentication auth) {
@@ -89,11 +87,13 @@ public class MyPageController {
             List<CommunityDTO> myCommunities = communityService.findCreateCommunity(userByDTO.getUId());
             List<CommunityDTO> myFavoritesCommunity = communityService.findFavoritesCommunity(userByDTO.getUId());
             List<CommentDTO> myComments = commentService.getCommentsForUser(userByDTO.getUId());
+            List<PostDTO> likePosts = postLikeService.findLikePostsByUserId(userByDTO.getUId());
 
             model.addAttribute("myFavorites", myFavoritesCommunity);
             model.addAttribute("myCommunity", myCommunities);
             model.addAttribute("myPost", myPostDTOs);
             model.addAttribute("myComment", myComments);
+            model.addAttribute("likePost", likePosts);
         }
     }
 }

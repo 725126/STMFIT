@@ -89,8 +89,7 @@
                     <span class="shortContent" th:text="${post.content}"></span>
                     <div class="text-xs text-gray-500 mt-1">
                         <span th:text="${post.timeAgo}"></span>
-                        · 조회 <span th:text="${post.viewCount}">321</span>
-                        · <span><i class="bi bi-chat"></i> 5</span>
+                        · <i class="bi bi-chat"></i> <span th:text="${post.commentCount}"></span>
                         · <span><i th:text="${post.category.community.game.name}"></i> </span>
                     </div>
                 </div>
@@ -130,20 +129,26 @@
     <div id="tab-likes" class="tab-content hidden divide-y px-3">
         <!-- 게시글 수 -->
         <div class="flex justify-between items-center text-sm text-gray-500 py-2">
-            <span>총 <strong>3</strong>건</span>
+            <span>총 <strong th:text="${#lists.size(likePost)}"></strong>건</span>
         </div>
-        <div class="space-y-4 pt-4">
-            <div class="flex items-start border-b pb-3">
-                <div class="mr-3 shrink-0">
-                    <img src="https://www.gamey.kr/news/photo/202304/3004960_109898_511.jpg" alt="유저 프로필"
-                         class="rounded w-16 h-16 object-cover"/>
+        <div th:each="post : ${likePost}" class="space-y-4 pt-4">
+            <a th:href="@{/community/read/findMyPost/{postId}(postId=${post.pId})}" class="block">
+                <div class="flex items-start border-b pb-3">
+                    <div class="mr-3 shrink-0">
+                        <img th:src="@{${post.thumbnailUrl}}"
+                             alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="block w-full font-semibold truncate shortContent" th:text="${post.title}"></p>
+                        <span class="shortContent" th:text="${post.content}"></span>
+                        <div class="text-xs text-gray-500 mt-1">
+                            <span th:text="${post.timeAgo}"></span>
+                            · <i class="bi bi-chat"></i> <span th:text="${post.commentCount}"></span>
+                            · <span><i th:text="${post.category.community.game.name}"></i> </span>
+                        </div>
+                    </div>
                 </div>
-                <div class="flex-1 min-w-0">
-                    <p class="block w-full font-semibold truncate">[정보] 파밍 루트 최신 버전 공유</p>
-                    <div class="text-sm text-gray-800 mt-0.5">by hunterx</div>
-                    <div class="text-xs text-gray-500 mt-1">7시간 전 · 조회 212 · <i class="bi bi-chat"></i> 4</div>
-                </div>
-            </div>
+            </a>
         </div>
     </div>
 
