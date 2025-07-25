@@ -18,7 +18,7 @@
     <div class="flex items-center justify-between px-4 py-3 shadow bg-[#123458] text-white">
         <div class="flex items-center gap-2">
             <button th:attr="data-appid=${post.category.community.game.appid}"
-                    th:onclick="|location.href='/community/list/' + this.dataset.appid|">
+                    onclick="goBackToPrevOrList(this.dataset.appid)">
                 <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
             </button>
             <h1 class="text-lg font-semibold"
@@ -39,7 +39,8 @@
     <div class="p-4">
         <!-- 브레드크럼 형식 게시판명 -->
         <div class="text-sm text-[#0065F8] mb-2 inline-flex">
-            <a href="/community/free" class="hover:underline hover:text-[#123458] transition-colors"
+            <a class="hover:underline hover:text-[#123458] transition-colors"
+               th:href="|@{/community/list/}${post.category.community.game.appid}?category=${post.category.caName}|"
                th:text="${post.category.caName}"></a>
             <span class="mx-1 text-[#0065F8] flex items-center justify-center">
                 <i data-lucide="chevron-right" class="w-4 h-4 stroke-[1.5]"></i>
@@ -100,7 +101,7 @@
         <!-- 하단 인터랙션 -->
         <div class="flex justify-between items-center text-sm text-gray-600 mt-4">
             <button th:attr="data-appid=${post.category.community.game.appid}"
-                    th:onclick="|location.href='/community/list/' + this.dataset.appid|"
+                    onclick="goBackToPrevOrList(this.dataset.appid)"
                     class="flex items-center justify-center gap-1">
                 <i data-lucide="list" class="w-4 h-4 stroke-[1.5]"></i> 목록으로
             </button>
@@ -151,7 +152,7 @@
                     <div class="flex items-center gap-2 text-sm">
                         <span class="font-medium text-gray-800" th:text="${comment.nickname}">닉네임</span>
                     </div>
-                    <p class="text-sm mt-1" th:utext="${comment.content}">내용</p>
+                    <p class="text-sm mt-1" th:text="${comment.content}">내용</p>
 
                     <div class="flex items-center gap-2 text-xs text-gray-400 mt-1">
                         <span class="whitespace-nowrap leading-none" th:text="${comment.date}">작성일</span>

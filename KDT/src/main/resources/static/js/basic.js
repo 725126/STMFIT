@@ -4,13 +4,13 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // *** 페이지 이동 (슬라이드) ***
-function slideAndNavigate(url) {
-    const overlay = document.getElementById("pageTransition");
-    overlay.classList.add("active");
-    setTimeout(() => {
-        location.href = url;
-    }, 400); // 400ms 후 이동
-}
+// function slideAndNavigate(url) {
+//     const overlay = document.getElementById("pageTransition");
+//     overlay.classList.add("active");
+//     setTimeout(() => {
+//         location.href = url;
+//     }, 400); // 400ms 후 이동
+// }
 
 // *** 뒤로가기 ***
 // 페이지 이동 버튼에 onclick="sessionStorage.setItem('prevUrl', window.location.href)" 넣어서 이전 페이지 url을 세션에 저장
@@ -19,11 +19,11 @@ function goBack() {
     const prevUrl = sessionStorage.getItem('prevUrl');
     if (prevUrl) {
         sessionStorage.removeItem('prevUrl');
-        slideAndNavigate(prevUrl);
-        // window.location.href = prevUrl;
+        // slideAndNavigate(prevUrl);
+        window.location.href = prevUrl;
     } else {
-        slideAndNavigate('/homePage/main');
-        // window.location.href = '/homePage/main'; // fallback
+        // slideAndNavigate('/homePage/main');
+        window.location.href = '/homePage/main'; // fallback
     }
 }
 
@@ -31,7 +31,7 @@ function goBack() {
 // 페이지 이동 버튼 태그가 a가 아닌 경우, 이동 url을 매개변수로 받아 페이지 이동과 이전 링크 세션 저장을 동시에
 function goToPageAndSaveBack(url) {
     sessionStorage.setItem('prevUrl', window.location.href);
-    slideAndNavigate(url);
+    location.href = url;
 }
 
 // *** 토스트 메세지 ***

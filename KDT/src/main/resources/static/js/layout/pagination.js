@@ -5,7 +5,7 @@ function createPagination(total, current) {
     const createBtn = (text, page, isActive = false) => {
         const btn = document.createElement("button");
         btn.textContent = text;
-        btn.className = `truncate w-8 h-8 text-gray-800 page-btn${isActive ? " active bg-[#123458] text-white rounded-full font-semibold" : ""}`;
+        btn.className = `truncate w-8 h-8 page-btn${isActive ? " active bg-[#123458] text-white rounded-full font-semibold" : " text-gray-800"}`;
         btn.title = `${page}페이지로 이동`;
         btn.onclick = () => {
             currentPage = page;

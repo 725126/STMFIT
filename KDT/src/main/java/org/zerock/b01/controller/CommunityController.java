@@ -3,6 +3,8 @@ package org.zerock.b01.controller;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.jsoup.Jsoup;
+import org.jsoup.safety.Safelist;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +14,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.HtmlUtils;
 import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.*;
 import org.zerock.b01.repository.*;
@@ -42,6 +45,7 @@ public class CommunityController {
     private final GameRepository gameRepository;
     private final CommunityUserRepository communityUserRepository;
     private final PostRepository postRepository;
+    private final PostLikeRepository postLikeRepository;
     private final CommentRepository commentRepository;
     private final CommentRecommendRepository commentRecommendRepository;
     private final CommunityUserService communityUserService;
@@ -53,6 +57,8 @@ public class CommunityController {
                                 @RequestParam(defaultValue = "0") int page,
                                 @RequestParam(defaultValue = "12") int size,
                                 @RequestParam(required = false) String category,
+                                @RequestParam(required = false) String keyword,
+                                @RequestParam(required = false, defaultValue = "content") String dataType,
                                 Model model) {
         Game game = gameRepository.findById(appid)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 게임입니다: " + appid));
@@ -94,13 +100,46 @@ public class CommunityController {
         // 카테고리 필터링
         Pageable pageable = PageRequest.of(page, size);
         Page<Post> posts;
-        if (category == null || category.equals("전체")) {
-            posts = postRepository.findByCommunityIdPaged(community.getCId(), pageable);
+
+        if (keyword != null && !keyword.isBlank()) {
+            // 🔍 검색 + 카테고리 동시 필터링
+            if (category == null || category.equals("전체")) {
+                switch (dataType) {
+                    case "title":
+                        posts = postRepository.findByCategory_CommunityAndTitleContaining(community, keyword, pageable);
+                        break;
+                    case "writer":
+                        posts = postRepository.findByCommunityAndWriterNameContaining(community, keyword, pageable);
+                        break;
+                    case "content":
+                    default:
+                        posts = postRepository.findByCommunityAndTitleOrContentContaining(community, keyword, pageable);
+                }
+            } else {
+                // 🔍 검색 + 카테고리 필터링
+                switch (dataType) {
+                    case "title":
+                        posts = postRepository.findByCommunityAndCategoryNameAndTitleContaining(community, category, keyword, pageable);
+                        break;
+                    case "writer":
+                        posts = postRepository.findByCommunityAndCategoryNameAndWriterNameContaining(community, category, keyword, pageable);
+                        break;
+                    case "content":
+                    default:
+                        posts = postRepository.findByCommunityAndCategoryNameAndTitleOrContentContaining(community, category, keyword, pageable);
+                }
+            }
         } else {
-            posts = postRepository.findByCommunityAndCategoryNamePaged(community, category, pageable);
+            // 🔄 검색 없을 때 기존 카테고리 필터 유지
+            if (category == null || category.equals("전체")) {
+                posts = postRepository.findByCommunityIdPaged(community.getCId(), pageable);
+            } else {
+                posts = postRepository.findByCommunityAndCategoryNamePaged(community, category, pageable);
+            }
         }
 
         List<Post> postList = posts.getContent();
+        // 각 게시글 별 댓글 수 집계
         Map<Long, Long> commentCountMap = commentRepository.countByPostIds(
                 postList.stream().map(Post::getPid).toList()
         ).stream().collect(Collectors.toMap(
@@ -108,7 +147,16 @@ public class CommunityController {
                 obj -> (Long) obj[1]
         ));
 
+        // 각 게시글 별 좋아요 수 집계
+        Map<Long, Long> likeCountMap = postLikeRepository.countByPostIds(
+                postList.stream().map(Post::getPid).toList()
+        ).stream().collect(Collectors.toMap(
+                obj -> (Long) obj[0],
+                obj -> (Long) obj[1]
+        ));
+
         model.addAttribute("commentCountMap", commentCountMap);
+        model.addAttribute("likeCountMap", likeCountMap);
         model.addAttribute("posts", posts);
 
         log.info("list data: {}", posts);
@@ -122,6 +170,8 @@ public class CommunityController {
         model.addAttribute("posts", posts);
         model.addAttribute("isFavorite", isFavorite);
         model.addAttribute("game", game);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("dataType", dataType);
 
         return "community/list";
     }

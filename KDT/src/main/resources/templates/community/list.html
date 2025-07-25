@@ -38,7 +38,8 @@
             <button th:if="${#authentication.name == community.creator.uId}"
                     th:attr="data-appid=${game.appid}"
                     onclick="goToPageAndSaveBack('/community/menu/' + this.dataset.appid)"
-                    class="absolute top-3 right-[104px]  w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
+                    th:classappend="${community.discordLinked ? 'top-3 right-[104px]' : 'top-3 right-14'}"
+                    class="absolute  w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
                 <!--                <i class="bi bi-gear-fill text-lg"></i>-->
                 <i data-lucide="settings" class="w-5 h-5 stroke-[1.5]"></i>
             </button>
@@ -96,13 +97,19 @@
         </div>
     </div>
 
+
     <!-- 필터 메뉴 -->
     <!-- ✅ 커뮤니티 카테고리 메뉴 (슬라이드 + 전체보기 버튼) -->
     <div class="flex items-center overflow-x-auto whitespace-nowrap bg-white p-2 border-b text-sm scroll-smooth">
         <!-- 카테고리 버튼들 -->
+        <button onclick="toggleCategoryModal()"
+                class="text-[#123458] font-semibold px-3 py-1 mr-2">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
         <button onclick="filterByCategory('전체')"
                 th:classappend="${currentCategory == null or currentCategory == '전체'} ? ' font-semibold text-[#123458]' : ' text-gray-700'"
-                class="px-3 py-1 mr-2 font-medium whitespace-nowrap">전체</button>
+                class="px-3 py-1 mr-2 font-medium whitespace-nowrap">전체
+        </button>
 
         <button th:each="category : ${categories}"
                 th:text="${category.caName}"
@@ -149,16 +156,71 @@
 
     </div>
 
+    <th:block th:if="${keyword != null}">
+        <!-- 키워드 안내 -->
+        <div class="flex justify-between items-center px-4 py-2 text-gray-700 font-medium border-b bg-white">
+            <!-- 좌측: 검색어 문장 -->
+            <span>'<strong th:text="${keyword}"></strong>' 키워드로 쓴 글</span>
+
+            <!-- 우측: 검색어 초기화 버튼 -->
+            <button th:attr="data-appid=${community.game.appid}"
+                    th:onclick="|location.href='/community/list/' + this.dataset.appid|"
+                    class="flex items-center gap-1 text-sm text-gray-400 hover:text-red-500 transition-colors">
+                <i data-lucide="eraser" class="w-4 h-4 stroke-[1.5]"></i>
+            </button>
+        </div>
+
+        <nav class="border-b">
+            <ul id="tabs" class="flex text-sm text-gray-600">
+                <li data-index="0"
+                    onclick="searchCommunityByType('content')"
+                    th:classappend="${dataType == 'content' ? 'border-[#123458] font-semibold border-b-2' : ''}"
+                    class="flex-1 text-center py-3 cursor-pointer">제목+글
+                </li>
+                <li data-index="1"
+                    th:classappend="${dataType == 'title' ? 'border-[#123458] font-semibold border-b-2' : ''}"
+                    onclick="searchCommunityByType('title')"
+                    class="flex-1 text-center py-3 cursor-pointer">제목
+                </li>
+                <li data-index="2"
+                    th:classappend="${dataType == 'writer' ? 'border-[#123458] font-semibold border-b-2' : ''}"
+                    onclick="searchCommunityByType('writer')"
+                    class="flex-1 text-center py-3 cursor-pointer">작성자
+                </li>
+            </ul>
+        </nav>
+        <div class="flex justify-between items-center gap-3 text-sm text-gray-600 py-2 px-3 border-b bg-gray-50">
+            <!-- 좌측: 아이콘 + 텍스트 -->
+            <div class="flex items-center gap-2">
+                <i data-lucide="search" class="w-3 h-3 stroke-[1.5] text-[#123458]"></i>
+                <span class="text-sm">검색 결과</span>
+            </div>
+
+            <!-- 우측: 결과 수 -->
+            <div class="text-sm text-gray-500">
+                총 <strong th:text="${posts.totalElements}"></strong>건
+            </div>
+        </div>
+    </th:block>
+
     <!-- 게시글 목록 -->
     <div class="p-4 space-y-4">
+        <div th:if="${posts == null or posts.isEmpty()}" id="emptyPostMessage" class="text-center text-sm text-gray-500 pt-12 px-4">
+            <div class="flex flex-col items-center justify-center">
+                <i data-lucide="file-x" class="w-8 h-8 mb-3 stroke-[1.5] text-gray-400"></i>
+                <p class="text-base font-medium text-gray-600">아직 게시글이 없어요</p>
+                <p class="text-sm text-gray-400 mt-1">가장 먼저 글을 남겨보세요!</p>
+            </div>
+        </div>
 
         <!-- 게시글 카드 -->
         <div th:each="post : ${posts}" class="flex items-start border-b pb-3 cursor-pointer post-card"
-             th:attr="data-url='/community/read/' + ${post.pid}">
+             th:attrappend=" data-url='/community/read/' + ${post.pid}">
             <!-- 본문 -->
             <div class="flex-1 min-w-0">
                 <!-- 제목 -->
-                <a th:href="@{'/community/read/' + ${post.pid}}">
+                <a onclick="sessionStorage.setItem('prevUrl', window.location.href)"
+                   th:href="@{'/community/read/' + ${post.pid}}">
                     <p class="block w-full font-semibold truncate">
                         [[${'[' + post.category.caName + '] ' + post.title}]]
                     </p>
@@ -170,15 +232,24 @@
                 </div>
 
                 <!-- 메타 정보 -->
-                <div class="text-xs text-gray-500 mt-1 flex items-center">
+                <div class="text-xs text-gray-500 mt-1 flex items-center gap-1">
                     <span th:if="${post.regDate.toLocalDate().isEqual(T(java.time.LocalDate).now())}"
                           th:text="${#temporals.format(post.regDate, 'HH:mm')}"></span>
                     <span th:unless="${post.regDate.toLocalDate().isEqual(T(java.time.LocalDate).now())}"
                           th:text="${#temporals.format(post.regDate, 'yy.MM.dd')}"></span>
-                    · 조회 [[${post.viewCount}]] ·&nbsp;
+                    &nbsp;·&nbsp;조회&nbsp;[[${post.viewCount}]]&nbsp;·&nbsp;
+
+                    <!-- 댓글 수 -->
                     <i data-lucide="message-circle"
-                       class="w-[14px] h-[14px] stroke-[1.5] inline-block align-middle me-1"></i>&nbsp;
+                       class="w-[14px] h-[14px] stroke-[1.5] inline-block align-middle"></i>
                     <span th:text="${commentCountMap[post.pid] != null ? commentCountMap[post.pid] : 0}">0</span>
+
+                    &nbsp;·&nbsp;
+
+                    <!-- 좋아요 수 -->
+                    <i data-lucide="heart"
+                       class="w-[14px] h-[14px] stroke-[1.5] inline-block align-middle"></i>
+                    <span th:text="${likeCountMap[post.pid] != null ? likeCountMap[post.pid] : 0}">0</span>
                 </div>
 
             </div>
@@ -199,6 +270,7 @@
         <div class="relative flex flex-col items-end pointer-events-auto space-y-2">
             <!-- ✏️ 글쓰기 버튼 -->
             <a th:if="${userByDTO != null}"
+               onclick="sessionStorage.setItem('prevUrl', window.location.href)"
                th:href="@{/community/write/{id}(id=${community.getCId()})}"
                class="bg-[#123458] text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
                 <i data-lucide="pencil" class="w-5 h-5 stroke-[1.5]"></i>
@@ -209,14 +281,29 @@
                 <!-- 검색창 -->
                 <div id="searchBox"
                      class="absolute right-0 bottom-0 transition-all duration-300 opacity-0 invisible translate-y-4 z-40">
-                    <div class="flex items-center bg-white border rounded-full shadow px-3 py-2 w-64">
-                        <i class="bi bi-search text-gray-400 text-lg mr-2"></i>
-                        <input type="text" placeholder="커뮤니티 검색..."
-                               class="flex-grow border-none focus:outline-none text-sm bg-transparent"/>
-                        <button onclick="toggleSearch(false)" class="text-gray-400 hover:text-gray-600 text-lg ml-2">
-                            <i data-lucide="x" class="w-5 h-5 stroke-[1.5]"></i>
-                        </button>
-                    </div>
+                    <form id="searchForm"
+                          method="get"
+                          th:action="@{/community/list/{appid}(appid=${community.game.appid})}">
+                        <div class="relative flex items-center bg-white border rounded-full shadow px-3 py-2 w-64">
+                            <!-- 검색 아이콘 -->
+                            <i class="bi bi-search text-gray-400 text-lg mr-2"></i>
+
+                            <!-- 검색 입력 -->
+                            <input id="searchInput"
+                                   name="keyword"
+                                   type="text"
+                                   placeholder="커뮤니티 검색..."
+                                   th:value="${keyword}"
+                                   class="flex-grow pr-8 border-none focus:outline-none text-sm bg-transparent"/>
+
+                            <!-- 클리어 버튼 (absolute) -->
+                            <button type="button"
+                                    onclick="toggleSearch(false)"
+                                    class="absolute right-3 text-gray-400 hover:text-gray-600">
+                                <i data-lucide="x" class="w-5 h-5 stroke-[1.5]"></i>
+                            </button>
+                        </div>
+                    </form>
                 </div>
 
                 <button onclick="toggleSearch(true)" id="searchToggleBtn"
@@ -229,9 +316,12 @@
 
     <!-- 페이지네이션 -->
     <th:block th:replace="layout/pagination :: paginationFragment"></th:block>
+
     <script th:inline="javascript">
         const postSize = [[${posts.content.size()}]];
+        const keyword = [[${keyword}]];
     </script>
+
 
     <script src="/js/community/community_list.js"></script>
 </div>
