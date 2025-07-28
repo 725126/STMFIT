@@ -280,8 +280,71 @@ public class CommunityController {
     }
 
     @GetMapping("/delegate/{cid}")
+    @PreAuthorize("isAuthenticated()")
     public String delegate(@PathVariable("cid") Long cid, Principal principal, Model model) {
-        model.addAttribute("community", communityRepository.findById(cid));
+        Community community = communityRepository.findById(cid)
+                .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티 없음"));
+
+        // 권한 확인
+        String uid = principal.getName();
+        UserBy user = userByRepository.findById(uid)
+                .orElseThrow(() -> new IllegalArgumentException("유저 없음"));
+
+        boolean isManager = communityUserRepository.findByCommunityAndUser(community, user)
+                .map(cu -> cu.getType() == CommunityUserType.MANAGER)
+                .orElse(false);
+
+        if (!isManager) {
+            return "redirect:/error/forbidden";
+        }
+
+        List<CommunityUser> allUsers = communityUserRepository.findAllByCommunity(community);
+
+        // 권한별로 분류
+        CommunityUser manager = allUsers.stream()
+                .filter(cu -> cu.getType() == CommunityUserType.MANAGER)
+                .findFirst()
+                .orElseThrow();
+
+        List<CommunityUser> subManagers = allUsers.stream()
+                .filter(cu -> cu.getType() == CommunityUserType.SUB_MANAGER)
+                .toList();
+
+        List<String> assignedUserIds = allUsers.stream()
+                .map(cu -> cu.getUser().getUId())
+                .toList();
+
+        log.info("assignedUserIds: {}", assignedUserIds);
+
+        // 일반 회원 목록: 커뮤니티 전체 즐겨찾기 유저 중 아직 역할 없는 애들
+        List<Favorite> favorites = favoriteRepository.findByCommunity(community);
+
+        for (Favorite fav : favorites) {
+            UserBy temp = fav.getUser();
+            if (temp == null) {
+                log.warn("⚠️ Favorite에 연결된 user가 null임!");
+                continue;
+            }
+            String userId = temp.getUId();
+            boolean isExcluded = assignedUserIds.contains(userId);
+            log.info("⭐ Favorite 유저 = {}, 제외대상인가? {}", userId, isExcluded);
+        }
+
+
+        List<UserBy> generalMembers = favorites.stream()
+                .map(Favorite::getUser)
+                .filter(userBy -> userBy != null && assignedUserIds.stream().noneMatch(id -> id.equalsIgnoreCase(userBy.getUId())))
+                .toList();
+
+
+        log.info("favoriteList: {}", favorites);
+        log.info("generalMembers: {}", generalMembers);
+
+        model.addAttribute("community", community);
+        model.addAttribute("manager", manager);
+        model.addAttribute("subManagers", subManagers);
+        model.addAttribute("generalMembers", generalMembers);
+
 
         return "community/delegate";
     }
