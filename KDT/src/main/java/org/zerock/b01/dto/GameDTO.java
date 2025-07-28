@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.zerock.b01.domain.Game;
 
 import java.util.Set;
 
@@ -64,4 +65,7 @@ public class GameDTO {
 
     @SerializedName("tags")
     private Set<String> tags;  // 태그는 문자열 세트로 (엔티티 변환 시 Tag 객체로 매핑 가능)
+
+    public GameDTO(Game game) {
+    }
 }

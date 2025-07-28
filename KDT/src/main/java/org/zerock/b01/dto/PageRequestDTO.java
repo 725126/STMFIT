@@ -28,6 +28,12 @@ public class PageRequestDTO {
     private String type; //검색의 종류
     private String keyword;
 
+    //user
+    private String uId;
+
+    //myPage
+    private String myPageListType;
+
     //game
     private String sort;
     private String status;

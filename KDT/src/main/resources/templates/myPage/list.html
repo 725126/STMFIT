@@ -70,6 +70,7 @@
         <button class="py-2 text-gray-500 hover:text-black" onclick="showTab('bookmarks', this)">즐겨찾기</button>
     </div>
 
+
     <!-- 작성글 -->
     <div id="tab-posts" class="tab-content divide-y px-3">
         <!-- 게시글 수 -->
@@ -256,7 +257,14 @@
             </form>
         </div>
     </div>
+
+    <div id="pagination" class="mt-4 flex justify-center space-x-2"></div>
+
     <!-- JS -->
+    <script th:inline="javascript">
+        window.myUId = /*[[${userByDTO.uId}]]*/ "";
+    </script>
+
     <script src="/js/myPage/myPage_list.js"></script>
 </div>
 <!-- 마이페이지 end -->
