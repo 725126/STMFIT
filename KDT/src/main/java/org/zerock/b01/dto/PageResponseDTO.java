@@ -46,7 +46,16 @@ public class PageResponseDTO<E> {
         this.hasNext = this.page < last - 1;
     }
 
-    public boolean isHasNext() {
-        return this.next;
+    public static <E> PageResponseDTO<E> fromZeroBased(PageRequestDTO pageRequestDTO, List<E> dtoList, int total) {
+        PageResponseDTO<E> dto = PageResponseDTO.<E>withAll()
+                .pageRequestDTO(pageRequestDTO)
+                .dtoList(dtoList)
+                .total(total)
+                .build();
+
+        // ✅ 기존 계산은 유지하고, hasNext만 정확하게 덮어씌움
+        dto.hasNext = (dto.page + 1) * dto.size < dto.total;
+
+        return dto;
     }
 }
