@@ -41,15 +41,14 @@
     </div>
 
     <!-- 차단 유저 리스트 -->
-    <div id="blockList" class="px-4 space-y-4">
+    <div id="blockList" class="px-4">
         <div id="emptyMessage" class="text-center text-sm text-gray-500 mt-12 hidden">
             <i class="bi bi-person-x text-2xl mb-2"></i><br>
             현재 차단된 유저가 없습니다.
         </div>
+        <!-- 무한스크롤 감지 -->
+        <div id="scrollEndTrigger" class="h-2 opacity-0 pointer-events-none"></div>
     </div>
-
-    <!-- 무한스크롤 감지 -->
-    <div id="scrollEndTrigger" class="h-2 opacity-0 pointer-events-none"></div>
 
     <script th:inline="javascript">
         const communityId = [[${community.cId}]];

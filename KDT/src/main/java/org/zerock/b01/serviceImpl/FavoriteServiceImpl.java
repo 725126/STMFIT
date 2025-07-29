@@ -40,31 +40,31 @@ public class FavoriteServiceImpl implements FavoriteService {
                 pageRequestDTO.getBase0Pageable()
         );
 
-        // 차단 목록 조회
+        // ✅ 차단된 유저 목록
         Set<String> blockedIds = communityUserRepository.findAllByCommunity(community).stream()
                 .filter(cu -> cu.getType() == CommunityUserType.BLOCKED)
                 .map(cu -> cu.getUser().getUId())
                 .collect(Collectors.toSet());
 
-        List<CommunityUserDTO> dtoList = result.getContent().stream()
-                .map(fav -> CommunityUserDTO.builder()
-                        .nickname(fav.getUser().getUName())
-                        .userId(fav.getUser().getUId())
-                        .email(fav.getUser().getUEmail())
-                        .regDate(fav.getRegDate().toLocalDate().toString())
-                        .blocked(blockedIds.contains(fav.getUser().getUId()))
-                        .build())
-//                .filter(user -> {
-//                    if ("blocked".equals(pageRequestDTO.getStatus())) return user.isBlocked();
-//                    if ("unblocked".equals(pageRequestDTO.getStatus())) return !user.isBlocked();
-//                    return true; // 전체
-//                })
-                .toList();
+        // ✅ 매니저 & 부매니저 ID 수집
+        Set<String> excludedIds = communityUserRepository.findAllByCommunity(community).stream()
+                .filter(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+                .map(cu -> cu.getUser().getUId())
+                .collect(Collectors.toSet());
 
-        return PageResponseDTO.<CommunityUserDTO>withAll()
-                .pageRequestDTO(pageRequestDTO)
-                .dtoList(dtoList)
-                .total((int) result.getTotalElements())
-                .build();
+        // ✅ DTO 변환 + 매니저/부매니저 제외
+        List<CommunityUserDTO> dtoList = result.getContent().stream()
+                .map(Favorite::getUser)
+                .filter(user -> !excludedIds.contains(user.getUId())) // ← 제외 조건
+                .map(user -> CommunityUserDTO.builder()
+                        .nickname(user.getUName())
+                        .userId(user.getUId())
+                        .email(user.getUEmail())
+                        .profileUrl(user.getUrl())
+                        .regDate(user.getRegDate().toLocalDate().toString())
+                        .blocked(blockedIds.contains(user.getUId()))
+                        .build())
+                .toList();
+        return PageResponseDTO.fromZeroBased(pageRequestDTO, dtoList, (int) result.getTotalElements());
     }
 }

@@ -35,18 +35,27 @@ public class PageResponseDTO<E> {
         this.total = total;
         this.dtoList = dtoList;
 
-        this.end = (int)(Math.ceil(this.page / 10.0)) * 10;
+        this.end = (int) (Math.ceil(this.page / 10.0)) * 10;
         this.start = Math.max(this.end - 9, 1);
-        int last = (int)(Math.ceil((total/(double)size)));
+        int last = (int) (Math.ceil((total / (double) size)));
 
-        this.end = end > last ? last:end;
+        this.end = end > last ? last : end;
         this.prev = this.start > 1;
         this.next = total > this.end * this.size;
 
         this.hasNext = this.page < last - 1;
     }
 
-    public boolean isHasNext() {
-        return this.next;
+    public static <E> PageResponseDTO<E> fromZeroBased(PageRequestDTO pageRequestDTO, List<E> dtoList, int total) {
+        PageResponseDTO<E> dto = PageResponseDTO.<E>withAll()
+                .pageRequestDTO(pageRequestDTO)
+                .dtoList(dtoList)
+                .total(total)
+                .build();
+
+        // ✅ 기존 계산은 유지하고, hasNext만 정확하게 덮어씌움
+        dto.hasNext = (dto.page + 1) * dto.size < dto.total;
+
+        return dto;
     }
 }
