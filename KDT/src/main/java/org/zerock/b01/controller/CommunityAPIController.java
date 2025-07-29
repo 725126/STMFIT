@@ -3,7 +3,10 @@ package org.zerock.b01.controller;
 import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.dto.*;
@@ -31,6 +34,7 @@ public class CommunityAPIController {
     private final CommunityRepository communityRepository;
 
     @PostMapping("/create")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Map<String, String>> create(@RequestBody CommunityDTO dto, Principal principal) {
         String loginUid = principal.getName();
         String communityUrl = communityService.createCommunity(dto, loginUid);
@@ -38,6 +42,7 @@ public class CommunityAPIController {
     }
 
     @GetMapping("/check")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> checkCommunity(@RequestParam String appid) {
         Optional<Community> result = communityRepository.findByGame_Appid(appid);
         if (result.isPresent()) {
@@ -48,6 +53,7 @@ public class CommunityAPIController {
     }
 
     @PutMapping("/{cid}/rename")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> renameCommunity(@PathVariable Long cid,
                                              @RequestBody Map<String, String> body) {
         String newName = body.get("name");
@@ -56,6 +62,7 @@ public class CommunityAPIController {
     }
 
     @PostMapping("/category/save/{cid}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> saveCategories(
             @PathVariable Long cid,
             @RequestBody List<CategoryDTO> categories) {
@@ -70,6 +77,7 @@ public class CommunityAPIController {
     }
 
     @PutMapping("/invite-url/save/{cid}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> updateInviteUrl(@PathVariable Long cid, @RequestBody Map<String, String> body) {
         String inviteUrl = body.get("inviteUrl");
 
@@ -83,6 +91,7 @@ public class CommunityAPIController {
 
     // 즐겨찾기 유저 목록 페이징 조회
     @GetMapping("/favorite")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<PageResponseDTO<CommunityUserDTO>> getFavoriteUsers(
             @RequestParam Long cid,
             @ModelAttribute PageRequestDTO requestDTO) {
@@ -95,6 +104,7 @@ public class CommunityAPIController {
 
     // 차단한 유저 목록 페이징 조회
     @GetMapping("/block")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<PageResponseDTO<CommunityUserDTO>> getBlockedUsers(
             @RequestParam Long cid,
             @ModelAttribute PageRequestDTO requestDTO) {
@@ -105,6 +115,7 @@ public class CommunityAPIController {
 
     // 즐겨찾기한 유저 > 차단
     @PostMapping("/block/{cid}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> blockUser(@PathVariable Long cid,
                                        @RequestBody Map<String, String> body, Principal principal) {
         String userId = body.get("userId");
@@ -115,6 +126,7 @@ public class CommunityAPIController {
 
     // 즐겨찾기한 유저 > 차단 해제
     @PostMapping("/unblock/{cid}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> unblockUser(@PathVariable Long cid,
                                          @RequestBody Map<String, String> body, Principal principal) {
         String userId = body.get("userId");
@@ -124,29 +136,42 @@ public class CommunityAPIController {
 
     // 1. 부매니저 지정
     @PostMapping("/promote/{communityId}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<String> promoteToSubManager(@PathVariable Long communityId,
                                                       @RequestParam String email,
                                                       Principal principal) {
         communityUserService.promoteToSubManager(communityId, email, principal.getName());
-        return ResponseEntity.ok("지정 완료");
+        return ResponseEntity.ok("부매니저로 지정되었습니다.");
     }
 
     // 2. 부매니저 권한 취소
     @PostMapping("/demote/{communityId}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<String> demoteToMember(@PathVariable Long communityId,
                                                  @RequestParam String email,
                                                  Principal principal) {
-        communityUserService.demoteToMember(communityId, email, principal.getName());
-        return ResponseEntity.ok("해제 완료");
+        try {
+            communityUserService.demoteToMember(communityId, email, principal.getName());
+            return ResponseEntity.ok("부매니저 권한이 해제되었습니다.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body("요청이 올바르지 않습니다: " + e.getMessage());
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("권한이 없습니다.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("처리 중 오류가 발생했습니다.");
+        }
     }
+
 
     // 3. 매니저 권한 위임
     @PostMapping("/delegate/{communityId}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<String> delegateManager(@PathVariable Long communityId,
                                                   @RequestParam String email,
                                                   Principal principal) {
         communityUserService.delegateManager(communityId, email, principal.getName());
-        return ResponseEntity.ok("위임 완료");
+        return ResponseEntity.ok("매니저 권한이 위임되었습니다.");
     }
 
 }

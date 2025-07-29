@@ -22,7 +22,7 @@ function startObserver() {
             fetchBlockedUsers();
         }
     }, {
-        threshold: 0.5
+        threshold: 0.1
     });
     observer.observe(observerTarget);
 }
@@ -57,14 +57,17 @@ function fetchBlockedUsers() {
                                     </div>
                                     <div class="flex gap-2">
                                         <button type="button"
+                                                data-nickname="${user.nickname}"
                                                 data-userid="${user.userId}" data-cid="${communityId}"
-                                                onclick="confirmBlockUser(this.dataset.userid, this.dataset.cid, this)"
+                                                onclick="confirmBlockUser(this.dataset.userid, this.dataset.nickname, 
+                                                this.dataset.cid, this)"
                                                 class="bg-red-500 text-white px-3 py-1 rounded text-xs hidden">
                                             <i class="bi bi-slash-circle me-1"></i> 차단
                                         </button>
                                         <button type="button"
                                                 data-userid="${user.userId}" data-cid="${communityId}"
-                                                onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.cid, this)"
+                                                 onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.nickname, 
+                                                this.dataset.cid, this)"
                                                 class="bg-gray-400 text-white px-3 py-1 rounded text-xs">
                                             <i class="bi bi-unlock me-1"></i> 해제
                                         </button>
@@ -101,21 +104,3 @@ function onSearch(input) {
 }
 
 fetchBlockedUsers();
-
-// const observer = new IntersectionObserver(entries => {
-//     if (entries[0].isIntersecting) {
-//         console.log("📌 감지됨, 페이지:", page);
-//         isLoading = true;
-//         fetchBlockedUsers();
-//     }
-// }, {threshold: 0.5});
-//
-// if (observerTarget) observer.observe(observerTarget);
-//
-// function onSearch(input) {
-//     keyword = input.trim();
-//     page = 0;
-//     hasNext = true;
-//     listEl.innerHTML = '';
-//     fetchBlockedUsers();
-// }

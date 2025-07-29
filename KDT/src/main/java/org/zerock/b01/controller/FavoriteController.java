@@ -8,12 +8,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.zerock.b01.domain.Community;
-import org.zerock.b01.domain.Favorite;
-import org.zerock.b01.domain.UserBy;
-import org.zerock.b01.repository.CommunityRepository;
-import org.zerock.b01.repository.FavoriteRepository;
-import org.zerock.b01.repository.UserByRepository;
+import org.zerock.b01.domain.*;
+import org.zerock.b01.repository.*;
 
 import java.security.Principal;
 import java.util.List;
@@ -29,6 +25,8 @@ public class FavoriteController {
     private final FavoriteRepository favoriteRepository;
     private final CommunityRepository communityRepository;
     private final UserByRepository userByRepository;
+    private final PostRepository postRepository;
+    private final CommunityUserRepository communityUserRepository;
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/list")
@@ -43,8 +41,17 @@ public class FavoriteController {
 
         // 즐겨찾기 목록
         List<Favorite> favoriteList = favoriteRepository.findByUser(user);
+
         // 운영 중인 커뮤니티 목록
-        List<Community> managedCommunities = communityRepository.findByManager(user.getUId());
+        List<Community> managedCommunities = communityRepository.findByOperator(principal.getName());
+        // 커뮤니티 ID → 내 권한 (MANAGER or SUB_MANAGER)
+        Map<Long, CommunityUserType> myRoleMap = managedCommunities.stream()
+                .map(c -> communityUserRepository.findByCommunityAndUser(c, user)
+                        .orElseThrow(() -> new RuntimeException("권한 정보 없음")))
+                .collect(Collectors.toMap(
+                        cu -> cu.getCommunity().getCId(),
+                        CommunityUser::getType
+                ));
 
         // 각 커뮤니티 즐겨찾기 수
         List<Object[]> favoriteCountData = favoriteRepository.getFavoriteCountsGroupedByCommunity();
@@ -53,6 +60,17 @@ public class FavoriteController {
                         obj -> (Long) obj[0],
                         obj -> (Long) obj[1]
                 ));
+
+        // 각 커뮤니티별 게시글 수
+        List<Object[]> postCountData = postRepository.getPostCountsGroupedByCommunity();
+        Map<Long, Long> postCountMap = postCountData.stream()
+                .collect(Collectors.toMap(
+                        obj -> (Long) obj[0],
+                        obj -> (Long) obj[1]
+                ));
+
+        model.addAttribute("postCountMap", postCountMap);
+        model.addAttribute("myRoleMap", myRoleMap);
 
         model.addAttribute("favorites", favoriteList);
         model.addAttribute("favoriteCountMap", favoriteCountMap);

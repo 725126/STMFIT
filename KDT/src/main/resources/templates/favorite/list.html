@@ -22,7 +22,8 @@
 
     <div class="divide-y">
         <!-- 본인이 운영 중인 커뮤니티 -->
-        <div x-data="{ open: false }" class="border rounded-lg mb-2">
+        <div th:if="${!#lists.isEmpty(managedCommunities)}"
+             x-data="{ open: false }" class="border rounded-lg mb-2">
             <!-- 헤더 -->
             <button @click="open = !open"
                     class="w-full flex justify-between items-center text-sm text-gray-700 px-4 py-2 font-semibold border-box transition">
@@ -36,7 +37,8 @@
             <!-- 커뮤니티 목록 (펼침 영역) -->
             <div x-show="open" x-transition class="px-4 pb-3 pt-1">
                 <th:block th:if="${!#lists.isEmpty(managedCommunities)}">
-                    <div th:each="community : ${managedCommunities}" class="flex items-center gap-3 py-3 border-b last:border-none"
+                    <div th:each="community : ${managedCommunities}"
+                         class="flex items-center gap-3 py-3 border-b last:border-none"
                          th:attr="data-url=${community.url}"
                          onclick="goToPageAndSaveBack(this.dataset.url)">
                         <img th:src="${community.game.thumbnailUrl}" alt="게임 썸네일"
@@ -45,13 +47,30 @@
                             <p class="font-semibold text-sm truncate">
                                 [[${'[' + community.game.name + '] ' + community.name}]]
                             </p>
-                            <p class="text-xs text-gray-500">
-                                <i class="bi bi-star-fill"></i>
-                                [[${favoriteCountMap[community.cId] ?: 0}]]명 · 게시글 401개
+                            <p class="text-xs text-gray-500 flex items-center gap-2 mt-1">
+                                <!-- 매니저 / 부매니저 뱃지 -->
+                                <span th:if="${#maps.containsKey(myRoleMap, community.cId) and myRoleMap[community.cId].name() == 'MANAGER'}"
+                                      class="bg-blue-100 text-blue-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">
+                                    매니저
+                                </span>
+
+                                <span th:if="${#maps.containsKey(myRoleMap, community.cId) and myRoleMap[community.cId].name() == 'SUB_MANAGER'}"
+                                      class="bg-green-100 text-green-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">
+                                    부매니저
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <i data-lucide="star" class="w-4 h-4 stroke-[1.5]"></i>
+                                    [[${favoriteCountMap[community.cId] ?: 0}]]명
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <i data-lucide="file-text" class="w-4 h-4 stroke-[1.5]"></i>
+                                    [[${postCountMap[community.cId] ?: 0}]]개
+                                </span>
                             </p>
                         </div>
-                        <a th:href="@{/community/list(cId=${community.cId})}" class="text-sm text-[#123458] font-medium">
-                            <i class="bi bi-box-arrow-up-right text-xl"></i>
+                        <a th:href="@{/community/list(cId=${community.cId})}"
+                           class="text-sm text-[#123458] font-medium">
+                            <i data-lucide="external-link" class="w-5 h-5 stroke-[1.5]"></i>
                         </a>
                     </div>
                 </th:block>
@@ -64,6 +83,15 @@
                 <span class="text-gray-800 font-semibold">일반 커뮤니티</span>
                 <span class="text-gray-800 font-semibold">[[${favoritesSize}]]건</span>
             </div>
+            <div th:if="${#lists.isEmpty(favorites)}"
+                 id="emptyFavoriteMessage" class="text-center text-sm text-gray-500 pt-12 px-4">
+                <div class="flex flex-col items-center justify-center">
+                    <i data-lucide="star-off" class="w-8 h-8 mb-3 stroke-[1.5] text-gray-400"></i>
+                    <p class="text-base font-medium text-gray-600">즐겨찾기한 커뮤니티가 없어요</p>
+                    <p class="text-sm text-gray-400 mt-1">관심 있는 커뮤니티를 추가해보세요!</p>
+                </div>
+            </div>
+
             <div th:each="favorite : ${favorites}" class="flex items-center gap-3 py-3"
                  th:attr="data-url=${favorite.community.getUrl()}"
                  onclick="goToPageAndSaveBack(this.dataset.url)">
@@ -75,9 +103,25 @@
                         [[${'[' + favorite.community.game.name + '] ' + favorite.community.name}]]
                     </p>
                     <!-- 즐겨찾기 수 · 게시글 수 -->
-                    <p class="text-xs text-gray-500">
-                        <i class="bi bi-star-fill"></i>
-                        [[${favoriteCountMap[favorite.community.cId]}]]명 · 게시글 401개
+                    <p class="text-xs text-gray-500 flex items-center gap-2 mt-1">
+                        <!-- 매니저 / 부매니저 뱃지 -->
+                        <span th:if="${#maps.containsKey(myRoleMap, favorite.community.cId) and myRoleMap[favorite.community.cId].name() == 'MANAGER'}"
+                              class="bg-blue-100 text-blue-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">
+                                    매니저
+                                </span>
+
+                        <span th:if="${#maps.containsKey(myRoleMap, favorite.community.cId) and myRoleMap[favorite.community.cId].name() == 'SUB_MANAGER'}"
+                              class="bg-green-100 text-green-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">
+                            부매니저
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="star" class="w-4 h-4 stroke-[1.5]"></i>
+                            [[${favoriteCountMap[favorite.community.cId]}]]명
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="file-text" class="w-4 h-4 stroke-[1.5]"></i>
+                            [[${postCountMap[favorite.community.cId] ?: 0}]]개
+                        </span>
                     </p>
                 </div>
 

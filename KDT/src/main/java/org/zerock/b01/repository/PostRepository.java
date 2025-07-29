@@ -24,7 +24,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query("select count(p) from Post p where p.category.community.cId =:cId")
     Long findPostCountFromCommunity(@Param("cId") Long cId);
-    
+
     @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid ORDER BY p.regDate DESC")
     Page<Post> findByCommunityIdPaged(@Param("cid") Long cid, Pageable pageable);
 
@@ -75,13 +75,11 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                                                                          Pageable pageable);
 
 
-//    @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid AND p.title LIKE %:keyword%")
-//    Page<Post> searchByCommunityIdAndKeyword(@Param("cid") Long cid, @Param("keyword") String keyword, Pageable pageable);
-//
-//    @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid AND p.title LIKE %:keyword% AND p.category.caName = :category")
-//    Page<Post> searchByCommunityIdAndKeywordAndCategory(@Param("cid") Long cid,
-//                                                        @Param("keyword") String keyword,
-//                                                        @Param("category") String category,
-//                                                        Pageable pageable);
+    @Query("""
+                SELECT p.category.community.cId, COUNT(p)
+                FROM Post p
+                GROUP BY p.category.community.cId
+            """)
+    List<Object[]> getPostCountsGroupedByCommunity();
 
 }

@@ -1,13 +1,13 @@
-function confirmBlockUser(userId, cid, button) {
+function confirmBlockUser(userId, nickname, cid, button) {
     showConfirmModal({
-        message: "차단하시겠습니까?",
+        message: `${nickname}을(를) 차단하시겠습니까?`,
         onConfirm: () => blockUser(userId, cid, button)
     });
 }
 
-function confirmUnBlockUser(userId, cid, button) {
+function confirmUnBlockUser(userId, nickname, cid, button) {
     showConfirmModal({
-        message: "차단을 해제하시겠습니까?",
+        message: `${nickname}의 차단을 해제하시겠습니까?`,
         onConfirm: () => unblockUser(userId, cid, button)
     });
 }

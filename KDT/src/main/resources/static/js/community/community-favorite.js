@@ -70,14 +70,16 @@ function fetchFavoriteUsers() {
                     </div>
                     <div class="flex gap-2">
                         <button type="button"
+                                data-nickname="${user.nickname}"
                                 data-userid="${user.userId}" data-cid="${communityId}"
-                                onclick="confirmBlockUser(this.dataset.userid, this.dataset.cid, this)"
+                                onclick="confirmBlockUser(this.dataset.userid, this.dataset.nickname, this.dataset.cid, this)"
                                 class="bg-red-500 text-white px-3 py-1 rounded text-xs ${user.blocked ? 'hidden' : ''}">
                             <i class="bi bi-slash-circle me-1"></i> 차단
                         </button>
                         <button type="button"
-                                data-userid="${user.email}" data-cid="${communityId}"
-                                onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.cid, this)"
+                                data-nickname="${user.nickname}"
+                                data-userid="${user.userId}" data-cid="${communityId}"
+                                onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.nickname, this.dataset.cid, this)"
                                 class="bg-gray-400 text-white px-3 py-1 rounded text-xs ${user.blocked ? '' : 'hidden'}">
                             <i class="bi bi-unlock me-1"></i> 해제
                         </button>

@@ -138,6 +138,7 @@ public class CommunityUserServiceImpl implements CommunityUserService {
 
     // 1. 부매니저 지정
     @Transactional
+    @Override
     public void promoteToSubManager(Long communityId, String email, String managerId) {
         Community community = getCommunityWithAuthCheck(communityId, managerId);
         UserBy target = getUserByEmail(email);
@@ -147,15 +148,28 @@ public class CommunityUserServiceImpl implements CommunityUserService {
 
     // 2. 부매니저 권한 해제
     @Transactional
+    @Override
     public void demoteToMember(Long communityId, String email, String managerId) {
-        Community community = getCommunityWithAuthCheck(communityId, managerId);
-        UserBy target = getUserByEmail(email);
+        Community community = getCommunityWithAuthCheck(communityId, managerId); // 매니저 권한 체크 포함
+        UserBy target = getUserByEmail(email); // 이메일로 대상 유저 조회
 
-        communityUserRepository.deleteByCommunityAndUser(community, target);
+        // 1. 해당 유저가 커뮤니티에 속해있는지 확인
+        CommunityUser cu = communityUserRepository.findByCommunityAndUser(community, target)
+                .orElseThrow(() -> new IllegalArgumentException("해당 유저는 이 커뮤니티의 구성원이 아닙니다."));
+
+        // 2. 해당 유저가 부매니저인지 확인
+        if (cu.getType() != CommunityUserType.SUB_MANAGER) {
+            throw new IllegalArgumentException("해당 유저는 부매니저가 아닙니다.");
+        }
+
+        // 3. 삭제 수행
+        communityUserRepository.delete(cu);
     }
+
 
     // 3. 매니저 권한 위임
     @Transactional
+    @Override
     public void delegateManager(Long communityId, String email, String managerId) {
         Community community = getCommunityWithAuthCheck(communityId, managerId);
         UserBy newManager = getUserByEmail(email);
@@ -176,9 +190,17 @@ public class CommunityUserServiceImpl implements CommunityUserService {
         Community community = communityRepository.findById(cid)
                 .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티 없음"));
 
-        if (!community.getCreator().getUId().equals(managerId)) {
+        UserBy user = userByRepository.findById(managerId)
+                .orElseThrow(() -> new IllegalArgumentException("유저 정보 없음"));
+
+        boolean isManager = communityUserRepository.findByCommunityAndUser(community, user)
+                .map(cu -> cu.getType() == CommunityUserType.MANAGER)
+                .orElse(false);
+
+        if (!isManager) {
             throw new AccessDeniedException("매니저 권한 없음");
         }
+
         return community;
     }
 

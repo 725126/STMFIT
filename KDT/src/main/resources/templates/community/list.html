@@ -35,7 +35,7 @@
             </button>
 
             <!-- ⚙️ 설정 버튼 -->
-            <button th:if="${#authentication.name == community.creator.uId}"
+            <button th:if="${isManagerOrSub}"
                     th:attr="data-appid=${game.appid}"
                     onclick="goToPageAndSaveBack('/community/menu/' + this.dataset.appid)"
                     th:classappend="${community.discordLinked ? 'top-3 right-[104px]' : 'top-3 right-14'}"
@@ -85,7 +85,7 @@
                     </div>
 
                     <!-- 연필 아이콘 버튼 -->
-                    <th:block th:if="${#authentication.name == community.creator.uId}">
+                    <th:block th:if="${isManagerOrSub}">
                         <button id="editBtn" onclick="editCommunityName()"
                                 class="w-6 h-6 flex items-center justify-center rounded-full">
                             <i class="bi bi-pencil-square text-white text-xl"></i>

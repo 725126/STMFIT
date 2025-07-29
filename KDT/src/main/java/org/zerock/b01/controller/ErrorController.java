@@ -14,6 +14,6 @@ public class ErrorController {
     // 접근 제한 페이지
     @GetMapping("/forbidden")
     public String forbidden() {
-        return "error/forbidden";
+        return "error/403";
     }
 }

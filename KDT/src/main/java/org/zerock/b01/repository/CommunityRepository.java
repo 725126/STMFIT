@@ -14,11 +14,18 @@ import java.util.Optional;
 
 public interface CommunityRepository extends JpaRepository<Community, Long> {
     boolean existsByGame(Game game); // 중복 커뮤니티 방지
+
     Optional<Community> findByGame(Game game);
+
     Optional<Community> findByGame_Appid(String appid);
 
-    @Query("SELECT c FROM Community c WHERE c.creator.uId = :userId")
-    List<Community> findByManager(@Param("userId") String userId);
+    @Query("""
+                SELECT cu.community
+                FROM CommunityUser cu
+                WHERE cu.user.uId = :uid AND cu.type IN ('MANAGER', 'SUB_MANAGER')
+            """)
+    List<Community> findByOperator(@Param("uid") String uid);
+
 
     @Query("SELECT CASE WHEN COUNT(c) > 0 THEN true ELSE false END FROM Community c WHERE c.game.appid = :appId")
     Boolean communityCheck(@Param("appId") String appId);

@@ -28,9 +28,12 @@
         </div>
         <div>
             <!-- 즐겨찾기 버튼 -->
-            <button th:if="${userByDTO != null}" id="favoriteBtn" onclick="toggleFavorite()"
+            <button th:if="${userByDTO != null}"
+                    id="favoriteBtn" th:onclick="|toggleFavorite(${post.category.community.getCId()})|"
                     class="flex items-center justify-center w-6 h-6">
-                <i id="favoriteIcon" data-lucide="star" class="w-6 h-6 stroke-[1.5]"></i>
+                <i th:id="'favoriteIcon-' + ${post.category.community.getCId()}"
+                   th:classappend="${isFavorite} ? 'bi-star-fill text-yellow-300' : 'bi-star' "
+                   class="bi text-xl"></i>
             </button>
         </div>
     </div>
