@@ -11,9 +11,13 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.support.QuerydslRepositorySupport;
 import org.zerock.b01.domain.*;
+import org.zerock.b01.dto.CategoryDTO;
 import org.zerock.b01.dto.GameDTO;
+import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.service.AllSearch;
+import org.zerock.b01.service.TimeService;
+
 import java.time.format.DateTimeFormatter;
 
 import java.time.LocalDate;
@@ -285,6 +289,74 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         long total = countQuery.fetchCount();
 
         log.info("서치 작동여부 확인 {}", dtoList);
+
+        return new PageImpl<>(dtoList, pageable, total);
+    }
+
+    @Override
+    public Page<PostDTO> myPageSearchWithAll(String[] types, String keyword, String myPageListType, String uId, Pageable pageable) {
+        QPost post = QPost.post; // Post 엔티티에 대한 QueryDSL 쿼리 객체
+        JPQLQuery<Post> query = from(post); // QPost를 기반으로 쿼리 시작
+
+        BooleanBuilder booleanBuilder = new BooleanBuilder();
+
+        // 사용자 ID 조건 추가 (네 코드에는 uId로 필터링하는 부분이 없지만, 이전에 말한 요구사항에 따라 추가함)
+        if (uId != null) {
+            // Post 엔티티에 'writer' 필드가 있고, 그 writer 엔티티에 'uid' 필드가 있다고 가정
+            query.where(post.writer.uId.eq(uId));
+        }
+
+
+        // ⭐⭐ 여기다가 JOIN FETCH를 추가해야 해! ⭐⭐
+        // JPQLQuery는 `from()` 또는 `query` 다음에 `.join()`을 사용하고 `.fetchJoin()`을 체인해서 사용한단다!
+
+        // 1. Post와 Category를 FETCH JOIN
+        query.join(post.category).fetchJoin();
+
+        // 2. Category와 Community를 FETCH JOIN (Category에 community 필드가 있어야 해!)
+        query.join(post.category.community).fetchJoin();
+
+        // 3. Community와 Game을 FETCH JOIN (Community에 game 필드가 있어야 해!)
+        query.join(post.category.community.game).fetchJoin();
+
+        // 4. Post와 Writer를 FETCH JOIN (만약 Post에 writer 필드가 있다면)
+        // query.join(post.writer).fetchJoin();
+
+        // +++ 주의! Tag는 @ManyToMany라서 fetch join 시 데이터 뻥튀기(카테시안 곱)가 될 수 있어 주의해야 해!
+        // +++ 일반적으로 컬렉션(Set, List) Fetch Join은 하나만 사용하는 것이 좋아!
+        // +++ 여러 컬렉션 fetch join이 필요하면 batch size나 DTO Projections 고려
+        // +++ 만약 태그도 FETCH JOIN 하고 싶다면, developers 또는 tags 중 하나만 해야 함.
+        // query.join(post.tags).fetchJoin(); // 예를 들면 이렇게!
+
+        query.where(booleanBuilder) // 기존 조건 적용 (필요시)
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize());
+
+        List<Post> resultList = query.fetch(); // <-- 이제 이 시점에 필요한 모든 연관 데이터가 로드된다!
+
+        long total = from(post) // Total Count 쿼리에도 fetchJoin이 필요할지는 경우에 따라 다름.
+                // 일반적으로 count 쿼리는 join만 하고 fetchJoin은 안함 (성능 때문에).
+                // 하지만 필요한 경우 동일하게 적용 가능.
+                .where(booleanBuilder)
+                .fetchCount();
+
+        // ... (DTO 매핑 로직은 이전처럼 Post 엔티티에서 데이터를 뽑아다가 DTO에 채우면 돼!
+        //     이제 myPost.getCategory().getCommunity().getGame().getName() 이런 체인 호출도 안전하다!)
+        List<PostDTO> dtoList = resultList.stream()
+                .map(myPost -> PostDTO.builder()
+                        .pId(myPost.getPid())
+                        .thumbnailUrl(myPost.getThumbnailUrl()) // null이 아님을 확인
+                        .title(myPost.getTitle())
+                        .content(myPost.getContent())
+                        .timeAgo(TimeService.calculateTimeAgo(myPost.getRegDate()))
+                        .commentCount(myPost.getCommentCount())
+                        // 이제 category, community, game 객체가 모두 초기화된 상태일 것임
+                        .categoryDTO(myPost.getCategory() != null ? new CategoryDTO(myPost.getCategory()) : null)
+                        // 필요하면 gameName도 이렇게 가져올 수 있겠지!
+                        // .gameName(myPost.getCategory() != null && myPost.getCategory().getCommunity() != null && myPost.getCategory().getCommunity().getGame() != null ? myPost.getCategory().getCommunity().getGame().getName() : null)
+                        .build())
+                .collect(Collectors.toList());
+
 
         return new PageImpl<>(dtoList, pageable, total);
     }

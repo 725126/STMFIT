@@ -13,7 +13,6 @@ public class CommunityUserDTO {
     private String userId;
     private String nickname;
     private String email;
-    private String profileUrl;
     private String regDate; // 등록일자
     private boolean blocked; // 차단 여부
 }

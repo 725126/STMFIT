@@ -1,5 +1,6 @@
 package org.zerock.b01.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -47,6 +48,7 @@ public class Game extends BaseEntity{
             joinColumns = @JoinColumn(name = "game_app_id"),
             inverseJoinColumns = @JoinColumn(name = "developer_id")
     )
+    @JsonIgnoreProperties("games")
     private Set<Developer> developers = new HashSet<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
@@ -55,5 +57,6 @@ public class Game extends BaseEntity{
             joinColumns = @JoinColumn(name = "game_appid"),
             inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
+    @JsonIgnoreProperties("games")
     private Set<Tag> tags = new HashSet<>();
 }

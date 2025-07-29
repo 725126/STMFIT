@@ -113,13 +113,16 @@ public class CommunityUserServiceImpl implements CommunityUserService {
                         .userId(user.getUser().getUId())
                         .nickname(user.getUser().getUName())
                         .email(user.getUser().getUEmail())
-                        .profileUrl(user.getUser().getUrl())
                         .regDate(user.getRegDate().toLocalDate().toString())
                         .blocked(true)
                         .build())
                 .toList();
 
-        return PageResponseDTO.fromZeroBased(pageRequestDTO, dtoList, (int) pageResult.getTotalElements());
+        return PageResponseDTO.<CommunityUserDTO>withAll()
+                .pageRequestDTO(pageRequestDTO)
+                .dtoList(dtoList)
+                .total(dtoList.size())
+                .build();
     }
 
     @Override

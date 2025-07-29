@@ -13,4 +13,6 @@ public interface AllSearch {
                                     String demo, String rating, String reviewScore, String reviewCount, String price,
                                     String originalPrice, String discount, String releaseDate, String modDate, String regDate,
                                     String developer, boolean communityCheck, boolean koreanSupport, Set<String> tags, String sort, String status, Pageable pageable);
-    }
+
+    Page<PostDTO> myPageSearchWithAll(String[] types, String keyword, String myPageListType, String uId, Pageable pageable);
+}

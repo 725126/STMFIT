@@ -1,5 +1,6 @@
 package org.zerock.b01.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,6 +21,7 @@ public class Developer {
     private String name;
 
     @ManyToMany(mappedBy = "developers")
+    @JsonIgnoreProperties("developers")
     private Set<Game> games = new HashSet<>();
 
     // name만 받는 생성자 추가

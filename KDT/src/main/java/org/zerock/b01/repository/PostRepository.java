@@ -9,13 +9,14 @@ import org.springframework.data.repository.query.Param;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.Post;
 import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.service.AllSearch;
 
 import java.util.List;
 import java.util.Optional;
 
 import java.util.List;
 
-public interface PostRepository extends JpaRepository<Post, Long> {
+public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
     @Query("select p from Post p where p.writer.uId =:uId")
     List<Post> findByUIdForPost(String uId);
 

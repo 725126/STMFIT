@@ -32,6 +32,8 @@ public class Post extends BaseEntity {
 
     private String thumbnailUrl; // 썸네일 이미지 URL
 
+    private int commentCount; // 댓글 수
+
     private int viewCount; // 조회수
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)

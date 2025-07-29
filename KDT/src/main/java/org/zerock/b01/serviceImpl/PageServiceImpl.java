@@ -10,7 +10,9 @@ import org.zerock.b01.domain.Game;
 import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.PageRequestDTO;
 import org.zerock.b01.dto.PageResponseDTO;
+import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.repository.GameRepository;
+import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.service.PageService;
 
 import java.time.LocalDate;
@@ -23,6 +25,7 @@ import java.util.Set;
 public class PageServiceImpl implements PageService {
 
     private final GameRepository gameRepository;
+    private final PostRepository postRepository;
 
     @Override
     public PageResponseDTO<GameDTO> gameListWithAll(PageRequestDTO pageRequestDTO){
@@ -59,6 +62,25 @@ public class PageServiceImpl implements PageService {
                         developer, communityCheck, koreanSupport, tags, sort, status, pageable);
 
         return PageResponseDTO.<GameDTO>withAll()
+                .pageRequestDTO(pageRequestDTO)
+                .dtoList(result.getContent())
+                .total((int)result.getTotalElements())
+                .build();
+    }
+
+    @Override
+    public PageResponseDTO<PostDTO> myPageWithAll(PageRequestDTO pageRequestDTO){
+        String [] types = pageRequestDTO.getTypes();
+        String keyword = pageRequestDTO.getKeyword();
+        String myPageListType = pageRequestDTO.getMyPageListType();
+        String uId = pageRequestDTO.getUId();
+
+        Pageable pageable = pageRequestDTO.getPageable("regDate");
+
+        Page<PostDTO> result = postRepository
+                .myPageSearchWithAll(types, keyword, myPageListType, uId, pageable);
+
+        return PageResponseDTO.<PostDTO>withAll()
                 .pageRequestDTO(pageRequestDTO)
                 .dtoList(result.getContent())
                 .total((int)result.getTotalElements())
