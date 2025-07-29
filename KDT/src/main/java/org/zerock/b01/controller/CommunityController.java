@@ -311,9 +311,6 @@ public class CommunityController {
         model.addAttribute("subManagers", subManagers);
         model.addAttribute("generalMembers", generalMembers);
 
-    public String delegate(@PathVariable("cid") Long cid, Principal principal, Model model) {
-        model.addAttribute("community", communityRepository.findById(cid));
-
         return "community/menu/delegate";
     }
 

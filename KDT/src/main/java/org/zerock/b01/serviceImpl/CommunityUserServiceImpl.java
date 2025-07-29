@@ -175,9 +175,17 @@ public class CommunityUserServiceImpl implements CommunityUserService {
         Community community = communityRepository.findById(cid)
                 .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티 없음"));
 
-        if (!community.getCreator().getUId().equals(managerId)) {
+        UserBy user = userByRepository.findById(managerId)
+                .orElseThrow(() -> new IllegalArgumentException("유저 정보 없음"));
+
+        boolean isManager = communityUserRepository.findByCommunityAndUser(community, user)
+                .map(cu -> cu.getType() == CommunityUserType.MANAGER)
+                .orElse(false);
+
+        if (!isManager) {
             throw new AccessDeniedException("매니저 권한 없음");
         }
+
         return community;
     }
 
