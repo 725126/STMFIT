@@ -20,7 +20,8 @@ public class PostDTO {
     private String content;
     private UserBy writer;
     private Category category;
-    private CategoryDTO categoryDTO;
+    private CommunityDTO communityDTO;
+    private GameDTO gameDTO;
     private String thumbnailUrl; // 썸네일 이미지 URL
     private LocalDateTime modDate;
     private int viewCount; // 조회수

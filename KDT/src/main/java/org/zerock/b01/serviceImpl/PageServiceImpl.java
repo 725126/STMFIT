@@ -7,16 +7,17 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Game;
-import org.zerock.b01.dto.GameDTO;
-import org.zerock.b01.dto.PageRequestDTO;
-import org.zerock.b01.dto.PageResponseDTO;
-import org.zerock.b01.dto.PostDTO;
+import org.zerock.b01.dto.*;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.service.PageService;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Log4j2
@@ -82,7 +83,7 @@ public class PageServiceImpl implements PageService {
 
         return PageResponseDTO.<PostDTO>withAll()
                 .pageRequestDTO(pageRequestDTO)
-                .dtoList(result.getContent())
+                .dtoList(result.getContent()) // 이 리스트 안의 각 PostDTO는 이미 categoryDTO 값을 가지고 있습니다.
                 .total((int)result.getTotalElements())
                 .build();
     }
