@@ -65,6 +65,7 @@ function fetchBlockedUsers() {
                                             <i class="bi bi-slash-circle me-1"></i> 차단
                                         </button>
                                         <button type="button"
+                                                data-nickname="${user.nickname}"
                                                 data-userid="${user.userId}" data-cid="${communityId}"
                                                  onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.nickname, 
                                                 this.dataset.cid, this)"

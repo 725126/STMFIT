@@ -34,15 +34,10 @@ public class CommunityUserServiceImpl implements CommunityUserService {
 
         log.info("communityId: {}, userId: {}, managerId: {}", communityId, userId, managerId);
 
-        Community community = communityRepository.findById(communityId)
-                .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티가 없습니다."));
+        Community community = getCommunityWithAuthCheck(communityId, managerId);
+
         UserBy user = userByRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 유저가 없습니다."));
-
-        // 권한 체크
-        if (!community.getCreator().getUId().equals(managerId)) {
-            throw new AccessDeniedException("해당 커뮤니티의 관리자가 아닙니다.");
-        }
 
         // 중복 차단 방지
         if (!communityUserRepository.existsByCommunityAndUser(community, user)) {
@@ -59,13 +54,7 @@ public class CommunityUserServiceImpl implements CommunityUserService {
     @Transactional
     public void unblockUser(Long communityId, String userId, String managerId) {
         // 1. 커뮤니티 조회
-        Community community = communityRepository.findById(communityId)
-                .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티가 없습니다."));
-
-        // 2. 관리자 권한 체크 먼저
-        if (!community.getCreator().getUId().equals(managerId)) {
-            throw new AccessDeniedException("해당 커뮤니티의 관리자가 아닙니다.");
-        }
+        Community community = getCommunityWithAuthCheck(communityId, managerId);
 
         // 3. 유저 조회
         UserBy user = userByRepository.findById(userId)
