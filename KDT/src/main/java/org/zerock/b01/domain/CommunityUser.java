@@ -1,10 +1,7 @@
 package org.zerock.b01.domain;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Getter
@@ -30,4 +27,8 @@ public class CommunityUser extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private UserBy user;
+
+    public void setType(CommunityUserType type) {
+        this.type = type;
+    }
 }
