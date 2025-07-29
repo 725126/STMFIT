@@ -122,31 +122,4 @@ public class CommunityAPIController {
         return ResponseEntity.ok().build();
     }
 
-    // 1. 부매니저 지정
-    @PostMapping("/promote/{communityId}")
-    public ResponseEntity<String> promoteToSubManager(@PathVariable Long communityId,
-                                                      @RequestParam String email,
-                                                      Principal principal) {
-        communityUserService.promoteToSubManager(communityId, email, principal.getName());
-        return ResponseEntity.ok("지정 완료");
-    }
-
-    // 2. 부매니저 권한 취소
-    @PostMapping("/demote/{communityId}")
-    public ResponseEntity<String> demoteToMember(@PathVariable Long communityId,
-                                                 @RequestParam String email,
-                                                 Principal principal) {
-        communityUserService.demoteToMember(communityId, email, principal.getName());
-        return ResponseEntity.ok("해제 완료");
-    }
-
-    // 3. 매니저 권한 위임
-    @PostMapping("/delegate/{communityId}")
-    public ResponseEntity<String> delegateManager(@PathVariable Long communityId,
-                                                  @RequestParam String email,
-                                                  Principal principal) {
-        communityUserService.delegateManager(communityId, email, principal.getName());
-        return ResponseEntity.ok("위임 완료");
-    }
-
 }

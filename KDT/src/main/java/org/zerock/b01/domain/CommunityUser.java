@@ -30,8 +30,4 @@ public class CommunityUser extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private UserBy user;
-
-    public void setType(CommunityUserType type) {
-        this.type = type;
-    }
 }

@@ -18,14 +18,12 @@ function updateEmptyMessage(visible) {
 // ✅ 무한 스크롤용 감지기 등록
 function startObserver() {
     const observer = new IntersectionObserver(entries => {
-
         if (entries[0].isIntersecting && !isLoading && hasNext) {
             console.log("📌 감지됨, 페이지:", page);
             fetchFavoriteUsers();
         }
     }, {
-        root: null, // viewport 기준
-        threshold: 0.1
+        threshold: 0.5
     });
     observer.observe(observerTarget);
 }
@@ -43,24 +41,17 @@ function fetchFavoriteUsers() {
 
             if (page === 0 && (!data.dtoList || data.dtoList.length === 0)) {
                 updateEmptyMessage(true);
-                console.log("updateEmptyMessage(true); data: ", data);
             } else {
                 updateEmptyMessage(false);
-                console.log("updateEmptyMessage(false); data: ", data);
             }
 
             data.dtoList.forEach(user => {
                 const card = document.createElement("div");
                 card.className = "bg-white rounded-lg border px-4 py-3 flex items-center justify-between";
 
-                let profileUrl = user.profileUrl;
-                if (profileUrl === null) {
-                    profileUrl = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
-                }
-
                 card.innerHTML = `
                     <div class="flex items-center gap-3">
-                        <img src="${profileUrl}" alt="프로필"
+                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="프로필"
                              class="w-12 h-12 rounded-full object-cover border"/>
                         <div>
                             <div class="font-semibold text-gray-800 truncate">${user.nickname}</div>
@@ -134,5 +125,3 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 
 // ✅ 최초 1회만 실행 (DOM 아래에 위치 시 자동 실행)
 fetchFavoriteUsers();
-
-

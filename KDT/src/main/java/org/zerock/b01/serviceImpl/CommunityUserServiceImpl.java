@@ -113,13 +113,16 @@ public class CommunityUserServiceImpl implements CommunityUserService {
                         .userId(user.getUser().getUId())
                         .nickname(user.getUser().getUName())
                         .email(user.getUser().getUEmail())
-                        .profileUrl(user.getUser().getUrl())
                         .regDate(user.getRegDate().toLocalDate().toString())
                         .blocked(true)
                         .build())
                 .toList();
 
-        return PageResponseDTO.fromZeroBased(pageRequestDTO, dtoList, (int) pageResult.getTotalElements());
+        return PageResponseDTO.<CommunityUserDTO>withAll()
+                .pageRequestDTO(pageRequestDTO)
+                .dtoList(dtoList)
+                .total(dtoList.size())
+                .build();
     }
 
     @Override
@@ -134,67 +137,6 @@ public class CommunityUserServiceImpl implements CommunityUserService {
         return communityUserRepository.findByCommunityAndUser(community, user)
                 .map(CommunityUser::getType)
                 .orElse(null);
-    }
-
-    // 1. 부매니저 지정
-    @Transactional
-    public void promoteToSubManager(Long communityId, String email, String managerId) {
-        Community community = getCommunityWithAuthCheck(communityId, managerId);
-        UserBy target = getUserByEmail(email);
-
-        upsertCommunityUser(community, target, CommunityUserType.SUB_MANAGER);
-    }
-
-    // 2. 부매니저 권한 해제
-    @Transactional
-    public void demoteToMember(Long communityId, String email, String managerId) {
-        Community community = getCommunityWithAuthCheck(communityId, managerId);
-        UserBy target = getUserByEmail(email);
-
-        communityUserRepository.deleteByCommunityAndUser(community, target);
-    }
-
-    // 3. 매니저 권한 위임
-    @Transactional
-    public void delegateManager(Long communityId, String email, String managerId) {
-        Community community = getCommunityWithAuthCheck(communityId, managerId);
-        UserBy newManager = getUserByEmail(email);
-        UserBy oldManager = userByRepository.findById(managerId)
-                .orElseThrow(() -> new RuntimeException("기존 매니저 없음"));
-
-        // 기존 매니저 → SUB_MANAGER로 강등
-        CommunityUser oldCU = communityUserRepository.findByCommunityAndUser(community, oldManager)
-                .orElseThrow();
-        oldCU.setType(CommunityUserType.SUB_MANAGER);
-        communityUserRepository.save(oldCU);
-
-        // 새 매니저 → MANAGER로 갱신 or 생성
-        upsertCommunityUser(community, newManager, CommunityUserType.MANAGER);
-    }
-
-    private Community getCommunityWithAuthCheck(Long cid, String managerId) {
-        Community community = communityRepository.findById(cid)
-                .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티 없음"));
-
-        if (!community.getCreator().getUId().equals(managerId)) {
-            throw new AccessDeniedException("매니저 권한 없음");
-        }
-        return community;
-    }
-
-    private UserBy getUserByEmail(String email) {
-        return userByRepository.findByUEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("유저 없음"));
-    }
-
-    private void upsertCommunityUser(Community community, UserBy user, CommunityUserType type) {
-        CommunityUser cu = communityUserRepository.findByCommunityAndUser(community, user)
-                .orElse(CommunityUser.builder()
-                        .community(community)
-                        .user(user)
-                        .build());
-        cu.setType(type);
-        communityUserRepository.save(cu);
     }
 
 }

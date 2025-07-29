@@ -44,7 +44,7 @@ function fetchBlockedUsers() {
 
             data.dtoList.forEach(user => {
                 const card = document.createElement("div");
-                card.className = "bg-white rounded-lg border px-4 py-3 flex items-center justify-between mb-4";
+                card.className = "bg-white rounded-lg border px-4 py-3 flex items-center justify-between";
                 card.innerHTML = `
                                     <div class="flex items-center gap-3">
                                         <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="프로필"
