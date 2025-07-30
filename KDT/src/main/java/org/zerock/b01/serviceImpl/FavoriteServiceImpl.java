@@ -33,6 +33,8 @@ public class FavoriteServiceImpl implements FavoriteService {
         Community community = communityRepository.findById(cid)
                 .orElseThrow(() -> new IllegalArgumentException("커뮤니티가 존재하지 않음"));
 
+        pageRequestDTO.setStatus("unblocked");
+
         Page<Favorite> result = favoriteRepository.findFilteredFavorites(
                 community,
                 pageRequestDTO.getKeyword(),

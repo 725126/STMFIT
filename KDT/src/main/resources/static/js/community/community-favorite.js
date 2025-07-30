@@ -51,7 +51,7 @@ function fetchFavoriteUsers() {
 
             data.dtoList.forEach(user => {
                 const card = document.createElement("div");
-                card.className = "bg-white rounded-lg border px-4 py-3 flex items-center justify-between";
+                card.className = `rounded-lg border px-4 py-3 flex items-center justify-between`;
 
                 let profileUrl = user.profileUrl;
                 if (profileUrl === null) {
@@ -59,7 +59,7 @@ function fetchFavoriteUsers() {
                 }
 
                 card.innerHTML = `
-                    <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3">
                         <img src="${profileUrl}" alt="프로필"
                              class="w-12 h-12 rounded-full object-cover border"/>
                         <div>
@@ -68,22 +68,32 @@ function fetchFavoriteUsers() {
                             <div class="text-xs text-gray-400 mt-1">즐겨찾기 등록: ${user.regDate}</div>
                         </div>
                     </div>
-                    <div class="flex gap-2">
-                        <button type="button"
-                                data-nickname="${user.nickname}"
-                                data-userid="${user.userId}" data-cid="${communityId}"
-                                onclick="confirmBlockUser(this.dataset.userid, this.dataset.nickname, this.dataset.cid, this)"
-                                class="bg-red-500 text-white px-3 py-1 rounded text-xs ${user.blocked ? 'hidden' : ''}">
-                            <i class="bi bi-slash-circle me-1"></i> 차단
+                    <div class="flex gap-2 relative">
+                        <button onclick="toggleDropdown(this)" class="text-gray-500 text-xl ${user.blocked ? 'hidden' : ''}">
+                            <i class="bi bi-three-dots-vertical"></i>
                         </button>
-                        <button type="button"
-                                data-nickname="${user.nickname}"
-                                data-userid="${user.userId}" data-cid="${communityId}"
-                                onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.nickname, this.dataset.cid, this)"
-                                class="bg-gray-400 text-white px-3 py-1 rounded text-xs ${user.blocked ? '' : 'hidden'}">
-                            <i class="bi bi-unlock me-1"></i> 해제
-                        </button>
-                    </div>
+                        <div class="dropdown-menu absolute right-0 top-8 mt-1 w-40 bg-white border rounded border hidden z-10 ${user.blocked ? 'hidden' : ''}">
+                            <!-- 부매니저 지정 -->
+                            <button data-email="${user.email}" data-name="${user.nickname}" 
+                                    onclick="promoteToSubManager(this.dataset.email, this.dataset.name)"
+                                    class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">
+                                부매니저 지정
+                            </button>
+                            <!-- 매니저 권한 위임 -->
+                            <button data-email="${user.email}" data-name="${user.nickname}" 
+                                    onclick="delegateToManager(this.dataset.email, this.dataset.name)"
+                                    class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">
+                                매니저 권한 위임
+                            </button>
+                            <!-- 차단 -->
+                           <button data-nickname="${user.nickname}"
+                                    data-userid="${user.userId}" data-cid="${communityId}"
+                                    onclick="confirmBlockUser(this.dataset.userid, this.dataset.nickname, this.dataset.cid, this)"
+                                    class="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 hover:text-red-700 text-sm font-semibold">
+                                차단
+                            </button>
+                       </div>
+                </div>
                 `;
 
                 listEl.appendChild(card);
@@ -102,7 +112,10 @@ function fetchFavoriteUsers() {
             console.error("❌ fetch 실패:", err);
             updateEmptyMessage(true);
         })
-        .finally(() => isLoading = false);
+        .finally(() => {
+            isLoading = false;
+            showSpinner(false);
+        });
 }
 
 // ✅ 검색 입력 시
@@ -111,28 +124,37 @@ function onSearch(input) {
     page = 0;
     hasNext = true;
     listEl.innerHTML = '';
+
     updateEmptyMessage(false);
+    showSpinner(true);
     fetchFavoriteUsers();
 }
 
-// ✅ 필터 버튼 클릭 시
-document.querySelectorAll(".filter-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach(b => {
-            b.classList.remove("bg-[#123458]", "text-white");
-            b.classList.add("bg-white", "text-gray-800", "border");
-        });
-        btn.classList.remove("bg-white", "text-gray-800", "border");
-        btn.classList.add("bg-[#123458]", "text-white");
-
-        filterStatus = btn.dataset.status;
-        page = 0;
-        hasNext = true;
-        listEl.innerHTML = '';
-        updateEmptyMessage(false);
-        fetchFavoriteUsers();
-    });
-});
-
 // ✅ 최초 1회만 실행 (DOM 아래에 위치 시 자동 실행)
 fetchFavoriteUsers();
+
+// 툴팁 열기/닫기 토글
+let tooltipTimeout;
+
+function toggleTooltip() {
+    const tooltip = document.getElementById("tooltip");
+
+    // 이미 보이는 중이면 닫기
+    if (tooltip.classList.contains("opacity-100")) {
+        tooltip.classList.remove("opacity-100", "visible");
+        tooltip.classList.add("opacity-0", "invisible");
+        return;
+    }
+
+    // 열기
+    tooltip.classList.remove("opacity-0", "invisible");
+    tooltip.classList.add("opacity-100", "visible");
+
+    // 자동 닫힘: 3초 뒤
+    clearTimeout(tooltipTimeout);
+    tooltipTimeout = setTimeout(() => {
+        tooltip.classList.remove("opacity-100", "visible");
+        tooltip.classList.add("opacity-0", "invisible");
+    }, 3000);
+}
+

@@ -91,7 +91,10 @@ function fetchBlockedUsers() {
             console.error("❌ fetch 실패:", err);
             updateEmptyMessage(true);
         })
-        .finally(() => isLoading = false);
+        .finally(() => {
+            isLoading = false;
+            showSpinner(false);
+        });
 }
 
 // ✅ 검색 입력 시
@@ -101,6 +104,7 @@ function onSearch(input) {
     hasNext = true;
     listEl.innerHTML = '';
     updateEmptyMessage(false);
+    showSpinner(true);
     fetchBlockedUsers();
 }
 

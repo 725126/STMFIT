@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SteamFit | 차단한 유저</title>
+    <title>SteamFit | 차단된 유저 목록</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <link href="/css/basic.css" rel="stylesheet">
@@ -15,7 +15,7 @@
     <!-- 상단 헤더 -->
     <div class="sticky top-0 z-10 bg-white border-b px-4 py-3">
         <div class="flex items-center justify-between">
-            <h1 class="text-lg font-bold text-[#123458]">차단 유저 관리</h1>
+            <h1 class="text-lg font-bold text-[#123458]">차단된 유저 목록</h1>
             <a th:href="@{'/community/menu/' + ${appid}}"
                class="text-gray-500 hover:text-gray-700">
                 <i class="bi bi-x-lg text-lg"></i>
@@ -29,26 +29,47 @@
             <span th:text="${community.name}">커뮤니티명</span>
         </div>
     </div>
-
-    <!-- 검색창 -->
-    <div class="p-4">
-        <div class="relative">
-            <i class="bi bi-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
-            <input type="text" placeholder="닉네임 또는 이메일 검색"
-                   oninput="onSearch(this.value)"
-                   class="w-full pl-9 pr-3 py-2 border rounded bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#123458]"/>
+    <div class="p-4 space-y-4">
+        <!-- 검색창 -->
+        <div class="mt-2">
+            <div class="relative">
+                <i class="bi bi-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input type="text" placeholder="닉네임 또는 이메일 검색"
+                       oninput="debouncedSearch(this.value)"
+                       class="w-full pl-9 pr-3 py-2 border rounded bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#123458]"/>
+                <!-- 로딩 스피너 -->
+                <div id="loadingSpinner"
+                     class="absolute right-3 top-1/2 -translate-y-1/2 hidden">
+                    <i data-lucide="loader" class="w-4 h-4 animate-spin text-[#123458]"></i>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- 차단 유저 리스트 -->
-    <div id="blockList" class="px-4">
-        <div id="emptyMessage" class="text-center text-sm text-gray-500 mt-12 hidden">
-            <i class="bi bi-person-x text-2xl mb-2"></i><br>
-            현재 차단된 유저가 없습니다.
+        <!-- 🔗 일반 회원 목록 바로가기 버튼 -->
+        <div class="mt-4">
+            <a th:href="|/community/favorite/${community.cId}|"
+               class="flex items-center justify-between w-full px-4 py-3 rounded-xl bg-white shadow-sm ring-1 ring-gray-200 text-sm font-medium text-[#123458] hover:bg-gray-50 transition-all duration-200">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="user-check" class="w-4 h-4 stroke-[1.5]"></i>
+                    <span>일반 회원 목록</span>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 stroke-[1.5] text-gray-400"></i>
+            </a>
         </div>
+
+        <!-- 차단 유저 리스트 -->
+        <div id="blockList" class="mt-4 space-y-2">
+            <div id="emptyMessage" class="text-center text-sm text-gray-500 mt-12 hidden">
+                <i class="bi bi-person-x text-2xl mb-2"></i><br>
+                현재 차단된 유저가 없습니다.
+            </div>
+        </div>
+
+
         <!-- 무한스크롤 감지 -->
         <div id="scrollEndTrigger" class="h-2 opacity-0 pointer-events-none"></div>
     </div>
+
 
     <script th:inline="javascript">
         const communityId = [[${community.cId}]];

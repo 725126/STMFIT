@@ -209,7 +209,7 @@ public class CommunityController {
         return "community/menu/index";
     }
 
-    // [매니저/부매니저 전용] 커뮤니티 관리 메뉴 > 즐겨찾기한 유저
+    // [매니저/부매니저 전용] 커뮤니티 관리 메뉴 > 일반 회원 목록
     @GetMapping("/favorite/{cid}")
     @PreAuthorize("isAuthenticated() and @authService.isManagerOrSubManager(#cid, principal.name)")
     public String favorite(@PathVariable("cid") Long cid, Principal principal, Model model) {
@@ -218,20 +218,24 @@ public class CommunityController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 커뮤니티 없음"));
 
         // 즐겨찾기 유저 목록 가져오기
-        List<Favorite> allFavorites = favoriteRepository.findByCommunity(community);
+//        List<Favorite> allFavorites = favoriteRepository.findByCommunity(community);
 
-        // 차단 목록 조회
-        Set<String> blockedUserIds = communityUserRepository.findAllByCommunity(community).stream()
-                .filter(cu -> cu.getType() == CommunityUserType.BLOCKED)
-                .map(cu -> cu.getUser().getUId())
-                .collect(Collectors.toSet());
+        // 부매니저 명 수 가져오기
+        long subManagerCount = communityUserRepository.countByCommunityAndType(community, CommunityUserType.SUB_MANAGER);
+        model.addAttribute("subManagerCount", subManagerCount);
 
-        // 차단되지 않은 유저만 필터링
-        List<Favorite> filteredFavorites = allFavorites.stream()
-                .filter(fav -> !blockedUserIds.contains(fav.getUser().getUId()))
-                .toList();
+//        // 차단 목록 조회
+//        Set<String> blockedUserIds = communityUserRepository.findAllByCommunity(community).stream()
+//                .filter(cu -> cu.getType() == CommunityUserType.BLOCKED)
+//                .map(cu -> cu.getUser().getUId())
+//                .collect(Collectors.toSet());
+//
+//        // 차단되지 않은 유저만 필터링
+//        List<Favorite> filteredFavorites = allFavorites.stream()
+//                .filter(fav -> !blockedUserIds.contains(fav.getUser().getUId()))
+//                .toList();
 
-        model.addAttribute("favoriteList", filteredFavorites);
+//        model.addAttribute("favoriteList", filteredFavorites);
         model.addAttribute("community", community);
         model.addAttribute("appid", community.getGame().getAppid());
 
@@ -257,7 +261,7 @@ public class CommunityController {
         return "community/menu/block";
     }
 
-    // [매니저 전용] 커뮤니티 관리 메뉴 > 관리 권한 설정
+    // [매니저 전용] 커뮤니티 관리 메뉴 > 관리자 목록
     @GetMapping("/delegate/{cid}")
     @PreAuthorize("isAuthenticated() and @authService.isManager(#cid, principal.name)")
     public String delegate(@PathVariable("cid") Long cid, Principal principal, Model model) {

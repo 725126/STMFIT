@@ -26,13 +26,15 @@ public interface CommunityUserRepository extends JpaRepository<CommunityUser, Lo
     // 필요 타입의 유저만 뽑기
     List<CommunityUser> findByCommunityAndType(Community community, CommunityUserType type);
 
+    long countByCommunityAndType(Community community, CommunityUserType type);
+
     @Query("""
                 SELECT cu FROM CommunityUser cu
                 WHERE cu.community = :community
                   AND cu.type = :userType
                   AND (
-                      cu.user.uName LIKE %:keyword% OR
-                      cu.user.uEmail LIKE %:keyword%
+                       :keyword IS NULL OR :keyword = ''
+                       OR cu.user.uName LIKE %:keyword% OR cu.user.uEmail LIKE %:keyword%
                   )
             """)
     Page<CommunityUser> findBlockedUsersPaged(

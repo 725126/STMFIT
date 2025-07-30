@@ -17,6 +17,7 @@ import org.zerock.b01.service.CommunityService;
 import org.zerock.b01.service.FavoriteService;
 
 import java.security.Principal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -124,7 +125,7 @@ public class CommunityAPIController {
         return ResponseEntity.ok().build();
     }
 
-    // 즐겨찾기한 유저 > 차단 해제
+    // 차단 해제
     @PostMapping("/unblock/{cid}")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> unblockUser(@PathVariable Long cid,
@@ -137,12 +138,18 @@ public class CommunityAPIController {
     // 1. 부매니저 지정
     @PostMapping("/promote/{communityId}")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<String> promoteToSubManager(@PathVariable Long communityId,
-                                                      @RequestParam String email,
-                                                      Principal principal) {
+    public ResponseEntity<Map<String, Object>> promoteToSubManager(@PathVariable Long communityId,
+                                                                   @RequestParam String email,
+                                                                   Principal principal) {
         communityUserService.promoteToSubManager(communityId, email, principal.getName());
-        return ResponseEntity.ok("부매니저로 지정되었습니다.");
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "부매니저로 지정되었습니다.");
+
+        return ResponseEntity.ok(response);
     }
+
 
     // 2. 부매니저 권한 취소
     @PostMapping("/demote/{communityId}")
