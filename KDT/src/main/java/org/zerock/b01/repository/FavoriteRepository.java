@@ -32,20 +32,20 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
                 FROM Favorite f
                 WHERE f.community = :community
                 AND (
-                    :keyword IS NULL OR :keyword = '' 
+                    :keyword IS NULL OR :keyword = ''
                     OR f.user.uName LIKE %:keyword% OR f.user.uEmail LIKE %:keyword%
                 )
                 AND (
-                    :status IS NULL OR :status = '' 
+                    :status IS NULL OR :status = ''
                     OR (
                         :status = 'blocked' AND f.user.uId IN (
-                            SELECT cu.user.uId FROM CommunityUser cu 
+                            SELECT cu.user.uId FROM CommunityUser cu
                             WHERE cu.community = :community AND cu.type = 'BLOCKED'
                         )
                     )
                     OR (
                         :status = 'unblocked' AND f.user.uId NOT IN (
-                            SELECT cu.user.uId FROM CommunityUser cu 
+                            SELECT cu.user.uId FROM CommunityUser cu
                             WHERE cu.community = :community AND cu.type = 'BLOCKED'
                         )
                     )
@@ -57,7 +57,6 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
             @Param("status") String status,
             Pageable pageable
     );
-
 
     @Query("""
                 SELECT f FROM Favorite f 
@@ -73,12 +72,12 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
     );
 
     @Query("""
-    SELECT f.community
-    FROM Favorite f
-    WHERE f.community IS NOT NULL
-    GROUP BY f.community
-    ORDER BY COUNT(DISTINCT f.user) DESC
-""")
+                SELECT f.community
+                FROM Favorite f
+                WHERE f.community IS NOT NULL
+                GROUP BY f.community
+                ORDER BY COUNT(DISTINCT f.user) DESC
+            """)
     List<Community> findTopPopularCommunity();
 
     @Query("SELECT c FROM Community c, Favorite f WHERE f.user.uId = :uId and c.cId = f.community.cId")

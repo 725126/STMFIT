@@ -5,8 +5,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.CommunityUser;
 import org.zerock.b01.domain.CommunityUserType;
@@ -19,7 +22,9 @@ import org.zerock.b01.repository.CommunityUserRepository;
 import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.service.CommunityUserService;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -87,14 +92,12 @@ public class CommunityUserServiceImpl implements CommunityUserService {
         Community community = communityRepository.findById(cid)
                 .orElseThrow(() -> new IllegalArgumentException("[커뮤니티 차단 목록 페이징] 존재하지 않는 커뮤니티"));
 
-        Pageable pageable = pageRequestDTO.getBase0Pageable();
-
         Page<CommunityUser> pageResult =
                 communityUserRepository.findBlockedUsersPaged(
                         community,
-                        pageRequestDTO.getKeyword() == null ? "" : pageRequestDTO.getKeyword(),
+                        pageRequestDTO.getKeyword(),
                         CommunityUserType.BLOCKED,
-                        pageable
+                        pageRequestDTO.getBase0Pageable()
                 );
 
         List<CommunityUserDTO> dtoList = pageResult.getContent().stream()
@@ -130,6 +133,12 @@ public class CommunityUserServiceImpl implements CommunityUserService {
         Community community = getCommunityWithAuthCheck(communityId, managerId);
         UserBy target = getUserByEmail(email);
 
+        // 부매니저 지정 수 제한
+        long subManagerCount = communityUserRepository.countByCommunityAndType(community, CommunityUserType.SUB_MANAGER);
+        if (subManagerCount >= 10) {
+            throw new IllegalStateException("부매니저는 최대 10명까지만 지정할 수 있습니다.");
+        }
+
         upsertCommunityUser(community, target, CommunityUserType.SUB_MANAGER);
     }
 
@@ -160,6 +169,7 @@ public class CommunityUserServiceImpl implements CommunityUserService {
         upsertCommunityUser(community, newManager, CommunityUserType.MANAGER);
     }
 
+    // cid로 커뮤니티 조회 및 반환 & 매니저 권한 확인
     private Community getCommunityWithAuthCheck(Long cid, String managerId) {
         Community community = communityRepository.findById(cid)
                 .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티 없음"));
@@ -192,4 +202,5 @@ public class CommunityUserServiceImpl implements CommunityUserService {
         cu.setType(type);
         communityUserRepository.save(cu);
     }
+
 }

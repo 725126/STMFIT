@@ -1,13 +1,13 @@
 function confirmBlockUser(userId, nickname, cid, button) {
     showConfirmModal({
-        message: `${nickname}을(를) 차단하시겠습니까?`,
+        message: `[${nickname}]을(를) 차단하시겠습니까?`,
         onConfirm: () => blockUser(userId, cid, button)
     });
 }
 
 function confirmUnBlockUser(userId, nickname, cid, button) {
     showConfirmModal({
-        message: `${nickname}의 차단을 해제하시겠습니까?`,
+        message: `[${nickname}]의 차단을 해제하시겠습니까?`,
         onConfirm: () => unblockUser(userId, cid, button)
     });
 }
@@ -20,13 +20,13 @@ function blockUser(userId, cid, button) {
     })
         .then(res => {
             if (res.ok) {
-                showToast("차단 완료!", `/community/block/${cid}`);
+                showToast("[차단] 완료!");
                 button.classList.add("hidden");
-                // 해제 버튼 보이기
-                const unblockBtn = button.parentElement.querySelector("button[onclick^='confirmUnBlockUser']");
-                if (unblockBtn) {
-                    unblockBtn.classList.remove("hidden");
-                }
+
+                // 새로고침
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
             } else {
                 showToast("[차단] 실패");
             }
@@ -47,11 +47,10 @@ function unblockUser(userId, cid, button) {
                 showToast("[차단 해제] 완료!");
                 button.classList.add("hidden");
 
-                // 차단 버튼 보이기
-                const blockBtn = button.parentElement.querySelector("button[onclick^='confirmBlockUser']");
-                if (blockBtn) {
-                    blockBtn.classList.remove("hidden");
-                }
+                // 새로고침
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
             } else {
                 showToast("[차단 해제] 실패");
             }
@@ -61,12 +60,20 @@ function unblockUser(userId, cid, button) {
         });
 }
 
-function updateEmptyMessage(visible) {
-    const emptyEl = document.getElementById("emptyMessage");
+// 검색 입력 처리 지연 방지
+let debounceTimer;
+function debouncedSearch(value) {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+        onSearch(value);
+    }, 200);  // 200~300ms 정도 추천
+}
 
-    console.log("emptyMessage: " + visible);
-
-    if (!emptyEl) return;
-    emptyEl.classList.toggle("hidden", !visible);
+// 검색 로딩 스피너
+function showSpinner(isVisible) {
+    const spinner = document.getElementById('loadingSpinner');
+    if (spinner) {
+        spinner.classList.toggle('hidden', !isVisible);
+    }
 }
 

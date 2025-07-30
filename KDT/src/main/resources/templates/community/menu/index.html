@@ -34,15 +34,15 @@
 
     <a th:if="${isManager}"
        th:href="@{/community/delegate/{id}(id=${community.getCId()})}" class="flex items-center justify-between px-4 py-4 bg-white">
-        <span class="font-medium">관리 권한 설정</span>
+        <span class="font-medium">관리자 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
     <a th:href="@{/community/favorite/{id}(id=${community.getCId()})}" class="flex items-center justify-between px-4 py-4 bg-white">
-        <span class="font-medium">즐겨찾기한 유저 관리</span>
+        <span class="font-medium">일반 회원 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
     <a th:href="@{/community/block/{id}(id=${community.getCId()})}" class="flex items-center justify-between px-4 py-4 bg-white">
-        <span class="font-medium">차단 유저 관리</span>
+        <span class="font-medium">차단 유저 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
 
