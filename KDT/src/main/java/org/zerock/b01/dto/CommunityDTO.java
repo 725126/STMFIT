@@ -1,5 +1,6 @@
 package org.zerock.b01.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,6 +17,7 @@ public class CommunityDTO {
     private Long cId;
     private String name;
     private String url;
+    @JsonIgnore
     private Game game;
     private String appid;
     private UserBy creator;

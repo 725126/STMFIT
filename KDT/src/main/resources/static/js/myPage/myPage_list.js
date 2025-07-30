@@ -93,6 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function loadPage(pageNumber) {
+
+    currentPage = pageNumber;
     const params = new URLSearchParams({
         uId: window.myUId,
         page: pageNumber,
@@ -102,39 +104,43 @@ function loadPage(pageNumber) {
 
     fetch(`/api/myPage/list?${params.toString()}`)
         .then(res => {
-            // 이 res 객체가 가진 정보들을 console.log로 찍어봐
-            console.log('응답 헤더:', res.headers);
-            console.log('응답 상태:', res.status);
-            console.log('응답 URL:', res.url);
-
-            // 그리고 이 부분이 제일 중요해!
-            return res.text(); // JSON 파싱 실패하니 일단 텍스트로 받아보자
-        })
-        .then(text => {
-            console.log('--- 서버 응답 원본 텍스트 ---');
-            console.log(text); // 이 text에 문제가 되는 ']' 같은 게 보일 거야!
-            console.log('---------------------------');
-
-            // 텍스트를 받아서 강제로 JSON 파싱 시도 (여기서도 에러가 나겠지)
-            try {
-                const data = JSON.parse(text);
-
-                // 이후의 로직은 원래대로
-                if (!data.dtoList || !Array.isArray(data.dtoList)) {
-                    console.error('dtoList가 배열이 아닙니다:', data.dtoList);
-                    return;
-                }
-                document.getElementById(`tab-${currentTab}`).innerHTML = '';
-                data.dtoList.forEach(item => {
-                    const el = createItemElement(item, currentTab);
-                    document.getElementById(`tab-${currentTab}`).appendChild(el);
+            if (!res.ok) {
+                console.log('응답 헤더:', res.headers);
+                console.log('응답 상태:', res.status);
+                console.log('응답 URL:', res.url);
+                return res.text().then(text => {
+                    throw new Error('서버 응답 오류: ' + text);
                 });
-                hasNextPage = data.hasNext;
-                updatePagination(pageNumber, !data.hasNext);
-
-            } catch (e) {
-                console.error('JSON 파싱 실패! 원본 텍스트를 다시 봐, 바~보야:', e);
             }
+            return res.json();
+        })
+        .then(wrapperData => {
+            const data = wrapperData.dataList;
+            const pageInfo = wrapperData.pageResponse;
+
+            if (!Array.isArray(data)) { // 응답이 배열 형태가 아니면 오류
+                console.error('서버 응답이 예상치 못한 형식입니다:', data);
+                return;
+            }
+
+            const tabContentDiv = document.getElementById(`tab-${currentTab}`);
+            if (!tabContentDiv) return;
+
+            tabContentDiv.innerHTML = '';
+
+            const totalCountDiv = document.createElement('div');
+            totalCountDiv.className = 'flex justify-between items-center text-sm text-gray-500 py-2';
+            totalCountDiv.innerHTML = `<span>총 <strong>${pageInfo.total}</strong>건</span>`;
+            tabContentDiv.appendChild(totalCountDiv);
+
+            data.forEach(item => {
+                const itemEl = createItemElement(item, currentTab);
+                tabContentDiv.appendChild(itemEl);
+            });
+
+            hasNextPage = pageInfo.hasNext;
+            updatePagination(pageInfo.page, pageInfo.total, pageInfo.size);
+
         })
         .catch(err => console.error('페이지 로딩 오류 (fetch 자체 오류):', err));
 }
@@ -144,80 +150,99 @@ document.getElementById('pagination').addEventListener('click', (e) => {
 
     if (target.matches('#prevPageBtn')) {
         if (currentPage > 1) {
-            currentPage--;
-            loadPage(currentPage);
+            loadPage(currentPage - 1); // 전역 변수 currentPage를 기준으로 다음 페이지 로드
         }
     }
 
     if (target.matches('#nextPageBtn')) {
-        if (!hasNextPage) return;
-        currentPage++;
-        loadPage(currentPage);
+        if (!hasNextPage) return; // 다음 페이지가 없으면 리턴
+
+        loadPage(currentPage + 1); // 전역 변수 currentPage를 기준으로 다음 페이지 로드
     }
 });
 
-function updatePagination(currentPage, isLastPage) {
+function updatePagination(page, totalElements, pageSize) {
     const container = document.getElementById('pagination');
+    if (!container) return;
+
     container.innerHTML = '';
+
+    const totalPages = Math.ceil(totalElements / pageSize);
+    const isLastPage = (page === totalPages) || (totalPages === 0);
 
     const prev = document.createElement('button');
     prev.id = 'prevPageBtn';
     prev.textContent = '이전';
-    prev.disabled = currentPage <= 1;
-    prev.onclick = () => loadPage(currentPage - 1);
+    prev.disabled = page <= 1;
+    prev.onclick = () => loadPage(page - 1); // 클릭 시 현재 페이지 기준 -1
     container.appendChild(prev);
 
     const pageNum = document.createElement('span');
-    pageNum.textContent = ` ${currentPage} `;
+    pageNum.textContent = ` ${page} `;
+    pageNum.id = 'pageNumberSpan';
     container.appendChild(pageNum);
 
     const next = document.createElement('button');
     next.id = 'nextPageBtn';
     next.textContent = '다음';
     next.disabled = isLastPage;
-    next.onclick = () => loadPage(currentPage + 1);
+    next.onclick = () => loadPage(page + 1); // 클릭 시 현재 페이지 기준 +1
     container.appendChild(next);
 }
 
-function createItemElement(item, tab) {
-    const div = document.createElement('div');
-    div.className = 'space-y-4 pt-4';
+function createItemElement(item, tabType) {
+    const itemContainerDiv = document.createElement('div');
+    itemContainerDiv.className = 'space-y-4 pt-4';
 
-    if (tab === 'posts' || tab === 'likePost') {
-        div.innerHTML = `
-            <a href="/community/read/findMyPost/${item.pId}" class="block">
+    let innerHtmlContent = '';
+    const defaultThumbnailUrl = '/images/default_thumbnail.png';
+
+    if (tabType === 'posts' || tabType === 'likes') {
+        const thumbnailUrl = item.postThumbnailUrl ? item.postThumbnailUrl : (item.gameThumbnailUrl ? item.gameThumbnailUrl : defaultThumbnailUrl);
+
+        innerHtmlContent = `
+            <a href="/community/read/findMyPost/${item.postId}" class="block">
                 <div class="flex items-start border-b pb-3">
                     <div class="mr-3 shrink-0">
-                        <img src="${item.thumbnailUrl}" alt="썸네일" class="rounded w-16 h-16 object-cover"/>
+                        <img src="${thumbnailUrl}" alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <p class="block w-full font-semibold truncate shortContent">${item.title}</p>
-                        <span class="shortContent">${item.content}</span>
+                        <p class="block w-full font-semibold truncate shortContent">${item.postTitle}</p>
+                        <span class="shortContent">${item.postContent}</span>
                         <div class="text-xs text-gray-500 mt-1">
-                            ${item.timeAgo} · <i class="bi bi-chat"></i> ${item.commentCount}
+                            <span>${item.postTimeAgo}</span>
+                            · <i class="bi bi-chat"></i> <span>${item.postCommentCount}</span>
+                            · <span><i>${item.gameName || '게임 이름 없음'}</i></span>
                         </div>
                     </div>
                 </div>
             </a>
         `;
-    } else if (tab === 'comment') {
-        div.innerHTML = `
+    } else if (tabType === 'comments') {
+        const thumbnailUrl = item.gameThumbnailUrl ? item.gameThumbnailUrl : defaultThumbnailUrl;
+
+        innerHtmlContent = `
             <a href="/community/read/findMyPost/${item.postId}" class="block">
                 <div class="flex items-start border-b pb-3">
                     <div class="mr-3 shrink-0">
-                        <img src="${item.thumbnailUrl}" alt="썸네일" class="rounded w-16 h-16 object-cover"/>
+                        <img src="${thumbnailUrl}"
+                             alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="block w-full font-semibold truncate shortContent">${item.postTitle}</p>
-                        <div class="text-sm text-gray-800 mt-0.5 shortContent">${item.content}</div>
+                        <div class="text-sm text-gray-800 mt-0.5 shortContent">${item.commentContent}</div>
                         <div class="text-xs text-gray-500 mt-1">
-                            ${item.timeAgo} · 좋아요 ${item.recommendCount}
+                            <span>${item.commentTimeAgo}</span>
+                            · 좋아요 <span>${item.commentRecommendCount || '0'}</span>
+                            · <span>${item.gameName || '게임 이름 없음'}</span>
                         </div>
                     </div>
                 </div>
             </a>
         `;
     }
+
+    itemContainerDiv.innerHTML = innerHtmlContent;
 
     const elements = document.querySelectorAll('.shortContent');
     elements.forEach(el => {
@@ -225,5 +250,5 @@ function createItemElement(item, tab) {
         el.textContent = text.length > 20 ? text.slice(0, 20) + '...' : text;
     });
 
-    return div;
+    return itemContainerDiv;
 }
