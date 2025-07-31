@@ -8,18 +8,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
-import org.zerock.b01.domain.Category;
-import org.zerock.b01.domain.Post;
-import org.zerock.b01.domain.PostImage;
-import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.CommunityUserDTO;
 import org.zerock.b01.dto.PageRequestDTO;
 import org.zerock.b01.dto.PageResponseDTO;
 import org.zerock.b01.dto.PostDTO;
-import org.zerock.b01.repository.CategoryRepository;
-import org.zerock.b01.repository.PostImageRepository;
-import org.zerock.b01.repository.PostRepository;
-import org.zerock.b01.repository.UserByRepository;
+import org.zerock.b01.repository.*;
 import org.zerock.b01.service.PostService;
 
 import java.util.ArrayList;
@@ -37,6 +31,7 @@ public class PostServiceImpl implements PostService {
     private final CategoryRepository categoryRepository;
     private final PostRepository postRepository;
     private final PostImageRepository postImageRepository;
+    private final CommunityUserRepository communityUserRepository;
 
     @Override
     @Transactional
@@ -174,11 +169,25 @@ public class PostServiceImpl implements PostService {
         Post post = postRepository.findById(pid)
                 .orElseThrow(() -> new IllegalArgumentException("해당 게시글이 존재하지 않습니다."));
 
-        if (!post.getWriter().getUId().equals(currentUid)) {
+        // 작성자 본인 여부
+        boolean isWriter = post.getWriter().getUId().equals(currentUid);
+
+        // 커뮤니티 관리자 or 부매니저 여부 확인
+        Community community = post.getCategory().getCommunity();
+        UserBy user = userByRepository.findById(currentUid)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+
+        boolean isManagerOrSub = communityUserRepository.findByCommunityAndUser(community, user)
+                .map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+                .orElse(false);
+
+        if (!isWriter && !isManagerOrSub) {
             throw new AccessDeniedException("삭제 권한이 없습니다.");
         }
 
         postRepository.delete(post);
+
+        log.info("[{}] deletePost: 게시글 삭제 완료.", pid);
 
         return post.getCategory().getCommunity().getGame().getAppid();
     }
