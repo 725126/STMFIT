@@ -87,4 +87,23 @@ public class PageServiceImpl implements PageService {
                 .total((int)result.getTotalElements())
                 .build();
     }
+
+    @Override
+    public PageResponseDTO<CommentDTO> myPageCommentWithAll(PageRequestDTO pageRequestDTO){
+        String [] types = pageRequestDTO.getTypes();
+        String keyword = pageRequestDTO.getKeyword();
+        String myPageListType = pageRequestDTO.getMyPageListType();
+        String uId = pageRequestDTO.getUId();
+
+        Pageable pageable = pageRequestDTO.getPageable("regDate");
+
+        Page<CommentDTO> result = postRepository
+                .commentSearchWithAll(types, keyword, myPageListType, uId, pageable);
+
+        return PageResponseDTO.<CommentDTO>withAll()
+                .pageRequestDTO(pageRequestDTO)
+                .dtoList(result.getContent()) // 이 리스트 안의 각 PostDTO는 이미 categoryDTO 값을 가지고 있습니다.
+                .total((int)result.getTotalElements())
+                .build();
+    }
 }

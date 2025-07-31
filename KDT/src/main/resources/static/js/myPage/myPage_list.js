@@ -16,6 +16,7 @@ function changeProfileImage(event) {
 // 탭 스크립트
 function showTab(tabId, clickedBtn) {
     const contents = document.querySelectorAll('.tab-content');
+    const paginationUI = document.getElementById('pagination');
     contents.forEach(c => c.classList.add('hidden'));
 
     const target = document.getElementById(`tab-${tabId}`);
@@ -33,6 +34,13 @@ function showTab(tabId, clickedBtn) {
         clickedBtn.classList.add('border-black', 'font-semibold');
         clickedBtn.classList.remove('text-gray-500');
     }
+
+    if(tabId === "bookmarks"){
+        paginationUI.classList.add('hidden');
+        return;
+    }
+
+    paginationUI.classList.remove('hidden');
 
     // 새 탭 클릭 시 초기화
     currentTab = tabId;
@@ -115,6 +123,7 @@ function loadPage(pageNumber) {
             return res.json();
         })
         .then(wrapperData => {
+            console.log('응답 내용:', wrapperData);
             const data = wrapperData.dataList;
             const pageInfo = wrapperData.pageResponse;
 
@@ -133,10 +142,17 @@ function loadPage(pageNumber) {
             totalCountDiv.innerHTML = `<span>총 <strong>${pageInfo.total}</strong>건</span>`;
             tabContentDiv.appendChild(totalCountDiv);
 
-            data.forEach(item => {
-                const itemEl = createItemElement(item, currentTab);
-                tabContentDiv.appendChild(itemEl);
-            });
+            if(currentTab === 'comments'){
+                pageInfo.dtoList.forEach(item => {
+                    const itemEl = createItemElement(item, currentTab);
+                    tabContentDiv.appendChild(itemEl);
+                });
+            } else{
+                data.forEach(item => {
+                    const itemEl = createItemElement(item, currentTab);
+                    tabContentDiv.appendChild(itemEl);
+                });
+            }
 
             hasNextPage = pageInfo.hasNext;
             updatePagination(pageInfo.page, pageInfo.total, pageInfo.size);
@@ -161,32 +177,52 @@ document.getElementById('pagination').addEventListener('click', (e) => {
     }
 });
 
-function updatePagination(page, totalElements, pageSize) {
+function updatePagination(currentPage, totalElements, pageSize) {
+    // ⭐⭐1단계: updatePagination 함수의 첫 부분에 로그 추가⭐
+    // console.log("updatePagination 호출됨. currentPage:", currentPage, "totalElements:", totalElements, "pageSize:", pageSize);
+
     const container = document.getElementById('pagination');
     if (!container) return;
 
     container.innerHTML = '';
 
     const totalPages = Math.ceil(totalElements / pageSize);
-    const isLastPage = (page === totalPages) || (totalPages === 0);
+    const isLastPage = (currentPage === totalPages) || (totalPages === 0);
 
+    // --- 이전 버튼 ---
     const prev = document.createElement('button');
     prev.id = 'prevPageBtn';
     prev.textContent = '이전';
-    prev.disabled = page <= 1;
-    prev.onclick = () => loadPage(page - 1); // 클릭 시 현재 페이지 기준 -1
+    prev.disabled = currentPage <= 1;
+    prev.onclick = () => loadPage(currentPage - 1);
     container.appendChild(prev);
 
-    const pageNum = document.createElement('span');
-    pageNum.textContent = ` ${page} `;
-    pageNum.id = 'pageNumberSpan';
-    container.appendChild(pageNum);
+    const pageGroupSize = 5; // 한 번에 보여줄 페이지 번호 개수 (예: 1 2 3 4 5)
+    const currentGroup = Math.ceil(currentPage / pageGroupSize); // 현재 페이지 그룹
+    let startPage = (currentGroup - 1) * pageGroupSize + 1; // 현재 그룹의 시작 페이지 번호
+    let endPage = Math.min(startPage + pageGroupSize - 1, totalPages); // 현재 그룹의 끝 페이지 번호
+
+    if (totalPages === 0) { // 총 페이지가 0일 때 (게시글이 없을 때)
+        startPage = 1;
+        endPage = 1;
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+        const pageBtn = document.createElement('button');
+        pageBtn.textContent = i;
+        pageBtn.onclick = () => loadPage(i);
+        if (i === currentPage) {
+            pageBtn.disabled = true; // 현재 페이지는 클릭 비활성화
+            pageBtn.style.fontWeight = 'bold'; // 현재 페이지 강조
+        }
+        container.appendChild(pageBtn);
+    }
 
     const next = document.createElement('button');
     next.id = 'nextPageBtn';
     next.textContent = '다음';
     next.disabled = isLastPage;
-    next.onclick = () => loadPage(page + 1); // 클릭 시 현재 페이지 기준 +1
+    next.onclick = () => loadPage(currentPage + 1);
     container.appendChild(next);
 }
 
@@ -197,7 +233,7 @@ function createItemElement(item, tabType) {
     let innerHtmlContent = '';
     const defaultThumbnailUrl = '/images/default_thumbnail.png';
 
-    if (tabType === 'posts' || tabType === 'likes') {
+    if (tabType === 'posts') {
         const thumbnailUrl = item.postThumbnailUrl ? item.postThumbnailUrl : (item.gameThumbnailUrl ? item.gameThumbnailUrl : defaultThumbnailUrl);
 
         innerHtmlContent = `
@@ -219,14 +255,14 @@ function createItemElement(item, tabType) {
             </a>
         `;
     } else if (tabType === 'comments') {
-        const thumbnailUrl = item.gameThumbnailUrl ? item.gameThumbnailUrl : defaultThumbnailUrl;
+        const thumbnailUrl = item.profileUrl ? item.profileUrl : defaultThumbnailUrl;
 
         innerHtmlContent = `
             <a href="/community/read/findMyPost/${item.postId}" class="block">
                 <div class="flex items-start border-b pb-3">
                     <div class="mr-3 shrink-0">
                         <img src="${thumbnailUrl}"
-                             alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
+                             alt="글쓴이 섬네일" class="rounded w-16 h-16 object-cover"/>
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="block w-full font-semibold truncate shortContent">${item.postTitle}</p>
@@ -235,6 +271,27 @@ function createItemElement(item, tabType) {
                             <span>${item.commentTimeAgo}</span>
                             · 좋아요 <span>${item.commentRecommendCount || '0'}</span>
                             · <span>${item.gameName || '게임 이름 없음'}</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        `;
+    } else if(tabType === 'likes'){
+        const thumbnailUrl = item.postThumbnailUrl ? item.postThumbnailUrl : (item.gameThumbnailUrl ? item.gameThumbnailUrl : defaultThumbnailUrl);
+
+        innerHtmlContent = `
+            <a href="/community/read/findMyPost/${item.postId}" class="block">
+                <div class="flex items-start border-b pb-3">
+                    <div class="mr-3 shrink-0">
+                        <img src="${thumbnailUrl}" alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="block w-full font-semibold truncate shortContent">${item.postTitle}</p>
+                        <span class="shortContent">${item.postContent}</span>
+                        <div class="text-xs text-gray-500 mt-1">
+                            <span>${item.postTimeAgo}</span>
+                            · <i class="bi bi-chat"></i> <span>${item.postCommentCount}</span>
+                            · <span><i>${item.gameName || '게임 이름 없음'}</i></span>
                         </div>
                     </div>
                 </div>
