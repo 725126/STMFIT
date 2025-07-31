@@ -59,15 +59,21 @@
 
             <!-- 왼쪽: 프로필 이미지 + 닉네임/날짜 -->
             <div class="flex items-center gap-x-3">
-                <img th:src="${#strings.isEmpty(post.writer.url) ? 'https://cdn-icons-png.flaticon.com/512/149/149071.png' : post.writer.url}"
-                     alt="프로필"
-                     class="w-10 h-10 rounded-full object-cover"/>
+                <a href="#">
+                    <img th:src="${#strings.isEmpty(post.writer.url) ? 'https://cdn-icons-png.flaticon.com/512/149/149071.png' : post.writer.url}"
+                         alt="프로필"
+                         class="w-10 h-10 rounded-full object-cover"/>
+                </a>
+
                 <div class="flex flex-col">
-                    <span class="font-medium" th:text="${post.writer.getUName()}">닉네임</span>
+                    <a href="#">
+                        <span class="font-medium" th:text="${post.writer.getUName()}">닉네임</span>
+                    </a>
                     <span class="text-gray-400 text-xs"
                           th:text="${#temporals.format(post.regDate, 'yyyy.MM.dd. HH:mm')} + ' · 조회 ' + ${post.viewCount}">
                     </span>
-                    <span th:if="${post.modDate.isAfter(post.regDate)}" class="text-[10px] text-gray-400 ml-1">(수정됨)</span>
+                    <span th:if="${post.modDate.isAfter(post.regDate)}"
+                          class="text-[10px] text-gray-400 ml-1">(수정됨)</span>
                 </div>
             </div>
 
@@ -80,17 +86,50 @@
                 <!-- 드롭다운 미니 메뉴 -->
                 <div class="dropdown-menu hidden absolute right-0 mt-2 w-28 bg-white border border-gray-200 rounded shadow text-sm z-50">
                     <ul class="py-1">
-                        <li><a th:href="@{'/community/edit/' + ${post.pid}}"
-                               class="block px-4 py-2 hover:bg-gray-100"
-                               th:if="${#authentication.name == post.writer.getUId()}">수정</a></li>
                         <li>
-                            <a href="javascript:void(0);"
-                               class="block px-4 py-2 hover:bg-gray-100 text-red-500"
+                            <a th:href="@{'/community/edit/' + ${post.pid}}"
                                th:if="${#authentication.name == post.writer.getUId()}"
-                               th:attr="data-pid=${post.pid}"
-                               onclick="confirmDelete(this.dataset.pid)">삭제</a>
+                               class="block px-4 py-2 hover:bg-gray-100 text-blue-500">
+                                수정
+                            </a>
                         </li>
-                        <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">신고</a></li>
+                        <th:block th:if="${userByDTO != null and (isManagerOrSub or #authentication.name == post.writer.getUId())}">
+                            <li>
+                                <button class="block px-4 py-2 hover:bg-gray-100 text-red-500"
+                                        th:attr="data-pid=${post.pid}"
+                                        onclick="confirmDelete(this.dataset.pid)">
+                                    삭제
+                                </button>
+                            </li>
+
+                            <!-- 구분선 -->
+                            <div class="border-t my-1 mx-2"></div>
+                        </th:block>
+                        <th:block th:if="${isWriterManagerOrSub != null and isManagerOrSub != null and
+                                            !isWriterManagerOrSub and isManagerOrSub
+                                            and (#authentication?.name != post.writer.UId)}">
+                            <li th:if="${!isWriterBlocked}">
+                                <button th:attr="data-userid=${post.writer.getUId()}, data-name=${post.writer.getUName()},
+                                             data-cid=${post.category.community.getCId()}"
+                                        onclick="confirmBlockUser(this.dataset.userid, this.dataset.name, this.dataset.cid, this)"
+                                        class="block px-4 py-2 hover:bg-gray-100">
+                                    차단
+                                </button>
+                            </li>
+                            <li th:if="${isWriterBlocked}">
+                                <button th:attr="data-userid=${post.writer.getUId()}, data-name=${post.writer.getUName()},
+                                             data-cid=${post.category.community.getCId()}"
+                                        onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.name, this.dataset.cid, this)"
+                                        class="block px-4 py-2 hover:bg-gray-100">
+                                    차단 해제
+                                </button>
+                            </li>
+
+                            <!-- 구분선 -->
+                            <div class="border-t my-1 mx-2"></div>
+                        </th:block>
+                        <li><a th:if="${userByDTO}" href="#" class="block px-4 py-2 hover:bg-gray-100">신고</a></li>
+                        <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">작성글</a></li>
                     </ul>
                 </div>
             </div>
@@ -103,7 +142,7 @@
 
         <!-- 하단 인터랙션 -->
         <div class="flex justify-between items-center text-sm text-gray-600 mt-4">
-            <button th:attr="data-appid=${post.category.community.game.appid}"
+            <button th:attr="data-appid=${post?.category?.community?.game?.appid}"
                     onclick="goBackToPrevOrList(this.dataset.appid)"
                     class="flex items-center justify-center gap-1">
                 <i data-lucide="list" class="w-4 h-4 stroke-[1.5]"></i> 목록으로
@@ -124,9 +163,27 @@
                     </i><span th:text="${comments.size()}"></span>
                 </button>
                 <!-- 공유 버튼 -->
-                <button>
+                <button onclick="toggleShareOptions()" type="button" class="relative group">
                     <i data-lucide="share-2" class="w-4 h-4 stroke-[1.5]"></i>
                 </button>
+                <!-- 공유 옵션 모달 -->
+                <div id="shareOptions" class="hidden absolute top-full mt-2 right-0 bg-white border shadow rounded-md z-50 w-44 transition-all duration-200">
+                    <button onclick="copyPostUrl()" class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
+                        <i data-lucide="link" class="w-4 h-4 stroke-[1.5]"></i>
+                        <span>링크 복사</span>
+                    </button>
+                    <a id="twitterShare" target="_blank"
+                       class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
+                        <i data-lucide="twitter" class="w-4 h-4 stroke-[1.5]"></i>
+                        <span>트위터</span>
+                    </a>
+                    <a id="emailShare"
+                       class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
+                        <i data-lucide="mail" class="w-4 h-4 stroke-[1.5]"></i>
+                        <span>이메일</span>
+                    </a>
+                </div>
+
             </div>
         </div>
     </div>
@@ -136,7 +193,8 @@
     <section class="border-t bg-white">
         <!-- 댓글 리스트 -->
         <div class="">
-            <div th:if="${comments == null or comments.size() < 1}" id="emptyMessage" class="text-center text-sm text-gray-500 pt-12 px-4">
+            <div th:if="${comments == null or comments.size() < 1}" id="emptyMessage"
+                 class="text-center text-sm text-gray-500 pt-12 px-4">
                 <div class="flex flex-col items-center justify-center">
                     <i data-lucide="message-circle-off" class="w-8 h-8 mb-3 stroke-[1.5] text-gray-400"></i>
                     <p class="text-base font-medium text-gray-600">아직 댓글이 없어요</p>
@@ -148,12 +206,16 @@
                  th:classappend="${#authentication.name == comment.userId ? 'bg-[#f1f5f9]' : ''}"
                  class="flex gap-3 items-start relative p-3">
                 <!-- 프로필 이미지 -->
-                <img th:src="${comment.profileUrl}" alt="프로필" class="w-8 h-8 rounded-full object-cover"/>
+                <a href="#">
+                    <img th:src="${comment.profileUrl}" alt="프로필" class="w-8 h-8 rounded-full object-cover"/>
+                </a>
 
                 <!-- 내용 -->
                 <div class="flex-1">
                     <div class="flex items-center gap-2 text-sm">
-                        <span class="font-medium text-gray-800" th:text="${comment.nickname}">닉네임</span>
+                        <a href="#">
+                            <span class="font-medium text-gray-800" th:text="${comment.nickname}">닉네임</span>
+                        </a>
                     </div>
                     <p class="text-sm mt-1" th:text="${comment.content}">내용</p>
 
@@ -169,11 +231,45 @@
                         </button>
                     </div>
                 </div>
+                <div class="relative">
+                    <button onclick="toggleDropdown(this)" class="text-gray-500">
+                        <i class="bi bi-three-dots-vertical"></i>
+                    </button>
+                    <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
+                        <th:block th:if="${commentWriterManagerMap != null and isManagerOrSub != null and
+                                            !commentWriterManagerMap[comment.userId] and isManagerOrSub
+                                            and (#authentication?.name != comment?.userId)}">
+                            <button th:if="${blockedUserIds != null and !#lists.contains(blockedUserIds, comment?.userId)}"
+                                    th:attr="data-userid=${comment?.userId}, data-name=${comment?.nickname},
+                                             data-cid=${post?.category?.community?.getCId()}"
+                                    onclick="confirmBlockUser(this.dataset.userid, this.dataset.name, this.dataset.cid, this)"
+                                    class="block w-full text-left px-3 py-2">
+                                차단
+                            </button>
+                            <button th:if="${blockedUserIds != null and #lists.contains(blockedUserIds, comment?.userId)}"
+                                    th:attr="data-userid=${comment?.userId}, data-name=${comment?.nickname},
+                                             data-cid=${post?.category?.community?.getCId()}"
+                                    onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.name, this.dataset.cid, this)"
+                                    class="block w-full text-left px-3 py-2">
+                                차단 해제
+                            </button>
+                            <!-- 구분선 -->
+                            <div class="border-t my-1 mx-2"></div>
+                        </th:block>
+                        <a href="#" class="block w-full text-left px-3 py-2">
+                            작성글
+                        </a>
+                        <a href="#" class="block w-full text-left px-3 py-2">
+                            신고
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
         <!-- 더보기 버튼 -->
-        <div th:if="${comments != null and !comments.isEmpty()}" class="flex justify-between text-sm text-[#123458] font-medium border-t py-4 px-4 mt-0">
+        <div th:if="${comments != null and !comments.isEmpty()}"
+             class="flex justify-between text-sm text-[#123458] font-medium border-t py-4 px-4 mt-0">
             <button id="nextComment">다음 댓글 더보기</button>
             <button id="goToLastComment">
                 마지막 댓글로
@@ -182,7 +278,8 @@
     </section>
     <!-- 댓글 작성 -->
     <th:block th:replace="~{layout/comment :: commentWriteFragment}"></th:block>
-    <script src="/js/community/community_read.js"></script>
+    <script src="/js/community/community_read.js" defer></script>
+    <script src="/js/community/community-block.js" defer></script>
     <script th:inline="javascript">
         const pid = [[${post.pid}]];
         const lastPageUrl = [[${lastPageUrl}]];

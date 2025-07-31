@@ -45,9 +45,15 @@ function fetchBlockedUsers() {
             data.dtoList.forEach(user => {
                 const card = document.createElement("div");
                 card.className = "bg-white rounded-lg border px-4 py-3 flex items-center justify-between mb-4";
+
+                let profileUrl = user.profileUrl;
+                if (profileUrl === null) {
+                    profileUrl = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+                }
+
                 card.innerHTML = `
                                     <div class="flex items-center gap-3">
-                                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="프로필"
+                                        <img src="${profileUrl}" alt="프로필"
                                              class="w-12 h-12 rounded-full object-cover border"/>
                                         <div>
                                             <div class="font-semibold text-gray-800 truncate">${user.nickname}</div>

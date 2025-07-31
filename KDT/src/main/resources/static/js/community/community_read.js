@@ -100,3 +100,67 @@ function goBackToPrevOrList(appid) {
     }
 }
 
+// 공유
+// function openShareOptions() {
+//     const box = document.getElementById("shareOptions");
+//     box.classList.toggle("hidden");
+//
+//     // 공유 링크 생성
+//     const url = window.location.href;
+//     const encodedUrl = encodeURIComponent(url);
+//
+//     document.getElementById("twitterShare").href =
+//         `https://twitter.com/intent/tweet?url=${encodedUrl}&text=SteamFit 커뮤니티 게시글 공유`;
+//
+//     document.getElementById("emailShare").href =
+//         `mailto:?subject=SteamFit 게시글 공유&body=${encodedUrl}`;
+// }
+//
+// async function copyPostUrl() {
+//     try {
+//         await navigator.clipboard.writeText(window.location.href);
+//         showToast("링크가 복사되었습니다");
+//         document.getElementById("shareOptions").classList.add("hidden");
+//     } catch (err) {
+//         showToast("복사 실패 😢");
+//     }
+// }
+//
+// // 외부 클릭 시 공유창 닫기
+// document.addEventListener("click", function (e) {
+//     const target = e.target;
+//     if (!target.closest("#shareOptions") && !target.closest("button[onclick='openShareOptions()']")) {
+//         document.getElementById("shareOptions")?.classList.add("hidden");
+//     }
+// });
+document.addEventListener("DOMContentLoaded", () => {
+    window.toggleShareOptions = function () {
+        const box = document.getElementById("shareOptions");
+        if (!box) return;
+        box.classList.toggle("hidden");
+
+        if (!box.classList.contains("hidden")) {
+            const url = window.location.href;
+            const encodedUrl = encodeURIComponent(url);
+
+            document.getElementById("twitterShare").href =
+                `https://twitter.com/intent/tweet?url=${encodedUrl}&text=SteamFit 커뮤니티 게시글 공유`;
+            document.getElementById("emailShare").href =
+                `mailto:?subject=SteamFit 게시글 공유&body=${encodedUrl}`;
+        }
+    };
+
+    window.copyPostUrl = async function () {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            showToast("링크가 복사되었습니다");
+        } catch (err) {
+            showToast("복사 실패 😢");
+        } finally {
+            document.getElementById("shareOptions")?.classList.add("hidden");
+        }
+    };
+});
+
+
+

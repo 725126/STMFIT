@@ -27,6 +27,37 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
     @Query("SELECT f.community.cId, COUNT(f) FROM Favorite f GROUP BY f.community.cId")
     List<Object[]> getFavoriteCountsGroupedByCommunity();
 
+//    @Query("""
+//                SELECT f
+//                FROM Favorite f
+//                WHERE f.community = :community
+//                AND (
+//                    :keyword IS NULL OR :keyword = ''
+//                    OR f.user.uName LIKE %:keyword% OR f.user.uEmail LIKE %:keyword%
+//                )
+//                AND (
+//                    :status IS NULL OR :status = ''
+//                    OR (
+//                        :status = 'blocked' AND f.user.uId IN (
+//                            SELECT cu.user.uId FROM CommunityUser cu
+//                            WHERE cu.community = :community AND cu.type = 'BLOCKED'
+//                        )
+//                    )
+//                    OR (
+//                        :status = 'unblocked' AND f.user.uId NOT IN (
+//                            SELECT cu.user.uId FROM CommunityUser cu
+//                            WHERE cu.community = :community AND cu.type = 'BLOCKED'
+//                        )
+//                    )
+//                )
+//            """)
+//    Page<Favorite> findFilteredFavorites(
+//            @Param("community") Community community,
+//            @Param("keyword") String keyword,
+//            @Param("status") String status,
+//            Pageable pageable
+//    );
+
     @Query("""
                 SELECT f
                 FROM Favorite f
@@ -35,28 +66,21 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
                     :keyword IS NULL OR :keyword = ''
                     OR f.user.uName LIKE %:keyword% OR f.user.uEmail LIKE %:keyword%
                 )
-                AND (
-                    :status IS NULL OR :status = ''
-                    OR (
-                        :status = 'blocked' AND f.user.uId IN (
-                            SELECT cu.user.uId FROM CommunityUser cu
-                            WHERE cu.community = :community AND cu.type = 'BLOCKED'
-                        )
-                    )
-                    OR (
-                        :status = 'unblocked' AND f.user.uId NOT IN (
-                            SELECT cu.user.uId FROM CommunityUser cu
-                            WHERE cu.community = :community AND cu.type = 'BLOCKED'
-                        )
-                    )
+                AND f.user.uId NOT IN (
+                    SELECT cu.user.uId FROM CommunityUser cu
+                    WHERE cu.community = :community AND cu.type = 'BLOCKED'
+                )
+                AND f.user.uId NOT IN (
+                    SELECT cu.user.uId FROM CommunityUser cu
+                    WHERE cu.community = :community AND cu.type IN ('MANAGER', 'SUB_MANAGER')
                 )
             """)
     Page<Favorite> findFilteredFavorites(
             @Param("community") Community community,
             @Param("keyword") String keyword,
-            @Param("status") String status,
             Pageable pageable
     );
+
 
     @Query("""
                 SELECT f FROM Favorite f 

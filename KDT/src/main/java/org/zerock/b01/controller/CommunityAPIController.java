@@ -43,7 +43,6 @@ public class CommunityAPIController {
     }
 
     @GetMapping("/check")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> checkCommunity(@RequestParam String appid) {
         Optional<Community> result = communityRepository.findByGame_Appid(appid);
         if (result.isPresent()) {

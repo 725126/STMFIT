@@ -33,12 +33,9 @@ public class FavoriteServiceImpl implements FavoriteService {
         Community community = communityRepository.findById(cid)
                 .orElseThrow(() -> new IllegalArgumentException("커뮤니티가 존재하지 않음"));
 
-        pageRequestDTO.setStatus("unblocked");
-
         Page<Favorite> result = favoriteRepository.findFilteredFavorites(
                 community,
                 pageRequestDTO.getKeyword(),
-                pageRequestDTO.getStatus(),
                 pageRequestDTO.getBase0Pageable()
         );
 
@@ -48,16 +45,9 @@ public class FavoriteServiceImpl implements FavoriteService {
                 .map(cu -> cu.getUser().getUId())
                 .collect(Collectors.toSet());
 
-        // ✅ 매니저 & 부매니저 ID 수집
-        Set<String> excludedIds = communityUserRepository.findAllByCommunity(community).stream()
-                .filter(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
-                .map(cu -> cu.getUser().getUId())
-                .collect(Collectors.toSet());
-
         // ✅ DTO 변환 + 매니저/부매니저 제외
         List<CommunityUserDTO> dtoList = result.getContent().stream()
                 .map(Favorite::getUser)
-                .filter(user -> !excludedIds.contains(user.getUId())) // ← 제외 조건
                 .map(user -> CommunityUserDTO.builder()
                         .nickname(user.getUName())
                         .userId(user.getUId())

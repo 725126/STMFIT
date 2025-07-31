@@ -20,6 +20,7 @@ import org.zerock.b01.service.CommentService;
 import org.zerock.b01.service.CommunityUserService;
 
 import java.security.Principal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -217,25 +218,10 @@ public class CommunityController {
         Community community = communityRepository.findById(cid)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 커뮤니티 없음"));
 
-        // 즐겨찾기 유저 목록 가져오기
-//        List<Favorite> allFavorites = favoriteRepository.findByCommunity(community);
-
         // 부매니저 명 수 가져오기
         long subManagerCount = communityUserRepository.countByCommunityAndType(community, CommunityUserType.SUB_MANAGER);
         model.addAttribute("subManagerCount", subManagerCount);
 
-//        // 차단 목록 조회
-//        Set<String> blockedUserIds = communityUserRepository.findAllByCommunity(community).stream()
-//                .filter(cu -> cu.getType() == CommunityUserType.BLOCKED)
-//                .map(cu -> cu.getUser().getUId())
-//                .collect(Collectors.toSet());
-//
-//        // 차단되지 않은 유저만 필터링
-//        List<Favorite> filteredFavorites = allFavorites.stream()
-//                .filter(fav -> !blockedUserIds.contains(fav.getUser().getUId()))
-//                .toList();
-
-//        model.addAttribute("favoriteList", filteredFavorites);
         model.addAttribute("community", community);
         model.addAttribute("appid", community.getGame().getAppid());
 
@@ -368,6 +354,13 @@ public class CommunityController {
         Post post = postRepository.findById(pid)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 게시글 없음"));
 
+        // 게시글 작성자 차단 여부 확인
+        boolean isWriterBlocked = communityUserRepository.findByCommunityAndUser(
+                        post.getCategory().getCommunity(), post.getWriter()
+                ).map(cu -> cu.getType() == CommunityUserType.BLOCKED)
+                .orElse(false);
+
+        // 댓글 미리보기용 10개
         List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 12);
 
         int totalComments = commentRepository.countVisibleByPostId(pid);
@@ -376,14 +369,10 @@ public class CommunityController {
             lastPage++;
         }
 
+        // 마지막 댓글 페이지
         String lastPageUrl = "/community/comment/" + pid + "?page=" + (lastPage - 1) + "&scroll=last";
 
         log.info("lastPageUrl: {}", lastPageUrl);
-
-        model.addAttribute("lastPageUrl", lastPageUrl);
-        model.addAttribute("post", post);
-        model.addAttribute("comments", comments);
-        model.addAttribute("isReadPage", true);
 
         // 로그인 유저 정보 조회
         boolean isFavorite = false;
@@ -400,6 +389,14 @@ public class CommunityController {
                         .map(r -> r.getComment().getCoId())
                         .collect(Collectors.toSet());
 
+                // 로그인한 사용자 권한 조회
+                boolean isManagerOrSub = communityUserRepository.findByCommunityAndUser(post.getCategory().getCommunity(), user)
+                        .map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+                        .orElse(false);
+
+                // 페이지 접근한 사용자의 권한 확인하여 전송
+                model.addAttribute("isManagerOrSub", isManagerOrSub);
+
                 model.addAttribute("recommendedCommentIds", recommendedCommentIds);
 
                 // 커뮤니티 즐겨찾기 등록 여부 조회
@@ -408,6 +405,39 @@ public class CommunityController {
             }
 
         }
+
+        // ✅ 댓글 작성자 → 관리자 여부 매핑
+        Map<String, Boolean> commentWriterManagerMap = new HashMap<>();
+        for (CommentDTO comment : comments) {
+            boolean isCommentAuthorManager = communityUserRepository.findByCommunityAndUser(
+                            post.getCategory().getCommunity(), UserBy.builder().uId(comment.getUserId()).build()
+                    ).map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+                    .orElse(false);
+
+            commentWriterManagerMap.put(comment.getUserId(), isCommentAuthorManager);
+        }
+
+        // 댓글 작성자 → 차단된 사용자인지 여부 매핑용
+        Set<String> blockedUserIds = communityUserRepository.findAllByCommunity(post.getCategory().getCommunity()).stream()
+                .filter(cu -> cu.getType() == CommunityUserType.BLOCKED)
+                .map(cu -> cu.getUser().getUId())
+                .collect(Collectors.toSet());
+
+        // 게시글 작성자가 매니저 또는 부매니저인지 여부 판단
+        boolean isWriterManagerOrSub = communityUserRepository.findByCommunityAndUser(
+                        post.getCategory().getCommunity(), post.getWriter()
+                ).map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+                .orElse(false);
+
+        model.addAttribute("blockedUserIds", blockedUserIds);
+        model.addAttribute("lastPageUrl", lastPageUrl);
+        model.addAttribute("post", post);
+        model.addAttribute("comments", comments);
+        model.addAttribute("isReadPage", true);
+        model.addAttribute("isWriterManagerOrSub", isWriterManagerOrSub);
+        model.addAttribute("isWriterBlocked", isWriterBlocked);
+        // ✅ 댓글 작성자 역할 Map 전달
+        model.addAttribute("commentWriterManagerMap", commentWriterManagerMap);
 
         return "community/read";
     }
@@ -454,6 +484,23 @@ public class CommunityController {
         Pageable pageable = PageRequest.of(page, size, sortOption);
         Page<Comment> comments = commentRepository.findPagedByPostId(pid, pageable);
 
+        // ✅ 댓글 작성자 → 관리자 여부 매핑
+        Map<String, Boolean> commentWriterManagerMap = new HashMap<>();
+        for (Comment comment : comments) {
+            boolean isCommentAuthorManager = communityUserRepository.findByCommunityAndUser(
+                            post.getCategory().getCommunity(), comment.getUser()
+                    ).map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+                    .orElse(false);
+
+            commentWriterManagerMap.put(comment.getUser().getUId(), isCommentAuthorManager);
+        }
+
+        // 댓글 작성자 → 차단된 사용자인지 여부 매핑용
+        Set<String> blockedUserIds = communityUserRepository.findAllByCommunity(post.getCategory().getCommunity()).stream()
+                .filter(cu -> cu.getType() == CommunityUserType.BLOCKED)
+                .map(cu -> cu.getUser().getUId())
+                .collect(Collectors.toSet());
+
         log.info("comments data: {}", comments);
 
         model.addAttribute("currentPage", comments.getNumber() + 1);
@@ -465,6 +512,8 @@ public class CommunityController {
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
         model.addAttribute("currentSort", sort);
+        model.addAttribute("blockedUserIds", blockedUserIds);
+        model.addAttribute("commentWriterManagerMap", commentWriterManagerMap);
 
         // ✅ 로그인한 유저가 추천한 댓글 ID 맵 구성
         if (principal != null) {
@@ -478,6 +527,13 @@ public class CommunityController {
                         .map(r -> r.getComment().getCoId())
                         .collect(Collectors.toSet());
 
+                // 로그인한 사용자 권한 조회
+                boolean isManagerOrSub = communityUserRepository.findByCommunityAndUser(post.getCategory().getCommunity(), user)
+                        .map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+                        .orElse(false);
+
+                // 페이지 접근한 사용자의 권한 확인하여 전송
+                model.addAttribute("isManagerOrSub", isManagerOrSub);
                 model.addAttribute("recommendedCommentIds", recommendedCommentIds);
             }
         }

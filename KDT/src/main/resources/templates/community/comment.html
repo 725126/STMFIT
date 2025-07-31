@@ -75,47 +75,73 @@
          th:unless="${comments == null or comments.isEmpty()}">
         <div class="flex gap-3 items-start relative px-4 py-3" th:each="comment : ${comments}"
              th:classappend="${#authentication.name == comment.user.UId ? 'bg-[#f1f5f9]' : ''}"
-             th:attr="id='comment-' + ${comment.coId}">
-            <img th:src="${comment.user.url}" alt="프로필" class="w-8 h-8 rounded-full object-cover">
+             th:attr="id='comment-' + ${comment?.coId}">
+            <img th:src="${comment?.user?.url}" alt="프로필" class="w-8 h-8 rounded-full object-cover">
             <div class="flex-1">
                 <div class="flex items-center gap-2 text-sm">
-                    <span class="font-medium text-gray-800" th:text="${comment.user.getUName()}">닉네임</span>
+                    <span class="font-medium text-gray-800" th:text="${comment?.user?.getUName()}">닉네임</span>
                 </div>
-                <p class="text-sm mt-1 comment-content" th:text="${comment.content}">내용</p>
+                <p class="text-sm mt-1 comment-content" th:text="${comment?.content}">내용</p>
                 <div class="flex items-center gap-2 text-xs text-gray-400 mt-1">
                     <span class="whitespace-nowrap leading-none" th:text="${#temporals.format(comment.regDate, 'yyyy.MM.dd. HH:mm')}">작성일</span>
                     <button type="button" class="recommend-btn flex items-center"
-                            th:attr="id='comment-recommend-' + ${comment.coId}"
+                            th:attr="id='comment-recommend-' + ${comment?.coId}"
                             th:disabled="${userByDTO == null or #authentication.name == null}"
-                            th:classappend="|${#lists.contains(recommendedCommentIds, comment.coId) ? 'text-[#0065F8]' : 'text-gray-400'}|"
-                            th:onclick="|recommendComment(${comment.coId})|">
+                            th:classappend="|${recommendedCommentIds != null and (#lists.contains(recommendedCommentIds, comment?.coId)) ? 'text-[#0065F8]' : 'text-gray-400'}|"
+                            th:onclick="|recommendComment(${comment?.coId})|">
                         <i data-lucide="thumbs-up" class="w-[14px] h-[14px] stroke-[1.5]"></i>
                         <span class="count ml-1 leading-none">[[${comment.recommendCount}]]</span>
                     </button>
                 </div>
             </div>
-            <div class="relative" th:if="${userByDTO != null}">
+            <div class="relative">
                 <button onclick="toggleDropdown(this)" class="text-gray-500">
                     <i class="bi bi-three-dots-vertical"></i>
                 </button>
-                <div
-                        class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
-                    <button th:if="${#authentication.name == comment.user.UId}"
-                            class="block w-full text-left px-3 py-2"
-                            onclick="openEditModal(this)"
-                            th:attr="data-comment-id=${comment.coId},
-                                     data-nickname=${comment.user.getUName()},
-                                     data-profile-url=${comment.user.url},
-                                     data-date=${#temporals.format(comment.regDate, 'yyyy.MM.dd. HH:mm')},
-                                     data-content=${comment.content}">수정
-                    </button>
-                    <button th:if="${#authentication.name == comment.user.UId}"
-                            th:onclick="|confirmDeleteComment(${comment.coId})|"
-                            class="block w-full text-left px-3 py-2">삭제
-                    </button>
-                    <button th:if="${#authentication.name != comment.user.UId}"
+                <div class="dropdown-menu hidden absolute right-0 mt-1 w-24 bg-white border rounded shadow z-50 text-sm">
+                    <th:block th:if="${userByDTO}">
+                        <button th:if="${#authentication?.name == comment?.user?.UId}"
+                                class="block w-full text-left px-3 py-2 text-blue-500"
+                                onclick="openEditModal(this)"
+                                th:attr="data-comment-id=${comment?.coId},
+                                     data-nickname=${comment?.user?.getUName()},
+                                     data-profile-url=${comment?.user?.url},
+                                     data-date=${#temporals.format(comment?.regDate, 'yyyy.MM.dd. HH:mm')},
+                                     data-content=${comment?.content}">수정
+                        </button>
+                        <button th:if="${#authentication?.name == comment?.user?.UId or isManagerOrSub}"
+                                th:onclick="|confirmDeleteComment(${comment?.coId})|"
+                                class="block w-full text-left px-3 py-2 text-red-500">삭제
+                        </button>
+                        <!-- 구분선 -->
+                        <div class="border-t my-1 mx-2"></div>
+                    </th:block>
+                    <th:block th:if="${commentWriterManagerMap != null and isManagerOrSub != null and
+                                            !commentWriterManagerMap[comment?.user?.getUId()] and isManagerOrSub
+                                            and (#authentication?.name != comment?.user?.getUId())}">
+                        <button th:if="${blockedUserIds != null and !#lists.contains(blockedUserIds, comment?.user?.getUId())}"
+                                th:attr="data-userid=${comment?.user?.getUId()}, data-name=${comment?.user?.getUName()},
+                                             data-cid=${post?.category?.community?.getCId()}"
+                                onclick="confirmBlockUser(this.dataset.userid, this.dataset.name, this.dataset.cid, this)"
+                                class="block w-full text-left px-3 py-2">
+                            차단
+                        </button>
+                        <button th:if="${blockedUserIds != null and #lists.contains(blockedUserIds, comment?.user?.getUId())}"
+                                th:attr="data-userid=${comment?.user?.getUId()}, data-name=${comment?.user?.getUName()},
+                                             data-cid=${post?.category?.community?.getCId()}"
+                                onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.name, this.dataset.cid, this)"
+                                class="block w-full text-left px-3 py-2">
+                            차단 해제
+                        </button>
+                        <!-- 구분선 -->
+                        <div class="border-t my-1 mx-2"></div>
+                    </th:block>
+                    <a href="#" class="block w-full text-left px-3 py-2">
+                        작성글
+                    </a>
+                    <a href="#" th:if="${#authentication?.name != comment?.user?.UId}"
                             class="block w-full text-left px-3 py-2">신고
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>
@@ -170,6 +196,7 @@
     <th:block th:replace="~{layout/comment :: commentWriteFragment}"></th:block>
     <!-- JS -->
     <script src="/js/community/community_comment.js"></script>
+    <script src="/js/community/community-block.js"></script>
     <script th:inline="javascript">
         /*<![CDATA[*/
         const pid = [[${post.pid}]];

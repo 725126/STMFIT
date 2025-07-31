@@ -10,16 +10,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
-import org.zerock.b01.domain.Comment;
-import org.zerock.b01.domain.CommentRecommend;
-import org.zerock.b01.domain.Post;
-import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.CommentDTO;
 import org.zerock.b01.dto.CommunityDTO;
-import org.zerock.b01.repository.CommentRecommendRepository;
-import org.zerock.b01.repository.CommentRepository;
-import org.zerock.b01.repository.PostRepository;
-import org.zerock.b01.repository.UserByRepository;
+import org.zerock.b01.repository.*;
 import org.zerock.b01.service.CommentService;
 import org.zerock.b01.service.TimeService;
 
@@ -35,6 +29,7 @@ public class CommentServiceImpl implements CommentService {
     private final UserByRepository userByRepository;
     private final CommentRepository commentRepository;
     private final CommentRecommendRepository commentRecommendRepository;
+    private final CommunityUserRepository communityUserRepository;
     private final ModelMapper modelMapper;
 
     @Override
@@ -124,12 +119,26 @@ public class CommentServiceImpl implements CommentService {
         Comment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new IllegalArgumentException("댓글이 존재하지 않습니다."));
 
-        if (!comment.getUser().getUId().equals(username)) {
-            throw new IllegalAccessException("본인 댓글만 삭제할 수 있습니다.");
+        boolean isWriter = comment.getUser().getUId().equals(username);
+
+        // 댓글이 속한 커뮤니티 가져오기
+        Community community = comment.getPost().getCategory().getCommunity();
+
+        // 커뮤니티 매니저 또는 부매니저 여부 확인
+        UserBy user = userByRepository.findById(username)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+
+        boolean isManagerOrSub = communityUserRepository.findByCommunityAndUser(community, user)
+                .map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+                .orElse(false);
+
+        if (!isWriter && !isManagerOrSub) {
+            throw new IllegalAccessException("삭제 권한이 없습니다.");
         }
 
         commentRepository.delete(comment);
     }
+
 
     @Transactional
     @Override
