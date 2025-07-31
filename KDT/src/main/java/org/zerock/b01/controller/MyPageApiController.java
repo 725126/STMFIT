@@ -48,7 +48,9 @@ public class MyPageApiController {
                         postInfoMap.put("communityName", postDTO.getCommunityDTO().getName());
                         postInfoMap.put("communityUrl", postDTO.getCommunityDTO().getUrl());
                     }
+
                     GameDTO gameDTO = modelMapper.map(Objects.requireNonNull(postDTO.getCommunityDTO()).getGame(), GameDTO.class);
+
                     if (gameDTO != null) {
                         postInfoMap.put("gameAppid", gameDTO.getAppid());
                         postInfoMap.put("gameName", gameDTO.getName());
