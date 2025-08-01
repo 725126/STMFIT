@@ -336,6 +336,8 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         query.offset(pageable.getOffset())
                 .limit(pageable.getPageSize());
 
+        query.orderBy(post.modDate.desc());
+
         List<Post> resultList = query.fetch();
 
         long total = from(post)
@@ -379,6 +381,8 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         query.offset(pageable.getOffset())
                 .limit(pageable.getPageSize());
 
+        query.orderBy(comment.modDate.desc());
+
         List<Comment> resultList = query.fetch();
 
         long total = from(comment)
@@ -388,6 +392,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         List<CommentDTO> dtoList = resultList.stream()
                 .map(cmt -> CommentDTO.builder()
                         .commentId(cmt.getCoId())
+                        .postDTO(cmt.getPost() != null ? new PostDTO(cmt.getPost()) : null)
                         .postId(cmt.getPost().getPid())
                         .userId(uId)
                         .content(cmt.getContent())

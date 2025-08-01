@@ -23,4 +23,44 @@ public class TimeService {
             return duration.toDays() + "일 전";
         }
     }
+
+    public static int calculateScore(int actScore, String type, String gameCalculate) {
+        int complexScore = 0;
+        int score = actScore;
+
+        switch (type) {
+            case "post":
+                complexScore = 100;
+                break;
+            case "comment":
+                complexScore = 20;
+                break;
+            case "sniffling":
+                score *= 2;
+                break;
+            case "stock":
+                break;
+            default:
+                break;
+        }
+
+        switch (gameCalculate) {
+            case "add":
+                score += complexScore;
+                break;
+            case "sub":
+                score -= complexScore;
+                break;
+            case "mul":
+                score *= complexScore;
+                break;
+            case "div":
+                score /= complexScore;
+                break;
+            default:
+                break;
+        }
+
+        return score;
+    }
 }
