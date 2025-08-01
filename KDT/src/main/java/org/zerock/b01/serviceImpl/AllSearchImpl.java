@@ -11,10 +11,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.support.QuerydslRepositorySupport;
 import org.zerock.b01.domain.*;
-import org.zerock.b01.dto.CategoryDTO;
-import org.zerock.b01.dto.CommunityDTO;
-import org.zerock.b01.dto.GameDTO;
-import org.zerock.b01.dto.PostDTO;
+import org.zerock.b01.dto.*;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.service.AllSearch;
 import org.zerock.b01.service.TimeService;
@@ -23,6 +20,7 @@ import java.time.format.DateTimeFormatter;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -66,7 +64,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
     public Page<GameDTO> gameSearchWithAll(String[] types, String keyword, String appId, String name, String thumbnailUrl, String gameUrl,
                                            String demo, String rating, String reviewScore, String reviewCount, String price,
                                            String originalPrice, String discount, String releaseDate, String modDate, String regDate,
-                                           String developer, boolean communityCheck, boolean koreanSupport, Set<String> tags, String sort, String status, Pageable pageable){
+                                           String developer, boolean communityCheck, boolean koreanSupport, Set<String> tags, String sort, String status, Pageable pageable) {
         QGame game = QGame.game;
         JPQLQuery<Game> query = from(game);
         BooleanBuilder booleanBuilder = new BooleanBuilder();
@@ -89,7 +87,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
             booleanBuilder.and(game.name.contains(name));
         }
 
-        if(discount.equals("true")) {
+        if (discount.equals("true")) {
             booleanBuilder.and(game.discount.isNotNull());
             booleanBuilder.and(game.discount.ne("").and(game.discount.ne("0")));
         }
@@ -299,12 +297,39 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
 
         QPost post = QPost.post; // Post 엔티티에 대한 QueryDSL 쿼리 객체
         JPQLQuery<Post> query = from(post); // QPost를 기반으로 쿼리 시작
+        List<String> comments = new ArrayList<>();
 
         BooleanBuilder booleanBuilder = new BooleanBuilder();
 
-        // 사용자 ID 조건 추가
-        if (post.writer != null && post.writer.uId != null && uId != null) {
-            query.where(post.writer.uId.eq(uId));
+        switch (myPageListType) {
+            case "posts":
+                if (uId != null) {
+                booleanBuilder.and(post.writer.uId.eq(uId));
+            }
+                break;
+            case "comments":
+                if (uId != null) {
+                    QComment comment = QComment.comment;
+                    booleanBuilder.and(JPAExpressions.selectOne()
+                            .from(comment)
+                            .where(comment.post.eq(post)
+                                    .and(comment.user.uId.eq(uId))
+                                    .and(comment.hidden.eq(false)))
+                            .exists());
+                }
+                break;
+            case "likes":
+                if (uId != null) {
+                    QPostLike postLike = QPostLike.postLike;
+                    booleanBuilder.and(JPAExpressions.selectOne()
+                            .from(postLike)
+                            .where(postLike.post.eq(post)
+                                    .and(postLike.user.uId.eq(uId)))
+                            .exists());
+                }
+                break;
+            default:
+                break;
         }
 
         query.where(booleanBuilder);
@@ -326,6 +351,48 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
                         .timeAgo(TimeService.calculateTimeAgo(myPost.getRegDate()))
                         .commentCount(myPost.getCommentCount())
                         .communityDTO(myPost.getCategory().getCommunity() != null ? new CommunityDTO(myPost.getCategory().getCommunity()) : null)
+                        .build())
+                .collect(Collectors.toList());
+
+        return new PageImpl<>(dtoList, pageable, total);
+    }
+
+    @Override
+    public Page<CommentDTO> commentSearchWithAll(String[] types, String keyword, String myPageListType, String uId, Pageable pageable) {
+
+        QComment comment = QComment.comment;
+        QPost post = QPost.post;
+        JPQLQuery<Comment> query = from(comment);
+
+        BooleanBuilder booleanBuilder = new BooleanBuilder();
+
+        if (uId != null) {
+            booleanBuilder.and(JPAExpressions.selectOne()
+                    .from(comment)
+                    .where(comment.post.eq(post)
+                            .and(comment.user.uId.eq(uId))
+                            .and(comment.hidden.eq(false)))
+                    .exists());
+        }
+
+        query.where(booleanBuilder);
+        query.offset(pageable.getOffset())
+                .limit(pageable.getPageSize());
+
+        List<Comment> resultList = query.fetch();
+
+        long total = from(comment)
+                .where(booleanBuilder)
+                .fetchCount();
+
+        List<CommentDTO> dtoList = resultList.stream()
+                .map(cmt -> CommentDTO.builder()
+                        .commentId(cmt.getCoId())
+                        .postId(cmt.getPost().getPid())
+                        .userId(uId)
+                        .content(cmt.getContent())
+                        .profileUrl(cmt.getUser().getUrl())
+                        .timeAgo(TimeService.calculateTimeAgo(cmt.getRegDate()))
                         .build())
                 .collect(Collectors.toList());
 

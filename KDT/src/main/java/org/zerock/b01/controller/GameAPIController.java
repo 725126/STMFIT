@@ -97,9 +97,7 @@ public class GameAPIController {
 
     @GetMapping("/autocompleteSearch")
     public ResponseEntity<List<Map<String, String>>> autocompleteSearch(@RequestParam("query") String query) {
-        List<Game> games = gameRepository.searchUnregisteredGames(query, PageRequest.of(0, 50));
-
-        log.info("서버연결원활");
+        List<Game> games = gameRepository.searchAllGames(query, PageRequest.of(0, 50));
 
         List<Object[]> favoriteCountData = favoriteRepository.getFavoriteCountsGroupedByCommunity();
         Map<String, String> favoriteCountMap = favoriteCountData.stream()
@@ -125,6 +123,7 @@ public class GameAPIController {
                     );
                 })
                 .toList();
+
 
         return ResponseEntity.ok(result);
     }

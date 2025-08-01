@@ -88,6 +88,15 @@ END
     @Query("""
     SELECT g FROM Game g
     WHERE LOWER(g.name) LIKE LOWER(CONCAT('%', :query, '%'))
+    ORDER BY g.name ASC
+    """)
+    List<Game> searchAllGames(@Param("query") String query, Pageable pageable);
+
+
+    // name LIKE %query% 구조. 최대 10개 정렬 반환
+    @Query("""
+    SELECT g FROM Game g
+    WHERE LOWER(g.name) LIKE LOWER(CONCAT('%', :query, '%'))
     AND g.appid NOT IN (SELECT c.game.appid FROM Community c)
     ORDER BY g.name ASC
     """)

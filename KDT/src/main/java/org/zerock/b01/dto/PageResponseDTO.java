@@ -43,7 +43,11 @@ public class PageResponseDTO<E> {
         this.prev = this.start > 1;
         this.next = total > this.end * this.size;
 
-        this.hasNext = this.page < last - 1;
+        if(this.size <= 5){
+            this.hasNext = this.page < last;
+        } else {
+            this.hasNext = this.page < last - 1;
+        }
     }
 
     public static <E> PageResponseDTO<E> fromZeroBased(PageRequestDTO pageRequestDTO, List<E> dtoList, int total) {

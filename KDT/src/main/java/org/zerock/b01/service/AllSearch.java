@@ -15,4 +15,5 @@ public interface AllSearch {
                                     String developer, boolean communityCheck, boolean koreanSupport, Set<String> tags, String sort, String status, Pageable pageable);
 
     Page<PostDTO> myPageSearchWithAll(String[] types, String keyword, String myPageListType, String uId, Pageable pageable);
+    Page<CommentDTO> commentSearchWithAll(String[] types, String keyword, String myPageListType, String uId, Pageable pageable);
 }

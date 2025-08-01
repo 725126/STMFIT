@@ -15,6 +15,7 @@ import java.util.Map;
 @AllArgsConstructor
 public class MyPageResponseWrapperDTO {
     private PageResponseDTO<PostDTO> pageResponse;
+    private PageResponseDTO<CommentDTO> pageResponseComment;
     private List<Map<String, String>> dataList;
     private Map<Long, Game> postGameMap;
 }
