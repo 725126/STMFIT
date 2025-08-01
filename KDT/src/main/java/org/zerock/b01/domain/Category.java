@@ -20,7 +20,7 @@ public class Category extends BaseEntity {
 
     private int sortOrder; // 정렬 순서
 
-    private boolean managerOnly; // true이면 매니저, 부매니저만 글쓰기 가능
+    private boolean operatorOnly; // 구:managerOnly, true이면  커뮤니티 관리자(매니저/부매니저)만 글쓰기 가능
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "community_id")
@@ -32,5 +32,9 @@ public class Category extends BaseEntity {
 
     public void changeSortOrder(int order) {
         this.sortOrder = order;
+    }
+
+    public void changeOperatorOnly(boolean operatorOnly) {
+        this.operatorOnly = operatorOnly;
     }
 }

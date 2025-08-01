@@ -322,4 +322,37 @@ async function recommendComment(commentId) {
     }
 }
 
+// *** 툴팁 열기/닫기 토글 ***
+let tooltipTimeout;
+
+function toggleTooltip(button) {
+    const tooltipId = button.dataset.tooltipId;
+    const tooltip = document.getElementById(tooltipId);
+
+    if (!tooltip) {
+        console.log("툴팁 없음");
+        return;
+    }
+
+    const isVisible = tooltip.classList.contains("opacity-100");
+
+    // 닫기
+    if (isVisible) {
+        tooltip.classList.remove("opacity-100", "visible");
+        tooltip.classList.add("opacity-0", "invisible");
+        return;
+    }
+
+    // 열기
+    tooltip.classList.remove("opacity-0", "invisible");
+    tooltip.classList.add("opacity-100", "visible");
+
+    // 자동 닫힘
+    clearTimeout(tooltipTimeout);
+    tooltipTimeout = setTimeout(() => {
+        tooltip.classList.remove("opacity-100", "visible");
+        tooltip.classList.add("opacity-0", "invisible");
+    }, 3000);
+}
+
 

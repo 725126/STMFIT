@@ -15,6 +15,7 @@ public class CategoryDTO {
     private String caName;
     private int sortOrder;
     private Long cId;
+    private boolean operatorOnly;
     private CommunityDTO communityDTO;
 
     public CategoryDTO(Category category) {
@@ -22,7 +23,7 @@ public class CategoryDTO {
         this.caName = category.getCaName();
         this.sortOrder = category.getSortOrder();
 
-        // ⭐⭐⭐ 바로 여기서 communityDTO를 초기화 해야지, 바~보! ⭐⭐⭐
+        // ⭐⭐⭐ communityDTO를 초기화 ⭐⭐⭐
         if (category.getCommunity() != null) {
             this.communityDTO = new CommunityDTO(category.getCommunity()); // <-- Community 엔티티를 CommunityDTO로 변환해서 할당!
         } else {

@@ -33,15 +33,18 @@
     </div>
 
     <a th:if="${isManager}"
-       th:href="@{/community/delegate/{id}(id=${community.getCId()})}" class="flex items-center justify-between px-4 py-4 bg-white">
+       th:href="@{/community/delegate/{id}(id=${community.getCId()})}"
+       class="flex items-center justify-between px-4 py-4 bg-white">
         <span class="font-medium">관리자 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
-    <a th:href="@{/community/favorite/{id}(id=${community.getCId()})}" class="flex items-center justify-between px-4 py-4 bg-white">
+    <a th:href="@{/community/favorite/{id}(id=${community.getCId()})}"
+       class="flex items-center justify-between px-4 py-4 bg-white">
         <span class="font-medium">일반 회원 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
-    <a th:href="@{/community/block/{id}(id=${community.getCId()})}" class="flex items-center justify-between px-4 py-4 bg-white">
+    <a th:href="@{/community/block/{id}(id=${community.getCId()})}"
+       class="flex items-center justify-between px-4 py-4 bg-white">
         <span class="font-medium">차단 유저 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
@@ -51,27 +54,40 @@
         <!-- 아코디언 헤더 -->
         <button onclick="toggleAccordion(this)" data-target="accordionContent1" data-icon="accordionIcon1"
                 class="w-full flex justify-between items-center text-left">
-            <span class="font-medium">카테고리 관리</span>
+             <span class="font-medium">
+                    카테고리 관리
+             </span>
             <i id="accordionIcon1" class="bi bi-chevron-down transition-transform text-gray-400"></i>
         </button>
-
         <!-- 아코디언 내용 -->
         <div id="accordionContent1" class="accordion-content accordion1 transition-all" data-icon="accordionIcon1">
             <!-- 카테고리 정렬 영역 -->
             <div id="categoryList" class="space-y-2">
                 <div th:each="category, iterStat : ${categories}"
-                     th:attr="data-id=${category.getCaId()}, data-name=${category.getCaName()}"
+                     th:attr="data-id=${category?.getCaId()}, data-name=${category?.getCaName()}"
                      class="flex justify-between items-center bg-white p-3 rounded border cursor-move category-box">
                     <span>
                         <span class="order-number me-2"
-                              th:text="${iterStat.index + 1} + '.'">1.</span>
-                        <span class="category-name" th:text="${category.getCaName()}">카테고리명</span>
-                        <input class="edit-input hidden border px-2 py-1 rounded text-sm" type="text" />
+                              th:text="${iterStat?.index + 1} + '.'">1.</span>
+                        <span class="category-name" th:text="${category?.getCaName()}">카테고리명</span>
+                        <input class="edit-input hidden border px-2 py-1 rounded text-sm" type="text"/>
                     </span>
                     <div class="flex justify-between items-center gap-4">
+                        <!-- 카테고리 권한 체크박스 -->
+                        <div class="flex items-center operator-box">
+                            <i data-lucide="shield" class="w-4 h-4 stroke-[1.5] text-gray-400 mr-1 shield-icon"></i>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox"
+                                       th:checked="${category.operatorOnly}"
+                                       class="sr-only peer operator-only-checkbox">
+                                <div class="w-9 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#123458] transition-colors duration-200"></div>
+                                <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white border border-gray-300 rounded-full transition-transform duration-200 peer-checked:translate-x-4"></div>
+                            </label>
+                        </div>
                         <!-- 카테고리 수정 버튼 -->
                         <button class="text-blue-500 edit-btn"><i class="bi bi-pencil-square"></i></button>
-                        <button class="text-green-600 hidden confirm-btn"><i class="bi bi-check-lg text-xl"></i></button>
+                        <button class="text-green-600 hidden confirm-btn"><i class="bi bi-check-lg text-xl"></i>
+                        </button>
                         <button class="text-gray-500 hidden cancel-btn"><i class="bi bi-x-lg"></i></button>
                         <!-- 카테고리 삭제 버튼 -->
                         <button class="text-red-500 delete-btn">
@@ -93,7 +109,7 @@
             <!-- 저장 버튼 -->
             <div class="pt-4">
                 <button type="button" id="saveBtn"
-                        th:onclick="|confirmCategorySave(${community.getCId()})|"
+                        th:onclick="|confirmCategorySave(${community?.getCId()})|"
                         class="disabled:opacity-50 disabled:cursor-not-allowed w-full bg-[#123458]
                         text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition" disabled>
                     저장
@@ -118,8 +134,8 @@
                 <!-- 링크 영역 -->
                 <div class="flex justify-between items-center text-sm" id="inviteDisplay">
                     <span class="truncate" id="inviteLink"
-                          th:text="${community.discordLinked ? community.inviteUrl : ''}"
-                          th:title="${community.discordLinked ? community.inviteUrl : ''}">
+                          th:text="${community?.discordLinked ? community?.inviteUrl : ''}"
+                          th:title="${community?.discordLinked ? community?.inviteUrl : ''}">
                     </span>
                     <button th:classappend="${!community.discordLinked} ? ' hidden'" id="copyBtn"
                             onclick="copyInviteLink()" class="text-gray-700 border px-2 py-1 rounded">
@@ -130,11 +146,11 @@
                 <!-- 링크 입력 폼 (초기엔 숨김) -->
                 <div class="space-y-2 hidden" id="inviteInputArea">
                     <div class="relative w-full">
-                        <input type="checkbox" id="discordCheckbox" class="hidden" checked />
+                        <input type="checkbox" id="discordCheckbox" class="hidden" checked/>
                         <input type="text" id="discordInviteUrl"
                                class="w-full px-3 py-2 pr-10 border rounded text-sm"
-                               th:value="${community.inviteUrl}"
-                               placeholder="새 초대링크 입력" />
+                               th:value="${community?.inviteUrl}"
+                               placeholder="새 초대링크 입력"/>
                         <!-- 입력값 삭제 -->
                         <button type="button"
                                 onclick="document.getElementById('discordInviteUrl').value='';"
@@ -144,7 +160,7 @@
                     </div>
                     <small id="discordLinkHelp" class="text-sm text-red-500 mt-1 hidden">유효하지 않은 링크입니다.</small>
                     <div class="flex justify-end gap-2">
-                        <button th:disabled="${!community.discordLinked}"
+                        <button th:disabled="${!community?.discordLinked}"
                                 th:onclick="|confirmInviteDelete(${community.getCId()})|"
                                 id="inviteDeleteBtn"
                                 class="text-sm border border-red-500 text-red-500 px-3 py-1 rounded
@@ -152,7 +168,7 @@
                             삭제
                         </button>
                         <button onclick="cancelInviteEdit()" class="text-sm border px-3 py-1 rounded">취소</button>
-                        <button th:onclick="|confirmInviteEdit(${community.getCId()}, false)|"
+                        <button th:onclick="|confirmInviteEdit(${community?.getCId()}, false)|"
                                 id="discordSaveBtn"
                                 class="disabled:opacity-50 disabled:cursor-not-allowed
                                 text-sm bg-[#123458] text-white px-3 py-1 rounded" disabled>확인
@@ -173,7 +189,7 @@
 
     <!-- JS -->
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="/js/community/community_menu.js"></script>
+    <script src="/js/community/community_index.js"></script>
     <script src="/js/discord-url-check.js"></script>
 </div>
 

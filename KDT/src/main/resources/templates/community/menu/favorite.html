@@ -38,11 +38,11 @@
     <!-- 안내 문구 -->
     <div class="bg-white px-4 py-3 border-b text-xs text-gray-600 leading-snug space-y-1 relative">
         <div class="flex items-start gap-2">
-            <button onclick="toggleTooltip()" class="relative group focus:outline-none">
+            <button onclick="toggleTooltip(this)" class="relative group focus:outline-none" data-tooltip-id="tooltip-favorite">
                 <i data-lucide="info" class="w-4 h-4 stroke-[1.5] text-[#123458] mt-[1px]"></i>
 
                 <!-- Tooltip -->
-                <div id="tooltip"
+                <div id="tooltip-favorite"
                      class="absolute top-6 left-0 z-50 w-64 px-3 py-2 text-[11px] text-white bg-[#123458] rounded shadow-md
                         opacity-0 invisible transition-opacity duration-200">
                     해당 커뮤니티를 즐겨찾기한 유저는 자동으로 일반 회원으로 간주돼요.
@@ -51,8 +51,8 @@
             </button>
 
             <span class="leading-relaxed">
-            회원 목록은 <span class="text-[#123458] font-semibold">즐겨찾기한 유저</span> 기준으로 보여집니다.
-        </span>
+                회원 목록은 <span class="text-[#123458] font-semibold">즐겨찾기한 유저</span> 기준으로 보여집니다.
+            </span>
         </div>
     </div>
 

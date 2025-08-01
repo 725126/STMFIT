@@ -194,6 +194,7 @@ function bindEditButtons() {
             const input = row.querySelector('.edit-input');
             const confirmBtn = row.querySelector('.confirm-btn');
             const cancelBtn = row.querySelector('.cancel-btn');
+            const operatorBox = row.querySelector('.operator-box');
 
             input.value = nameSpan.textContent.trim();
             nameSpan.classList.add('hidden');
@@ -201,6 +202,7 @@ function bindEditButtons() {
             btn.classList.add('hidden');
             confirmBtn.classList.remove('hidden');
             cancelBtn.classList.remove('hidden');
+            operatorBox.classList.add('hidden');
         };
     });
 
@@ -212,13 +214,18 @@ function bindEditButtons() {
             const input = row.querySelector('.edit-input');
             const editBtn = row.querySelector('.edit-btn');
             const cancelBtn = row.querySelector('.cancel-btn');
+            const operatorBox = row.querySelector('.operator-box');
 
-            const newName = input.value.trim();
+            const newName = input.value.trim().replace(/\s+/g, '');
+
             if (newName) {
                 nameSpan.textContent = newName;
                 row.setAttribute('data-name', newName);
                 const saveBtn = document.getElementById('saveBtn');
                 enableSaveButton(saveBtn);
+            } else {
+                showToast("카테고리명을 입력해주세요.");
+                return;
             }
 
             nameSpan.classList.remove('hidden');
@@ -226,6 +233,7 @@ function bindEditButtons() {
             btn.classList.add('hidden');
             cancelBtn.classList.add('hidden');
             editBtn.classList.remove('hidden');
+            operatorBox.classList.remove('hidden');
         };
     });
 
@@ -237,12 +245,14 @@ function bindEditButtons() {
             const input = row.querySelector('.edit-input');
             const editBtn = row.querySelector('.edit-btn');
             const confirmBtn = row.querySelector('.confirm-btn');
+            const operatorBox = row.querySelector('.operator-box');
 
             nameSpan.classList.remove('hidden');
             input.classList.add('hidden');
             btn.classList.add('hidden');
             confirmBtn.classList.add('hidden');
             editBtn.classList.remove('hidden');
+            operatorBox.classList.add('hidden');
         };
     });
 }
@@ -272,8 +282,11 @@ function addCategory() {
     enableSaveButton(saveBtn);
 
     const input = document.getElementById('newCategory');
-    const value = input.value.trim();
-    if (!value) return;
+    const value = input.value.trim().replace(/\s+/g, '');
+    if (!value) {
+        showToast("카테고리명을 입력해주세요.");
+        return;
+    }
 
     const totalCount = categoryList.children.length;
     if (totalCount >= MAX_CATEGORIES) {
@@ -287,10 +300,22 @@ function addCategory() {
     div.setAttribute('data-name', value);
     div.className = 'flex justify-between items-center bg-white p-3 rounded border category-box';
     div.innerHTML = `
-        <span><span class="order-number me-2">${index}.</span> ${value}</span>
-        <button class="text-red-500 delete-btn"><i class="bi bi-trash"></i></button>
+         <span><span class="order-number me-2">${index}.</span> ${value}</span>
+         <div class="flex justify-between items-center gap-4">
+                <div class="flex items-center operator-box">
+                  <i data-lucide="shield" class="w-4 h-4 stroke-[1.5] text-gray-400 mr-1 shield-icon"></i>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox"
+                             class="sr-only peer operator-only-checkbox">
+                      <div class="w-9 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#123458] transition-colors duration-200"></div>
+                      <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white border border-gray-300 rounded-full transition-transform duration-200 peer-checked:translate-x-4"></div>
+                  </label>
+               </div>
+                <button class="text-red-500 delete-btn"><i class="bi bi-trash"></i></button>
+         </div>
       `;
     categoryList.appendChild(div);
+    lucide.createIcons();
     input.value = '';
     updateOrderNumbers();
     bindDeleteButtons();
@@ -308,17 +333,25 @@ function confirmCategorySave(cid) {
 }
 
 function saveCategories(cid) {
-    // closeModal();
+    const totalCount = categoryList.children.length;
+
+    if (totalCount < 1) {
+        showToast("카테고리는 1개 이상 존재해야 해요.");
+        return;
+    }
 
     const list = document.querySelectorAll('#categoryList > div');
     const result = Array.from(list).map((el, i) => {
         const caId = el.dataset.id || null;
         const caName = el.dataset.name || null;
+        const operatorOnly = el.querySelector(".operator-only-checkbox")?.checked || false;
+
         return {
             cid,
             caId,
             sortOrder: i + 1,
-            caName
+            caName,
+            operatorOnly
         };
     });
 
