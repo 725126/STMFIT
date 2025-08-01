@@ -162,28 +162,32 @@
                     <i data-lucide="message-circle" class="w-4 h-4 stroke-[1.5] me-1">
                     </i><span th:text="${comments.size()}"></span>
                 </button>
-                <!-- 공유 버튼 -->
-                <button onclick="toggleShareOptions()" type="button" class="relative group">
-                    <i data-lucide="share-2" class="w-4 h-4 stroke-[1.5]"></i>
-                </button>
-                <!-- 공유 옵션 모달 -->
-                <div id="shareOptions" class="hidden absolute top-full mt-2 right-0 bg-white border shadow rounded-md z-50 w-44 transition-all duration-200">
-                    <button onclick="copyPostUrl()" class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
-                        <i data-lucide="link" class="w-4 h-4 stroke-[1.5]"></i>
-                        <span>링크 복사</span>
+                <!-- 공유 버튼 + 옵션 감싸는 영역 -->
+                <div class="relative inline-block flex items-center">
+                    <button id="shareButton" onclick="openShareOptions()" type="button" class="group">
+                        <i data-lucide="share-2" class="w-4 h-4 stroke-[1.5]"></i>
                     </button>
-                    <a id="twitterShare" target="_blank"
-                       class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
-                        <i data-lucide="twitter" class="w-4 h-4 stroke-[1.5]"></i>
-                        <span>트위터</span>
-                    </a>
-                    <a id="emailShare"
-                       class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
-                        <i data-lucide="mail" class="w-4 h-4 stroke-[1.5]"></i>
-                        <span>이메일</span>
-                    </a>
-                </div>
+                    <div id="shareOptions" class="hidden absolute top-full mt-2 right-0 bg-white border shadow rounded-md z-50 w-44">
+                        <button type="button" onclick="copyPostUrl()" class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
+                            <i data-lucide="link" class="w-4 h-4 stroke-[1.5]"></i>
+                            <span>링크 복사</span>
+                        </button>
+                        <button id="kakaotalk-sharing-btn" href="javascript:;"
+                                type="button" class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
+                            <i data-lucide="message-circle" class="w-4 h-4 stroke-[1.5]"></i>
+                            <span>카카오톡</span>
+                        </button>
 
+                        <a id="twitterShare" target="_blank" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
+                            <i data-lucide="twitter" class="w-4 h-4 stroke-[1.5]"></i>
+                            <span>트위터</span>
+                        </a>
+                        <a id="emailShare" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
+                            <i data-lucide="mail" class="w-4 h-4 stroke-[1.5]"></i>
+                            <span>이메일</span>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -278,11 +282,58 @@
     </section>
     <!-- 댓글 작성 -->
     <th:block th:replace="~{layout/comment :: commentWriteFragment}"></th:block>
+    <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.6.0/kakao.min.js" crossorigin="anonymous"></script>
     <script src="/js/community/community_read.js" defer></script>
     <script src="/js/community/community-block.js" defer></script>
     <script th:inline="javascript">
         const pid = [[${post.pid}]];
         const lastPageUrl = [[${lastPageUrl}]];
+    </script>
+    <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.5/kakao.min.js" integrity="sha384-dok87au0gKqJdxs7msEdBPNnKSRT+/mhTVzq+qOhcL464zXwvcrpjeWvyj1kCdq6" crossorigin="anonymous"></script>
+
+    <script>
+        Kakao.init('3c13bfa6949d3bc10bcf20e9fa7b2bdd');  // 사용하려는 앱의 JavaScript 키 입력
+    </script>
+    <script>
+        const encodedText = encodeURIComponent("스팀핏 공유");
+        const url = window.location.href;
+
+        Kakao.Share.createDefaultButton({
+            container: '#kakaotalk-sharing-btn',
+            objectType: 'feed',
+            content: {
+                title: '딸기 치즈 케익',
+                description: '#케익 #딸기 #삼평동 #카페 #분위기 #소개팅',
+                imageUrl:
+                    `https://placehold.co/600x400/123458/ffffff?text=${encodedText}`,
+                link: {
+                    // [내 애플리케이션] > [플랫폼] 에서 등록한 사이트 도메인과 일치해야 함
+                    mobileWebUrl: 'http://localhost:8080',
+                    webUrl: 'http://localhost:8080',
+                },
+            },
+            social: {
+                likeCount: 286,
+                commentCount: 45,
+                sharedCount: 845,
+            },
+            buttons: [
+                {
+                    title: '웹으로 보기',
+                    link: {
+                        mobileWebUrl: url,
+                        webUrl: url,
+                    },
+                },
+                {
+                    title: '앱으로 보기',
+                    link: {
+                        mobileWebUrl: url,
+                        webUrl: url,
+                    },
+                },
+            ],
+        });
     </script>
 </div>
 <!-- 커뮤니티 게시글 보기 페이지 end -->

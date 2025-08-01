@@ -1,7 +1,10 @@
 package org.zerock.b01.serviceImpl;
 
+import groovy.util.logging.Log4j2;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Category;
 import org.zerock.b01.domain.Community;
@@ -17,7 +20,9 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Log4j2
 public class CategoryServiceImpl implements CategoryService {
+    private static final Logger log = LogManager.getLogger(CategoryServiceImpl.class);
     private final CategoryRepository categoryRepository;
     private final CommunityRepository communityRepository;
 
@@ -27,6 +32,9 @@ public class CategoryServiceImpl implements CategoryService {
         // 공통 커뮤니티 ID로 조회
         Community community = communityRepository.findById(cid)
                 .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티가 존재하지 않습니다: " + cid));
+
+        log.info("categories: {}", categories);
+
 
         // 기존 카테고리 전체 조회
         List<Category> existing = categoryRepository.findByCommunity(community);
@@ -51,6 +59,7 @@ public class CategoryServiceImpl implements CategoryService {
                 categoryRepository.findById(dto.getCaId()).ifPresent(category -> {
                     category.changeName(dto.getCaName());
                     category.changeSortOrder(dto.getSortOrder());
+                    category.changeOperatorOnly(dto.isOperatorOnly());
                     categoryRepository.save(category);
                 });
             } else {
@@ -58,6 +67,7 @@ public class CategoryServiceImpl implements CategoryService {
                 Category newCategory = Category.builder()
                         .caName(dto.getCaName())
                         .sortOrder(dto.getSortOrder())
+                        .operatorOnly(dto.isOperatorOnly())
                         .community(community)
                         .build();
                 categoryRepository.save(newCategory);

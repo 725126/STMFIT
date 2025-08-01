@@ -133,28 +133,5 @@ function onSearch(input) {
 // ✅ 최초 1회만 실행 (DOM 아래에 위치 시 자동 실행)
 fetchFavoriteUsers();
 
-// 툴팁 열기/닫기 토글
-let tooltipTimeout;
 
-function toggleTooltip() {
-    const tooltip = document.getElementById("tooltip");
-
-    // 이미 보이는 중이면 닫기
-    if (tooltip.classList.contains("opacity-100")) {
-        tooltip.classList.remove("opacity-100", "visible");
-        tooltip.classList.add("opacity-0", "invisible");
-        return;
-    }
-
-    // 열기
-    tooltip.classList.remove("opacity-0", "invisible");
-    tooltip.classList.add("opacity-100", "visible");
-
-    // 자동 닫힘: 3초 뒤
-    clearTimeout(tooltipTimeout);
-    tooltipTimeout = setTimeout(() => {
-        tooltip.classList.remove("opacity-100", "visible");
-        tooltip.classList.add("opacity-0", "invisible");
-    }, 3000);
-}
 

@@ -100,67 +100,73 @@ function goBackToPrevOrList(appid) {
     }
 }
 
-// 공유
-// function openShareOptions() {
-//     const box = document.getElementById("shareOptions");
-//     box.classList.toggle("hidden");
+function openShareOptions() {
+    const box = document.getElementById("shareOptions");
+    box.classList.toggle("hidden");
+
+    const url = window.location.href;
+    const encodedUrl = encodeURIComponent(url);
+
+    document.getElementById("twitterShare").href =
+        `https://twitter.com/intent/tweet?url=${encodedUrl}&text=SteamFit 커뮤니티 게시글 공유`;
+    document.getElementById("emailShare").href =
+        `mailto:?subject=SteamFit 게시글 공유&body=${encodedUrl}`;
+}
+
+async function copyPostUrl() {
+    try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast("링크가 복사되었습니다");
+        document.getElementById("shareOptions").classList.add("hidden");
+    } catch (err) {
+        showToast("복사 실패 😢");
+    }
+}
+
+// // *** 자바스크립트 키 초기화 ***
+// if (!Kakao.isInitialized()) {
+//     // Kakao.init("3c13bfa6949d3bc10bcf20e9fa7b2bdd");
+// }
 //
-//     // 공유 링크 생성
+// function shareToKakao() {
 //     const url = window.location.href;
-//     const encodedUrl = encodeURIComponent(url);
 //
-//     document.getElementById("twitterShare").href =
-//         `https://twitter.com/intent/tweet?url=${encodedUrl}&text=SteamFit 커뮤니티 게시글 공유`;
+//     const encodedText = encodeURIComponent("스팀핏 공유");
 //
-//     document.getElementById("emailShare").href =
-//         `mailto:?subject=SteamFit 게시글 공유&body=${encodedUrl}`;
+//     Kakao.Share.sendDefault({
+//         objectType: 'feed',
+//         content: {
+//             title: 'SteamFit 커뮤니티 게시글 공유',
+//             description: '이 게시글을 확인해보세요!',
+//             imageUrl: `https://placehold.co/600x400/123458/ffffff?text=${encodedText}`,
+//             link: {
+//                 mobileWebUrl: url,
+//                 webUrl: url
+//             }
+//         },
+//         buttons: [
+//             {
+//                 title: '게시글 보기',
+//                 link: {
+//                     mobileWebUrl: url,
+//                     webUrl: url
+//                 }
+//             }
+//         ]
+//     });
 // }
-//
-// async function copyPostUrl() {
-//     try {
-//         await navigator.clipboard.writeText(window.location.href);
-//         showToast("링크가 복사되었습니다");
-//         document.getElementById("shareOptions").classList.add("hidden");
-//     } catch (err) {
-//         showToast("복사 실패 😢");
-//     }
-// }
-//
-// // 외부 클릭 시 공유창 닫기
-// document.addEventListener("click", function (e) {
-//     const target = e.target;
-//     if (!target.closest("#shareOptions") && !target.closest("button[onclick='openShareOptions()']")) {
-//         document.getElementById("shareOptions")?.classList.add("hidden");
-//     }
-// });
-document.addEventListener("DOMContentLoaded", () => {
-    window.toggleShareOptions = function () {
-        const box = document.getElementById("shareOptions");
-        if (!box) return;
-        box.classList.toggle("hidden");
 
-        if (!box.classList.contains("hidden")) {
-            const url = window.location.href;
-            const encodedUrl = encodeURIComponent(url);
-
-            document.getElementById("twitterShare").href =
-                `https://twitter.com/intent/tweet?url=${encodedUrl}&text=SteamFit 커뮤니티 게시글 공유`;
-            document.getElementById("emailShare").href =
-                `mailto:?subject=SteamFit 게시글 공유&body=${encodedUrl}`;
-        }
-    };
-
-    window.copyPostUrl = async function () {
-        try {
-            await navigator.clipboard.writeText(window.location.href);
-            showToast("링크가 복사되었습니다");
-        } catch (err) {
-            showToast("복사 실패 😢");
-        } finally {
-            document.getElementById("shareOptions")?.classList.add("hidden");
-        }
-    };
+// 공유창 외부 클릭 시 닫기
+document.addEventListener("click", function (e) {
+    const target = e.target;
+    if (
+        !target.closest("#shareOptions") &&
+        !target.closest("#shareButton")
+    ) {
+        document.getElementById("shareOptions")?.classList.add("hidden");
+    }
 });
+
 
 
 
