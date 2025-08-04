@@ -317,17 +317,6 @@ public class CommunityController {
         return "redirect:/community/read/" + postId;
     }
 
-    @GetMapping("/read")
-    public void read() {
-        log.info("read");
-    }
-
-    @GetMapping("/reply")
-    public void reply() {
-
-        log.info("reply");
-    }
-
     // 게시글 작성
     @GetMapping("/write/{cid}")
     @PreAuthorize("isAuthenticated()")

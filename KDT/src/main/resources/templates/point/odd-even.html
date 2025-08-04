@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/basic.html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamFit | 홀짝 게임</title>
+    <style>
+        /* 커스텀 스톤 애니메이션 */
+        .stone {
+            width: 18px;
+            height: 18px;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .disabled {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<div class="min-h-screen bg-gray-50 text-gray-900 p-4 my-16" layout:fragment="point-odd-even">
+    <div class="max-w-6xl mx-auto grid gap-6 lg:grid-cols-3 gap-3">
+        <!-- 메인 게임 영역 -->
+        <div class="lg:col-span-2 flex flex-col gap-5">
+            <!-- 헤더 -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 text-2xl font-bold">
+                        <svg data-lucide="dice-5" class="w-6 h-6 text-purple-600" stroke-width="2"
+                             aria-hidden="true"></svg>
+                        <span>홀짝 게임</span>
+                    </div>
+                    <div class="text-sm text-gray-500" id="day-label">Round 1</div>
+                </div>
+                <div class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <!-- 잔액 카드 -->
+                    <div class="flex items-center gap-3 bg-white dark:bg-[#1f2d4a] px-4 py-2 rounded-xl border flex-shrink-0">
+                        <svg data-lucide="user" class="w-5 h-5" stroke-width="2" aria-hidden="true"></svg>
+                        <div class="flex flex-col">
+                            <div class="text-[10px] font-medium text-gray-500">내 잔액</div>
+                            <div class="font-semibold text-base" id="balance-label">1000.00 pts</div>
+                        </div>
+                    </div>
+
+                    <!-- 액션 버튼 그룹 -->
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <button
+                                id="resetBtn"
+                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-white dark:bg-[#1f2d4a] text-gray-700 hover:bg-gray-50 focus-visible:outline-offset-2 focus-visible:outline-2 focus-visible:outline-indigo-300 transition"
+                                aria-label="다시 시작">
+                            <svg data-lucide="corner-down-left" class="w-4 h-4" stroke-width="2"
+                                 aria-hidden="true"></svg>
+                            <span class="text-sm font-medium">다시 시작</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 스크린리더용 보조 -->
+                <span class="sr-only" id="balance-description">현재 잔액: <span
+                        id="balance-label-sr">1000.00 포인트</span></span>
+            </div>
+
+            <!-- 결과 카드 -->
+            <div class="relative bg-white rounded border p-6 flex flex-col sm:flex-row items-center gap-6">
+                <div class="flex-1">
+                    <div class="text-sm text-gray-500 mb-2">홀짝을 선택하면 게임이 시작됩니다.</div>
+                    <div class="flex items-center gap-4 flex-wrap">
+                        <div class="flex items-center justify-between w-full">
+                            <div id="resultCircle"
+                                 class="w-24 h-24 bg-gradient-to-br from-[#D4C9BE] to-[#F1EFEC] rounded-full flex items-center justify-center relative">
+                                <div id="animWrapper" class="absolute inset-0 flex items-center justify-center"></div>
+                                <div id="resultDisplay"
+                                     class="absolute inset-0 flex flex-col items-center justify-center"
+                                     style="display:none;">
+                                    <div class="text-xs uppercase text-gray-500 mb-1">결과</div>
+                                    <div class="text-3xl font-bold flex items-center gap-2">
+                                        <span id="resultNumber">0</span>
+                                        <span id="resultLabel"
+                                              class="px-2 py-1 bg-[#123458] text-white rounded-full text-sm">홀</span>
+                                    </div>
+                                </div>
+                                <div id="placeholderDisplay"
+                                     class="absolute inset-0 flex flex-col items-center justify-end text-center">
+                                </div>
+                            </div>
+                            <div id="diceArea" class="ml-4 flex-shrink-0"></div>
+                        </div>
+                        <div class="flex-1 min-w-[220px]">
+                            <div class="flex gap-3 flex-wrap">
+                                <button id="btnOdd"
+                                        class="flex-1 flex items-center justify-center gap-2 px-5 py-3 rounded-lg font-semibold transition border border-[#093FB4] hover:bg-[#093FB4] hover:text-white"
+                                        data-choice="홀">
+                                    <i data-lucide="circle" class="w-5 h-5"></i> 홀
+                                </button>
+                                <button id="btnEven"
+                                        class="flex-1 flex items-center justify-center gap-2 px-5 py-3 rounded-lg font-semibold transition border border-[#ED3500] hover:bg-[#ED3500] hover:text-white"
+                                        data-choice="짝">
+                                    <i data-lucide="square" class="w-5 h-5"></i> 짝
+                                </button>
+                            </div>
+                            <div id="feedback" class="mt-3 text-sm" style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 최근 흐름 -->
+            <div class="bg-white rounded border p-4 w-full">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="font-semibold">최근 흐름</div>
+                    <div class="text-sm text-gray-500">최대 10개</div>
+                </div>
+                <div id="historyList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="text-gray-500 text-sm" id="emptyHistory">아직 플레이 기록이 없습니다.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 사이드 / 참여 유저 -->
+        <div class="flex flex-col gap-4">
+            <!-- 오른쪽 사이드: 리더보드 + 설명 -->
+            <div class="flex flex-col gap-4">
+                <div class="bg-white rounded border p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="text-lg font-semibold">리더보드</div>
+                    </div>
+                    <div id="leaderboard" class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="text-sm font-medium">1.</div>
+                                <div class="text-sm">홍길동(나)</div>
+                            </div>
+                            <div class="text-sm font-semibold">1000 pts</div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="text-sm font-medium">2.</div>
+                                <div class="text-sm">김철수</div>
+                            </div>
+                            <div class="text-sm font-semibold">850 pts</div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="text-sm font-medium">3.</div>
+                                <div class="text-sm">아무개</div>
+                            </div>
+                            <div class="text-sm font-semibold">720 pts</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded border p-4">
+            <div class="flex items-center text-lg font-semibold mb-2 gap-2">
+                <i data-lucide="file-text" class="w-5 h-5 stroke-[1.5]"></i>
+                게임 설명
+            </div>
+            <div class="text-xs space-y-2">
+                <ol class="list-decimal list-outside pl-6 text-sm text-gray-800 space-y-2">
+                    <li>
+                        홀/짝 중 하나를 선택하면 돌맹이 개수가 랜덤으로 떨어진다.
+                    </li>
+                    <li>
+                        나온 개수가 홀이면 '홀', 짝이면 '짝'이 결과다.
+                    </li>
+                    <li>
+                        선택이 결과와 같으면 성공, 다르면 실패로 표시된다.
+                    </li>
+                    <li>
+                        다시하기 버튼을 눌러 초기화할 수 있다.
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 푸터 -->
+    <footer class="mt-3 w-full text-gray-600 text-[12px]">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+            <!-- 좌측: 브랜드 / 법적 -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <div class="flex items-center gap-2">
+                    <div class="text-sm font-semibold">SteamFit</div>
+                </div>
+                <div class="flex flex-wrap gap-1 items-center text-xs">
+                    <span>© 2025 SteamFit. All rights reserved.</span>
+                </div>
+            </div>
+            <!-- 우측: 상태 / 링크 -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-end">
+                <div class="text-xs">모의 게임이며 실제 금전 거래가 아닙니다.</div>
+                <div class="flex items-center gap-2 text-xs">
+                    <svg data-lucide="code" class="w-4 h-4" aria-hidden="true"></svg>
+                    <div>버전 1.0.0</div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script th:inline="none">
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+
+            const btnOdd = document.getElementById('btnOdd');
+            const btnEven = document.getElementById('btnEven');
+            const resetBtn = document.getElementById('resetBtn');
+            const mobileReset = document.getElementById('mobileReset');
+            const resultNumberEl = document.getElementById('resultNumber');
+            const resultLabelEl = document.getElementById('resultLabel');
+            const resultDisplay = document.getElementById('resultDisplay');
+            const placeholder = document.getElementById('placeholderDisplay');
+            const feedback = document.getElementById('feedback');
+            const historyList = document.getElementById('historyList');
+            const emptyHistory = document.getElementById('emptyHistory');
+            const mobileSummary = document.getElementById('mobileSummary');
+            const diceArea = document.getElementById('diceArea');
+            const animWrapper = document.getElementById('animWrapper');
+
+            let history = [];
+            let isPlaying = false;
+
+            function updateHistoryUI() {
+                if (!historyList) return;
+                historyList.innerHTML = '';
+                if (history.length === 0) {
+                    if (emptyHistory) {
+                        emptyHistory.style.display = 'block';
+                        historyList.appendChild(emptyHistory);
+                    }
+                    return;
+                }
+                if (emptyHistory) emptyHistory.style.display = 'none';
+                history.slice(0, 10).forEach(function (h) {
+                    const card = document.createElement('div');
+                    card.className = 'flex items-center justify-between border rounded-lg p-3';
+                    const left = document.createElement('div');
+                    const time = new Date(h.timestamp).toLocaleTimeString('ko-KR');
+                    left.innerHTML = '<div class="text-sm">' + time + '</div>' +
+                        '<div class="font-semibold">' + h.number + ' - ' + h.oddEven + '</div>' +
+                        '<div class="text-xs text-gray-600">선택: ' + h.userChoice + '</div>';
+                    const right = document.createElement('div');
+                    if (h.oddEven === h.userChoice) {
+                        right.innerHTML = '<div class="text-green-600 font-semibold">성공</div>';
+                    } else {
+                        right.innerHTML = '<div class="text-red-500 font-semibold">실패</div>';
+                    }
+                    card.appendChild(left);
+                    card.appendChild(right);
+                    historyList.appendChild(card);
+                });
+            }
+
+            function setDisabled(state) {
+                [btnOdd, btnEven].forEach(function (b) {
+                    if (!b) return;
+                    if (state) b.classList.add('disabled');
+                    else b.classList.remove('disabled');
+                });
+                isPlaying = state;
+            }
+
+            function getDieSVG(value) {
+                const pipMap = {
+                    1: [[40, 40]],
+                    2: [[25, 25], [55, 55]],
+                    3: [[25, 25], [40, 40], [55, 55]],
+                    4: [[25, 25], [25, 55], [55, 25], [55, 55]],
+                    5: [[25, 25], [25, 55], [55, 25], [55, 55], [40, 40]],
+                    6: [[25, 25], [25, 40], [25, 55], [55, 25], [55, 40], [55, 55]]
+                };
+                let positions = pipMap[value] || [];
+                let pips = positions.map(function(p) {
+                    return '<circle cx=\"' + p[0] + '\" cy=\"' + p[1] + '\" r=\"5\" fill=\"white\" stroke=\"#123458\" stroke-width=\"3\"/>';
+                }).join('');
+                let svg = ''
+                    + '<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" style=\"filter: border-radius:16px;\">'
+                    + '<defs>'
+                    + '<radialGradient id=\"dieGrad\" cx=\"50%\" cy=\"50%\" r=\"70%\">'
+                    + '<stop offset=\"0%\" stop-color=\"#f9fafb\"/>'
+                    + '<stop offset=\"100%\" stop-color=\"#d1d9e6\"/>'
+                    + '</radialGradient>'
+                    + '</defs>'
+                    + '<rect x=\"4\" y=\"4\" width=\"72\" height=\"72\" rx=\"14\" ry=\"14\" fill=\"url(#dieGrad)\" stroke=\"#b0bcd1\" stroke-width=\"3\"/>'
+                    + pips
+                    + '</svg>';
+                return svg;
+            }
+
+            function play(choice) {
+                if (isPlaying) return;
+                setDisabled(true);
+                if (feedback) feedback.style.display = 'none';
+                if (placeholder) placeholder.style.display = 'none';
+                if (resultDisplay) resultDisplay.style.display = 'none';
+                if (resultDisplay) resultDisplay.style.transform = '';
+                if (diceArea) diceArea.innerHTML = '';
+
+                let diceEl = document.getElementById('dice');
+                if (!diceEl) {
+                    diceEl = document.createElement('div');
+                    diceEl.id = 'dice';
+                    diceEl.className = 'flex items-center justify-start w-24 h-24';
+                    if (diceArea) diceArea.appendChild(diceEl);
+                }
+
+                let rollCount = 0;
+                const maxRolls = 8;
+                const interval = setInterval(() => {
+                    const randomFace = Math.floor(Math.random() * 6) + 1;
+                    diceEl.innerHTML = getDieSVG(randomFace);
+                    rollCount++;
+                    if (rollCount >= maxRolls) {
+                        clearInterval(interval);
+                        const finalDie = Math.floor(Math.random() * 6) + 1;
+                        diceEl.innerHTML = getDieSVG(finalDie);
+                        const odd = finalDie % 2 === 1;
+                        const actual = odd ? '홀' : '짝';
+
+                        if (resultNumberEl) resultNumberEl.textContent = finalDie;
+                        if (resultLabelEl) resultLabelEl.textContent = actual;
+                        if (resultDisplay) {
+                            resultDisplay.style.display = 'flex';
+                            resultDisplay.style.transform = 'scale(0.85)';
+                            setTimeout(() => {
+                                resultDisplay.style.transition = 'transform 300ms ease';
+                                resultDisplay.style.transform = 'scale(1)';
+                            }, 50);
+                        }
+
+                        if (feedback) {
+                            if (choice === actual) {
+                                feedback.innerHTML = '<span class="font-medium">나의 선택:</span> ' + choice + ' <span class="ml-2 text-green-600 font-semibold">맞음</span>';
+                            } else {
+                                feedback.innerHTML = '<span class="font-medium">나의 선택:</span> ' + choice + ' <span class="ml-2 text-red-600 font-semibold">틀림</span>';
+                            }
+                            feedback.style.display = 'block';
+                        }
+
+                        history.unshift({number: finalDie, oddEven: actual, userChoice: choice, timestamp: Date.now()});
+                        if (history.length > 10) history = history.slice(0, 10);
+                        updateHistoryUI();
+                        if (mobileSummary) mobileSummary.textContent = '최근 결과: ' + finalDie + ' (' + actual + ')';
+                        setDisabled(false);
+                    }
+                }, 100);
+            }
+
+            if (btnOdd) btnOdd.addEventListener('click', function () {
+                play('홀');
+            });
+            if (btnEven) btnEven.addEventListener('click', function () {
+                play('짝');
+            });
+            if (resetBtn) resetBtn.addEventListener('click', function () {
+                if (animWrapper) animWrapper.innerHTML = '';
+                if (diceArea) diceArea.innerHTML = '';
+                if (resultDisplay) resultDisplay.style.display = 'none';
+                if (resultDisplay) resultDisplay.style.transform = '';
+                if (placeholder) placeholder.style.display = 'flex';
+                if (feedback) feedback.style.display = 'none';
+                if (mobileSummary) mobileSummary.textContent = '최근 결과: 대기 중';
+                history = [];
+                updateHistoryUI();
+                setDisabled(false);
+            });
+            if (mobileReset) mobileReset.addEventListener('click', function () {
+                if (resetBtn) resetBtn.click();
+            });
+
+            updateHistoryUI();
+        });
+    </script>
+</div>
+</html>
