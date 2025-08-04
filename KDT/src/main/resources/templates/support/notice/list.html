@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamFit | 공지사항</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .line-clamp-2 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-sm">
+<div class="max-w-md mx-auto px-4 pb-24 pt-10">
+    <!-- 헤더 -->
+    <div class="flex items-center mb-6">
+        <button onclick="history.back()" class="text-gray-600 mr-4">
+            <i class="bi bi-arrow-left text-2xl"></i>
+        </button>
+        <h1 class="text-xl font-bold">공지사항</h1>
+    </div>
+
+    <!-- 필터/검색 영역 -->
+    <div class="bg-white rounded-lg p-4 shadow mb-4 space-y-3">
+        <div class="flex justify-between items-center">
+            <label for="sort" class="text-gray-600">정렬:</label>
+            <select id="sort" class="border border-gray-300 rounded px-2 py-1 text-sm">
+                <option value="latest">최신순</option>
+                <option value="views">조회순</option>
+            </select>
+        </div>
+        <div class="flex items-center gap-2">
+            <input type="date" class="w-1/2 border rounded px-2 py-1" placeholder="시작일">
+            <span class="text-gray-500">~</span>
+            <input type="date" class="w-1/2 border rounded px-2 py-1" placeholder="종료일">
+        </div>
+        <div class="flex items-center gap-2">
+            <input type="text" class="flex-1 border rounded px-3 py-2" placeholder="제목 또는 내용 검색">
+            <button class="px-3 py-2 bg-[#123458] text-white rounded"><i class="bi bi-search"></i></button>
+        </div>
+    </div>
+
+    <!-- 공지 목록 -->
+    <div class="space-y-3" id="noticeList">
+        <!-- 공지 1 -->
+        <div class="bg-white rounded-lg p-4 shadow hover:shadow-md cursor-pointer">
+            <div class="flex justify-between items-start">
+                <h2 class="font-semibold text-[#123458] leading-snug">[안내] 스팀핏 오픈베타 시작!</h2>
+                <i class="bi bi-megaphone text-[#123458] text-lg"></i>
+            </div>
+            <p class="text-gray-600 text-xs mt-1">2025.07.01 · 조회 123</p>
+            <p class="text-gray-700 mt-2 line-clamp-2">스팀핏이 드디어 오픈베타를 시작합니다! 다양한 커뮤니티 기능과 캘린더, 파티 시스템을 지금 바로 경험해보세요.</p>
+        </div>
+
+        <!-- 공지 2 -->
+        <div class="bg-white rounded-lg p-4 shadow hover:shadow-md cursor-pointer">
+            <div class="flex justify-between items-start">
+                <h2 class="font-semibold text-[#123458] leading-snug">[점검] 7/10 수 새벽 2시 서버 점검 안내</h2>
+                <i class="bi bi-tools text-[#123458] text-lg"></i>
+            </div>
+            <p class="text-gray-600 text-xs mt-1">2025.07.06 · 조회 77</p>
+            <p class="text-gray-700 mt-2 line-clamp-2">보다 안정적인 서비스를 위해 서버 점검이 예정되어 있습니다. 이용에 참고 부탁드립니다.</p>
+        </div>
+
+        <!-- 공지 3 -->
+        <div class="bg-white rounded-lg p-4 shadow hover:shadow-md cursor-pointer">
+            <div class="flex justify-between items-start">
+                <h2 class="font-semibold text-[#123458] leading-snug">[이벤트] 스팀 연동하고 기프티콘 받자!</h2>
+                <i class="bi bi-gift text-[#123458] text-lg"></i>
+            </div>
+            <p class="text-gray-600 text-xs mt-1">2025.07.03 · 조회 201</p>
+            <p class="text-gray-700 mt-2 line-clamp-2">지금 스팀 계정을 연동하면 추첨을 통해 100명에게 아이스크림 기프티콘을 드립니다. 자세한 내용은 클릭!</p>
+        </div>
+
+        <!-- 공지 없을 때 -->
+        <!-- <div class="text-center text-gray-400 py-10">등록된 공지사항이 없습니다.</div> -->
+    </div>
+
+    <!-- 페이지네이션 (모바일 스타일) -->
+    <div class="flex justify-center gap-1 mt-6">
+        <button class="w-8 h-8 rounded bg-white border text-gray-600"><i class="bi bi-chevron-left"></i></button>
+        <button class="w-8 h-8 rounded bg-[#123458] text-white font-bold">1</button>
+        <button class="w-8 h-8 rounded bg-white border text-gray-600">2</button>
+        <button class="w-8 h-8 rounded bg-white border text-gray-600">3</button>
+        <button class="w-8 h-8 rounded bg-white border text-gray-600"><i class="bi bi-chevron-right"></i></button>
+    </div>
+
+    <!-- 글쓰기 버튼 -->
+    <div class="fixed bottom-16 right-4">
+        <a href="#" class="bg-[#123458] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg">
+            <i class="bi bi-pencil text-xl"></i>
+        </a>
+    </div>
+</div>
+</body>
+</html>
