@@ -327,6 +327,11 @@ public class CommunityController {
         // 카테고리 가져오기
         List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(community);
 
+        CommunityUserType userType = communityUserService.getUserType(community.getCId(), principal.getName());
+        boolean isManagerOrSub = userType == CommunityUserType.MANAGER || userType == CommunityUserType.SUB_MANAGER;
+
+        model.addAttribute("isManagerOrSub", isManagerOrSub);
+
         model.addAttribute("community", community);
         model.addAttribute("categories", categories);
 
@@ -528,5 +533,15 @@ public class CommunityController {
         }
 
         return "community/comment";
+    }
+
+    @GetMapping("/faq")
+    public void faq() {
+        log.info("faq");
+    }
+
+    @GetMapping("/report")
+    public void report() {
+        log.info("report");
     }
 }

@@ -1,6 +1,7 @@
 /* 글쓰기 css  */
-#editor-container {
-    height: 300px;
+.ql-editor {
+    min-height: 300px; /* ✅ 기본 높이 설정 */
+    overflow-y: auto;
 }
 
 .ql-toolbar.ql-snow {
