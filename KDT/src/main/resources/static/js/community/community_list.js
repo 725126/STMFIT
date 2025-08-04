@@ -160,4 +160,33 @@ function searchCommunityByType(type) {
     window.location.href = url.toString();
 }
 
+// 고정 게시글 슬라이드
+document.addEventListener("DOMContentLoaded", () => {
+    const carousel = document.getElementById('carousel');
+    const prevBtn = document.getElementById('slideLeftBtn');
+    const nextBtn = document.getElementById('slideRightBtn');
+
+    // 이벤트 함수
+    const handleScroll = (direction) => (event) => {
+        event.preventDefault();        // 기본 이벤트 방지 (예: 버튼 클릭 시 포커스 이동 등)
+        event.stopPropagation();       // 이벤트 전파 방지
+
+        const offset = direction === 'left' ? -300 : 300;
+        carousel.scrollBy({ left: offset, behavior: 'smooth' });
+    };
+
+    // 버튼에 안전하게 이벤트 연결
+    prevBtn.addEventListener('click', handleScroll('left'));
+    nextBtn.addEventListener('click', handleScroll('right'));
+
+    // 드래그 중 스크롤 방지 (옵션)
+    // ['mousedown', 'touchstart'].forEach(evt => {
+    //     carousel.addEventListener(evt, e => {
+    //         e.preventDefault();
+    //         e.stopPropagation();
+    //     }, { passive: false });
+    // });
+});
+
+
 

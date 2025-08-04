@@ -36,6 +36,9 @@ public class Post extends BaseEntity {
 
     private int viewCount; // 조회수
 
+    private boolean isPinned;      // 고정 여부
+    private boolean isImportant;   // 필독 여부
+
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PostImage> images;
 
