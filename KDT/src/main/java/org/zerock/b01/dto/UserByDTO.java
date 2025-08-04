@@ -30,6 +30,8 @@ public class UserByDTO {
     private LocalDateTime regDate;
     private LocalDateTime modDate;
 
+    private int actScore;
+
     public void steam(String steamid, String personaname, String avatarfull, String profileurl, String role, LocalDateTime regDate, LocalDateTime modDate) {
         this.uId = steamid;
         this.uName = personaname;

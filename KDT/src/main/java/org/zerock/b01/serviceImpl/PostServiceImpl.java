@@ -42,6 +42,7 @@ public class PostServiceImpl implements PostService {
                 .orElseThrow(() -> new IllegalArgumentException("[write] 존재하지 않는 카테고리입니다."));
 
         String thumbnailUrl = extractThumbnailUrl(postDTO.getContent());
+        writer.calculate("post", "add");
 
         Long pid = null;
 
@@ -185,6 +186,7 @@ public class PostServiceImpl implements PostService {
             throw new AccessDeniedException("삭제 권한이 없습니다.");
         }
 
+        user.calculate("post", "sub");
         postRepository.delete(post);
 
         log.info("[{}] deletePost: 게시글 삭제 완료.", pid);

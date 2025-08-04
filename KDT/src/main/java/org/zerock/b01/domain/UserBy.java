@@ -2,6 +2,7 @@ package org.zerock.b01.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.zerock.b01.service.TimeService;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -28,6 +29,8 @@ public class UserBy extends BaseEntity {
     private String url; // 프로필사진
     private String url2;
 
+    private int actScore;
+
     @ElementCollection(fetch = FetchType.LAZY)
     @Builder.Default
     @org.hibernate.annotations.Cascade(org.hibernate.annotations.CascadeType.ALL)
@@ -38,5 +41,8 @@ public class UserBy extends BaseEntity {
     }
     public void clearRoles() {
         this.roleSet.clear();
+    }
+    public void calculate(String type, String gameCalculate) {
+        this.actScore = TimeService.calculateScore(this.actScore, type, gameCalculate);
     }
 }

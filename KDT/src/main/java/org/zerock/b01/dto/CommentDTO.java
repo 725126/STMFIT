@@ -15,6 +15,7 @@ public class CommentDTO {
     private Long postId;
     private String userId;
     private Post post;
+    private PostDTO postDTO;
     private String content;
     private String nickname;
     private String profileUrl;

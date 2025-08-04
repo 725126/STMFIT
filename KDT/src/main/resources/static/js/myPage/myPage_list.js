@@ -125,11 +125,12 @@ function loadPage(pageNumber) {
         .then(wrapperData => {
             console.log('응답 내용:', wrapperData);
             const data = wrapperData.dataList;
-            const pageInfo = wrapperData.pageResponse;
+            let pageInfo;
 
-            if (!Array.isArray(data)) { // 응답이 배열 형태가 아니면 오류
-                console.error('서버 응답이 예상치 못한 형식입니다:', data);
-                return;
+            if(currentTab === 'comments'){
+                pageInfo = wrapperData.pageResponseComment;
+            } else {
+                pageInfo = wrapperData.pageResponse;
             }
 
             const tabContentDiv = document.getElementById(`tab-${currentTab}`);
@@ -148,6 +149,12 @@ function loadPage(pageNumber) {
                     tabContentDiv.appendChild(itemEl);
                 });
             } else{
+
+                if (!Array.isArray(data)) { // 응답이 배열 형태가 아니면 오류
+                    console.error('서버 응답이 예상치 못한 형식입니다:', data);
+                    return;
+                }
+
                 data.forEach(item => {
                     const itemEl = createItemElement(item, currentTab);
                     tabContentDiv.appendChild(itemEl);
@@ -261,16 +268,16 @@ function createItemElement(item, tabType) {
             <a href="/community/read/findMyPost/${item.postId}" class="block">
                 <div class="flex items-start border-b pb-3">
                     <div class="mr-3 shrink-0">
-                        <img src="${thumbnailUrl}"
+                        <img src="${item.postDTO.gameUrl}"
                              alt="글쓴이 섬네일" class="rounded w-16 h-16 object-cover"/>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <p class="block w-full font-semibold truncate shortContent">${item.postTitle}</p>
-                        <div class="text-sm text-gray-800 mt-0.5 shortContent">${item.commentContent}</div>
+                        <p class="block w-full font-semibold truncate shortContent">${item.postDTO.title}</p>
+                        <div class="text-sm text-gray-800 mt-0.5 shortContent">${item.content}</div>
                         <div class="text-xs text-gray-500 mt-1">
-                            <span>${item.commentTimeAgo}</span>
-                            · 좋아요 <span>${item.commentRecommendCount || '0'}</span>
-                            · <span>${item.gameName || '게임 이름 없음'}</span>
+                            <span>${item.timeAgo}</span>
+                            · 좋아요 <span>${item.recommendCount || '0'}</span>
+                            · <span>${item.postDTO.gameName || '게임 이름 없음'}</span>
                         </div>
                     </div>
                 </div>
@@ -301,10 +308,14 @@ function createItemElement(item, tabType) {
 
     itemContainerDiv.innerHTML = innerHtmlContent;
 
-    const elements = document.querySelectorAll('.shortContent');
+    const elements = itemContainerDiv.querySelectorAll('.shortContent');
     elements.forEach(el => {
         const text = el.textContent;
-        el.textContent = text.length > 20 ? text.slice(0, 20) + '...' : text;
+        // HTML 엔티티 (예: <p>)를 포함할 수 있으므로, .textContent 그대로 사용.
+        // 실제로 보이는 텍스트 길이를 기준으로 하고 싶으면, DOM 파싱 후 계산하는 별도 로직 필요.
+        if (text && text.length > 20) {
+            el.textContent = text.slice(0, 20) + '...';
+        }
     });
 
     return itemContainerDiv;
