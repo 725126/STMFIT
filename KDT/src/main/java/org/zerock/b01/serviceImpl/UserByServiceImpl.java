@@ -33,4 +33,10 @@ public class UserByServiceImpl implements UserByService {
         Optional<UserBy> userBy = userByRepository.findByUId(uId);
         return modelMapper.map(userBy, UserByDTO.class);
     }
+
+    public String oddPoint(String uId, String point){
+        String result= "";
+        Optional<UserBy> userBy = userByRepository.findByUId(uId);
+        return result;
+    }
 }

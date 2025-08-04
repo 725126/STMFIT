@@ -29,7 +29,7 @@ public class UserBy extends BaseEntity {
     private String url; // 프로필사진
     private String url2;
 
-    private int actScore;
+    private long actScore;
 
     @ElementCollection(fetch = FetchType.LAZY)
     @Builder.Default
