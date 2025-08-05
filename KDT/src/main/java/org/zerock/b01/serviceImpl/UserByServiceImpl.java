@@ -11,12 +11,16 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.MemberRole;
+import org.zerock.b01.domain.PointRank;
 import org.zerock.b01.domain.UserBy;
 import org.zerock.b01.dto.UserByDTO;
+import org.zerock.b01.repository.PointRankRepository;
 import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
+import org.zerock.b01.service.TimeService;
 import org.zerock.b01.service.UserByService;
 
+import java.awt.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -28,15 +32,10 @@ public class UserByServiceImpl implements UserByService {
 
     private final UserByRepository userByRepository;
     private final ModelMapper modelMapper;
+    private final PointRankRepository pointRankRepository;
 
     public UserByDTO findUserByDTO(String uId){
         Optional<UserBy> userBy = userByRepository.findByUId(uId);
         return modelMapper.map(userBy, UserByDTO.class);
-    }
-
-    public String oddPoint(String uId, String point){
-        String result= "";
-        Optional<UserBy> userBy = userByRepository.findByUId(uId);
-        return result;
     }
 }

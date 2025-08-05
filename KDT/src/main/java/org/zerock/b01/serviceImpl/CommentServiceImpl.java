@@ -48,7 +48,7 @@ public class CommentServiceImpl implements CommentService {
                 .recommendCount(0)
                 .build();
 
-        user.calculate("comment", "add");
+        user.calculate("comment", 0, "add");
 
         Comment saved = commentRepository.save(comment);
 
@@ -138,7 +138,7 @@ public class CommentServiceImpl implements CommentService {
             throw new IllegalAccessException("삭제 권한이 없습니다.");
         }
 
-        user.calculate("comment", "sub");
+        user.calculate("comment", 0, "sub");
         commentRepository.delete(comment);
     }
 
