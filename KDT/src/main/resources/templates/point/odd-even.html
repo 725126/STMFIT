@@ -35,15 +35,15 @@
                              aria-hidden="true"></svg>
                         <span>홀짝 게임</span>
                     </div>
-                    <div class="text-sm text-gray-500" id="day-label">Round 1</div>
                 </div>
                 <div class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <!-- 잔액 카드 -->
                     <div class="flex items-center gap-3 bg-white dark:bg-[#1f2d4a] px-4 py-2 rounded-xl border flex-shrink-0">
                         <svg data-lucide="user" class="w-5 h-5" stroke-width="2" aria-hidden="true"></svg>
                         <div class="flex flex-col">
-                            <div class="text-[10px] font-medium text-gray-500">내 잔액</div>
-                            <div class="font-semibold text-base" id="balance-label">1000.00 pts</div>
+                            <input type="hidden" class="userId" th:value="${userByDTO.uId}">
+                            <div class="text-[10px] font-medium text-white">내 잔액</div>
+                            <div class="font-semibold text-white" id="balance-label" th:text="${userByDTO.actScore} + ' pts'"></div>
                         </div>
                     </div>
 
@@ -51,18 +51,21 @@
                     <div class="flex flex-wrap gap-2 items-center">
                         <button
                                 id="resetBtn"
-                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-white dark:bg-[#1f2d4a] text-gray-700 hover:bg-gray-50 focus-visible:outline-offset-2 focus-visible:outline-2 focus-visible:outline-indigo-300 transition"
+                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-800 text-white hover:bg-gray-700 transition mr-6"
                                 aria-label="다시 시작">
-                            <svg data-lucide="corner-down-left" class="w-4 h-4" stroke-width="2"
-                                 aria-hidden="true"></svg>
-                            <span class="text-sm font-medium">다시 시작</span>
+                            <svg data-lucide="corner-down-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></svg>
+                            <span class="text-sm font-medium text-white">다시 시작</span>
                         </button>
+                        <span>배팅 금액</span>
+                        <input
+                                type="number"
+                                id="betAmount"
+                                class="w-40 px-3 py-2 rounded-lg border border-gray-300 text-gray-900"
+                                placeholder="기본 100 pts"
+                                min="1"
+                                step="1"/>
                     </div>
                 </div>
-
-                <!-- 스크린리더용 보조 -->
-                <span class="sr-only" id="balance-description">현재 잔액: <span
-                        id="balance-label-sr">1000.00 포인트</span></span>
             </div>
 
             <!-- 결과 카드 -->
@@ -113,7 +116,7 @@
             <div class="bg-white rounded border p-4 w-full">
                 <div class="flex items-center justify-between mb-2">
                     <div class="font-semibold">최근 흐름</div>
-                    <div class="text-sm text-gray-500">최대 10개</div>
+                    <div class="text-sm text-gray-500">최대 5개</div>
                 </div>
                 <div id="historyList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="text-gray-500 text-sm" id="emptyHistory">아직 플레이 기록이 없습니다.</div>
@@ -204,180 +207,6 @@
         </div>
     </footer>
 
-    <script th:inline="none">
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide && typeof lucide.createIcons === 'function') {
-                lucide.createIcons();
-            }
-
-            const btnOdd = document.getElementById('btnOdd');
-            const btnEven = document.getElementById('btnEven');
-            const resetBtn = document.getElementById('resetBtn');
-            const mobileReset = document.getElementById('mobileReset');
-            const resultNumberEl = document.getElementById('resultNumber');
-            const resultLabelEl = document.getElementById('resultLabel');
-            const resultDisplay = document.getElementById('resultDisplay');
-            const placeholder = document.getElementById('placeholderDisplay');
-            const feedback = document.getElementById('feedback');
-            const historyList = document.getElementById('historyList');
-            const emptyHistory = document.getElementById('emptyHistory');
-            const mobileSummary = document.getElementById('mobileSummary');
-            const diceArea = document.getElementById('diceArea');
-            const animWrapper = document.getElementById('animWrapper');
-
-            let history = [];
-            let isPlaying = false;
-
-            function updateHistoryUI() {
-                if (!historyList) return;
-                historyList.innerHTML = '';
-                if (history.length === 0) {
-                    if (emptyHistory) {
-                        emptyHistory.style.display = 'block';
-                        historyList.appendChild(emptyHistory);
-                    }
-                    return;
-                }
-                if (emptyHistory) emptyHistory.style.display = 'none';
-                history.slice(0, 10).forEach(function (h) {
-                    const card = document.createElement('div');
-                    card.className = 'flex items-center justify-between border rounded-lg p-3';
-                    const left = document.createElement('div');
-                    const time = new Date(h.timestamp).toLocaleTimeString('ko-KR');
-                    left.innerHTML = '<div class="text-sm">' + time + '</div>' +
-                        '<div class="font-semibold">' + h.number + ' - ' + h.oddEven + '</div>' +
-                        '<div class="text-xs text-gray-600">선택: ' + h.userChoice + '</div>';
-                    const right = document.createElement('div');
-                    if (h.oddEven === h.userChoice) {
-                        right.innerHTML = '<div class="text-green-600 font-semibold">성공</div>';
-                    } else {
-                        right.innerHTML = '<div class="text-red-500 font-semibold">실패</div>';
-                    }
-                    card.appendChild(left);
-                    card.appendChild(right);
-                    historyList.appendChild(card);
-                });
-            }
-
-            function setDisabled(state) {
-                [btnOdd, btnEven].forEach(function (b) {
-                    if (!b) return;
-                    if (state) b.classList.add('disabled');
-                    else b.classList.remove('disabled');
-                });
-                isPlaying = state;
-            }
-
-            function getDieSVG(value) {
-                const pipMap = {
-                    1: [[40, 40]],
-                    2: [[25, 25], [55, 55]],
-                    3: [[25, 25], [40, 40], [55, 55]],
-                    4: [[25, 25], [25, 55], [55, 25], [55, 55]],
-                    5: [[25, 25], [25, 55], [55, 25], [55, 55], [40, 40]],
-                    6: [[25, 25], [25, 40], [25, 55], [55, 25], [55, 40], [55, 55]]
-                };
-                let positions = pipMap[value] || [];
-                let pips = positions.map(function(p) {
-                    return '<circle cx=\"' + p[0] + '\" cy=\"' + p[1] + '\" r=\"5\" fill=\"white\" stroke=\"#123458\" stroke-width=\"3\"/>';
-                }).join('');
-                let svg = ''
-                    + '<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" style=\"filter: border-radius:16px;\">'
-                    + '<defs>'
-                    + '<radialGradient id=\"dieGrad\" cx=\"50%\" cy=\"50%\" r=\"70%\">'
-                    + '<stop offset=\"0%\" stop-color=\"#f9fafb\"/>'
-                    + '<stop offset=\"100%\" stop-color=\"#d1d9e6\"/>'
-                    + '</radialGradient>'
-                    + '</defs>'
-                    + '<rect x=\"4\" y=\"4\" width=\"72\" height=\"72\" rx=\"14\" ry=\"14\" fill=\"url(#dieGrad)\" stroke=\"#b0bcd1\" stroke-width=\"3\"/>'
-                    + pips
-                    + '</svg>';
-                return svg;
-            }
-
-            function play(choice) {
-                if (isPlaying) return;
-                setDisabled(true);
-                if (feedback) feedback.style.display = 'none';
-                if (placeholder) placeholder.style.display = 'none';
-                if (resultDisplay) resultDisplay.style.display = 'none';
-                if (resultDisplay) resultDisplay.style.transform = '';
-                if (diceArea) diceArea.innerHTML = '';
-
-                let diceEl = document.getElementById('dice');
-                if (!diceEl) {
-                    diceEl = document.createElement('div');
-                    diceEl.id = 'dice';
-                    diceEl.className = 'flex items-center justify-start w-24 h-24';
-                    if (diceArea) diceArea.appendChild(diceEl);
-                }
-
-                let rollCount = 0;
-                const maxRolls = 8;
-                const interval = setInterval(() => {
-                    const randomFace = Math.floor(Math.random() * 6) + 1;
-                    diceEl.innerHTML = getDieSVG(randomFace);
-                    rollCount++;
-                    if (rollCount >= maxRolls) {
-                        clearInterval(interval);
-                        const finalDie = Math.floor(Math.random() * 6) + 1;
-                        diceEl.innerHTML = getDieSVG(finalDie);
-                        const odd = finalDie % 2 === 1;
-                        const actual = odd ? '홀' : '짝';
-
-                        if (resultNumberEl) resultNumberEl.textContent = finalDie;
-                        if (resultLabelEl) resultLabelEl.textContent = actual;
-                        if (resultDisplay) {
-                            resultDisplay.style.display = 'flex';
-                            resultDisplay.style.transform = 'scale(0.85)';
-                            setTimeout(() => {
-                                resultDisplay.style.transition = 'transform 300ms ease';
-                                resultDisplay.style.transform = 'scale(1)';
-                            }, 50);
-                        }
-
-                        if (feedback) {
-                            if (choice === actual) {
-                                feedback.innerHTML = '<span class="font-medium">나의 선택:</span> ' + choice + ' <span class="ml-2 text-green-600 font-semibold">맞음</span>';
-                            } else {
-                                feedback.innerHTML = '<span class="font-medium">나의 선택:</span> ' + choice + ' <span class="ml-2 text-red-600 font-semibold">틀림</span>';
-                            }
-                            feedback.style.display = 'block';
-                        }
-
-                        history.unshift({number: finalDie, oddEven: actual, userChoice: choice, timestamp: Date.now()});
-                        if (history.length > 10) history = history.slice(0, 10);
-                        updateHistoryUI();
-                        if (mobileSummary) mobileSummary.textContent = '최근 결과: ' + finalDie + ' (' + actual + ')';
-                        setDisabled(false);
-                    }
-                }, 100);
-            }
-
-            if (btnOdd) btnOdd.addEventListener('click', function () {
-                play('홀');
-            });
-            if (btnEven) btnEven.addEventListener('click', function () {
-                play('짝');
-            });
-            if (resetBtn) resetBtn.addEventListener('click', function () {
-                if (animWrapper) animWrapper.innerHTML = '';
-                if (diceArea) diceArea.innerHTML = '';
-                if (resultDisplay) resultDisplay.style.display = 'none';
-                if (resultDisplay) resultDisplay.style.transform = '';
-                if (placeholder) placeholder.style.display = 'flex';
-                if (feedback) feedback.style.display = 'none';
-                if (mobileSummary) mobileSummary.textContent = '최근 결과: 대기 중';
-                history = [];
-                updateHistoryUI();
-                setDisabled(false);
-            });
-            if (mobileReset) mobileReset.addEventListener('click', function () {
-                if (resetBtn) resetBtn.click();
-            });
-
-            updateHistoryUI();
-        });
-    </script>
+    <script src="/js/pointGame/odd-even.js" defer></script>
 </div>
 </html>

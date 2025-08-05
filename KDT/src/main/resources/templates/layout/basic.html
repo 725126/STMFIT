@@ -78,6 +78,11 @@
                                 <i data-lucide="star" class="w-4 h-4 stroke-[1.5] me-2"></i> 즐겨찾기
                             </a>
                         </li>
+                        <li>
+                            <a href="/logout" class="flex items-center px-4 py-2">
+                                <i data-lucide="star" class="w-4 h-4 stroke-[1.5] me-2"></i> 로그아웃
+                            </a>
+                        </li>
                         <hr class="my-1">
                     </th:block>
                     <th:block th:unless="${userByDTO != null}">
@@ -136,6 +141,7 @@
     <div layout:fragment="error-forbidden"></div>
 
     <!-- 포인트 게임 -->
+    <div layout:fragment="point-main-desk"></div>
     <div layout:fragment="point-stock"></div>
     <div layout:fragment="point-odd-even"></div>
 
@@ -160,24 +166,15 @@
         <i data-lucide="home" class="w-5 h-5 stroke-[1.5]"></i>
         홈
     </a>
-
     <a href="/favorite/list" class="flex-1 flex flex-col items-center text-sm text-gray-600"
        onclick="sessionStorage.setItem('prevUrl', window.location.href)">
         <i data-lucide="users" class="w-5 h-5 stroke-[1.5]"></i>
         커뮤니티
     </a>
-    <th:block th:if="${userByDTO == null}">
-        <a href="/homePage/login" class="flex-1 flex flex-col items-center text-sm text-gray-600">
-            <i data-lucide="log-in" class="w-5 h-5 stroke-[1.5]"></i>
-            로그인
-        </a>
-    </th:block>
-    <th:block th:unless="${userByDTO == null}">
-        <a href="/logout" class="flex-1 flex flex-col items-center text-sm text-gray-600">
-            <i data-lucide="log-out" class="w-5 h-5 stroke-[1.5]"></i>
-            로그아웃
-        </a>
-    </th:block>
+    <a href="/point/mainDesk" class="flex-1 flex flex-col items-center text-sm text-gray-600">
+        <i data-lucide="badge-russian-ruble" class="w-5 h-5 stroke-[1.5]"></i>
+        포인트
+    </a>
 </nav>
 
 <!-- 토스트 -->

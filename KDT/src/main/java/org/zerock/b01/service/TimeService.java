@@ -24,9 +24,9 @@ public class TimeService {
         }
     }
 
-    public static int calculateScore(int actScore, String type, String gameCalculate) {
-        int complexScore = 0;
-        int score = actScore;
+    public static long calculateScore(long actScore, String type, String gameCalculate) {
+        long complexScore = 0;
+        long score = actScore;
 
         switch (type) {
             case "post":

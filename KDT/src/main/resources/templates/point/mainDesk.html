@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/basic.html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>메인 데스크</title>
+</head>
+<body>
+<div class="min-h-screen bg-gray-50 text-gray-900 p-4 my-16" layout:fragment="point-main-desk">
+    <div class="max-w-6xl mx-auto grid gap-6 lg:grid-cols-3 gap-3">
+        <div class="lg:col-span-2 flex flex-col gap-5">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 text-2xl font-bold">
+                        <svg data-lucide="scan-face" class="w-6 h-6 text-purple-600" stroke-width="2"
+                             aria-hidden="true"></svg>
+                        <span>게임 리스트</span>
+                    </div>
+                </div>
+                <div class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <!-- 잔액 카드 -->
+                    <div class="flex items-center gap-3 bg-white dark:bg-[#1f2d4a] px-4 py-2 rounded-xl border flex-shrink-0">
+                        <svg data-lucide="user" class="w-5 h-5" stroke-width="2" aria-hidden="true"></svg>
+                        <div class="flex flex-col">
+                            <div class="text-[10px] font-medium text-white">내 잔액</div>
+                            <div class="font-semibold text-base text-white" id="balance-label" th:text="${userByDTO.actScore} + ' pts'"></div>
+                        </div>
+                    </div>
+
+                    <!-- 액션 버튼 그룹 -->
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <a
+                                id="odd-even"
+                                href="/point/odd-even"
+                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-800 text-white hover:bg-gray-700 transition">
+                            <span class="text-sm font-medium text-white">홀 짝</span>
+                        </a>
+                        <a
+                                id="stock"
+                                href="/point/stock"
+                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-800 text-white hover:bg-gray-700 transition">
+                            <span class="text-sm font-medium text-white">간단 주식</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
