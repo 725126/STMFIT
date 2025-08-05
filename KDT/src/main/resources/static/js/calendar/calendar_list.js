@@ -1,4 +1,13 @@
 // 신작 캘린더 페이지 JS
+
+// 장르 버튼 초기화
+document.addEventListener("DOMContentLoaded", function () {
+    const defaultBtn = document.querySelector('button.genre-btn[data-genre-en="All"]');
+    if (defaultBtn) {
+        defaultBtn.click();
+    }
+});
+
 const calendarEl = document.getElementById('calendar');
 const titleEl = document.getElementById('calendarTitle');
 const modal = document.getElementById('modal');

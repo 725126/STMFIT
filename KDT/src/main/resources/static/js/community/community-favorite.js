@@ -72,7 +72,7 @@ function fetchFavoriteUsers() {
                         <button onclick="toggleDropdown(this)" class="text-gray-500 text-xl ${user.blocked ? 'hidden' : ''}">
                             <i class="bi bi-three-dots-vertical"></i>
                         </button>
-                        <div class="dropdown-menu absolute right-0 top-8 mt-1 w-40 bg-white border rounded border hidden z-10 ${user.blocked ? 'hidden' : ''}">
+                        <div class="dropdown-menu absolute right-0 bottom-full mb-2 w-40 bg-white border rounded hidden z-10 ${user.blocked ? 'hidden' : ''}">
                             <!-- 부매니저 지정 -->
                             <button data-email="${user.email}" data-name="${user.nickname}" 
                                     onclick="promoteToSubManager(this.dataset.email, this.dataset.name)"

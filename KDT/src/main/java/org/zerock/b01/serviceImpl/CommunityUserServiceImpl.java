@@ -128,6 +128,13 @@ public class CommunityUserServiceImpl implements CommunityUserService {
                 .orElse(null);
     }
 
+    @Override
+    public boolean hasManagerRole(Long communityId, String userId) {
+        CommunityUserType type = getUserType(communityId, userId);
+        return type == CommunityUserType.MANAGER || type == CommunityUserType.SUB_MANAGER;
+    }
+
+
     // 1. 부매니저 지정
     @Transactional
     public void promoteToSubManager(Long communityId, String email, String managerId) {

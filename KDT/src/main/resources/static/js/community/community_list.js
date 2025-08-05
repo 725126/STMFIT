@@ -166,27 +166,41 @@ document.addEventListener("DOMContentLoaded", () => {
     const prevBtn = document.getElementById('slideLeftBtn');
     const nextBtn = document.getElementById('slideRightBtn');
 
-    // 이벤트 함수
+    // 버튼 표시 상태 업데이트 함수
+    const updateButtonVisibility = () => {
+        const scrollLeft = carousel.scrollLeft;
+        const maxScrollLeft = carousel.scrollWidth - carousel.clientWidth;
+
+        // 이전 버튼 숨김 조건: 맨 왼쪽
+        prevBtn.style.display = scrollLeft <= 0 ? 'none' : 'block';
+
+        // 다음 버튼 숨김 조건: 맨 오른쪽
+        nextBtn.style.display = scrollLeft >= maxScrollLeft - 1 ? 'none' : 'block';
+    };
+
+    // 슬라이드 이벤트 핸들러
     const handleScroll = (direction) => (event) => {
-        event.preventDefault();        // 기본 이벤트 방지 (예: 버튼 클릭 시 포커스 이동 등)
-        event.stopPropagation();       // 이벤트 전파 방지
+        event.preventDefault();
+        event.stopPropagation();
 
         const offset = direction === 'left' ? -300 : 300;
         carousel.scrollBy({ left: offset, behavior: 'smooth' });
+
+        // 약간의 지연 후 버튼 상태 갱신 (스크롤 애니메이션이 끝난 후)
+        setTimeout(updateButtonVisibility, 400);
     };
 
-    // 버튼에 안전하게 이벤트 연결
+    // 초기 이벤트 등록
     prevBtn.addEventListener('click', handleScroll('left'));
     nextBtn.addEventListener('click', handleScroll('right'));
 
-    // 드래그 중 스크롤 방지 (옵션)
-    // ['mousedown', 'touchstart'].forEach(evt => {
-    //     carousel.addEventListener(evt, e => {
-    //         e.preventDefault();
-    //         e.stopPropagation();
-    //     }, { passive: false });
-    // });
+    // 수동 스크롤할 경우에도 버튼 상태 갱신
+    carousel.addEventListener('scroll', updateButtonVisibility);
+
+    // 초기 상태 설정
+    updateButtonVisibility();
 });
+
 
 
 

@@ -23,10 +23,14 @@ function blockUser(userId, cid, button) {
                 showToast("[차단] 완료!");
                 button.classList.add("hidden");
 
-                // 새로고침
+                // 잠그고 로딩 표시
+                document.getElementById("overlayBlocker").classList.remove("hidden");
+
                 setTimeout(() => {
+                    document.getElementById("overlayBlocker").classList.add("hidden");
                     location.reload();
                 }, 1000);
+
             } else {
                 showToast("[차단] 실패");
             }
@@ -47,10 +51,14 @@ function unblockUser(userId, cid, button) {
                 showToast("[차단 해제] 완료!");
                 button.classList.add("hidden");
 
-                // 새로고침
+                // 잠그고 로딩 표시
+                document.getElementById("overlayBlocker").classList.remove("hidden");
+
                 setTimeout(() => {
+                    document.getElementById("overlayBlocker").classList.add("hidden");
                     location.reload();
                 }, 1000);
+
             } else {
                 showToast("[차단 해제] 실패");
             }

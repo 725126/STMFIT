@@ -20,10 +20,7 @@ import org.zerock.b01.service.CommentService;
 import org.zerock.b01.service.CommunityUserService;
 
 import java.security.Principal;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Log4j2
@@ -61,6 +58,12 @@ public class CommunityController {
         Community community = communityRepository.findByGame(game)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 커뮤니티 없음"));
 
+        // 카테고리 가져오기
+        List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(community);
+
+        // 로그인 유저 정보 조회
+        boolean isFavorite = false;
+
         // 차단 유저 접근 방지
         if (principal != null) {
             String userId = principal.getName();
@@ -71,15 +74,7 @@ public class CommunityController {
                 log.warn("차단된 유저 접근 시도: 커뮤니티 ID = {}, 유저 ID = {}", community.getCId(), userId);
                 return "redirect:/error/forbidden";
             }
-        }
 
-        // 카테고리 가져오기
-        List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(community);
-
-        // 로그인 유저 정보 조회
-        boolean isFavorite = false;
-
-        if (principal != null) {
             UserBy user = userByRepository.findById(principal.getName())
                     .orElseThrow(() -> new RuntimeException("유저 없음"));
 
@@ -154,11 +149,33 @@ public class CommunityController {
                 obj -> (Long) obj[1]
         ));
 
+        // 필독 게시물
+        Optional<Post> importantOpt = postRepository.findByCommunityAndIsImportantTrue(community);
+        model.addAttribute("importantPost", importantOpt.orElse(null));
+
+        // 고정 게시물
+        List<Post> pinnedPosts = postRepository
+                .findByCommunityAndIsPinnedTrue(community); // 혹은 8개
+        // 1) HTML 태그 제거 + 요약 생성
+        List<Map<String,Object>> pinnedSummaries = pinnedPosts.stream().map(p -> {
+            String raw = p.getContent();
+            // <…> 태그 전부 제거
+            String plain = raw.replaceAll("<[^>]*>", "");
+            // 최대 60자까지 잘라 말줄임
+            String summary = plain.length() > 60
+                    ? plain.substring(0, 60) + "…"
+                    : plain;
+            Map<String,Object> map = new HashMap<>();
+            map.put("post", p);
+            map.put("summary", summary);
+            return map;
+        }).toList();
+
+        model.addAttribute("pinnedSummaries", pinnedSummaries);
+
         model.addAttribute("commentCountMap", commentCountMap);
         model.addAttribute("likeCountMap", likeCountMap);
         model.addAttribute("posts", posts);
-
-        log.info("list data: {}", posts);
 
         model.addAttribute("currentPage", posts.getNumber() + 1);
         model.addAttribute("totalPages", posts.getTotalPages());
@@ -319,7 +336,7 @@ public class CommunityController {
 
     // 게시글 작성
     @GetMapping("/write/{cid}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("isAuthenticated() and @authService.isFavoriteAndNotBlocked(#cid, principal.name)")
     public String write(@PathVariable("cid") Long cid, Principal principal, Model model) {
         Community community = communityRepository.findById(cid)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 커뮤니티 없음"));
@@ -377,6 +394,12 @@ public class CommunityController {
             UserBy user = userByRepository.findById(userId).orElse(null);
 
             if (user != null) {
+                // 차단 유저 접근 방지
+                CommunityUserType userType = communityUserService.getUserType(post.getCategory().getCommunity().getCId(), userId);
+                if (userType == CommunityUserType.BLOCKED) {
+                    return "redirect:/error/forbidden";
+                }
+
                 List<Long> commentIds = comments.stream().map(CommentDTO::getCommentId).toList();
                 List<CommentRecommend> recommends = commentRecommendRepository.findByUserAndComment_CoIdIn(user, commentIds);
                 Set<Long> recommendedCommentIds = recommends.stream()
@@ -447,6 +470,11 @@ public class CommunityController {
             if (!post.getWriter().getUId().equals(principal.getName())) {
                 return "redirect:/error/forbidden";
             }
+
+            CommunityUserType userType = communityUserService.getUserType(post.getCategory().getCommunity().getCId(), principal.getName());
+            boolean isManagerOrSub = userType == CommunityUserType.MANAGER || userType == CommunityUserType.SUB_MANAGER;
+
+            model.addAttribute("isManagerOrSub", isManagerOrSub);
         }
 
         List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(post.getCategory().getCommunity());

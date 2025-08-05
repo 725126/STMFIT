@@ -24,4 +24,6 @@ public interface CommunityUserService {
     // 3. 매니저 권한 위임
     @Transactional
     void delegateManager(Long communityId, String email, String managerId);
+
+    boolean hasManagerRole(Long communityId, String userId);
 }

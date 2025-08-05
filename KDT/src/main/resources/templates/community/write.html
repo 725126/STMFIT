@@ -23,7 +23,7 @@
             <span th:text="'[' + ${community.game.name} + ']'"></span>
             - 글쓰기
         </div>
-        <button class="text-[#0065F8] font-bold text-sm">등록</button>
+        <button onclick="handlePostSubmit()" type="button" class="text-[#0065F8] font-bold text-sm">등록</button>
     </div>
 
     <!-- 게시판 선택 -->
@@ -67,26 +67,44 @@
         <span class="text-[11px] text-gray-400">* 첨부된 이미지 클릭 시, 썸네일로 지정됩니다.</span>
 
         <!-- 글쓰기 옵션 (매니저/부매니저 전용) -->
-        <div th:if="${isManagerOrSub}" class="my-4 ml-2 flex flex-row gap-6 items-center">
-            <!-- 필독 게시글 -->
-            <label class="flex items-center gap-2">
-                <input type="checkbox" name="important" class="form-checkbox w-4 h-4 text-blue-600" />
-                <svg data-lucide="megaphone" class="w-4 h-4 stroke-[1.5] text-gray-700"></svg>
-                <span class="text-sm text-gray-700">필독</span>
-            </label>
+        <th:block th:if="${isManagerOrSub}">
+            <div class="my-4 ml-2 flex flex-row gap-6 items-center">
+                <!-- 게시글 고정 -->
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="pinned" class="form-checkbox w-4 h-4 text-blue-600"/>
+                    <svg data-lucide="pin" class="w-4 h-4 stroke-[1.5] text-gray-700"></svg>
+                    <span class="text-sm text-gray-700">고정</span>
+                </label>
 
-            <!-- 게시글 고정 -->
-            <label class="flex items-center gap-2">
-                <input type="checkbox" name="pinned" class="form-checkbox w-4 h-4 text-blue-600" />
-                <svg data-lucide="pin" class="w-4 h-4 stroke-[1.5] text-gray-700"></svg>
-                <span class="text-sm text-gray-700">고정</span>
-            </label>
-        </div>
+                <!-- 필독 게시글 -->
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="important" class="form-checkbox w-4 h-4 text-blue-600"/>
+                    <svg data-lucide="megaphone" class="w-4 h-4 stroke-[1.5] text-gray-700"></svg>
+                    <span class="text-sm text-gray-700">필독</span>
+                </label>
+            </div>
+            <div class="flex items-start text-xs text-gray-400 gap-1">
+                <svg data-lucide="pin" class="w-3.5 h-3.5 mt-[2px] stroke-[1.5] text-gray-400"></svg>
+                <p>
+                    고정 게시글은 최대 8개까지 등록할 수 있어요.<br>
+                    초과 시 가장 오래된 고정 글이 자동 해제됩니다.
+                </p>
+            </div>
+
+            <div class="flex items-start text-xs text-gray-400 gap-1 mt-2">
+                <svg data-lucide="megaphone" class="w-3.5 h-3.5 mt-[2px] stroke-[1.5] text-gray-400"></svg>
+                <p>
+                    필독 게시글은 커뮤니티당 1개만 유지돼요.<br>
+                    새로 등록 시 이전 필독 글은 자동 해제됩니다.
+                </p>
+            </div>
+        </th:block>
     </div>
 
     <!-- 하단 등록 버튼 -->
     <div class="mt-5 px-4">
         <button onclick="handlePostSubmit()"
+                type="button"
                 class="w-full bg-[#0065F8] text-white font-semibold py-3 rounded-md">등록
         </button>
     </div>

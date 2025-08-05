@@ -14,6 +14,7 @@ import org.zerock.b01.dto.PageRequestDTO;
 import org.zerock.b01.dto.PageResponseDTO;
 import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.repository.*;
+import org.zerock.b01.service.CommunityUserService;
 import org.zerock.b01.service.PostService;
 
 import java.util.ArrayList;
@@ -32,6 +33,8 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final PostImageRepository postImageRepository;
     private final CommunityUserRepository communityUserRepository;
+    private final CommunityUserService communityUserService;
+    private static final int MAX_PINNED = 8;
 
     @Override
     @Transactional
@@ -48,6 +51,10 @@ public class PostServiceImpl implements PostService {
 
         log.info("thumbnailUrl: {}", thumbnailUrl);
 
+        // 매니저/부매니저만 필독/고정 허용
+        boolean isManagerOrSub = communityUserService.hasManagerRole(category.getCommunity().getCId(), writer.getUId());
+        adjustImportantAndPinnedIfNeeded(postDTO, category, isManagerOrSub);
+
         Post post = Post.builder()
                 .writer(writer)
                 .category(category)
@@ -56,6 +63,12 @@ public class PostServiceImpl implements PostService {
                 .thumbnailUrl(thumbnailUrl)
                 .viewCount(0)
                 .build();
+
+        // 고정 / 필독 여부 저장
+        if (isManagerOrSub) {
+            post.setImportant(postDTO.isImportant());
+            post.setPinned(postDTO.isPinned());
+        }
 
         pid = postRepository.save(post).getPid();
 
@@ -87,6 +100,8 @@ public class PostServiceImpl implements PostService {
         Post post = postRepository.findById(pid)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 게시글"));
 
+        log.info("edit postDTO: {}", postDTO.toString());
+
         if (!post.getWriter().getUId().equals(writerId)) {
             throw new AccessDeniedException("작성자만 수정할 수 있습니다.");
         }
@@ -98,6 +113,16 @@ public class PostServiceImpl implements PostService {
         postDTO.setThumbnailUrl(extractThumbnailUrl(postDTO.getContent()));
 
         post.edit(postDTO);
+
+        // 매니저/부매니저만 필독/고정 허용
+        boolean isManagerOrSub = communityUserService.hasManagerRole(category.getCommunity().getCId(), post.getWriter().getUId());
+        adjustImportantAndPinnedIfNeeded(postDTO, category, isManagerOrSub);
+
+        // 고정 / 필독 여부 저장
+        if (isManagerOrSub) {
+            post.setImportant(postDTO.isImportant());
+            post.setPinned(postDTO.isPinned());
+        }
 
         // 1. 기존 이미지 URL 목록 (DB에 저장된)
         List<String> existingImageUrls = post.getImages().stream()
@@ -133,6 +158,33 @@ public class PostServiceImpl implements PostService {
         post.getImages().addAll(toAdd);
 
     }
+
+    @Transactional
+    public void adjustImportantAndPinnedIfNeeded(PostDTO postDTO, Category category, boolean isManagerOrSub) {
+        Community community = category.getCommunity();
+
+        if (!isManagerOrSub) {
+            return;
+        }
+
+        if (postDTO.isImportant()) {
+            postRepository.findByCommunityAndIsImportantTrue(community)
+                    .ifPresent(oldImportant -> {
+                        oldImportant.setImportant(false);
+                        postRepository.save(oldImportant);
+                    });
+        }
+
+        if (postDTO.isPinned()) {
+            List<Post> pinnedList = postRepository.findByCommunityAndIsPinnedTrue(community);
+            if (pinnedList.size() >= MAX_PINNED) {
+                Post oldest = pinnedList.get(MAX_PINNED-1);
+                oldest.setPinned(false);
+                postRepository.save(oldest);
+            }
+        }
+    }
+
 
     private List<String> extractImageUrls(String html) {
         List<String> result = new ArrayList<>();

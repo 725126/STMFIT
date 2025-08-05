@@ -36,8 +36,11 @@ public class Post extends BaseEntity {
 
     private int viewCount; // 조회수
 
-    private boolean isPinned;      // 고정 여부
-    private boolean isImportant;   // 필독 여부
+    @Column(name = "is_pinned")
+    private boolean pinned;      // 고정 여부
+
+    @Column(name = "is_important")
+    private boolean important;   // 필독 여부
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PostImage> images;
@@ -47,6 +50,14 @@ public class Post extends BaseEntity {
         this.content = postDTO.getContent();
         this.category = postDTO.getCategory();
         this.thumbnailUrl = postDTO.getThumbnailUrl();
+    }
+
+    public void setPinned(boolean pinned) {
+        this.pinned = pinned;
+    }
+
+    public void setImportant(boolean important) {
+        this.important = important;
     }
 
     public void increaseViewCount() {

@@ -1,9 +1,6 @@
 package org.zerock.b01.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.zerock.b01.domain.Category;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.domain.Post;
@@ -15,6 +12,8 @@ import java.time.LocalDateTime;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@Setter
+@Getter
 public class PostDTO {
     private Long pId;
     private Long caId;
@@ -31,6 +30,8 @@ public class PostDTO {
     private int viewCount; // 조회수
     private int commentCount;
     private String timeAgo;
+    private boolean pinned;      // 고정 여부
+    private boolean important;   // 필독 여부
 
     public PostDTO(Post post) {
         this.pId = post.getPid();

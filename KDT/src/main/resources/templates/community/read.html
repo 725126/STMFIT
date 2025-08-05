@@ -51,9 +51,28 @@
         </div>
 
         <!-- 게시글 제목 -->
-        <h2 class="text-xl font-semibold leading-snug my-2"
-            th:text="'[' + ${post.category.caName} + '] ' + ${post.title}">[카테고리명] 제목
+        <h2 class="text-xl font-semibold leading-snug my-2">
+            <!-- 고정 아이콘 -->
+            <span th:if="${post.pinned}"
+                              class="inline-block whitespace-nowrap align-middle mr-1">
+                <svg data-lucide="pin"
+                     class="inline-block w-5 h-5 align-middle stroke-[1.5] text-red-500"></svg>
+            </span>
+
+            <!-- 필독 뱃지 -->
+            <span th:if="${post.important}"
+                  class="inline-block whitespace-nowrap align-middle bg-red-500 text-white text-base font-semibold px-2 py-1 rounded mr-1 leading-none">
+                필독
+            </span>
+
+            <!-- 제목 -->
+            <span th:text="'[' + ${post.category.caName} + '] ' + ${post.title}"
+                  class="align-middle">
+                [카테고리] 제목
+            </span>
         </h2>
+
+
         <!-- 작성자 정보 -->
         <div class="flex items-center justify-between text-sm text-gray-600 mb-4 px-3 py-2 border-b -mx-4">
 
@@ -93,7 +112,8 @@
                                 수정
                             </a>
                         </li>
-                        <th:block th:if="${userByDTO != null and (isManagerOrSub or #authentication.name == post.writer.getUId())}">
+                        <th:block
+                                th:if="${userByDTO != null and (isManagerOrSub or #authentication.name == post.writer.getUId())}">
                             <li>
                                 <button class="block px-4 py-2 hover:bg-gray-100 text-red-500"
                                         th:attr="data-pid=${post.pid}"
@@ -167,18 +187,22 @@
                     <button id="shareButton" onclick="openShareOptions()" type="button" class="group">
                         <i data-lucide="share-2" class="w-4 h-4 stroke-[1.5]"></i>
                     </button>
-                    <div id="shareOptions" class="hidden absolute top-full mt-2 right-0 bg-white border shadow rounded-md z-50 w-44">
-                        <button type="button" onclick="copyPostUrl()" class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
+                    <div id="shareOptions"
+                         class="hidden absolute top-full mt-2 right-0 bg-white border shadow rounded-md z-50 w-44">
+                        <button type="button" onclick="copyPostUrl()"
+                                class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
                             <i data-lucide="link" class="w-4 h-4 stroke-[1.5]"></i>
                             <span>링크 복사</span>
                         </button>
                         <button id="kakaotalk-sharing-btn" href="javascript:;"
-                                type="button" class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
+                                type="button"
+                                class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
                             <i data-lucide="message-circle" class="w-4 h-4 stroke-[1.5]"></i>
                             <span>카카오톡</span>
                         </button>
 
-                        <a id="twitterShare" target="_blank" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
+                        <a id="twitterShare" target="_blank"
+                           class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
                             <i data-lucide="twitter" class="w-4 h-4 stroke-[1.5]"></i>
                             <span>트위터</span>
                         </a>
@@ -289,7 +313,9 @@
         const pid = [[${post.pid}]];
         const lastPageUrl = [[${lastPageUrl}]];
     </script>
-    <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.5/kakao.min.js" integrity="sha384-dok87au0gKqJdxs7msEdBPNnKSRT+/mhTVzq+qOhcL464zXwvcrpjeWvyj1kCdq6" crossorigin="anonymous"></script>
+    <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.5/kakao.min.js"
+            integrity="sha384-dok87au0gKqJdxs7msEdBPNnKSRT+/mhTVzq+qOhcL464zXwvcrpjeWvyj1kCdq6"
+            crossorigin="anonymous"></script>
 
     <script>
         Kakao.init('3c13bfa6949d3bc10bcf20e9fa7b2bdd');  // 사용하려는 앱의 JavaScript 키 입력

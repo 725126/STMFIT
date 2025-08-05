@@ -76,6 +76,13 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
                                                                          Pageable pageable);
 
 
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.pinned = true ORDER BY p.modDate DESC")
+    List<Post> findByCommunityAndIsPinnedTrue(@Param("community") Community community);
+
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.important = true")
+    Optional<Post> findByCommunityAndIsImportantTrue(@Param("community") Community community);
+
+
     @Query("""
                 SELECT p.category.community.cId, COUNT(p)
                 FROM Post p
