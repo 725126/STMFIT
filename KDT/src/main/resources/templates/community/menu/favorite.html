@@ -16,7 +16,7 @@
     </style>
 </head>
 <div layout:fragment="community-favorite"
-     class="mt-16 mb-24">
+     class="mt-16 mb-12">
     <!-- 상단 헤더 -->
     <div class="sticky top-0 z-10 bg-white border-b px-4 py-3">
         <div class="flex items-center justify-between text-[#123458]">
@@ -86,9 +86,10 @@
 
         <!-- 유저 카드 리스트 -->
         <div id="favoriteList" class="mt-4 space-y-2">
-            <div id="emptyMessage" class="text-center text-sm text-gray-500 mt-12 hidden">
-                <i class="bi bi-person-x text-2xl mb-2"></i><br>
-                현재 즐겨찾기한 유저가 없습니다.
+            <div id="emptyMessage" class="flex flex-col items-center justify-center mt-12 hidden">
+                <i data-lucide="user-x" class="w-8 h-8 mb-3 stroke-[1.5] text-gray-400"></i>
+                <p class="text-base font-medium text-gray-600">즐겨찾기한 유저가 없습니다</p>
+                <p class="text-sm text-gray-400 mt-1">커뮤니티를 즐겨찾기한 유저가 여기에 표시돼요</p>
             </div>
         </div>
 

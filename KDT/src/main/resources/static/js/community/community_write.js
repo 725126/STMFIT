@@ -164,9 +164,6 @@ document.querySelector('form')?.addEventListener('submit', function (e) {
     }
 });
 
-// 수정 모드 여부 판단
-// const isEditMode = typeof pid !== "undefined";
-
 async function handlePostSubmit() {
     const contentHTML = quill.root.innerHTML;
     const parser = new DOMParser();
@@ -214,6 +211,9 @@ async function handlePostSubmit() {
     const title = document.querySelector("input[placeholder='제목']").value.trim();
     const caId = document.getElementById("selectedBoard").dataset.id;
 
+    const isPinned = document.querySelector('input[name="pinned"]')?.checked || false;
+    const isImportant = document.querySelector('input[name="important"]')?.checked || false;
+
     if (!caId || !title || !finalContent) {
         showToast("카테고리, 제목, 내용을 모두 입력해주세요.");
         return;
@@ -232,7 +232,7 @@ async function handlePostSubmit() {
         }
     }
 
-    const requestBody = { caId, title, content: finalContent };
+    const requestBody = { caId, title, content: finalContent, pinned: isPinned, important: isImportant};
 
     const isEditMode = typeof pid !== "undefined";
     const url = isEditMode ? `/api/post/update/${pid}` : "/api/post/create";

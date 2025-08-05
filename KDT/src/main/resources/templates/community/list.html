@@ -155,25 +155,28 @@
         </div>
     </div>
 
-    <!-- 커뮤니티 공지 -->
-    <div class="bg-gray-100 p-3 text-sm text-gray-700 flex items-center justify-center gap-2 text-center
-            whitespace-nowrap overflow-hidden">
-
-        <span class="bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded shrink-0">필독</span>
-
-        <span class="truncate max-w-full">신규 유저 환영합니다! ✨ 커뮤니티 규칙을 꼭 읽어주세요.</span>
+    <!-- 커뮤니티 필독 게시글 -->
+    <div th:if="${importantPost != null}"
+         class="bg-gray-100 p-3 text-sm text-gray-700 flex items-center justify-start gap-2 text-center">
+        <a th:href="@{/community/read/{pid}(pid=${importantPost.pid})}" class="flex items-center gap-2 w-full">
+            <span class="bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded shrink-0">필독</span>
+            <span class="text-ellipsis overflow-hidden whitespace-nowrap block w-full text-start"
+                  th:text="${importantPost.title}">
+            게시글 제목
+        </span>
+        </a>
     </div>
 
     <!-- 고정 게시글 -->
-    <div class="relative">
+    <div class="relative" th:if="${pinnedSummaries != null and !pinnedSummaries.isEmpty()}">
         <!-- 이전 버튼 -->
-        <button id="slideLeftBtn" type="button" class="absolute left-1 top-1/2 transform -translate-y-1/2 bg-white opacity-75 hover:opacity-100 p-1 rounded-full z-10 my-2">
+        <button id="slideLeftBtn" type="button" class="absolute left-1 top-1/2 transform -translate-y-1/2 bg-white opacity-75 hover:opacity-75 p-1 rounded-full z-10">
             <svg data-lucide="chevron-left" class="w-5 h-5 text-gray-600"></svg>
         </button>
 
         <!-- 카드 컨테이너 -->
-        <div id="carousel" class="flex space-x-2 overflow-x-scroll scroll-smooth hide-scrollbar py-3 border-b touch-auto">
-            <!-- 카드 -->
+        <div id="carousel" class="flex overflow-x-scroll scroll-smooth hide-scrollbar py-3 border-b touch-auto">
+            <!-- 고정 게시글 템플릿 -->
             <template id="card-template">
                 <div class="shrink-0 w-[200px] h-24 bg-white p-2 rounded-lg border border-gray-200 relative">
                     <div class="flex items-center gap-1 mb-1">
@@ -182,75 +185,34 @@
                     </div>
                     <p class="text-xs text-gray-600 line-clamp-2">내용 요약이 최대 2줄까지만 표시됩니다. 길어지면 말줄임 됩니다.</p>
                     <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-xs text-gray-500">
-                        <span class="truncate">MM월 DD일</span>
-                        <span class="truncate">카테고리</span>
-                        <svg data-lucide="chevron-right" class="w-4 h-4"></svg>
+                        <div>
+                            <span>[카테고리]</span>
+                            <span>yy.MM.dd</span>
+                        </div>
+                        <a href="#">
+                            <svg data-lucide="chevron-right" class="w-4 h-4"></svg>
+                        </a>
                     </div>
                 </div>
             </template>
-            <!-- 예시 카드 1 -->
-            <div class="shrink-0 w-[200px] h-24 bg-white p-2 rounded-lg border border-gray-200 relative">
+            <!-- 커뮤니티 고정 게시글 -->
+            <div th:each="entry, stat : ${pinnedSummaries}"
+                 th:classappend="${stat.last} ? 'me-2'"
+                 class="shrink-0 w-[200px] h-24 bg-white p-2 rounded-lg border border-gray-200 relative ml-2">
                 <div class="flex items-center gap-1 mb-1">
                     <svg data-lucide="pin" class="w-4 h-4 text-red-500 shrink-0"></svg>
-                    <h3 class="font-semibold text-gray-800 truncate text-sm">이번 델타룬 4챕 업데이트 어쩌구 저쩌구 등등등</h3>
+                    <h3 th:text="${entry.post.title}" class="font-semibold text-gray-800 truncate text-sm"></h3>
                 </div>
-                <p class="text-xs text-gray-600 line-clamp-2">등교 시간: 08:30까지 준비물: 책가방, 필기도구 등</p>
+                <p th:text="${entry.summary}"
+                   class="text-xs text-gray-600 line-clamp-2"></p>
                 <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-xs text-gray-500">
-                    <span>12월 22일</span>
-                    <span>[공지사항]</span>
-                    <svg data-lucide="chevron-right" class="w-4 h-4"></svg>
-                </div>
-            </div>
-            <!-- 예시 카드 2 -->
-            <div class="shrink-0 w-[200px] h-24 bg-white p-2 rounded-lg border border-gray-200 relative">
-                <div class="flex items-center gap-1 mb-1">
-                    <svg data-lucide="pin" class="w-4 h-4 text-red-500 shrink-0"></svg>
-                    <h3 class="font-semibold text-gray-800 truncate text-sm">델타룬 한패 업데이트 정보</h3>
-                </div>
-                <p class="text-xs text-gray-600 line-clamp-2">각종 버그 수정과 함께 (윈도우 한정) 간편 패쳐도 동봉되어 있으니 패치에 어려움을 겪으셨던 분들은 다시 시도해보시기 바랍니다!</p>
-                <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-xs text-gray-500">
-                    <span>11월 11일</span>
-                    <span>[공지사항]</span>
-                    <svg data-lucide="chevron-right" class="w-4 h-4"></svg>
-                </div>
-            </div>
-            <!-- 예시 카드 3 -->
-            <div class="shrink-0 w-[200px] h-24 bg-white p-2 rounded-lg border border-gray-200 relative">
-                <div class="flex items-center gap-1 mb-1">
-                    <svg data-lucide="pin" class="w-4 h-4 text-red-500 shrink-0"></svg>
-                    <h3 class="font-semibold text-gray-800 truncate text-sm">새 게시글 제목 예시</h3>
-                </div>
-                <p class="text-xs text-gray-600 line-clamp-2">게시글 요약 정보 1 게시글 요약 정보 2</p>
-                <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-xs text-gray-500">
-                    <span>MM월 DD일</span>
-                    <span>[파티모집]</span>
-                    <svg data-lucide="chevron-right" class="w-4 h-4"></svg>
-                </div>
-            </div>
-            <!-- 예시 카드 3 -->
-            <div class="shrink-0 w-[200px] h-24 bg-white p-2 rounded-lg border border-gray-200 relative">
-                <div class="flex items-center gap-1 mb-1">
-                    <svg data-lucide="pin" class="w-4 h-4 text-red-500 shrink-0"></svg>
-                    <h3 class="font-semibold text-gray-800 truncate text-sm">새 게시글 제목 예시</h3>
-                </div>
-                <p class="text-xs text-gray-600 line-clamp-2">게시글 요약 정보 1 게시글 요약 정보 2</p>
-                <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-xs text-gray-500">
-                    <span>MM월 DD일</span>
-                    <span>[자유]</span>
-                    <svg data-lucide="chevron-right" class="w-4 h-4"></svg>
-                </div>
-            </div>
-            <!-- 예시 카드 3 -->
-            <div class="shrink-0 w-[200px] h-24 bg-white p-2 rounded-lg border border-gray-200 relative">
-                <div class="flex items-center gap-1 mb-1">
-                    <svg data-lucide="pin" class="w-4 h-4 text-red-500 shrink-0"></svg>
-                    <h3 class="font-semibold text-gray-800 truncate text-sm">새 게시글 제목 예시</h3>
-                </div>
-                <p class="text-xs text-gray-600 line-clamp-2">게시글 요약 정보 1 게시글 요약 정보 2</p>
-                <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-xs text-gray-500">
-                    <span>MM월 DD일</span>
-                    <span>[정보]</span>
-                    <svg data-lucide="chevron-right" class="w-4 h-4"></svg>
+                    <div>
+                        <span th:text="${'[' + entry.post.category.caName + ']'}" class="me-1"></span>
+                        <span th:text="${#temporals.format(entry.post.regDate,'yy.MM.dd')}"></span>
+                    </div>
+                    <a th:href="@{/community/read/{pid}(pid=${entry.post.pid})}">
+                        <svg data-lucide="chevron-right" class="w-4 h-4"></svg>
+                    </a>
                 </div>
             </div>
         </div>
@@ -328,7 +290,7 @@
                 <!-- 제목 -->
                 <a onclick="sessionStorage.setItem('prevUrl', window.location.href)"
                    th:href="@{'/community/read/' + ${post.pid}}">
-                    <p class="block w-full font-semibold truncate">
+                    <p class="block w-[96%] font-semibold truncate">
                         [[${'[' + post.category.caName + '] ' + post.title}]]
                     </p>
                 </a>
@@ -361,7 +323,7 @@
 
             </div>
             <!-- 썸네일 -->
-            <div class="me-3 shrink-0" th:if="${post.thumbnailUrl != null}">
+            <div class="shrink-0" th:if="${post.thumbnailUrl != null}">
                 <img th:src="${post.thumbnailUrl}"
                      alt="썸네일 이미지"
                      class="rounded w-16 h-16 object-cover"/>
@@ -376,7 +338,7 @@
          class="fixed bottom-20 right-4 z-40 pointer-events-none transition-all duration-500 ease-in-out">
         <div class="relative flex flex-col items-end pointer-events-auto space-y-2">
             <!-- ✏️ 글쓰기 버튼 -->
-            <a th:if="${userByDTO != null}"
+            <a th:if="${userByDTO != null and (isFavorite or isManagerOrSub)}"
                onclick="sessionStorage.setItem('prevUrl', window.location.href)"
                th:href="@{/community/write/{id}(id=${community.getCId()})}"
                class="bg-[#123458] text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
