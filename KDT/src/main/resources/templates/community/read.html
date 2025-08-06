@@ -148,7 +148,7 @@
                             <!-- 구분선 -->
                             <div class="border-t my-1 mx-2"></div>
                         </th:block>
-                        <li><a th:if="${userByDTO}" href="#" class="block px-4 py-2 hover:bg-gray-100">신고</a></li>
+                        <li><a th:if="${userByDTO != null and #authentication.name != post.writer.getUId()}" th:href="@{'/community/report/' + ${pid}}" class="block px-4 py-2 hover:bg-gray-100">신고</a></li>
                         <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">작성글</a></li>
                     </ul>
                 </div>

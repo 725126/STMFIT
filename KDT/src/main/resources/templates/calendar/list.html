@@ -21,11 +21,27 @@
             <th:block th:replace="~{layout/genre :: genreSelectFragment}"></th:block>
         </div>
 
-        <!-- 데모 필터 버튼 -->
-        <div id="demoFilterButtons" class="flex gap-2 mt-2">
-            <button class="demo-btn px-3 py-1 rounded-full bg-[#123458] text-white text-sm" data-filter="all">전체</button>
-            <button class="demo-btn px-3 py-1 rounded-full bg-white text-gray-800 text-sm border" data-filter="only">데모만</button>
-            <button class="demo-btn px-3 py-1 rounded-full bg-white text-gray-800 text-sm border" data-filter="exclude">데모 제외</button>
+        <!-- 필터 섹션 (데모 버튼 + 한국어 지원 토글) -->
+        <div id="filterSection" class="flex items-center justify-between mt-4">
+            <!-- 데모 필터 버튼 (왼쪽) -->
+            <div id="demoFilterButtons" class="flex gap-2">
+                <button class="demo-btn px-3 py-1 rounded-full bg-[#123458] text-white text-sm" data-demo="false">전체</button>
+                <button class="demo-btn px-3 py-1 rounded-full bg-white text-gray-800 text-sm border" data-demo="true">데모 있음</button>
+            </div>
+
+            <!-- 한국어 지원 토글 (오른쪽) -->
+            <div id="koToggleWrapper" class="flex items-center gap-2">
+                <label for="koToggle" class="flex items-center cursor-pointer">
+                    <span class="me-2 text-sm text-gray-700">한국어 지원</span>
+                    <div class="relative">
+                        <input type="checkbox" id="koToggle" class="sr-only peer" />
+                        <!-- 트랙 -->
+                        <div class="w-11 h-6 bg-gray-200 rounded-full peer-checked:bg-blue-500 transition-colors"></div>
+                        <!-- 썸(토글 버튼) -->
+                        <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full peer-checked:translate-x-full transition-transform"></div>
+                    </div>
+                </label>
+            </div>
         </div>
 
         <!-- 월 네비게이션 -->
@@ -60,7 +76,6 @@
     </div>
     <!-- JS -->
     <script src="/js/calendar/calendar_list.js"></script>
-<!--    <script src="/js/demo-filter.js"></script>-->
 </div>
 <!-- 캘린더 페이지 end -->
 </body>

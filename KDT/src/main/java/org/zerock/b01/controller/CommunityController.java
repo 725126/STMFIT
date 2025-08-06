@@ -563,13 +563,16 @@ public class CommunityController {
         return "community/comment";
     }
 
-    @GetMapping("/faq")
-    public void faq() {
-        log.info("faq");
-    }
+    // 게시글 신고
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/report/{pid}")
+    public String report(@PathVariable("pid") Long pid, Principal principal, Model model) {
+        Post post = postRepository.findById(pid)
+                .orElseThrow(() -> new IllegalArgumentException("해당 게시글이 존재하지 않습니다."));
 
-    @GetMapping("/report")
-    public void report() {
-        log.info("report");
+        PostReportViewDTO dto = PostReportViewDTO.from(post);
+        model.addAttribute("post", dto);
+
+        return "community/report";
     }
 }

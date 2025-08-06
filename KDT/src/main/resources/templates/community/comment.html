@@ -45,22 +45,22 @@
                 최신순
             </button>
         </div>
-        <div class="flex items-center gap-1 text-gray-600">
-            <i data-lucide="bell" class="w-4 h-4 stroke-[1.5]"></i>
-            <span>관심글 댓글 알림</span>
-            <label class="inline-flex items-center cursor-pointer ml-1">
-                <input type="checkbox" class="sr-only peer"/>
-                <div class="relative inline-block w-9 h-5 bg-gray-300 rounded-full">
-                    <input id="toggle-switch" type="checkbox"
-                           class="peer appearance-none w-9 h-5 bg-gray-300 rounded-full
-                    checked:bg-[#0065F8] transition-colors duration-200 cursor-pointer" />
-                    <label for="toggle-switch"
-                           class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full border border-gray-300 shadow-sm
-                    transition-transform duration-200 cursor-pointer peer-checked:translate-x-4">
-                    </label>
-                </div>
-            </label>
-        </div>
+<!--        <div class="flex items-center gap-1 text-gray-600">-->
+<!--            <i data-lucide="bell" class="w-4 h-4 stroke-[1.5]"></i>-->
+<!--            <span>관심글 댓글 알림</span>-->
+<!--            <label class="inline-flex items-center cursor-pointer ml-1">-->
+<!--                <input type="checkbox" class="sr-only peer"/>-->
+<!--                <div class="relative inline-block w-9 h-5 bg-gray-300 rounded-full">-->
+<!--                    <input id="toggle-switch" type="checkbox"-->
+<!--                           class="peer appearance-none w-9 h-5 bg-gray-300 rounded-full-->
+<!--                    checked:bg-[#0065F8] transition-colors duration-200 cursor-pointer" />-->
+<!--                    <label for="toggle-switch"-->
+<!--                           class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full border border-gray-300 shadow-sm-->
+<!--                    transition-transform duration-200 cursor-pointer peer-checked:translate-x-4">-->
+<!--                    </label>-->
+<!--                </div>-->
+<!--            </label>-->
+<!--        </div>-->
     </div>
 
     <!-- 댓글 -->
@@ -76,7 +76,8 @@
         <div class="flex gap-3 items-start relative px-4 py-3" th:each="comment : ${comments}"
              th:classappend="${#authentication.name == comment.user.UId ? 'bg-[#f1f5f9]' : ''}"
              th:attr="id='comment-' + ${comment?.coId}">
-            <img th:src="${comment?.user?.url}" alt="프로필" class="w-8 h-8 rounded-full object-cover">
+            <img th:src="${#strings.isEmpty(comment?.user?.url) ? 'https://cdn-icons-png.flaticon.com/512/149/149071.png' : comment?.user?.url}"
+                 alt="프로필" class="w-8 h-8 rounded-full object-cover">
             <div class="flex-1">
                 <div class="flex items-center gap-2 text-sm">
                     <span class="font-medium text-gray-800" th:text="${comment?.user?.getUName()}">닉네임</span>

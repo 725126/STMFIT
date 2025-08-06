@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시글 신고 목록</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-[#f9f9f9] min-h-screen text-sm">
+
+<!-- 상단 바 -->
+<header class="bg-white px-4 py-3 shadow-sm sticky top-0 z-10 flex items-center justify-between">
+    <h1 class="text-base font-bold text-[#123458] flex items-center gap-2">
+        <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+        신고 목록
+    </h1>
+</header>
+
+<!-- 검색 및 필터 -->
+<div class="px-4 pt-4 pb-2 space-y-3">
+    <!-- 1) 검색창 -->
+    <div class="relative">
+        <!-- 검색 아이콘 -->
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z" />
+        </svg>
+        <input type="text"
+               aria-label="작성자, 신고자, 내용 검색"
+               placeholder="작성자, 신고자, 내용 검색"
+               class="w-full h-10 pl-12 pr-10 border border-gray-300 rounded text-sm
+                  focus:outline-none focus:ring-2 focus:ring-[#123458]" />
+        <!-- 삭제(클리어) 버튼 -->
+        <button type="button"
+                aria-label="검색어 지우기"
+                class="absolute right-3 top-1/2 -translate-y-1/2">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- 방법 1: flex + min-w-0 -->
+    <div class="flex gap-2">
+        <select
+                class="flex-1 min-w-0 border border-gray-300 rounded px-3 py-2 text-sm text-gray-700"
+        >
+            <option>전체 처리 상태</option>
+            <option>미처리</option>
+            <option>처리 완료</option>
+        </select>
+        <select
+                class="flex-1 min-w-0 border border-gray-300 rounded px-3 py-2 text-sm text-gray-700"
+        >
+            <option>전체 신고 사유</option>
+            <option>스팸</option>
+            <option>괴롭힘 또는 혐오 발언</option>
+            <option>허위 정보</option>
+            <option>기타</option>
+        </select>
+    </div>
+</div>
+
+
+<!-- 리스트 -->
+<main class="px-4 pt-2 pb-10 space-y-4">
+    <!-- 신고 항목 카드 (SPAM) -->
+    <div class="bg-white rounded-2xl border border-gray-200 px-4 py-3 flex flex-col gap-3">
+        <div class="flex justify-between items-center">
+            <a href="/community/read/123" class="text-sm font-semibold text-gray-900 truncate max-w-[70%]">
+                <span class="inline-flex items-center gap-1 bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-[11px]">
+                    <i data-lucide="shield-alert" class="w-3 h-3"></i>
+                    스팸
+                </span> 스팸 게시글입니다!!
+            </a>
+            <span class="text-[11px] text-gray-400 whitespace-nowrap">2025.08.06</span>
+        </div>
+        <div class="text-xs text-gray-600 leading-snug truncate">
+            스팸 광고로 도배되어 있어요. 확인 바랍니다. 더 많은 내용이 있을 수도 있습니다.
+        </div>
+        <div class="flex items-center space-x-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="reporter99" class="w-5 h-5 rounded-full object-cover">
+            <span class="text-sm text-gray-800 font-medium">reporter99</span>
+        </div>
+    </div>
+
+    <!-- HARASSMENT -->
+    <div class="bg-white rounded-2xl border border-gray-200 px-4 py-3 flex flex-col gap-3">
+        <div class="flex justify-between items-center">
+            <a href="/community/read/124" class="text-sm font-semibold text-gray-900 truncate max-w-[70%]">
+                <span class="inline-flex items-center gap-1 bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full text-[11px]">
+                    <i data-lucide="shield-alert" class="w-3 h-3"></i>
+                    괴롭힘
+                </span> 유저 비방 글입니다
+            </a>
+            <span class="text-[11px] text-gray-400 whitespace-nowrap">2025.08.05</span>
+        </div>
+        <div class="text-xs text-gray-600 leading-snug truncate">
+            특정 유저를 비하하거나 욕설을 포함한 표현이 있습니다.
+        </div>
+        <div class="flex items-center space-x-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="alphaUser" class="w-5 h-5 rounded-full object-cover">
+            <span class="text-sm text-gray-800 font-medium">alphaUser</span>
+        </div>
+    </div>
+
+    <!-- MISINFORMATION -->
+    <div class="bg-white rounded-2xl border border-gray-200 px-4 py-3 flex flex-col gap-3">
+        <div class="flex justify-between items-center">
+            <a href="/community/read/125" class="text-sm font-semibold text-gray-900 truncate max-w-[70%]">
+                <span class="inline-flex items-center gap-1 bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full text-[11px]">
+                    <i data-lucide="shield-alert" class="w-3 h-3"></i>
+                    허위 정보
+                </span> 잘못된 정보 포함
+            </a>
+            <span class="text-[11px] text-gray-400 whitespace-nowrap">2025.08.04</span>
+        </div>
+        <div class="text-xs text-gray-600 leading-snug truncate">
+            사실과 다른 내용을 포함하고 있어 혼란을 줄 수 있습니다.
+        </div>
+        <div class="flex items-center space-x-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="betaUser" class="w-5 h-5 rounded-full object-cover">
+            <span class="text-sm text-gray-800 font-medium">betaUser</span>
+        </div>
+    </div>
+
+    <!-- OTHER -->
+    <div class="bg-white rounded-2xl border border-gray-200 px-4 py-3 flex flex-col gap-3">
+        <div class="flex justify-between items-center">
+            <a href="/community/read/126" class="text-sm font-semibold text-gray-900 truncate max-w-[70%]">
+                <span class="inline-flex items-center gap-1 bg-gray-200 text-gray-800 px-2 py-0.5 rounded-full text-[11px]">
+                    <i data-lucide="shield-alert" class="w-3 h-3"></i>
+                    기타
+                </span> 부적절한 게시글
+            </a>
+            <span class="text-[11px] text-gray-400 whitespace-nowrap">2025.08.03</span>
+        </div>
+        <div class="text-xs text-gray-600 leading-snug truncate">
+            커뮤니티 이용 수칙에 어긋나는 표현이나 링크가 포함되어 있습니다.
+        </div>
+        <div class="flex items-center space-x-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="gammaUser" class="w-5 h-5 rounded-full object-cover">
+            <span class="text-sm text-gray-800 font-medium">gammaUser</span>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        lucide.createIcons();
+    });
+
+    function handleHide(button) {
+        button.disabled = true;
+        button.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4"></i> 처리 완료';
+        button.classList.remove('text-blue-600', 'border-blue-500', 'hover:bg-blue-50');
+        button.classList.add('text-gray-400', 'border-gray-300', 'bg-gray-50');
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>

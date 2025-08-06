@@ -94,23 +94,6 @@ function showConfirmModal({ message = "확인하시겠습니까?", onConfirm, on
     confirmBtn.addEventListener('click', newConfirm);
 }
 
-
-// *** 데모 유무 필터 ***
-document.querySelectorAll(".demo-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-        // 스타일 토글
-        document.querySelectorAll(".demo-btn").forEach(b => {
-            b.classList.remove("bg-[#123458]", "text-white");
-            b.classList.add("bg-white", "text-gray-800", "border");
-        });
-        btn.classList.add("bg-[#123458]", "text-white");
-        btn.classList.remove("bg-white", "text-gray-800");
-
-        demoFilter = btn.dataset.filter;
-        fetchCalendarData(current.getFullYear(), current.getMonth() + 1);
-    });
-});
-
 // *** 장르 필터 버튼 ***
 const genreButtons = document.querySelectorAll(".genre-btn");
 
@@ -137,6 +120,7 @@ if (genreButtons != null) {
             switch (true) {
                 case path.startsWith("/calendar"):
                     fetchCalendarData(current.getFullYear(), current.getMonth() + 1);
+                    break;
                 case path.startsWith("/homePage/main"):
                     baseUrl = `/api/genre/main?abc=${abc}`;
                     break;
