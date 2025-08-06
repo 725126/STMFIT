@@ -8,5 +8,4 @@ import java.util.List;
 
 public interface UserByService {
     UserByDTO findUserByDTO(String uId);
-    String oddPoint(String uId, String point);
 }

@@ -24,7 +24,7 @@ public class TimeService {
         }
     }
 
-    public static long calculateScore(long actScore, String type, String gameCalculate) {
+    public static long calculateScore(long actScore, long bet, String type, String gameCalculate) {
         long complexScore = 0;
         long score = actScore;
 
@@ -35,8 +35,8 @@ public class TimeService {
             case "comment":
                 complexScore = 20;
                 break;
-            case "sniffling":
-                score *= 2;
+            case "odd":
+                complexScore = bet;
                 break;
             case "stock":
                 break;

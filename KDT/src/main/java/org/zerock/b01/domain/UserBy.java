@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.zerock.b01.service.TimeService;
 
+import java.awt.*;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -42,7 +43,7 @@ public class UserBy extends BaseEntity {
     public void clearRoles() {
         this.roleSet.clear();
     }
-    public void calculate(String type, String gameCalculate) {
-        this.actScore = TimeService.calculateScore(this.actScore, type, gameCalculate);
+    public void calculate(String type, long point, String gameCalculate) {
+        this.actScore = TimeService.calculateScore(this.actScore, point, type, gameCalculate);
     }
 }

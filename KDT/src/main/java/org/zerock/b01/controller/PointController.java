@@ -11,11 +11,14 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.zerock.b01.dto.PointRankDTO;
 import org.zerock.b01.dto.UserByDTO;
 import org.zerock.b01.security.UserBySecurityDTO;
+import org.zerock.b01.service.PointService;
 import org.zerock.b01.service.UserByService;
 
 import java.security.Principal;
+import java.util.List;
 
 @Log4j2
 @Controller
@@ -25,6 +28,7 @@ import java.security.Principal;
 public class PointController {
 
     private final UserByService userByService;
+    private final PointService pointService;
 
     @ModelAttribute("userByDTO")
     public UserByDTO getUserByDTO(Authentication auth) {
@@ -63,7 +67,9 @@ public class PointController {
     }
 
     @GetMapping("/odd-even")
-    public void oddEven() {
-        log.info("odd-even");
+    public void oddEven(Model model) {
+        List<PointRankDTO> pointRankDTO = pointService.getDTOs();
+        log.info("오드이븐테스트 {}", pointRankDTO);
+        model.addAttribute("pointRankDTO", pointRankDTO);
     }
 }
