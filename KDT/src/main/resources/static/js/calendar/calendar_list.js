@@ -18,7 +18,32 @@ let current = new Date();
 let events = {};
 
 let selectedGenre = "전체";
-let demoFilter = "all";
+let demoFilter = false;
+let koreanSupportFilter = false;
+
+// 데모 유무 필터
+document.querySelectorAll(".demo-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        // 스타일 토글
+        document.querySelectorAll(".demo-btn").forEach(b => {
+            b.classList.remove("bg-[#123458]", "text-white");
+            b.classList.add("bg-white", "text-gray-800", "border");
+        });
+        btn.classList.add("bg-[#123458]", "text-white");
+        btn.classList.remove("bg-white", "text-gray-800");
+
+        // 문자열 → boolean 변환
+        demoFilter = btn.dataset.demo === 'true';
+        fetchCalendarData(current.getFullYear(), current.getMonth() + 1);
+    });
+});
+
+// 한국어 지원 여부 필터
+const koToggle = document.getElementById('koToggle');
+koToggle.addEventListener('change', () => {
+    koreanSupportFilter = !!koToggle.checked;
+    fetchCalendarData(current.getFullYear(), current.getMonth() + 1);
+});
 
 async function fetchCalendarData(year, month) {
     const formattedMonth = `${year}-${String(month).padStart(2, '0')}`;
@@ -30,8 +55,12 @@ async function fetchCalendarData(year, month) {
         url.searchParams.set("tags", selectedGenre);
     }
 
-    if (demoFilter !== "all") {
-        url.searchParams.set("demoFilter", demoFilter);
+    if (demoFilter !== false) {
+        url.searchParams.set("demo", demoFilter);
+    }
+
+    if (koreanSupportFilter !== false) {
+        url.searchParams.set("korean", koreanSupportFilter);
     }
 
     const res = await fetch(url);

@@ -22,7 +22,7 @@ public class Game extends BaseEntity{
 
     private String name;
 
-    private String demo;
+    private String demo; // 데모 여부
 
     private String thumbnailUrl;
 
@@ -59,4 +59,8 @@ public class Game extends BaseEntity{
     )
     @JsonIgnoreProperties("games")
     private Set<Tag> tags = new HashSet<>();
+
+    public boolean isDemo() {
+        return Boolean.parseBoolean(this.demo);
+    }
 }
