@@ -338,7 +338,7 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
             originalPrice,
             releaseDate
         } = game;
-
+        
         // 카드 div 생성
         const cardDiv = document.createElement('div');
         cardDiv.className = 'cardListInner bg-white rounded-lg shadow cursor-pointer overflow-hidden';
@@ -390,6 +390,7 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
 
 //무한스크롤 전용 자동 앵커
 window.addEventListener('load', async () => {
+
     // --- 장르 복원 및 이벤트 리스너 등록 (기존 코드 수정) ---
     const storedTag = sessionStorage.getItem('selectedTag');
     if (storedTag) {
@@ -479,6 +480,12 @@ window.addEventListener('load', async () => {
 
         const priceBtnText = document.querySelector('#btn-price .selected-text');
         if (priceBtnText) priceBtnText.textContent = selectedValues.price;
+
+        const searchInput = document.getElementById('gameInput');
+        console.log(selectedValues.keyword)
+        if (searchInput && selectedValues.keyword) {
+            searchInput.value = selectedValues.keyword;
+        }
 
         // 만약 복원된 가격이 '직접 입력' 형식이었다면, 커스텀 입력 필드를 보여줘야 함
         if (selectedValues.price.includes('원 ~ ') || selectedValues.price.includes('원 이상') || selectedValues.price.includes('원 이하')) {
@@ -617,6 +624,7 @@ async function showSuggestions() {
         }
     } else {
         selectedValues['keyword'] = input.value;
+        sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues));
         await fetchGames(1, selectedTag.tag);
     }
 }

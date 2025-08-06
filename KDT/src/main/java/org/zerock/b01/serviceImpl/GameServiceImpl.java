@@ -64,7 +64,7 @@ public class GameServiceImpl implements GameService {
         return gameDTOs;
     }
 
-    public List<GameDTO> getGameDTOsForGenreWithRatingAll(List<String> tag){
+    public List<GameDTO> getGameDTOsForGenreWithRatingAll(List<String> tag) {
 
         List<Game> games = new ArrayList<>();
         List<GameDTO> gameDTOs = new ArrayList<>();
@@ -83,7 +83,7 @@ public class GameServiceImpl implements GameService {
         return gameDTOs;
     }
 
-    public List<GameDTO> getGameDTOsForPopular(){
+    public List<GameDTO> getGameDTOsForPopular() {
 
         List<Game> games = gameRepository.findGamesByRating("%Demo%");
         List<GameDTO> gameDTOs = new ArrayList<>();
@@ -95,12 +95,12 @@ public class GameServiceImpl implements GameService {
         return gameDTOs;
     }
 
-    public List<GameDTO> getGameListTop100(List<SteamGameDTO> appIds){
+    public List<GameDTO> getGameListTop100(List<SteamGameDTO> appIds) {
 
         List<GameDTO> gameDTOs = new ArrayList<>();
-        for (SteamGameDTO steamGame : appIds){
+        for (SteamGameDTO steamGame : appIds) {
             Game game = gameRepository.findGameByAppId(String.valueOf(steamGame.getAppid()));
-            if(game == null){
+            if (game == null) {
                 return null;
             }
             GameDTO gameDTO = modelMapper.map(game, GameDTO.class);
@@ -144,7 +144,8 @@ public class GameServiceImpl implements GameService {
 
         for (File jsonFile : jsonFiles) {
             try (Reader reader = new FileReader(jsonFile, StandardCharsets.UTF_8)) {
-                List<GameDTO> gameDTOList = gson.fromJson(reader, new TypeToken<List<GameDTO>>() {}.getType());
+                List<GameDTO> gameDTOList = gson.fromJson(reader, new TypeToken<List<GameDTO>>() {
+                }.getType());
 
                 for (GameDTO dto : gameDTOList) {
                     convertToEntity(dto);
@@ -152,13 +153,13 @@ public class GameServiceImpl implements GameService {
 
                 System.out.println("✔ " + jsonFile.getName() + " → 처리 완료");
             }
-            
+
         }
     }
 
     private void convertToEntity(GameDTO dto) {
         //이름없는게임, 중복 이름 DB 추가 안함
-        if(dto.getName().equalsIgnoreCase("N/A") || gameRepository.existsByName(dto.getName())) {
+        if (dto.getName().equalsIgnoreCase("N/A") || gameRepository.existsByName(dto.getName())) {
             return;
         }
 
@@ -187,36 +188,36 @@ public class GameServiceImpl implements GameService {
 
 
         String price = dto.getPrice();
-        if(dto.getPrice() != null && dto.getPrice().equalsIgnoreCase("N/A")){
+        if (dto.getPrice() != null && dto.getPrice().equalsIgnoreCase("N/A")) {
             price = "0";
-        } else if(dto.getPrice() != null && !dto.getPrice().equalsIgnoreCase("N/A")) {
+        } else if (dto.getPrice() != null && !dto.getPrice().equalsIgnoreCase("N/A")) {
             price = price.replace("₩", "").trim();
         }
 
         String originalPrice = dto.getOriginalPrice();
-        if(dto.getOriginalPrice() != null && dto.getOriginalPrice().equalsIgnoreCase("N/A")){
+        if (dto.getOriginalPrice() != null && dto.getOriginalPrice().equalsIgnoreCase("N/A")) {
             originalPrice = "0";
-        } else if(dto.getOriginalPrice() != null && !dto.getOriginalPrice().equalsIgnoreCase("N/A")) {
+        } else if (dto.getOriginalPrice() != null && !dto.getOriginalPrice().equalsIgnoreCase("N/A")) {
             originalPrice = originalPrice.replace("₩", "").trim();
         }
 
         String reviewCount = dto.getReviewCount();
-        if(dto.getReviewCount() != null && dto.getReviewCount().equalsIgnoreCase("N/A")){
+        if (dto.getReviewCount() != null && dto.getReviewCount().equalsIgnoreCase("N/A")) {
             reviewCount = "0";
         }
 
         String rating = dto.getRating();
-        if(dto.getRating() != null && dto.getRating().equalsIgnoreCase("N/A")){
+        if (dto.getRating() != null && dto.getRating().equalsIgnoreCase("N/A")) {
             rating = "사용자 평가 없음";
         }
 
         String review_score = dto.getReviewScore();
-        if(dto.getReviewScore() != null && dto.getReviewScore().equalsIgnoreCase("N/A")){
+        if (dto.getReviewScore() != null && dto.getReviewScore().equalsIgnoreCase("N/A")) {
             review_score = "0";
         }
 
         String releaseDate = dto.getReleaseDate();
-        if(dto.getReleaseDate() != null && dto.getReleaseDate().equalsIgnoreCase("출시 예정")){
+        if (dto.getReleaseDate() != null && dto.getReleaseDate().equalsIgnoreCase("출시 예정")) {
             releaseDate = "미정";
         } else if (releaseDate != null) {
             try {
@@ -279,9 +280,9 @@ public class GameServiceImpl implements GameService {
         }
 
         String demo = "false";
-        if(dto.getDemo() != null && dto.getDemo().equalsIgnoreCase("Y")){
+        if (dto.getDemo() != null && dto.getDemo().equalsIgnoreCase("Y")) {
             demo = "true";
-        } else{
+        } else {
             demo = "false";
         }
 
@@ -295,12 +296,12 @@ public class GameServiceImpl implements GameService {
             originalPrice = dto.getOriginalPrice().replace("₩", "").trim();
         }
 
-        if(price.equals("0") && !originalPrice.equals("0")){
+        if (price.equals("0") && !originalPrice.equals("0")) {
             price = originalPrice;
         }
 
         String rating = dto.getRating();
-        if(rating.equalsIgnoreCase("N/A")){
+        if (rating.equalsIgnoreCase("N/A")) {
             rating = "사용자 평가 없음";
         } else {
             switch (rating) {
@@ -335,12 +336,12 @@ public class GameServiceImpl implements GameService {
         }
 
         String review_score = dto.getReviewScore();
-        if(review_score != null && review_score.equalsIgnoreCase("N/A")){
+        if (review_score != null && review_score.equalsIgnoreCase("N/A")) {
             review_score = "0";
         }
 
         String review_count = dto.getReviewCount();
-        if(review_count != null && review_count.equalsIgnoreCase("N/A")){
+        if (review_count != null && review_count.equalsIgnoreCase("N/A")) {
             review_count = "0";
         }
 
@@ -461,9 +462,9 @@ public class GameServiceImpl implements GameService {
             // 가격
             Element priceTag = doc.selectFirst("div.discount_final_price");
             Element originalPriceTag;
-            if(doc.selectFirst("div.discount_original_price") == null) {
+            if (doc.selectFirst("div.discount_original_price") == null) {
                 originalPriceTag = doc.selectFirst("div.game_purchase_price");
-            } else{
+            } else {
                 originalPriceTag = doc.selectFirst("div.discount_original_price");
             }
             Element discountTag = doc.selectFirst("div.discount_pct");
@@ -534,7 +535,7 @@ public class GameServiceImpl implements GameService {
      */
     private boolean checkKoreanSupport(Document doc) {
         Elements langRows = doc.select("table.game_language_options tr");
-        log.info("데이터확인 {}",langRows);
+        log.info("데이터확인 {}", langRows);
         for (Element row : langRows) {
             Element langCell = row.selectFirst("td");
             if (langCell == null) continue; // null 방어
@@ -553,7 +554,7 @@ public class GameServiceImpl implements GameService {
         return false;
     }
 
-    public List<Community> findGameDTOs(){
+    public List<Community> findGameDTOs() {
         List<Community> communities = favoriteRepository.findTopPopularCommunity();
         return communities.stream()
                 .limit(12)
