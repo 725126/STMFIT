@@ -4,6 +4,7 @@ import groovy.util.logging.Log4j2;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -34,6 +35,7 @@ public class PostServiceImpl implements PostService {
     private final PostImageRepository postImageRepository;
     private final CommunityUserRepository communityUserRepository;
     private final CommunityUserService communityUserService;
+    private final ModelMapper modelMapper;
     private static final int MAX_PINNED = 8;
 
     @Override
@@ -276,4 +278,16 @@ public class PostServiceImpl implements PostService {
                 .build();
     }
 
+    public List<PostDTO> getPostByUId(String uId) {
+        return postRepository.findPostsByUIdAtDate(uId).stream()
+                .map(post -> PostDTO.builder()
+                        .pId(post.getPid())
+                        .title(post.getTitle())
+                        .viewCount(post.getViewCount())
+                        .regDate(post.getRegDate())
+                        .modDate(post.getModDate())
+                        .build()
+                )
+                .toList();
+    }
 }

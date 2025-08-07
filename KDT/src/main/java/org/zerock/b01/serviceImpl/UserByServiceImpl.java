@@ -12,9 +12,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.MemberRole;
 import org.zerock.b01.domain.PointRank;
+import org.zerock.b01.domain.Post;
 import org.zerock.b01.domain.UserBy;
 import org.zerock.b01.dto.UserByDTO;
 import org.zerock.b01.repository.PointRankRepository;
+import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
 import org.zerock.b01.service.TimeService;
@@ -32,10 +34,15 @@ public class UserByServiceImpl implements UserByService {
 
     private final UserByRepository userByRepository;
     private final ModelMapper modelMapper;
-    private final PointRankRepository pointRankRepository;
+    private final PostRepository postRepository;
 
     public UserByDTO findUserByDTO(String uId){
         Optional<UserBy> userBy = userByRepository.findByUId(uId);
         return modelMapper.map(userBy, UserByDTO.class);
+    }
+
+    public UserByDTO findUserByPid(Long pid){
+        UserBy user = postRepository.findPost(pid).orElseThrow(() -> new UsernameNotFoundException("Post not found"));
+        return modelMapper.map(user, UserByDTO.class);
     }
 }

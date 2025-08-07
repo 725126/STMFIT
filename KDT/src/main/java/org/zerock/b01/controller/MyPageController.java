@@ -12,6 +12,7 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.zerock.b01.domain.Post;
 import org.zerock.b01.dto.CommentDTO;
@@ -42,6 +43,7 @@ public class MyPageController {
     private final CommentService commentService;
     private final CommentRepository commentRepository;
     private final PostLikeService postLikeService;
+    private final PostService postService;
 
     @GetMapping("/list")
     public void list(Model model, Authentication auth) {
@@ -95,5 +97,15 @@ public class MyPageController {
             model.addAttribute("myComment", myComments);
             model.addAttribute("likePost", likePosts);
         }
+    }
+
+    @GetMapping("/userPage/{pid}")
+    public String userPage(@PathVariable("pid") Long pid, Model model) {
+        UserByDTO userByDTO = userByService.findUserByPid(pid);
+        List<PostDTO> postDTOs = postService.getPostByUId(userByDTO.getUId());
+
+        model.addAttribute("posts", postDTOs);
+        model.addAttribute("userByDTO", userByDTO);
+        return "myPage/userPage";
     }
 }

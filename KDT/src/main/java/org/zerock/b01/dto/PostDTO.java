@@ -26,6 +26,7 @@ public class PostDTO {
     private String thumbnailUrl; // 썸네일 이미지 URL
     private String gameUrl;
     private String gameName;
+    private LocalDateTime regDate;
     private LocalDateTime modDate;
     private int viewCount; // 조회수
     private int commentCount;
