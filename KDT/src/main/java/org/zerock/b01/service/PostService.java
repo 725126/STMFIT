@@ -4,6 +4,8 @@ import org.zerock.b01.dto.PageRequestDTO;
 import org.zerock.b01.dto.PageResponseDTO;
 import org.zerock.b01.dto.PostDTO;
 
+import java.util.List;
+
 public interface PostService {
     Long create(PostDTO postDTO, String writerId);
 
@@ -12,4 +14,6 @@ public interface PostService {
     String deletePost(Long pid, String currentUid);
 
     PageResponseDTO<PostDTO> getPagedPosts(Long cid, PageRequestDTO pageRequestDTO);
+
+    List<PostDTO> getPostByUId(String uId);
 }

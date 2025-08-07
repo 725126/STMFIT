@@ -20,8 +20,14 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
     @Query("select p from Post p where p.writer.uId =:uId")
     List<Post> findByUIdForPost(String uId);
 
+    @Query("select p from Post p where p.writer.uId =:uId ORDER BY p.regDate DESC")
+    List<Post> findPostsByUIdAtDate(String uId);
+
     @Query("select p.pid from Post p where p.writer.uId =:uId")
-    String findByUIdForPId(String uId);
+    String findByUIdForPId(@Param("uId") String uId);
+
+    @Query("select p.writer from Post p where p.pid =:pid")
+    Optional<UserBy> findPost(Long pid);
 
     @Query("select count(p) from Post p where p.category.community.cId =:cId")
     Long findPostCountFromCommunity(@Param("cId") Long cId);
@@ -82,12 +88,12 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
     @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.important = true")
     Optional<Post> findByCommunityAndIsImportantTrue(@Param("community") Community community);
 
-
     @Query("""
                 SELECT p.category.community.cId, COUNT(p)
                 FROM Post p
                 GROUP BY p.category.community.cId
             """)
     List<Object[]> getPostCountsGroupedByCommunity();
+
 
 }

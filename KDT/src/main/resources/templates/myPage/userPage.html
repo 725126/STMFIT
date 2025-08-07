@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/basic.html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유저 페이지</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/basic.css" rel="stylesheet">
+</head>
+<body>
+<div class="min-h-screen bg-gray-50 text-gray-900 p-4 my-16" layout:fragment="userPage">
+    <div class="flex flex-col items-center py-6 relative">
+        <img th:src="${userByDTO.url}"
+             alt="프로필 이미지"
+             class="w-10 h-10 rounded-full object-cover border border-gray-300">
+        <!-- 유저 이름 -->
+        <div class="text-base font-bold text-gray-800" th:text="${userByDTO.uName}">
+            이름
+        </div>
+    </div>
+    <div class="max-w-6xl mx-auto grid gap-6 lg:grid-cols-3 gap-3">
+        <div class="lg:col-span-2 flex flex-col gap-5">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 text-2xl font-bold">
+                        <span>작성한 게시글</span>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 bg-white border border-gray-300 rounded-xl min-h-[15rem] flex flex-col">
+                <div th:each="post, stat : ${posts}" th:if="${stat.index < 10}" class="mb-2">
+                    <a th:href="@{/community/read/{pid}(pid=${post.pId})}" class="block text-gray-800 hover:text-[#123458] hover:underline cursor-pointer">
+                        <span th:text="${post.title}" class="shortContent">게시글 제목</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="lg:col-span-2 flex flex-col gap-5">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 text-2xl font-bold">
+                        <span>작성한 댓글</span>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 bg-white border border-gray-300 rounded-xl min-h-[15rem] flex flex-col">
+                <!--                <div th:each="post : ${postList}" class="mb-2">-->
+                <!--                    <span th:text="${post.title} class="shortContent">게시글 제목</span>-->
+                <!--                </div>-->
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
