@@ -1,6 +1,11 @@
 package org.zerock.b01.serviceImpl;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Post;
 import org.zerock.b01.domain.PostReport;
@@ -19,6 +24,7 @@ public class ReportServiceImpl implements ReportService {
     private final UserByRepository userByRepository;
     private final PostReportRepository postReportRepository;
 
+    @Override
     public void reportPost(PostReportDTO dto, String userId) {
         Post post = postRepository.findById(dto.getPid())
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 게시글입니다."));
@@ -49,5 +55,21 @@ public class ReportServiceImpl implements ReportService {
                 .build();
 
         postReportRepository.save(report);
+    }
+
+    @Override
+    public Page<PostReportDTO> getReportList(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("prId").descending());
+
+        return postReportRepository.findAllWithPostAndUser(pageable)
+                .map(PostReportDTO::fromEntity); // DTO 변환
+    }
+
+    @Override
+    public PostReportDTO getReportDetail(Long prId) {
+        PostReport report = postReportRepository.findById(prId)
+                .orElseThrow(() -> new EntityNotFoundException("신고 내역을 찾을 수 없습니다."));
+
+        return PostReportDTO.fromEntity(report);
     }
 }

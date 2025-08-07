@@ -68,20 +68,9 @@ function unblockUser(userId, cid, button) {
         });
 }
 
-// 검색 입력 처리 지연 방지
-let debounceTimer;
-function debouncedSearch(value) {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-        onSearch(value);
-    }, 200);  // 200~300ms 정도 추천
-}
 
-// 검색 로딩 스피너
-function showSpinner(isVisible) {
-    const spinner = document.getElementById('loadingSpinner');
-    if (spinner) {
-        spinner.classList.toggle('hidden', !isVisible);
-    }
-}
+
+
+
+
 

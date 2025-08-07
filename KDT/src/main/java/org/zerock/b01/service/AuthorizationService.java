@@ -70,14 +70,24 @@ public class AuthorizationService {
 
         if (community == null || user == null) return false;
 
-        // 차단 여부 확인
+        // 차단 여부 및 관리자 권한 확인
         Optional<CommunityUser> cuOpt = communityUserRepository.findByCommunityAndUser(community, user);
-        if (cuOpt.isPresent() && cuOpt.get().getType() == CommunityUserType.BLOCKED) {
-            return false;
+
+        if (cuOpt.isPresent()) {
+            CommunityUserType type = cuOpt.get().getType();
+
+            // 차단이면 무조건 false
+            if (type == CommunityUserType.BLOCKED) {
+                return false;
+            }
+
+            // 매니저 또는 부매니저는 즐겨찾기 여부와 관계없이 true
+            if (type == CommunityUserType.MANAGER || type == CommunityUserType.SUB_MANAGER) {
+                return true;
+            }
         }
 
-        // 즐겨찾기 여부 확인
+        // 일반 유저는 즐겨찾기 여부 확인
         return favoriteRepository.existsByUserAndCommunity(user, community);
     }
-
 }

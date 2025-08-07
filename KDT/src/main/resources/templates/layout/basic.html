@@ -95,8 +95,10 @@
                     </th:block>
                     <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">공지사항</a></li>
                     <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">자주 묻는 질문</a></li>
-                    <li><a onclick="pathFileDownLoad('/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">게임데이터 저장</a></li>
-                    <li><a onclick="gameUpdate('1498060', '/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">업데이트 테스트</a></li>
+                    <li><a onclick="pathFileDownLoad('/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">게임데이터
+                        저장</a></li>
+                    <li><a onclick="gameUpdate('1498060', '/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">업데이트
+                        테스트</a></li>
                 </ul>
             </div>
         </div>
@@ -148,6 +150,10 @@
     <!-- Q&A -->
     <div layout:fragment="support-faq"></div>
 
+    <!-- 관리자 페이지 -->
+    <div layout:fragment="admin-report-list"></div>
+    <div layout:fragment="admin-report-read"></div>
+
 
 </main>
 
@@ -190,9 +196,11 @@
         <div id="commonModalMessage" class="text-base mb-4">메시지</div>
         <div class="flex justify-center gap-4 mt-4">
             <button id="commonModalCancelBtn"
-                    class="px-4 py-2 rounded bg-gray-200 text-gray-800 hover:bg-gray-300">취소</button>
+                    class="px-4 py-2 rounded bg-gray-200 text-gray-800 hover:bg-gray-300">취소
+            </button>
             <button id="commonModalConfirmBtn"
-                    class="px-4 py-2 rounded bg-[#123458] text-white hover:bg-[#0f2e4a]">확인</button>
+                    class="px-4 py-2 rounded bg-[#123458] text-white hover:bg-[#0f2e4a]">확인
+            </button>
         </div>
     </div>
 </div>
@@ -225,14 +233,16 @@
     </div>
 </div>
 
-
 <!--특정 위치에서 script를 사용하려면 <script layout:fragment="script" th:inline="javascript"> 를 사용해야 함-->
 <!--아니면 여기에 직접 명시해줘야 해당 페이지에 적용됨 아니면 적용 안됨-->
 <div layout:fragment="script"></div>
+<!-- lodash 먼저 불러오기 -->
+<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
 <script src="/js/layout/layout.js" defer></script>
 <script src="/js/checkState.js" defer></script>
 <script src="/js/steam/steamDataLoad.js" defer></script>
 <script src="/js/basic.js"></script>
 <script src="/js/genre-format.js" defer></script>
 <script src="https://unpkg.com/lucide@latest"></script>
+</body>
 </html>

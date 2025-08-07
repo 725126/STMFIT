@@ -1,7 +1,12 @@
 package org.zerock.b01.service;
 
+import org.springframework.data.domain.Page;
 import org.zerock.b01.dto.PostReportDTO;
 
 public interface ReportService {
     void reportPost(PostReportDTO dto, String userId);
+
+    Page<PostReportDTO> getReportList(int page, int size);
+
+    PostReportDTO getReportDetail(Long prId);
 }

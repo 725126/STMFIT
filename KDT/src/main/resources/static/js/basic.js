@@ -339,4 +339,46 @@ function toggleTooltip(button) {
     }, 3000);
 }
 
+// *** 디바운스 검색 ***
+// >> onSearch()는 각 페이지에서 별도 구현
+// 검색 입력 처리 지연 방지
+const debouncedSearch = _.debounce((value) => {
+    onSearch(value);
+}, 300);
+
+// input 변경 시 실행
+function handleSearchInput(input) {
+    const value = input.value.trim();
+
+    showSpinner(true); // 검색 중 스피너 ON
+    debouncedSearch(value);
+
+    // 삭제 버튼 표시 여부
+    const clearBtn = document.getElementById('clearSearchBtn');
+    if (clearBtn) {
+        clearBtn.classList.toggle('hidden', value === '');
+    }
+}
+
+// 검색어 삭제 시
+function clearSearchInput(button) {
+    const container = button.closest('.relative');
+    const input = container.querySelector('input[type="text"]');
+    if (!input) return;
+
+    input.value = '';
+    handleSearchInput(input); // 삭제 후 즉시 반응
+}
+
+// 검색 로딩 스피너 표시
+function showSpinner(isVisible) {
+    const spinner = document.getElementById('loadingSpinner');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    if (spinner) {
+        spinner.classList.toggle('hidden', !isVisible);
+        clearBtn.classList.toggle('hidden', isVisible);
+    }
+}
+
+
 

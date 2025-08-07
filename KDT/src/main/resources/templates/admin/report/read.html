@@ -1,70 +1,138 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/basic.html}">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SteamFit | 공지사항 상세</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <title>SteamFit | 게시글 신고</title>
 </head>
-<body class="bg-gray-50 text-sm">
-<div class="max-w-md mx-auto px-4 pb-24 pt-10">
-    <!-- 헤더 -->
-    <div class="flex items-center mb-6">
-        <button onclick="history.back()" class="text-gray-600 mr-4">
-            <i class="bi bi-arrow-left text-2xl"></i>
-        </button>
-        <h1 class="text-xl font-bold">공지사항</h1>
-    </div>
+<div class="text-sm my-16" layout:fragment="admin-report-read">
+    <div class="max-w-md mx-auto px-4 pb-12 pt-6">
+        <!-- 헤더 -->
+        <div class="flex items-center mb-6">
+            <button onclick="history.back()" class="text-gray-600 mr-4">
+                <i data-lucide="arrow-left" class="w-6 h-6"></i>
+            </button>
+            <h1 class="text-xl font-bold text-[#123458]">게시글 신고 목록</h1>
+        </div>
 
-    <!-- 본문 카드 -->
-    <div class="bg-white rounded-lg shadow p-4">
-        <!-- 제목 영역 -->
-        <div class="mb-4">
-            <h2 class="text-lg font-semibold text-[#123458] leading-snug">
-                <a href="/community/read/123" class="text-sm font-semibold text-gray-900 truncate max-w-[70%]">
-                    <span class="inline-flex items-center gap-1 bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-[11px]">
-                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
-                        스팸
+        <!-- 본문 카드 -->
+        <div class="bg-white rounded-lg border p-4">
+            <!-- 제목 영역 -->
+            <div class="pb-4 border-b">
+                <h2 class="text-lg font-semibold leading-snug flex items-center gap-2">
+                    <!-- 뱃지 영역 -->
+                    <a href="/community/read/123" class="shrink-0">
+                    <span class="inline-flex items-center gap-1 bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full text-[11px]">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                        <span th:text="${report.reasonKor}"></span>
                     </span>
-                </a>
-                부적절한 내용 게시
-            </h2>
-            <div class="flex justify-between text-xs text-gray-500 mt-1">
-                <span>2025.07.01</span>
-                <span>조회수 123</span>
-            </div>
-        </div>
-
-        <!-- 본문 내용 -->
-        <div class="text-gray-800 leading-relaxed whitespace-pre-line">
-            스팀핏이 드디어 오픈베타를 시작합니다! 🎉\n\n Steam 연동, 파티 시스템, 커뮤니티 기능 등 다양한 요소를 지금 직접 경험해보세요.\n 더 나은 기능과 안정성을 위해 지속적으로
-            개선해나가겠습니다.\n\n 많은 이용 부탁드립니다. 감사합니다!
-        </div>
-
-        <!-- 첨부파일 영역 (옵션) -->
-        <div class="mt-6 border-t pt-4">
-            <!-- 원본 게시물 보기 -->
-            <div class="bg-white rounded-lg shadow p-4">
-                <h2 class="text-sm font-medium text-gray-700 mb-2 flex items-center">
-                    <i data-lucide="file-text" class="w-5 h-5 text-gray-500 mr-2"></i>원본 게시물
+                    </a>
+                    <!-- 제목 영역 -->
+                    <span th:text="${report.postTitle}" class="truncate font-semibold text-gray-900 min-w-0">
+                        부적절한 내용 게시글 제목
+                    </span>
                 </h2>
-                <p class="text-sm text-gray-700">
-                    안녕하세요 여러분, 오늘 정말 멋진 경험을 했습니다! 하지만 어떤 분이 불쾌한 말을 사용해서 조금 기분이 상했어요.
-                    그래도 좋은 사진들이 많으니 함께 즐겨주세요.
-                </p>
+
+                <div class="flex justify-between items-center text-xs text-gray-500 mt-2">
+                    <div class="flex items-center space-x-2">
+                        <img th:src="${report.reporterProfileImageUrl}"
+                             class="w-5 h-5 rounded-full object-cover" alt="프로필">
+                        <span th:text="${report.reporterName}" class="text-sm text-gray-800 font-medium">신고자명</span>
+                    </div>
+                    <span>2025.07.01</span>
+                </div>
             </div>
+
+            <!-- 본문 내용 -->
+            <div th:text="${report.description}" class="text-gray-800 leading-relaxed whitespace-pre-line pt-4">
+            </div>
+
+            <!-- 신고대상 확인 영역 -->
+            <!-- 신고대상 확인 영역 -->
+            <div class="mt-6 border-t pt-4">
+                <!-- 신고대상 게시물 미리보기 -->
+                <a th:href="@{'/community/read/' + ${report.pid}}">
+                    <div class="bg-gray-50 bg-opacity-80 border rounded-lg p-4">
+                        <div class="flex items-center mb-2">
+                            <img th:src="${report.reporterProfileImageUrl} ?: 'https://cdn-icons-png.flaticon.com/512/149/149071.png'"
+                                 alt="프로필"
+                                 class="w-6 h-6 rounded-full object-cover"/>
+                            <span class="ml-2 font-semibold text-gray-700" th:text="${report.reporterName}">작성자 이름</span>
+                            <span class="ml-auto text-xs text-gray-500" th:text="${report.createdDate}">yyyy.MM.dd</span>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 mb-1" th:text="${report.postTitle}">게시글 제목</h3>
+                        <p class="text-sm text-gray-600 line-clamp-2" th:text="${report.postContent}">게시글 내용 요약입니다.</p>
+                    </div>
+                </a>
+            </div>
+
+            <!--            <div class="mt-6 border-t pt-4">-->
+<!--                &lt;!&ndash; 신고대상 게시물 미리보기 &ndash;&gt;-->
+<!--                <a href="#">-->
+<!--                    <div class="bg-gray-50 bg-opacity-80 border rounded-lg p-4">-->
+<!--                        <div class="flex items-center mb-2">-->
+<!--                            <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"-->
+<!--                                 alt="프로필"-->
+<!--                                 class="w-6 h-6 rounded-full object-cover"/>-->
+<!--                            <span class="ml-2 font-semibold text-gray-700">작성자 이름</span>-->
+<!--                            <span class="ml-auto text-xs text-gray-500">yyyy.MM.dd</span>-->
+<!--                        </div>-->
+<!--                        <h3 class="font-semibold text-gray-800 mb-1">게시글 제목</h3>-->
+<!--                        <p class="text-sm text-gray-600 line-clamp-2">게시글 내용 요약입니다.</p>-->
+<!--                    </div>-->
+<!--                </a>-->
+<!--            </div>-->
+
+            <!-- 하단 버튼 + 처리 상태 -->
+            <div class="mt-6 flex items-center justify-between">
+                <!-- 처리 상태 셀렉트 -->
+                <div class="flex items-center gap-2">
+                    <label for="status" class="text-sm text-gray-700 font-medium">처리 상태</label>
+                    <select id="status" name="status"
+                            class="text-sm rounded border border-gray-300 px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-[#123458]">
+                        <option value="PENDING">미처리</option>
+                        <option value="IN_PROGRESS">처리 중</option>
+                        <option value="RESOLVED">처리 완료</option>
+                        <option value="REJECTED">반려</option>
+                        <option value="ON_HOLD">보류</option>
+                    </select>
+                </div>
+
+                <!-- 목록으로 버튼 -->
+                <a href="#" class="text-[#123458] hover:underline flex items-center gap-1 text-sm font-medium">
+                    <i class="bi bi-list text-base"></i> 목록으로
+                </a>
+            </div>
+        </div>
+
+        <!-- 관리자 메모 작성 -->
+        <div class="space-y-2 mt-5">
+            <div id="memoEditArea" class="space-y-2">
+                <label for="adminMemo" class="text-sm font-semibold text-gray-700 ml-1">관리자 메모</label>
+                <textarea id="adminMemo" name="adminMemo" rows="4"
+                          class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#123458]"></textarea>
+
+                <button type="button" id="saveMemoBtn"
+                        class="w-full bg-[#123458] text-white text-sm font-semibold py-2 rounded-xl hover:bg-opacity-90 flex items-center justify-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    메모 저장
+                </button>
+            </div>
+
+<!--            <div id="memoDisplayArea" class="space-y-2">-->
+<!--                <div class="flex items-center justify-between px-1">-->
+<!--                    <h3 class="text-sm font-semibold text-gray-700">관리자 메모</h3>-->
+<!--                    <button id="editMemoBtn" class="text-sm text-blue-500 hover:underline">수정</button>-->
+<!--                </div>-->
+<!--                <div class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 leading-relaxed" id="memoContentDisplay">-->
+<!--                    저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다.-->
+<!--                </div>-->
+<!--            </div>-->
         </div>
     </div>
 
-    <!-- 하단 버튼 -->
-    <div class="mt-6 flex justify-end">
-        <a href="#" class="text-[#123458] hover:underline flex items-center gap-1">
-            <i class="bi bi-list"></i> 목록으로
-        </a>
-    </div>
 </div>
-</body>
 </html>

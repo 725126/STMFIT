@@ -34,7 +34,7 @@ public class CommunityServiceImpl implements CommunityService {
     private static final List<String> DEFAULT_CATEGORIES = List.of(
             "공지", "자유", "공략", "질문"
     );
-    
+
     private final ModelMapper modelMapper;
     private final FavoriteRepository favoriteRepository;
 
@@ -78,9 +78,13 @@ public class CommunityServiceImpl implements CommunityService {
         // 기본 카테고리 저장
         List<Category> categories = new ArrayList<>();
         for (int i = 0; i < DEFAULT_CATEGORIES.size(); i++) {
+            String name = DEFAULT_CATEGORIES.get(i);
+            boolean isOperatorOnly = name.equals("공지"); // 공지만 true
+
             categories.add(Category.builder()
-                    .caName(DEFAULT_CATEGORIES.get(i))
-                    .sortOrder(i) // 정렬 순서
+                    .caName(name)
+                    .sortOrder(i)
+                    .operatorOnly(isOperatorOnly) // ← 여기서 자동 true 설정
                     .community(community)
                     .build());
         }
@@ -118,7 +122,7 @@ public class CommunityServiceImpl implements CommunityService {
     }
 
     @Override
-    public List<CommunityDTO> findCreateCommunity(String uId){
+    public List<CommunityDTO> findCreateCommunity(String uId) {
         return communityUserRepository.findCommunityByCreator(uId).stream().map(community -> {
             CommunityDTO dto = modelMapper.map(community, CommunityDTO.class);
             dto.setCId(community.getCId());
@@ -134,7 +138,7 @@ public class CommunityServiceImpl implements CommunityService {
     }
 
     @Override
-    public List<CommunityDTO> findFavoritesCommunity(String uId){
+    public List<CommunityDTO> findFavoritesCommunity(String uId) {
         return favoriteRepository.findCommunitiesByUId(uId).stream().map(community -> {
             CommunityDTO dto = modelMapper.map(community, CommunityDTO.class);
             dto.setCId(community.getCId());

@@ -11,7 +11,10 @@ const observerTarget = document.getElementById("scrollEndTrigger");
 // ✅ 비어있는 목록 안내 메시지
 function updateEmptyMessage(visible) {
     const emptyEl = document.getElementById("emptyMessage");
-    if (!emptyEl) return;
+    if (!emptyEl) {
+        console.log("emptyMessage 없음");
+        return;
+    }
     emptyEl.classList.toggle("hidden", !visible);
 }
 
@@ -49,16 +52,17 @@ function fetchFavoriteUsers() {
                 console.log("updateEmptyMessage(false); data: ", data);
             }
 
-            data.dtoList.forEach(user => {
-                const card = document.createElement("div");
-                card.className = `rounded-lg border px-4 py-3 flex items-center justify-between`;
+            if (Array.isArray(data.dtoList)) {
+                data.dtoList.forEach(user => {
+                    const card = document.createElement("div");
+                    card.className = `rounded-lg border px-4 py-3 flex items-center justify-between`;
 
-                let profileUrl = user.profileUrl;
-                if (profileUrl === null) {
-                    profileUrl = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
-                }
+                    let profileUrl = user.profileUrl;
+                    if (profileUrl === null) {
+                        profileUrl = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+                    }
 
-                card.innerHTML = `
+                    card.innerHTML = `
                 <div class="flex items-center gap-3">
                         <img src="${profileUrl}" alt="프로필"
                              class="w-12 h-12 rounded-full object-cover border"/>
@@ -96,8 +100,9 @@ function fetchFavoriteUsers() {
                 </div>
                 `;
 
-                listEl.appendChild(card);
-            });
+                    listEl.appendChild(card);
+                });
+            }
 
             hasNext = data.hasNext;
             page++;
