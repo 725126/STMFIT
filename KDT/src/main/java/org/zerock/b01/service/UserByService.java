@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface UserByService {
     UserByDTO findUserByDTO(String uId);
+    UserByDTO findUserByPid(Long pid);
 }

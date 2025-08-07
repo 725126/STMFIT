@@ -339,6 +339,25 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
             releaseDate
         } = game;
 
+        function checkReleaseStatus(dateString, originalPriceValue, currentPriceValue) {
+            const releaseDateObj = new Date(dateString);
+            if (isNaN(releaseDateObj.getTime())) {
+                return '출시예정';
+            }
+
+            // 오늘 날짜보다 미래의 날짜인지 확인
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // 시간 정보를 초기화하여 날짜만 비교
+            releaseDateObj.setHours(0, 0, 0, 0); // 게임 출시 날짜의 시간 정보를 초기화
+
+            if (releaseDateObj > today) { // 출시일이 오늘보다 미래라면
+                return '출시예정';
+            }
+
+            // 기존 가격 표시 로직 (위의 두 조건에 해당하지 않을 경우)
+            return originalPriceValue === '0' ? '무료' : '₩ ' + currentPriceValue;
+        }
+
         // 카드 div 생성
         const cardDiv = document.createElement('div');
         cardDiv.className = 'cardListInner bg-white rounded-lg shadow cursor-pointer overflow-hidden';
@@ -353,10 +372,12 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
                     <span>${dateDiffFromNowSelf(modDate)}일전</span>
                 </button>
 
-                <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
-                    ${(discount !== '0' && discount !== '') ? `<div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">₩ ${originalPrice}</div>` : ''}
-                    <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">${originalPrice === '0' ? '무료' : '₩ ' + price}</div>
+            <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                ${(discount !== '0' && discount !== '') ? `<div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">₩ ${originalPrice}</div>` : ''}
+                <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">
+                    ${checkReleaseStatus(releaseDate, originalPrice, price)}
                 </div>
+            </div>
 
                 <img src="${thumbnailUrl}" alt="${name}" 
                     data-name="${name}" data-url="${gameUrl}" data-appid="${appid}"
@@ -390,6 +411,7 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
 
 //무한스크롤 전용 자동 앵커
 window.addEventListener('load', async () => {
+
     // --- 장르 복원 및 이벤트 리스너 등록 (기존 코드 수정) ---
     const storedTag = sessionStorage.getItem('selectedTag');
     if (storedTag) {
@@ -479,6 +501,12 @@ window.addEventListener('load', async () => {
 
         const priceBtnText = document.querySelector('#btn-price .selected-text');
         if (priceBtnText) priceBtnText.textContent = selectedValues.price;
+
+        const searchInput = document.getElementById('gameInput');
+        console.log(selectedValues.keyword)
+        if (searchInput && selectedValues.keyword) {
+            searchInput.value = selectedValues.keyword;
+        }
 
         // 만약 복원된 가격이 '직접 입력' 형식이었다면, 커스텀 입력 필드를 보여줘야 함
         if (selectedValues.price.includes('원 ~ ') || selectedValues.price.includes('원 이상') || selectedValues.price.includes('원 이하')) {
@@ -617,6 +645,7 @@ async function showSuggestions() {
         }
     } else {
         selectedValues['keyword'] = input.value;
+        sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues));
         await fetchGames(1, selectedTag.tag);
     }
 }
