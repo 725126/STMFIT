@@ -1,10 +1,3 @@
-// 글자 수 표시
-const desc = document.getElementById('description');
-const charCount = document.getElementById('charCount');
-desc.addEventListener('input', () => {
-    charCount.textContent = desc.value.length;
-});
-
 // 제출 이벤트
 document.getElementById("reportForm").addEventListener("submit", async function (e) {
     e.preventDefault();

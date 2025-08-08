@@ -28,7 +28,7 @@ public class PostDTO {
     private String gameName;
     private LocalDateTime regDate;
     private LocalDateTime modDate;
-    private int viewCount; // 조회수
+    private long viewCount; // 조회수
     private int commentCount;
     private String timeAgo;
     private boolean pinned;      // 고정 여부

@@ -380,5 +380,15 @@ function showSpinner(isVisible) {
     }
 }
 
+// *** 입력 글자 수 표시 ***
+const desc = document.getElementById('description');
+const charCount = document.getElementById('charCount');
+if (desc) {
+    desc.addEventListener('input', () => {
+        charCount.textContent = desc.value.length;
+    });
+}
+
+
 
 

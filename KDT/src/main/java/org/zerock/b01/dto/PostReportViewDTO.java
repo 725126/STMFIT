@@ -13,7 +13,7 @@ import java.util.Optional;
 @NoArgsConstructor
 @Setter
 @Getter
-public class PostReportViewDTO {
+public class PostReportViewDTO { // 게시글 신고 페이지(write) 용 DTO
     private Long pid;
     private String title;
     private String contentSummary;
@@ -25,21 +25,11 @@ public class PostReportViewDTO {
         return PostReportViewDTO.builder()
                 .pid(post.getPid())
                 .title(post.getTitle())
-                .contentSummary(stripHtmlAndTruncate(post.getContent()))
+                .contentSummary(PostReportDTO.stripHtmlAndTruncate(post.getContent()))
                 .writerName(post.getWriter().getUName())
                 .writerProfileUrl(Optional.ofNullable(post.getWriter().getUrl())
                         .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png"))
-                .formattedDate(formatDate(post.getRegDate()))
+                .formattedDate(PostReportDTO.formatDate(post.getRegDate()))
                 .build();
-    }
-
-    private static String formatDate(LocalDateTime dateTime) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd. HH:mm");
-        return dateTime.format(formatter);
-    }
-
-    private static String stripHtmlAndTruncate(String html) {
-        String text = html.replaceAll("<[^>]*>", ""); // HTML 태그 제거
-        return text.length() > 100 ? text.substring(0, 100) + "..." : text;
     }
 }

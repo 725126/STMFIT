@@ -32,6 +32,7 @@ public class CommentServiceImpl implements CommentService {
     private final CommunityUserRepository communityUserRepository;
     private final ModelMapper modelMapper;
 
+    @Transactional
     @Override
     public CommentDTO createComment(CommentDTO commentDTO, String userId) {
         Post post = postRepository.findById(commentDTO.getPostId())
@@ -51,6 +52,9 @@ public class CommentServiceImpl implements CommentService {
         user.calculate("comment", 0, "add");
 
         Comment saved = commentRepository.save(comment);
+
+        // 댓글 수++
+        post.setCommentCount(post.getCommentCount() + 1);
 
         return CommentDTO.builder()
                 .userId(userId)
@@ -137,6 +141,11 @@ public class CommentServiceImpl implements CommentService {
         if (!isWriter && !isManagerOrSub) {
             throw new IllegalAccessException("삭제 권한이 없습니다.");
         }
+
+        Post post = comment.getPost();
+
+        // 댓글 수--
+        post.setCommentCount(post.getCommentCount() - 1);
 
         user.calculate("comment", 0, "sub");
         commentRepository.delete(comment);

@@ -9,4 +9,6 @@ public interface ReportService {
     Page<PostReportDTO> getReportList(int page, int size);
 
     PostReportDTO getReportDetail(Long prId);
+
+    void updateReportStatus(Long prId, String statusStr, String memo, String adminUid);
 }
