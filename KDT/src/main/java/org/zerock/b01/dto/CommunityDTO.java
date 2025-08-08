@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.service.TimeService;
+
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -26,11 +29,13 @@ public class CommunityDTO {
     private Long favorites;
     private Long posts;
     private GameDTO gameDTO;
+    private String timeAgo;
 
     public CommunityDTO(Community community) {
         this.cId = community.getCId();
         this.name = community.getName();
         this.url = community.getUrl();
+        this.creator = community.getCreator();
         this.game = community.getGame();
         this.discordLinked = community.isDiscordLinked();
         this.inviteUrl = community.getInviteUrl();
@@ -38,8 +43,35 @@ public class CommunityDTO {
 
         if (community.getGame() != null) {
             this.gameDTO = new GameDTO(community.getGame()); // <-- Community 엔티티를 CommunityDTO로 변환해서 할당!
+            this.appid = this.gameDTO.getAppid();
         } else {
             this.gameDTO = null; // 커뮤니티가 없는 경우 null
         }
     }
+
+    public static CommunityDTO fromEntity(Community community) {
+        if (community == null) {
+            return null;
+        }
+
+        CommunityDTO communityDTO = CommunityDTO.builder()
+                .cId(community.getCId())
+                .name(community.getName())
+                .url(community.getUrl())
+                .creator(community.getCreator())
+                .discordLinked(community.isDiscordLinked())
+                .inviteUrl(community.getInviteUrl())
+                .favorites(community.getFavorites())
+                .timeAgo(TimeService.calculateTimeAgo(community.getRegDate()))
+                .build();
+
+        // Game 엔티티가 존재하면 GameDTO로 변환하여 할당
+        if (community.getGame() != null) {
+            communityDTO.setGameDTO(GameDTO.fromEntity(community.getGame())); // GameDTO에도 fromEntity 추가 필요
+            communityDTO.setAppid(communityDTO.getGameDTO().getAppid());
+        }
+
+        return communityDTO;
+    }
+
 }

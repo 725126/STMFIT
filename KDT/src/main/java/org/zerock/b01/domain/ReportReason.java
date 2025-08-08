@@ -4,6 +4,9 @@ public enum ReportReason { // 신고 사유
     SPAM, // 스팸
     HARASSMENT, // 괴롭힘 혹은 혐오 발언
     MISINFORMATION, // 허위 정보
+    POLITICS, //정치
+    MANAGEMENT, // 관리 미흡
+    PROMOTION, // 홍보성
     OTHER; // 기타
 
     public static ReportReason from(String value) {

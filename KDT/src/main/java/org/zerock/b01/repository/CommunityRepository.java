@@ -2,10 +2,12 @@ package org.zerock.b01.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.zerock.b01.domain.Community;
+import org.zerock.b01.domain.CommunityBlock;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.domain.Post;
 
@@ -25,6 +27,10 @@ public interface CommunityRepository extends JpaRepository<Community, Long> {
                 WHERE cu.user.uId = :uid AND cu.type IN ('MANAGER', 'SUB_MANAGER')
             """)
     List<Community> findByOperator(@Param("uid") String uid);
+
+    @EntityGraph(attributePaths = "game")
+    @Query("SELECT c FROM Community c ORDER BY c.cId DESC")
+    Page<Community> findAllCommunity(Pageable pageable);
 
 
     @Query("SELECT CASE WHEN COUNT(c) > 0 THEN true ELSE false END FROM Community c WHERE c.game.appid = :appId")

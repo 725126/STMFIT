@@ -45,6 +45,9 @@ public class PostReportDTO {
             case SPAM -> "스팸";
             case HARASSMENT -> "괴롭힘 또는 혐오 발언";
             case MISINFORMATION -> "허위 정보";
+            case POLITICS -> "정치";
+            case MANAGEMENT -> "관리 미흡";
+            case PROMOTION -> "홍보성";
             case OTHER -> "기타";
         };
 

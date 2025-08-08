@@ -1,4 +1,4 @@
-let textLength = 15;
+let textLength = 20;
 const elements = document.querySelectorAll('.shortContent');
 elements.forEach(el => {
     const text = el.textContent;

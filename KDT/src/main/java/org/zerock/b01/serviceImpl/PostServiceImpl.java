@@ -17,6 +17,7 @@ import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.repository.*;
 import org.zerock.b01.service.CommunityUserService;
 import org.zerock.b01.service.PostService;
+import org.zerock.b01.service.TimeService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -286,6 +287,7 @@ public class PostServiceImpl implements PostService {
                         .viewCount(post.getViewCount())
                         .regDate(post.getRegDate())
                         .modDate(post.getModDate())
+                        .timeAgo(TimeService.calculateTimeAgo(post.getRegDate()))
                         .build()
                 )
                 .toList();

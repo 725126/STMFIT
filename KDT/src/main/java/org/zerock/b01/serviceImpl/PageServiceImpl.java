@@ -4,10 +4,14 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.dto.*;
+import org.zerock.b01.repository.CommunityBlockRepository;
+import org.zerock.b01.repository.CommunityRepository;
 import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.service.PageService;
@@ -27,6 +31,8 @@ public class PageServiceImpl implements PageService {
 
     private final GameRepository gameRepository;
     private final PostRepository postRepository;
+    private final CommunityBlockRepository communityBlockRepository;
+    private final CommunityRepository communityRepository;
 
     @Override
     public PageResponseDTO<GameDTO> gameListWithAll(PageRequestDTO pageRequestDTO){
@@ -105,5 +111,21 @@ public class PageServiceImpl implements PageService {
                 .dtoList(result.getContent()) // 이 리스트 안의 각 PostDTO는 이미 categoryDTO 값을 가지고 있습니다.
                 .total((int)result.getTotalElements())
                 .build();
+    }
+
+//    @Override
+//    public Page<CommunityBlockDTO> getCommunityBlockList(int page, int size) {
+//        Pageable pageable = PageRequest.of(page, size, Sort.by("cbId").descending());
+//
+//        return communityBlockRepository.findAllCommunity(pageable)
+//                .map(CommunityBlockDTO::fromEntity); // DTO 변환
+//    }
+
+    @Override
+    public Page<CommunityDTO> getCommunityList(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("cId").descending());
+
+        return communityRepository.findAllCommunity(pageable)
+                .map(CommunityDTO::fromEntity); // DTO 변환
     }
 }
