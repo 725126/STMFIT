@@ -94,6 +94,4 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
                 GROUP BY p.category.community.cId
             """)
     List<Object[]> getPostCountsGroupedByCommunity();
-
-
 }

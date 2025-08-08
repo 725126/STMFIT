@@ -22,82 +22,69 @@
         <div class="bg-white rounded-lg border p-4">
             <!-- 제목 영역 -->
             <div class="pb-4 border-b">
-                <h2 class="text-lg font-semibold leading-snug flex items-center gap-2">
+                <div class="flex justify-between items-center text-ms text-gray-500">
                     <!-- 뱃지 영역 -->
-                    <a href="/community/read/123" class="shrink-0">
-                    <span class="inline-flex items-center gap-1 bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full text-[11px]">
+                    <span class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px]"
+                            th:classappend="${report.reasonKor=='스팸'}? ' bg-orange-100 text-orange-600'
+                                   : (${report.reasonKor=='괴롭힘 또는 혐오 발언'}? ' bg-yellow-100 text-yellow-800'
+                                   : (${report.reasonKor=='허위 정보'}? ' bg-blue-100 text-blue-700'
+                                   : ' bg-gray-200 text-gray-800'))">
                         <i data-lucide="shield-alert" class="w-4 h-4"></i>
                         <span th:text="${report.reasonKor}"></span>
                     </span>
-                    </a>
-                    <!-- 제목 영역 -->
-                    <span th:text="${report.postTitle}" class="truncate font-semibold text-gray-900 min-w-0">
-                        부적절한 내용 게시글 제목
-                    </span>
-                </h2>
-
-                <div class="flex justify-between items-center text-xs text-gray-500 mt-2">
                     <div class="flex items-center space-x-2">
-                        <img th:src="${report.reporterProfileImageUrl}"
-                             class="w-5 h-5 rounded-full object-cover" alt="프로필">
+                        <img th:src="${report.reporterProfileUrl}" alt="신고자 프로필"
+                             class="w-5 h-5 rounded-full object-cover">
                         <span th:text="${report.reporterName}" class="text-sm text-gray-800 font-medium">신고자명</span>
                     </div>
-                    <span>2025.07.01</span>
                 </div>
             </div>
 
             <!-- 본문 내용 -->
-            <div th:text="${report.description}" class="text-gray-800 leading-relaxed whitespace-pre-line pt-4">
+            <div>
+                <div class="my-2 flex justify-end items-center text-xs text-gray-400">
+                    <span th:text="${report.createdDate}">신고 날짜</span>
+                </div>
+                <div class="text-gray-800 leading-relaxed whitespace-pre-line" th:text="${report.description}">
+                </div>
             </div>
 
             <!-- 신고대상 확인 영역 -->
-            <!-- 신고대상 확인 영역 -->
             <div class="mt-6 border-t pt-4">
+
                 <!-- 신고대상 게시물 미리보기 -->
                 <a th:href="@{'/community/read/' + ${report.pid}}">
                     <div class="bg-gray-50 bg-opacity-80 border rounded-lg p-4">
                         <div class="flex items-center mb-2">
-                            <img th:src="${report.reporterProfileImageUrl} ?: 'https://cdn-icons-png.flaticon.com/512/149/149071.png'"
-                                 alt="프로필"
+                            <img th:src="${report.postWriterProfileUrl}" alt="신고 대상자 프로필"
                                  class="w-6 h-6 rounded-full object-cover"/>
-                            <span class="ml-2 font-semibold text-gray-700" th:text="${report.reporterName}">작성자 이름</span>
-                            <span class="ml-auto text-xs text-gray-500" th:text="${report.createdDate}">yyyy.MM.dd</span>
+                            <span class="ml-2 font-semibold text-gray-700"
+                                  th:text="${report.postWriterName}">작성자 이름</span>
+                            <span class="ml-auto text-xs text-gray-500"
+                                  th:text="${report.postCreatedDate}">yyyy.MM.dd</span>
                         </div>
-                        <h3 class="font-semibold text-gray-800 mb-1" th:text="${report.postTitle}">게시글 제목</h3>
+                        <h3 class="font-semibold text-gray-800 mb-1 truncate" th:text="${report.postTitle}">게시글 제목</h3>
                         <p class="text-sm text-gray-600 line-clamp-2" th:text="${report.postContent}">게시글 내용 요약입니다.</p>
+                        <div id="statusBadge" class="flex items-center justify-end"></div>
                     </div>
                 </a>
             </div>
-
-            <!--            <div class="mt-6 border-t pt-4">-->
-<!--                &lt;!&ndash; 신고대상 게시물 미리보기 &ndash;&gt;-->
-<!--                <a href="#">-->
-<!--                    <div class="bg-gray-50 bg-opacity-80 border rounded-lg p-4">-->
-<!--                        <div class="flex items-center mb-2">-->
-<!--                            <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"-->
-<!--                                 alt="프로필"-->
-<!--                                 class="w-6 h-6 rounded-full object-cover"/>-->
-<!--                            <span class="ml-2 font-semibold text-gray-700">작성자 이름</span>-->
-<!--                            <span class="ml-auto text-xs text-gray-500">yyyy.MM.dd</span>-->
-<!--                        </div>-->
-<!--                        <h3 class="font-semibold text-gray-800 mb-1">게시글 제목</h3>-->
-<!--                        <p class="text-sm text-gray-600 line-clamp-2">게시글 내용 요약입니다.</p>-->
-<!--                    </div>-->
-<!--                </a>-->
-<!--            </div>-->
 
             <!-- 하단 버튼 + 처리 상태 -->
             <div class="mt-6 flex items-center justify-between">
                 <!-- 처리 상태 셀렉트 -->
                 <div class="flex items-center gap-2">
-                    <label for="status" class="text-sm text-gray-700 font-medium">처리 상태</label>
-                    <select id="status" name="status"
+                    <label for="reportStatus" class="text-sm text-gray-700 font-medium">처리 상태</label>
+                    <select id="reportStatus" name="status"
                             class="text-sm rounded border border-gray-300 px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-[#123458]">
-                        <option value="PENDING">미처리</option>
-                        <option value="IN_PROGRESS">처리 중</option>
-                        <option value="RESOLVED">처리 완료</option>
-                        <option value="REJECTED">반려</option>
-                        <option value="ON_HOLD">보류</option>
+                        <!-- 확인 및 조치를 안한 상태 -->
+                        <option value="PENDING" selected disabled>미 처리</option>
+                        <!-- 게시글을 숨김 처리 -->
+                        <option value="HIDDEN">신고 보류</option>
+                        <!-- 문제 없는 게시글임을 확인 -->
+                        <option value="REJECTED">신고 반려</option>
+                        <!-- 해당 게시글 삭제 -->
+                        <option value="DELETED">신고 동의</option>
                     </select>
                 </div>
 
@@ -118,21 +105,92 @@
                 <button type="button" id="saveMemoBtn"
                         class="w-full bg-[#123458] text-white text-sm font-semibold py-2 rounded-xl hover:bg-opacity-90 flex items-center justify-center gap-2">
                     <i data-lucide="save" class="w-4 h-4"></i>
-                    메모 저장
+                    저장하기
                 </button>
             </div>
 
-<!--            <div id="memoDisplayArea" class="space-y-2">-->
-<!--                <div class="flex items-center justify-between px-1">-->
-<!--                    <h3 class="text-sm font-semibold text-gray-700">관리자 메모</h3>-->
-<!--                    <button id="editMemoBtn" class="text-sm text-blue-500 hover:underline">수정</button>-->
-<!--                </div>-->
-<!--                <div class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 leading-relaxed" id="memoContentDisplay">-->
-<!--                    저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다.-->
-<!--                </div>-->
-<!--            </div>-->
+            <div id="memoDisplayArea" class="space-y-2 hidden">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-sm font-semibold text-gray-700">관리자 메모</h3>
+                    <button id="editMemoBtn" class="text-sm text-blue-500 hover:underline">수정</button>
+                </div>
+                <div class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 leading-relaxed"
+                     id="memoContentDisplay">
+                    저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다.
+                </div>
+            </div>
         </div>
     </div>
+
+    <script>
+        // 뱃지 생성 함수
+        function insertBadge(text, type) {
+            const badge = document.createElement('span');
+            badge.className = `mt-2 shrink-0 px-2 py-1 text-xs rounded-full ${
+                type === 'red' ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-600'
+            }`;
+            badge.textContent = text;
+            const container = document.getElementById('statusBadge');
+            container.innerHTML = '';
+            container.appendChild(badge);
+            container.classList.remove("hidden");
+        }
+
+        // classList.add("hidden");
+
+        document.getElementById('reportStatus').addEventListener('change', function() {
+            const val = this.value;
+            if (val === 'HIDDEN') {
+                showConfirmModal({
+                    message: '게시글을 숨김 처리 하시겠습니까?',
+                    onConfirm: () => insertBadge('게시글 숨김', 'yellow')
+                });
+            } else if (val === 'DELETED') {
+                showConfirmModal({
+                    message: '게시글을 삭제 처리 하시겠습니까?',
+                    onConfirm: () => insertBadge('게시글 삭제', 'red')
+                });
+            } else {
+                document.getElementById('statusBadge').innerHTML = '';
+            }
+        });
+
+        document.getElementById("saveMemoBtn").addEventListener("click", async () => {
+            const status = document.getElementById("reportStatus").value;
+            const memo = document.getElementById("adminMemo").value.trim();
+            const prId = /* Thymeleaf 또는 전역에서 주입받기 */ [[${report.prId}]];
+
+            if (!status || status === 'PENDING') {
+                showToast("처리 상태를 선택해주세요.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/admin/report/${prId}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status, memo })
+                });
+
+                if (res.ok) {
+                    showToast("신고 처리 완료!");
+                    // UI 업데이트 (예: 메모 보기 영역으로 전환)
+                    document.getElementById("memoContentDisplay").textContent = memo || "저장된 메모가 없습니다.";
+                    document.getElementById("memoEditArea").classList.add("hidden");
+                    document.getElementById("memoDisplayArea").classList.remove("hidden");
+                } else {
+                    showToast("저장 실패 😢");
+                }
+            } catch (err) {
+                showToast("에러 발생: " + err);
+            }
+        });
+
+        document.getElementById("editMemoBtn")?.addEventListener("click", () => {
+            document.getElementById("memoEditArea").classList.remove("hidden");
+            document.getElementById("memoDisplayArea").classList.add("hidden");
+        });
+    </script>
 
 </div>
 </html>

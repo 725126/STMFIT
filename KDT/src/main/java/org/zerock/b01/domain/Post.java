@@ -32,9 +32,13 @@ public class Post extends BaseEntity {
 
     private String thumbnailUrl; // 썸네일 이미지 URL
 
-    private int commentCount; // 댓글 수
+    @Builder.Default
+    private int commentCount = 0;   // 댓글 수
 
-    private int viewCount; // 조회수
+    @Builder.Default
+    private int likesCount   = 0;   // 좋아요 수
+
+    private long viewCount; // 조회수
 
     @Column(name = "is_pinned")
     private boolean pinned;      // 고정 여부
@@ -50,6 +54,14 @@ public class Post extends BaseEntity {
         this.content = postDTO.getContent();
         this.category = postDTO.getCategory();
         this.thumbnailUrl = postDTO.getThumbnailUrl();
+    }
+
+    public void setCommentCount(int commentCount) {
+        this.commentCount = commentCount;
+    }
+
+    public void setLikesCount(int likesCount) {
+        this.likesCount = likesCount;
     }
 
     public void setPinned(boolean pinned) {

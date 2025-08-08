@@ -91,9 +91,11 @@ function toggleLike() {
 function goBackToPrevOrList(appid) {
     const prevUrl = sessionStorage.getItem('prevUrl');
 
-    if (prevUrl && prevUrl.includes('/community/list/')) {
-        // 게시판 페이지였으면 해당 URL로 이동
-        window.location.href = prevUrl;
+    if (prevUrl) {
+        if (prevUrl.includes('/community/list/')) {
+            // 게시판 페이지였으면 해당 URL로 이동
+            window.location.href = prevUrl;
+        }
     } else {
         // 기본 커뮤니티 리스트로 이동
         window.location.href = `/community/list/${appid}`;

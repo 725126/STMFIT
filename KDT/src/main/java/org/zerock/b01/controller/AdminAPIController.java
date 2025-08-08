@@ -3,19 +3,42 @@ package org.zerock.b01.controller;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.dto.PostReportDTO;
 import org.zerock.b01.service.ReportService;
+
+import java.security.Principal;
+import java.util.Map;
 
 @Log4j2
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/api/admin")
 public class AdminAPIController {
+
+    private final ReportService reportService;
+
+    @PreAuthorize("isAuthenticated()")
+    @PutMapping("/report/{prId}")
+    public ResponseEntity<?> updateReport(@PathVariable Long prId,
+                                          @RequestBody Map<String, String> body,
+                                          Principal principal) {
+        try {
+            String statusStr = body.get("status");
+            String memo = body.getOrDefault("memo", "");
+            String adminUid = principal.getName();
+
+            reportService.updateReportStatus(prId, statusStr, memo, adminUid);
+            return ResponseEntity.ok("처리 완료");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("처리 실패");
+        }
+    }
 
 
 

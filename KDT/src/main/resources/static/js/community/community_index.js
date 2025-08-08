@@ -315,7 +315,6 @@ function addCategory() {
          </div>
       `;
     categoryList.appendChild(div);
-    lucide.createIcons();
     input.value = '';
     updateOrderNumbers();
     bindDeleteButtons();

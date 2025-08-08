@@ -1,16 +1,14 @@
 package org.zerock.b01.serviceImpl;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import org.zerock.b01.domain.Post;
-import org.zerock.b01.domain.PostReport;
-import org.zerock.b01.domain.ReportReason;
-import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.PostReportDTO;
 import org.zerock.b01.repository.PostReportRepository;
 import org.zerock.b01.repository.PostRepository;
@@ -71,5 +69,20 @@ public class ReportServiceImpl implements ReportService {
                 .orElseThrow(() -> new EntityNotFoundException("신고 내역을 찾을 수 없습니다."));
 
         return PostReportDTO.fromEntity(report);
+    }
+
+    @Transactional
+    @Override
+    public void updateReportStatus(Long prId, String statusStr, String memo, String adminUid) {
+        PostReport report = postReportRepository.findById(prId)
+                .orElseThrow(() -> new EntityNotFoundException("신고 내역이 없습니다."));
+
+        ReportStatus status = ReportStatus.valueOf(statusStr);
+        UserBy admin = userByRepository.findById(adminUid)
+                .orElseThrow(() -> new EntityNotFoundException("관리자 정보 없음"));
+
+        report.setStatus(status);
+        report.setAdminMemo(memo);
+        report.setAdmin(admin);
     }
 }
