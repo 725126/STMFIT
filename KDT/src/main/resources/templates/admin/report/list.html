@@ -114,16 +114,19 @@
 
                 <!-- 신고자 정보 -->
                 <div class="flex items-center space-x-2 pt-2">
-                    <span class="pe-2 text-gray-400 text-xs">신고자: </span>
-                    <img th:src="${report.reporterProfileUrl}" class="w-5 h-5 rounded-full object-cover"
-                         alt="프로필">
-                    <span class="text-sm text-gray-800 font-medium" th:text="${report.reporterName}">신고자명</span>
+                    <div>
+                        <span class="pe-2 text-gray-400 text-xs truncate shrink-0">신고자: </span>
+                        <img th:src="${report.reporterProfileUrl}" class="w-5 h-5 rounded-full object-cover"
+                             alt="프로필">
+                    </div>
 
-                    <span class="px-2 text-gray-400">|</span>
-                    <span class="pe-2 text-gray-400 text-xs">대상자: </span>
+                    <span class="text-sm text-gray-800 font-medium truncate" th:text="${report.reporterName}">신고자명</span>
+
+<!--                    <span class="px-2 text-gray-400">|</span>-->
+                    <span class="pe-2 text-gray-400 text-xs truncate shrink-0">대상자: </span>
                     <img th:src="${report.postWriterProfileUrl}" class="w-5 h-5 rounded-full object-cover"
                          alt="프로필">
-                    <span class="text-sm text-gray-800 font-medium" th:text="${report.postWriterName}">신고 대상자명</span>
+                    <span class="text-sm text-gray-800 font-medium truncate" th:text="${report.postWriterName}">신고 대상자명</span>
                 </div>
 
                 <!-- 신고 날짜 + 처리 상태 뱃지 -->

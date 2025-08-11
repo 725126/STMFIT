@@ -13,10 +13,11 @@ import org.zerock.b01.dto.PostReportDTO;
 import org.zerock.b01.service.ReportService;
 
 import java.security.Principal;
+import java.util.List;
 import java.util.Map;
 
 @Log4j2
-@Controller
+@RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/admin")
 public class AdminAPIController {
@@ -38,6 +39,11 @@ public class AdminAPIController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("처리 실패");
         }
+    }
+
+    @GetMapping("/reports")
+    public List<PostReportDTO> getReports() {
+        return reportService.getAllReports();
     }
 
 

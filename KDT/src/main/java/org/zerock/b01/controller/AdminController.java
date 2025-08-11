@@ -40,6 +40,22 @@ public class AdminController {
         return "admin/report/list";
     }
 
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/list")
+    public String list(@RequestParam(defaultValue = "0") int page,
+                       @RequestParam(defaultValue = "10") int size,
+                       Model model) {
+
+        Page<PostReportDTO> reportPage = postReportService.getReportList(page, size);
+
+        model.addAttribute("reportPage", reportPage);
+        model.addAttribute("currentPage", page + 1);
+        model.addAttribute("totalPages", reportPage.getTotalPages());
+
+        return "admin/list";
+    }
+
+
     // 처리 중
     // 신고 내용 상세 페이지
     @PreAuthorize("isAuthenticated()")

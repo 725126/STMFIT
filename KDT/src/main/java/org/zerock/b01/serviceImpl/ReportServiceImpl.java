@@ -15,6 +15,9 @@ import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.service.ReportService;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 @RequiredArgsConstructor
 public class ReportServiceImpl implements ReportService {
@@ -62,6 +65,21 @@ public class ReportServiceImpl implements ReportService {
         return postReportRepository.findAllWithPostAndUser(pageable)
                 .map(PostReportDTO::fromEntity); // DTO 변환
     }
+
+    @Override
+    public List<PostReportDTO> getAllReports() {
+        return postReportRepository.findAll().stream()
+                .map(PostReportDTO::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+//    @Override
+//    public Page<PostReportDTO> getFilterPagedReportList(ReportStatus status, String keyword, Pageable pageable) {
+//
+//        return postReportRepository.findByFilterPaged(status, keyword, pageable)
+//                .map(PostReportDTO::fromEntity);
+//    }
+
 
     @Override
     public PostReportDTO getReportDetail(Long prId) {

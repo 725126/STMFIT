@@ -11,10 +11,31 @@ document.getElementById("reportForm").addEventListener("submit", async function 
         body: JSON.stringify({ pid, reason, description })
     });
 
-    if (res.ok) {
-        showToast("신고가 접수되었습니다.");
+    const data = await res.json();
+
+    if (data.success) {
+        showToast(data.message);
         setTimeout(() => location.href = `/community/read/${pid}`, 1000);
     } else {
-        showToast("신고 처리 중 오류 발생.");
+        showToast(data.message);
     }
 });
+// document.getElementById("reportForm").addEventListener("submit", async function (e) {
+//     e.preventDefault();
+//
+//     const reason = document.querySelector('input[name="reason"]:checked').value;
+//     const description = document.getElementById('description').value.trim();
+//
+//     const res = await fetch('/api/report/post', {
+//         method: 'POST',
+//         headers: { 'Content-Type': 'application/json' },
+//         body: JSON.stringify({ pid, reason, description })
+//     });
+//
+//     if (res.ok) {
+//         showToast("신고가 접수되었습니다.");
+//         setTimeout(() => location.href = `/community/read/${pid}`, 1000);
+//     } else {
+//         showToast("신고 처리 중 오류 발생.");
+//     }
+// });

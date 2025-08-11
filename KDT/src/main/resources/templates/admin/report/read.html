@@ -25,7 +25,7 @@
                 <div class="flex justify-between items-center text-ms text-gray-500">
                     <!-- 뱃지 영역 -->
                     <span class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px]"
-                            th:classappend="${report.reasonKor=='스팸'}? ' bg-orange-100 text-orange-600'
+                          th:classappend="${report.reasonKor=='스팸'}? ' bg-orange-100 text-orange-600'
                                    : (${report.reasonKor=='괴롭힘 또는 혐오 발언'}? ' bg-yellow-100 text-yellow-800'
                                    : (${report.reasonKor=='허위 정보'}? ' bg-blue-100 text-blue-700'
                                    : ' bg-gray-200 text-gray-800'))">
@@ -68,6 +68,16 @@
                         <div id="statusBadge" class="flex items-center justify-end"></div>
                     </div>
                 </a>
+
+                <div class="flex flex-wrap gap-2 items-center justify-end text-sm text-gray-600 mt-2">
+                    <!-- 누적 신고수 -->
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-gray-100 text-gray-800">
+                            <i data-lucide="alert-octagon" class="w-4 h-4 stroke-[1.5]"></i>
+                            누적 신고수: <span class="font-semibold text-gray-900">0</span>
+                        (신고 동의 수: 0)
+                    </span>
+                </div>
+
             </div>
 
             <!-- 하단 버튼 + 처리 상태 -->
@@ -138,7 +148,7 @@
 
         // classList.add("hidden");
 
-        document.getElementById('reportStatus').addEventListener('change', function() {
+        document.getElementById('reportStatus').addEventListener('change', function () {
             const val = this.value;
             if (val === 'HIDDEN') {
                 showConfirmModal({
@@ -168,8 +178,8 @@
             try {
                 const res = await fetch(`/api/admin/report/${prId}`, {
                     method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ status, memo })
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({status, memo})
                 });
 
                 if (res.ok) {

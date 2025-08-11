@@ -1,5 +1,6 @@
 package org.zerock.b01.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 import org.zerock.b01.domain.PostReport;
 import org.zerock.b01.domain.ReportReason;

@@ -13,6 +13,8 @@ import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.service.ReportService;
 
 import java.security.Principal;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -22,16 +24,26 @@ public class ReportController {
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/post")
-    public ResponseEntity<?> reportPost(@RequestBody PostReportDTO dto, Principal principal) {
+    public ResponseEntity<Map<String, Object>> reportPost(@RequestBody PostReportDTO dto, Principal principal) {
+        Map<String, Object> body = new HashMap<>();
         try {
             reportService.reportPost(dto, principal.getName());
-            return ResponseEntity.ok("신고 완료");
+            body.put("success", true);
+            body.put("message", "신고가 접수되었습니다.");
+            return ResponseEntity.ok(body);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+            body.put("success", false);
+            body.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(body);
+        } catch (IllegalStateException e) { // 중복 신고
+            body.put("success", false);
+            body.put("message", e.getMessage());
+            return ResponseEntity.ok(body); // 200으로 내려도 됨 (409 대신)
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("신고 처리 중 오류 발생");
+            body.put("success", false);
+            body.put("message", "신고 처리 중 오류 발생");
+            return ResponseEntity.internalServerError().body(body);
         }
     }
+
 }
