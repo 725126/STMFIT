@@ -103,9 +103,11 @@ public class MyPageController {
     public String userPage(@PathVariable("pid") Long pid, Model model) {
         UserByDTO userByDTO = userByService.findUserByPid(pid);
         List<PostDTO> postDTOs = postService.getPostByUId(userByDTO.getUId());
+        List<CommentDTO> commentDTOS = commentService.getCommentsForUser(userByDTO.getUId());
 
         model.addAttribute("posts", postDTOs);
         model.addAttribute("userByDTO", userByDTO);
+        model.addAttribute("comments", commentDTOS);
         return "myPage/userPage";
     }
 }

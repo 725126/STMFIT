@@ -12,4 +12,5 @@ public interface CommunityService {
     void updateInviteUrl(String inviteUrl, Long communityId);
     List<CommunityDTO> findCreateCommunity(String uId);
     List<CommunityDTO> findFavoritesCommunity(String uId);
+    List<CommunityDTO> findSearchCommunity(String query);
 }

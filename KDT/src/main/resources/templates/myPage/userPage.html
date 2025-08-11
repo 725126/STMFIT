@@ -32,6 +32,7 @@
             </div>
             <div class="p-4 bg-white border border-gray-300 rounded-xl min-h-[15rem] flex flex-col">
                 <div th:each="post, stat : ${posts}" th:if="${stat.index < 10}" class="mb-2">
+                    <span th:text="${post.timeAgo}" class="text-xs text-gray-500"></span>
                     <a th:href="@{/community/read/{pid}(pid=${post.pId})}" class="block text-gray-800 hover:text-[#123458] hover:underline cursor-pointer">
                         <span th:text="${post.title}" class="shortContent">게시글 제목</span>
                     </a>
@@ -47,9 +48,12 @@
                 </div>
             </div>
             <div class="p-4 bg-white border border-gray-300 rounded-xl min-h-[15rem] flex flex-col">
-                <!--                <div th:each="post : ${postList}" class="mb-2">-->
-                <!--                    <span th:text="${post.title} class="shortContent">게시글 제목</span>-->
-                <!--                </div>-->
+                <div th:each="comment, stat : ${comments}" th:if="${stat.index < 10}" class="mb-2">
+                    <span th:text="${comment.timeAgo}" class="text-xs text-gray-500"></span>
+                    <a th:href="@{/community/read/{pid}(pid=${comment.postId})}" class="block text-gray-800 hover:text-[#123458] hover:underline cursor-pointer">
+                        <span th:text="${comment.content}" class="shortContent">댓글 내용</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>

@@ -10,19 +10,52 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.zerock.b01.dto.CommunityBlockDTO;
+import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.domain.ReportReason;
 import org.zerock.b01.domain.ReportStatus;
 import org.zerock.b01.dto.PostReportDTO;
+import org.zerock.b01.service.PageService;
 import org.zerock.b01.service.ReportService;
 
 import java.security.Principal;
+import java.util.Objects;
 
 @Log4j2
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/admin")
 public class AdminController {
-    private final ReportService postReportService;
+    private final ReportService reportService;
+    private final PageService pageService;
+
+
+    // 신고 목록
+    @GetMapping("/communityManage")
+    public String communityManage(@RequestParam(defaultValue = "0") int page,
+                             @RequestParam(defaultValue = "5") int size,
+                             Model model) {
+
+        Page<CommunityDTO> communityPage = pageService.getCommunityList(page, size);
+
+        log.info("communityPage: totalElements={}, totalPages={}, contentSize={}",
+                communityPage == null ? -1 : communityPage.getTotalElements(),
+                communityPage == null ? -1 : communityPage.getTotalPages(),
+                communityPage == null ? -1 : communityPage.getContent().size());
+
+        if (communityPage != null && !communityPage.getContent().isEmpty()) {
+            CommunityDTO first = communityPage.getContent().get(0);
+            log.info("첫 번째 content 객체: {}", first);
+        } else {
+            log.info("content가 비어있거나 null입니다.");
+        }
+
+        model.addAttribute("community", communityPage); // 리스트만 전달
+        model.addAttribute("currentPage", page + 1);
+        model.addAttribute("totalPages", communityPage.getTotalPages());
+
+        return "admin/communityManage";
+    }
 
     // 신고 목록
     @PreAuthorize("isAuthenticated()")
@@ -31,7 +64,7 @@ public class AdminController {
                              @RequestParam(defaultValue = "10") int size,
                              Model model) {
 
-        Page<PostReportDTO> reportPage = postReportService.getReportList(page, size);
+        Page<PostReportDTO> reportPage = reportService.getReportList(page, size);
 
         model.addAttribute("reportPage", reportPage);
         model.addAttribute("currentPage", page + 1);
@@ -61,7 +94,7 @@ public class AdminController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/report/read/{prId}")
     public String reportRead(@PathVariable("prId") Long prId, Principal principal, Model model) {
-        PostReportDTO reportDTO = postReportService.getReportDetail(prId);
+        PostReportDTO reportDTO = reportService.getReportDetail(prId);
 
         model.addAttribute("report", reportDTO);
 
