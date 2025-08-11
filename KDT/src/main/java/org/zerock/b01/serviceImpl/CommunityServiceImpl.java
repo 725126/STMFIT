@@ -11,6 +11,7 @@ import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.repository.*;
 import org.zerock.b01.service.CommunityService;
 import org.zerock.b01.service.DiscordService;
+import org.zerock.b01.service.TimeService;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -149,6 +150,27 @@ public class CommunityServiceImpl implements CommunityService {
             dto.setDiscordLinked(community.isDiscordLinked());
             dto.setInviteUrl(community.getInviteUrl());
             dto.setPosts(postRepository.findPostCountFromCommunity(community.getCId()));
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CommunityDTO> findSearchCommunity(String query){
+        return communityRepository.findCommunitiesBySearch(query).stream().map(community -> {
+            CommunityDTO dto = modelMapper.map(community, CommunityDTO.class);
+            dto.setCId(community.getCId());
+            dto.setAppid(community.getGame().getAppid());
+            dto.setName(community.getName());
+            dto.setGameName(community.getGame().getName());
+            dto.setCreatorName(community.getCreator().getUName());
+            dto.setUrl(community.getUrl());
+            dto.setGameName(community.getGame().getName());
+            dto.setCreatorName(community.getCreator().getUName());
+            dto.setDiscordLinked(community.isDiscordLinked());
+            dto.setInviteUrl(community.getInviteUrl());
+            dto.setPosts(postRepository.findPostCountFromCommunity(community.getCId()));
+            dto.setRegDate(community.getRegDate());
+            dto.setTimeAgo(TimeService.calculateTimeAgo(community.getRegDate()));
             return dto;
         }).collect(Collectors.toList());
     }

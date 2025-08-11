@@ -29,6 +29,9 @@ public class CommunityDTO {
     private Long favorites;
     private Long posts;
     private GameDTO gameDTO;
+    private String gameName;
+    private String creatorName;
+    private LocalDateTime regDate;
     private String timeAgo;
 
     public CommunityDTO(Community community) {
@@ -37,9 +40,13 @@ public class CommunityDTO {
         this.url = community.getUrl();
         this.creator = community.getCreator();
         this.game = community.getGame();
+        this.gameName = community.getGame().getName();
+        this.creatorName = community.getCreator().getUName();
+        this.appid = community.getGame().getAppid();
         this.discordLinked = community.isDiscordLinked();
         this.inviteUrl = community.getInviteUrl();
         this.favorites = community.getFavorites();
+        this.regDate = community.getRegDate();
 
         if (community.getGame() != null) {
             this.gameDTO = new GameDTO(community.getGame()); // <-- Community 엔티티를 CommunityDTO로 변환해서 할당!
@@ -57,11 +64,15 @@ public class CommunityDTO {
         CommunityDTO communityDTO = CommunityDTO.builder()
                 .cId(community.getCId())
                 .name(community.getName())
+                .gameName(community.getGame().getName())
+                .creatorName(community.getCreator().getUName())
+                .appid(community.getGame().getAppid())
                 .url(community.getUrl())
                 .creator(community.getCreator())
                 .discordLinked(community.isDiscordLinked())
                 .inviteUrl(community.getInviteUrl())
                 .favorites(community.getFavorites())
+                .regDate(community.getRegDate())
                 .timeAgo(TimeService.calculateTimeAgo(community.getRegDate()))
                 .build();
 

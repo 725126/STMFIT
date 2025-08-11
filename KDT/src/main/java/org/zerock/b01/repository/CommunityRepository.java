@@ -32,7 +32,17 @@ public interface CommunityRepository extends JpaRepository<Community, Long> {
     @Query("SELECT c FROM Community c ORDER BY c.cId DESC")
     Page<Community> findAllCommunity(Pageable pageable);
 
-
     @Query("SELECT CASE WHEN COUNT(c) > 0 THEN true ELSE false END FROM Community c WHERE c.game.appid = :appId")
     Boolean communityCheck(@Param("appId") String appId);
+
+    @Query("""
+    SELECT c
+    FROM Community c
+    JOIN FETCH c.creator
+    JOIN FETCH c.game
+    WHERE c.name LIKE %:query%
+       OR c.game.name LIKE %:query%
+""")
+    List<Community> findCommunitiesBySearch(@Param("query") String query);
+
 }
