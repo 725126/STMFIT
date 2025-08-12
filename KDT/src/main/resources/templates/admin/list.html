@@ -33,7 +33,7 @@
                     <label for="searchReportInput"></label>
                     <input id="searchReportInput" type="text"
                            placeholder="제목, 작성자, 신고자 검색"
-                           oninput="debouncedSearch(this.value)"
+                           oninput="handleSearchInput(this)"
                            class="w-full pl-9 pr-9 py-2 text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-brand focus:outline-none bg-white"/>
                     <div id="loadingSpinner"
                          class="hidden absolute right-8 top-1/2 -translate-y-1/2">
@@ -148,7 +148,7 @@
 
         <!-- 더보기 버튼 -->
         <div class="mt-4 text-center">
-            <button id="loadMoreBtn"
+            <button id="loadMoreBtn" type="button"
                     class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border bg-white shadow hover:bg-gray-50">
                 <svg data-lucide="loader" class="w-4 h-4 animate-spin hidden" id="moreSpinner"></svg>
                 <svg data-lucide="chevrons-down" class="w-4 h-4" id="moreIcon"></svg>
@@ -226,11 +226,15 @@
         let reports = [];
 
         // ===== 신고 목록 데이터 불러오기 =====
-        function loadReports(reset = true) {
-            const springPageIndex = Math.max(0, page);
+        // reset: true면 목록 비우고 첫 페이지로 교체, false면 append
+        function loadReports(reset = true, targetPage = page) {
+            if (reset) {
+                page = 0;                 // 요청 전에 보정
+            }
+
             const params = new URLSearchParams();
-            params.append('page', springPageIndex.toString());
-            params.append('size', pageSize.toString());
+            params.append('page', String(Math.max(0, targetPage)));
+            params.append('size', String(pageSize));
             params.append('keyword', currentKeyword || '');
             if (currentStatus) params.append('status', currentStatus);
             if (currentReason) params.append('reason', currentReason);
@@ -238,7 +242,7 @@
             if (toDate) params.append('to', toDate);
             params.append('sort', sort);
 
-            return fetch(`/api/reports?${params.toString()}`)
+            return fetch(`/api/reports?${params}`)
                 .then(res => res.json())
                 .then(data => {
                     const list = Array.isArray(data) ? data : data.content;
@@ -271,26 +275,36 @@
                     });
 
                     if (reset) {
+                        console.log("true >> change");
                         reports = mapped;
+                        renderList(true, mapped);
                     } else {
+                        console.log("false >> append");
                         const newOnes = mapped.filter(m => !reports.some(r => r.prId === m.prId));
                         reports = [...reports, ...newOnes];
+                        renderList(false, mapped); // 새로 가져온 데이터만 전달
                     }
 
-                    renderCounts();
-                    renderList(reset);
-
-                    // 더보기 버튼 표시 여부
+                    // 더보기 표시 제어
                     const moreBtn = document.getElementById('loadMoreBtn');
-                    if ((page + 1) * pageSize >= totalElements) {
+                    if ((targetPage + 1) * pageSize >= totalElements) {
                         moreBtn.classList.add('hidden');
                     } else {
                         moreBtn.classList.remove('hidden');
+                        // 더보기 버튼 > 스피너 상태 초기화
+                        const spin = document.getElementById('moreSpinner');
+                        const ico  = document.getElementById('moreIcon');
+                        spin.classList.add('hidden');
+                        ico.classList.remove('hidden');
                     }
+
+                    renderCounts();
+                    return true;
                 })
                 .catch(err => {
-                    showToast("신고 목록을 불러오지 못했습니다.");
                     console.error(err);
+                    showToast("신고 목록을 불러오지 못했습니다.");
+                    return false;
                 });
         }
 
@@ -346,24 +360,6 @@
             );
         }
 
-        function sortReports(list) {
-            const arr = [...list];
-            switch (sort) {
-                case 'oldest':
-                    arr.sort((a, b) => a.createdAt - b.createdAt);
-                    break;
-                case 'votes':
-                    arr.sort((a, b) => b.votes - a.votes);
-                    break;
-                case 'count':
-                    arr.sort((a, b) => b.count - a.count);
-                    break;
-                default:
-                    arr.sort((a, b) => b.createdAt - a.createdAt);
-            }
-            return arr;
-        }
-
         function renderCounts() {
             const all = applyFilter(reports);
             const today = all.filter(r => r.today).length;
@@ -386,88 +382,80 @@
             })
         }
 
-        function renderList(reset = false) {
+        // 신고 목록 리스트 렌더
+        function renderList(reset = false, newItems = []) {
             const container = document.getElementById('listContainer');
             if (reset) {
                 container.innerHTML = '';
-                page = 0;
+                // page = 0;
                 selected.clear();
                 toggleBulkBar();
             }
 
-            // 서버 페이지네이션이므로 slice 불필요
-            // const displayList = reports;
+            const targetList = reset ? reports : newItems;
 
-            reports.forEach(r => {
+            targetList.forEach(r => {
                 const card = document.createElement('article');
                 card.className = 'bg-white rounded-xl border shadow-soft p-3';
                 card.innerHTML = `
-        <div class="flex items-start gap-2">
-          <label class="mt-1">
-            <input type="checkbox" class="accent-brand" data-id="${r.prId}">
-          </label>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-2 px-1">
-               <div class="flex items-center gap-2">
-                 ${statusBadge(r.status)}
-                 ${reasonBadge(r.reason)}
-                </div>
-              <div class="flex items-center">
-                <span class="inline-flex items-center gap-1 text-[11px] text-gray-400">${r.createdAtStr}</span>
-              </div>
-            </div>
-            <a href="#" class="my-2 block font-semibold text-sm truncate">${r.detail}</a>
-            <div class="mt-1 text-xs text-gray-500 flex items-center gap-2 inline-flex">
-            <span class="inline-flex items-center gap-1 truncate w-[50%] cursor-pointer user-info-trigger"
-              data-name="${r.writer}"
-              data-email="${r.writerId}"
-              data-profile="${r.postWriterProfileUrl}">
-              <svg data-lucide="user" class="w-3.5 h-3.5 shrink-0"></svg>
-              <span class="shrink-0 px-1">:</span>
-              <img src="${r.postWriterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
-              <span class="truncate overflow-hidden whitespace-nowrap">${r.writer}</span>
-            </span>
+                <div class="flex items-start gap-2">
+                  <label class="mt-1">
+                    <input type="checkbox" class="accent-brand" data-id="${r.prId}">
+                  </label>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2 px-1">
+                       <div class="flex items-center gap-2">
+                         ${statusBadge(r.status)}
+                         ${reasonBadge(r.reason)}
+                        </div>
+                      <div class="flex items-center">
+                        <span class="inline-flex items-center gap-1 text-[11px] text-gray-400">${r.createdAtStr}</span>
+                      </div>
+                    </div>
+                    <a href="#" class="my-2 block font-semibold text-sm truncate">${r.detail}</a>
+                    <div class="mt-1 text-xs text-gray-500 flex items-center gap-2 inline-flex">
+                    <span class="inline-flex items-center gap-1 truncate w-[50%] cursor-pointer user-info-trigger"
+                      data-name="${r.writer}"
+                      data-email="${r.writerId}"
+                      data-profile="${r.postWriterProfileUrl}">
+                      <svg data-lucide="user" class="w-3.5 h-3.5 shrink-0"></svg>
+                      <span class="shrink-0 px-1">:</span>
+                      <img src="${r.postWriterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
+                      <span class="truncate overflow-hidden whitespace-nowrap">${r.writer}</span>
+                    </span>
 
-              <span class="px-2 text-gray-400 shrink-0">|</span>
-              <span class="inline-flex items-center gap-1 truncate w-[50%] cursor-pointer user-info-trigger"
-              data-name="${r.reporter}"
-              data-email="${r.reporterId}"
-              data-profile="${r.reporterProfileUrl}">
-                  <svg data-lucide="flag" class="w-3.5 h-3.5 shrink-0"></svg><span class="shrink-0 px-1">:</span>
-                  <img src="${r.reporterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
-                  <span class="truncate overflow-hidden whitespace-nowrap">
-                    ${r.reporter}
-                  </span>
-              </span>
-            </div>
+                      <span class="px-2 text-gray-400 shrink-0">|</span>
+                      <span class="inline-flex items-center gap-1 truncate w-[50%] cursor-pointer user-info-trigger"
+                      data-name="${r.reporter}"
+                      data-email="${r.reporterId}"
+                      data-profile="${r.reporterProfileUrl}">
+                          <svg data-lucide="flag" class="w-3.5 h-3.5 shrink-0"></svg><span class="shrink-0 px-1">:</span>
+                          <img src="${r.reporterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
+                          <span class="truncate overflow-hidden whitespace-nowrap">
+                            ${r.reporter}
+                          </span>
+                      </span>
+                    </div>
 
-            <div class="mt-2 flex items-center justify-between gap-2 text-xs text-gray-600">
-              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-red-200 bg-red-50 text-red-600">
-                <svg data-lucide="alert-octagon" class="w-3.5 h-3.5"></svg>
-                누적 <b class="ml-1">${r.count}</b> (
-                <svg data-lucide="check-circle" class="w-3.5 h-3.5"></svg>
-                동의 <b class="ml-1">${r.votes}</b>)
-              </span>
-              <a href="#" class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg border hover:bg-gray-50 text-gray-700">
-                <svg data-lucide="eye" class="w-3.5 h-3.5"></svg><span>보기</span>
-              </a>
-            </div>
-          </div>
-        </div>`;
+                    <div class="mt-2 flex items-center justify-between gap-2 text-xs text-gray-600">
+                      <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-red-200 bg-red-50 text-red-600">
+                        <svg data-lucide="alert-octagon" class="w-3.5 h-3.5"></svg>
+                        누적 <b class="ml-1">${r.count}</b> (
+                        <svg data-lucide="check-circle" class="w-3.5 h-3.5"></svg>
+                        동의 <b class="ml-1">${r.votes}</b>)
+                      </span>
+                      <a href="#" class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg border hover:bg-gray-50 text-gray-700">
+                        <svg data-lucide="eye" class="w-3.5 h-3.5"></svg><span>보기</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>`;
                 container.appendChild(card);
             });
 
             if (window.lucide?.createIcons) lucide.createIcons();
-
-            // ====== 더보기 버튼 표시 제어 ======
-            const moreBtn = document.getElementById('loadMoreBtn');
-            if ((page + 1) * pageSize >= totalElements) {
-                moreBtn.classList.add('hidden');
-            } else {
-                moreBtn.classList.remove('hidden');
-            }
+            showSpinner(false);
         }
-
 
         function toggleBulkBar() {
             const bar = document.getElementById('bulkBar');
@@ -507,8 +495,8 @@
                 currentStatus = t.dataset.status;
                 if (currentStatus === 'ALL') currentStatus = '';
                 renderCounts();
-                loadReports(true);
-                renderList(true);
+                loadReports(true, 0);
+                // renderList(true);
             }
             // 필터 토글
             if (t.id === 'btnFilter') {
@@ -520,44 +508,56 @@
                 document.getElementById('toDate').value = '';
                 document.getElementById('sortSelect').value = 'latest';
             }
+            // 필터 적용 버튼
             if (t.id === 'btnFilterApply') {
                 currentReason = document.getElementById('reasonSelect').value;
+                if (currentReason === 'ALL') currentReason = '';
                 fromDate = document.getElementById('fromDate').value || null;
                 toDate = document.getElementById('toDate').value || null;
                 sort = document.getElementById('sortSelect').value;
+
+                // 리셋은 요청 전에 한 번만
+                page = 0;
+                reports = [];
+                document.getElementById('listContainer').innerHTML = '';
+
                 renderCounts();
                 loadReports(true);
-                renderList(true);
                 showToast('필터 적용됨');
                 document.getElementById('advancedFilter').classList.add('hidden');
             }
-            if (t.id === 'loadMoreBtn') {
-                page++;
-                const spin = document.getElementById('moreSpinner');
-                const ico = document.getElementById('moreIcon');
-                spin.classList.remove('hidden');
-                ico.classList.add('hidden');
+        });
 
-                setTimeout(() => {
-                    loadReports(false) // 새로운 함수 호출 (append 모드)
-                        .finally(() => {
-                            spin.classList.add('hidden');
-                            ico.classList.remove('hidden');
-                        });
-                }, 400);
-            }
-            // if (t.id === 'loadMoreBtn') {
-            //     const spin = document.getElementById('moreSpinner');
-            //     const ico = document.getElementById('moreIcon');
-            //     spin.classList.remove('hidden');
-            //     ico.classList.add('hidden');
-            //     setTimeout(() => {
-            //         page++;
-            //         renderList();
-            //         spin.classList.add('hidden');
-            //         ico.classList.remove('hidden');
-            //     }, 400);
-            // }
+
+        // ==== 더보기 버튼 클릭 이벤트 ===
+        let isLoading = false;
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('#loadMoreBtn');
+            if (!btn) return;
+
+            // 검색 디바운스 대기분 취소 (중복 실행 방지)
+            if (debouncedSearch && debouncedSearch.cancel) debouncedSearch.cancel();
+            showSpinner(false); // 혹시 켜져 있으면 끄기
+
+            if (isLoading) return;           // 연타 방지
+            isLoading = true;
+
+            const spin = document.getElementById('moreSpinner');
+            const ico  = document.getElementById('moreIcon');
+            spin.classList.remove('hidden');
+            ico.classList.add('hidden');
+
+            const nextPage = page + 1;       // 로컬로 보관 (레이스 방지)
+
+            console.log("더보기 실행, nextPage:", nextPage);
+            loadReports(false, nextPage)     // append 모드 + 목표 페이지 전달
+                .then(ok => { if (ok) page = nextPage; }) // 성공 시에만 page 반영
+                .finally(() => {
+                    spin.classList.add('hidden');
+                    ico.classList.remove('hidden');
+                    isLoading = false;
+                });
         });
 
         // 검색
@@ -566,18 +566,22 @@
 
         function onSearch(value) {
             currentKeyword = (value || '').trim().toLowerCase();
+            page = 0;
             renderCounts();
-            loadReports(true);
-            renderList(true);
-            showSpinner(false); // 검색 완료 후 스피너 OFF
+            loadReports(true, page);
+            showSpinner(true);
+
+            console.log("검색");
         }
 
+        // 검색 > 클리어
         clearBtn.addEventListener('click', () => {
             searchReportInput.value = '';
             currentKeyword = '';
+            page = 0;
             clearBtn.classList.add('hidden');
             renderCounts();
-            renderList(true);
+            loadReports(true);
         })
 
         // 일괄 변경 버튼
@@ -589,6 +593,7 @@
         })
 
         function bulkUpdate(action, single = false) {
+            page = 0;
             const ids = single ? [] : Array.from(selected);
             // 데모: 실제로는 fetch로 상태 변경 API 호출 (PUT)
             let updated = 0;
@@ -604,7 +609,6 @@
             showToast(`${korStatus[action]} 처리 ${updated}건`);
             renderCounts();
             loadReports(true);
-            renderList(true);
         }
 
         // ===== 간단 콘솔 테스트 (테스트 케이스 추가) =====
@@ -613,8 +617,8 @@
         function runDevTests() {
             console.group('%c[신고목록 테스트]', 'color:#123458;font-weight:bold');
             try {
-                renderList(true);
-                renderList();
+                // renderList(true);
+                // renderList();
                 console.log('✅ renderList 연속 호출 OK');
                 const expectedTotal = applyFilter(reports).length;
                 const actualTotal = Number(document.getElementById('totalCount').textContent);
@@ -630,8 +634,8 @@
 
         // 초기 렌더
         renderCounts();
-        loadReports(true);
-        renderList(true);
+        loadReports(true, page);
+        // renderList(true);
         // 테스트 실행 (콘솔 확인용)
         // runDevTests();
 

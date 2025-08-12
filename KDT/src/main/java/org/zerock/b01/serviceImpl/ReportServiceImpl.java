@@ -162,6 +162,7 @@ public class ReportServiceImpl implements ReportService {
 
         Pageable pageable = PageRequest.of(page, size, sortSpec);
 
+        log.info("keyword {}", keyword);
         log.info("status: {}", status);
         log.info("reason: {}", reason);
         log.info("from: {}", from);

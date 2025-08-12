@@ -54,7 +54,7 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
           AND (:reason IS NULL OR r.reason = :reason)
           AND (
                :keyword IS NULL OR
-               LOWER(r.post.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+               LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
                LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
                LOWER(r.post.writer.uName) LIKE LOWER(CONCAT('%', :keyword, '%'))
           )

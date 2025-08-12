@@ -27,6 +27,12 @@ public class ReportAPIController {
     private static final Logger log = LogManager.getLogger(ReportAPIController.class);
     private final ReportService reportService;
 
+    // 1. 정럴 구현
+    // >> 신고 누적 많은 순
+    // >> 신고 인정 많은 순
+    // 2. 숫자들 렌더
+    // 3. 신고 로직 구현
+
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/post")
     public ResponseEntity<Map<String, Object>> reportPost(@RequestBody PostReportDTO dto, Principal principal) {
@@ -64,7 +70,7 @@ public class ReportAPIController {
             @RequestParam(defaultValue = "latest") String sort
     ) {
         Page<PostReportDTO> postReportDTOPage = reportService.search(page, size, keyword, status, reason, from, to, sort);
-        log.info(postReportDTOPage);
+        log.info(postReportDTOPage.get());
 
         return postReportDTOPage;
     }
