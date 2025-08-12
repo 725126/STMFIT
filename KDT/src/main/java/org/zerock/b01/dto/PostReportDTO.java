@@ -24,10 +24,16 @@ public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페
     private String postContent; // (신고 대상) 게시글 본문
     private String postCreatedDate; // (신고 대상) 게시글 작성 날짜
     private String postWriterName; // (신고 대상) 이름
+    private String postWriterId; // (신고 대상) ID
     private String postWriterProfileUrl; // (신고 대상) 프로필 url
 
     private String reporterName; // 신고자 이름
+    private String reporterId; // 신고자 이름
     private String reporterProfileUrl; // 신고자 프로필 url
+
+    // 신고대상자 집계
+    private long targetReportCount;   // 해당 작성자가 누적 신고당한 수
+    private long targetApprovedCount; // 그중 '삭제됨(인정)' 처리 수
 
     private String reasonKor; // 한글로 변환된 신고 사유
     private String reason; // 신고 사유
@@ -42,6 +48,10 @@ public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페
     }
 
     public static PostReportDTO fromEntity(PostReport entity) {
+        return fromEntityWithCounts(entity, 0L, 0L);
+    }
+
+    public static PostReportDTO fromEntityWithCounts(PostReport entity,  long targetReportCount, long targetApprovedCount) {
         return PostReportDTO.builder()
                 .prId(entity.getPrId())
                 .pid(entity.getPost().getPid())
@@ -49,11 +59,15 @@ public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페
                 .postContent(stripHtmlAndTruncate(entity.getPost().getContent()))
                 .postCreatedDate(formatDate(entity.getPost().getRegDate()))
                 .postWriterName(entity.getPost().getWriter().getUName())
+                .postWriterId(entity.getPost().getWriter().getUId())
                 .postWriterProfileUrl(Optional.ofNullable(entity.getPost().getWriter().getUrl())
                         .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png"))
                 .reporterName(entity.getReporter().getUName())
+                .reporterId(entity.getReporter().getUId())
                 .reporterProfileUrl(Optional.ofNullable(entity.getReporter().getUrl())
                         .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png"))
+                .targetReportCount(targetReportCount)
+                .targetApprovedCount(targetApprovedCount)
                 .reason(entity.getReason().name())
                 .reasonKor(getKorReason(entity.getReason()))
                 .status(entity.getStatus())

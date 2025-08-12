@@ -24,6 +24,7 @@ public class AdminAPIController {
 
     private final ReportService reportService;
 
+    // 신고 상세 페이지 > 신고 처리
     @PreAuthorize("isAuthenticated()")
     @PutMapping("/report/{prId}")
     public ResponseEntity<?> updateReport(@PathVariable Long prId,
@@ -41,11 +42,9 @@ public class AdminAPIController {
         }
     }
 
+    // 신고 목록 페이지 신고 목록 데이터 가져오기
     @GetMapping("/reports")
     public List<PostReportDTO> getReports() {
         return reportService.getAllReports();
     }
-
-
-
 }

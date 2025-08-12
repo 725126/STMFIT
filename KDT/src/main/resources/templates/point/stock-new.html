@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Stock Bet Arena - HTML (Mock)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 카드 미세 인터랙션 */
+        .card-hover { transition: box-shadow .2s ease, transform .2s ease; }
+        .card-hover:hover { box-shadow: 0 10px 24px rgba(0,0,0,.08); transform: translateY(-1px); }
+        /* 숫자 탭 애니메이션 */
+        .tick { animation: tick .6s ease; }
+        @keyframes tick { from { transform: scale(1.05); } to { transform: scale(1); } }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+<div class="max-w-7xl mx-auto p-4 space-y-6">
+    <!-- 헤더 -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div class="flex items-center gap-3">
+            <h1 class="text-2xl font-bold">Stock Bet Arena</h1>
+            <span id="dayLabel" class="text-sm text-gray-500">Day 1</span>
+        </div>
+        <div class="flex gap-3 flex-wrap items-center">
+            <div class="bg-white px-4 py-2 rounded-xl shadow flex items-center gap-2">
+                <i data-lucide="user" class="w-4 h-4"></i>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-xs text-gray-500">내 잔액</span>
+                    <span id="balanceLabel" class="font-semibold">1000.00 pts</span>
+                </div>
+            </div>
+            <button id="btnResolve" class="px-4 py-2 rounded-xl bg-[#123458] text-white text-sm font-semibold hover:bg-opacity-90 disabled:opacity-60 disabled:cursor-not-allowed">베팅 결과 보기</button>
+            <button id="btnReset" class="px-4 py-2 rounded-xl bg-white border text-sm font-semibold hover:bg-gray-50 flex items-center gap-2">
+                다시 시작 <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 좌측: 종목 & 내 베팅 -->
+        <section class="lg:col-span-2 flex flex-col gap-4">
+            <div id="stocksGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+            <div id="betsPanel" class="hidden flex-wrap gap-4 mt-2">
+                <div class="w-full bg-white rounded-2xl border border-gray-200">
+                    <div class="p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="font-semibold">내 활성 베팅</div>
+                        </div>
+                        <div id="betsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 우측: 리더보드 & 설명 -->
+        <aside class="flex flex-col gap-4">
+            <div class="bg-white rounded-2xl border border-gray-200">
+                <div class="p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="text-lg font-semibold">리더보드</div>
+                    </div>
+                    <div id="leaderboard" class="space-y-1"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gray-200">
+                <div class="p-4">
+                    <div class="flex justify-between items-center">
+                        <div class="text-lg font-semibold">게임 설명</div>
+                    </div>
+                    <div class="text-sm mt-2 space-y-2 text-gray-700">
+                        <p>1) 각 주식에 포인트를 베팅하고 다음 "날"의 가격 방향을 예측해.</p>
+                        <p>2) 맞추면 1.8배로 돌려받고, 틀리면 투자한 포인트를 잃어.</p>
+                        <p>3) 매일 결과를 확인하고 전략을 조정해.</p>
+                        <p>4) 리더보드로 다른 사용자들과 포인트를 비교할 수 있어.</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="mt-8 text-center text-xs text-gray-500">
+        <div>모의 게임이며 실제 금전 거래가 아닙니다.</div>
+        <div>UI 트렌드: 카드 레이아웃, 스파크라인, 반응형, 게이미피케이션.</div>
+    </footer>
+</div>
+
+<!-- App Script -->
+<script>
+    // ===== Utilities =====
+    const rndPct = () => (Math.random() * 10 - 5) / 100; // -5% ~ +5%
+
+    // Sparkline 생성 (SVG path)
+    function drawSparkline(container, series, color) {
+        const width = container.clientWidth || 300;
+        const height = 60;
+        const min = Math.min(...series);
+        const max = Math.max(...series);
+        const pad = 6;
+        const range = max - min || 1;
+        const stepX = (width - pad * 2) / (series.length - 1);
+
+        let d = '';
+        series.forEach((v, i) => {
+            const x = pad + i * stepX;
+            const y = pad + (height - pad * 2) * (1 - (v - min) / range);
+            d += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+        });
+
+        container.innerHTML = `
+        <svg width="100%" height="${height}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+          <path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    // ===== Data =====
+    const baseNames = [
+        ['NVIDIA','NVDA'],
+        ['Google','GOOGL'],
+        ['Apple','AAPL'],
+        ['Tesla','TSLA'],
+        ['Amazon','AMZN']
+    ];
+
+    function generateInitialStocks() {
+        return baseNames.map(([name, symbol]) => {
+            const price = Math.round(100 + Math.random() * 400);
+            const history = Array.from({ length: 12 }, () => Number((price * (1 + (Math.random() - 0.5) * 0.02)).toFixed(2)));
+            return { id: symbol, name, symbol, currentPrice: price, history };
+        });
+    }
+
+    /** @typedef {Object} Bet */
+
+        // ===== State =====
+    let stocks = generateInitialStocks();
+    /** @type {Bet[]} */
+    let bets = [];
+    let balance = 1000;
+    let day = 1;
+    let isResolving = false;
+    let leaderboard = [
+        { user: 'you', points: 1000 },
+        { user: 'alice', points: 850 },
+        { user: 'bob', points: 720 }
+    ];
+
+    // ===== DOM Refs =====
+    const $grid = document.getElementById('stocksGrid');
+    const $betsPanel = document.getElementById('betsPanel');
+    const $betsList = document.getElementById('betsList');
+    const $leaderboard = document.getElementById('leaderboard');
+    const $balanceLabel = document.getElementById('balanceLabel');
+    const $dayLabel = document.getElementById('dayLabel');
+    const $btnResolve = document.getElementById('btnResolve');
+    const $btnReset = document.getElementById('btnReset');
+
+    // ===== Renderers =====
+    function render() {
+        renderHeader();
+        renderStocks();
+        renderBets();
+        renderLeaderboard();
+        lucide.createIcons(); // 아이콘 렌더
+    }
+
+    function renderHeader() {
+        $balanceLabel.textContent = `${balance.toFixed(2)} pts`;
+        $dayLabel.textContent = `Day ${day}`;
+        $btnResolve.disabled = isResolving;
+    }
+
+    function renderStocks() {
+        $grid.innerHTML = '';
+        stocks.forEach((s) => {
+            const last = s.history[s.history.length - 1];
+            const changePct = ((s.currentPrice - last) / last) * 100;
+            const isUp = changePct >= 0;
+
+            const userBet = bets.find((b) => b.stockId === s.id);
+            const disabled = isResolving && userBet && !userBet.resolved;
+
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-2xl border border-gray-200 p-4 flex flex-col gap-2 card-hover relative overflow-hidden';
+            card.innerHTML = `
+          <div class="flex justify-between items-start">
+            <div>
+              <div class="text-sm font-medium text-gray-500 uppercase">${s.symbol}</div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-xl font-semibold">${s.name}</h2>
+                <div class="text-xs px-2 py-1 rounded-full ${isUp ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                  ${isUp ? '상승' : '하락'} ${changePct.toFixed(2)}%
+                </div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-2xl font-bold">$${s.currentPrice.toFixed(2)}</div>
+              <div class="text-xs text-gray-400">실시간 시세 (모의)</div>
+            </div>
+          </div>
+
+          <div class="h-20 w-full"><div class="sparkline"></div></div>
+
+          <div class="flex flex-col gap-2">
+            ${userBet ? `
+              <div class="bg-yellow-50 border border-yellow-300 rounded p-2 text-sm">
+                너의 베팅: ${userBet.direction === 'up' ? '상승' : '하락'} ${userBet.amount} 포인트
+                ${userBet.resolved ? `<span class="ml-1">결과: ${userBet.result >= 0 ? '+' : ''}${userBet.result.toFixed(2)}</span>` : `<span class="italic ml-1">아직 결과 대기 중</span>`}
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs">금액</label>
+                  <input type="number" min="1" value="10" class="bet-amount w-full border rounded px-2 py-1 text-sm" ${disabled ? 'disabled' : ''} />
+                </div>
+                <div>
+                  <label class="block text-xs">예상 방향</label>
+                  <div class="flex gap-1 mt-1">
+                    <button class="btn-up flex-1 text-xs py-1 rounded border bg-green-100 border-green-400 flex items-center justify-center gap-1" ${disabled ? 'disabled' : ''}>
+                      상승 <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button class="btn-down flex-1 text-xs py-1 rounded border flex items-center justify-center gap-1" ${disabled ? 'disabled' : ''}>
+                      하락 <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2 flex justify-end">
+                <button class="btn-bet px-3 py-1.5 rounded bg-[#123458] text-white text-xs font-semibold hover:bg-opacity-90" ${disabled ? 'disabled' : ''}>
+                  베팅하기
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+
+            $grid.appendChild(card);
+
+            // sparkline
+            const color = isUp ? '#10b981' : '#ef4444';
+            const sparkContainer = card.querySelector('.sparkline');
+            // 리플로우 후 정확한 width 반영 위해 다음 틱에 그림
+            requestAnimationFrame(() => drawSparkline(sparkContainer, s.history, color));
+
+            if (!userBet) {
+                // 방향 선택 상태 관리
+                let selectedDirection = 'up';
+                const btnUp = card.querySelector('.btn-up');
+                const btnDown = card.querySelector('.btn-down');
+                btnUp.addEventListener('click', () => { selectedDirection = 'up'; btnUp.classList.add('bg-green-100','border-green-400'); btnDown.classList.remove('bg-red-100','border-red-400'); });
+                btnDown.addEventListener('click', () => { selectedDirection = 'down'; btnDown.classList.add('bg-red-100','border-red-400'); btnUp.classList.remove('bg-green-100','border-green-400'); });
+
+                // 베팅하기
+                const btnBet = card.querySelector('.btn-bet');
+                const amountInput = card.querySelector('.bet-amount');
+                btnBet.addEventListener('click', () => {
+                    const amount = Math.max(1, Number(amountInput.value || 0));
+                    placeBet(s.id, amount, selectedDirection);
+                });
+            }
+        });
+    }
+
+    function renderBets() {
+        if (bets.length === 0) {
+            $betsPanel.classList.add('hidden');
+            $betsList.innerHTML = '';
+            return;
+        }
+        $betsPanel.classList.remove('hidden');
+        $betsList.innerHTML = '';
+        bets.forEach((b) => {
+            const row = document.createElement('div');
+            row.className = 'p-2 border rounded flex justify-between items-center bg-white';
+            row.innerHTML = `
+          <div>
+            <div class="text-sm font-medium">${b.stockId}</div>
+            <div class="text-xs">${b.direction === 'up' ? '상승' : '하락'} ${b.amount} pts</div>
+          </div>
+          <div class="text-sm">${b.resolved ? `<span class="tick ${b.result >= 0 ? 'text-green-600' : 'text-red-600'}">${b.result >= 0 ? '+' : ''}${b.result.toFixed(2)}</span>` : '<span class="italic text-gray-500">대기 중</span>'}</div>
+        `;
+            $betsList.appendChild(row);
+        });
+    }
+
+    function renderLeaderboard() {
+        $leaderboard.innerHTML = '';
+        leaderboard.forEach((e, i) => {
+            const row = document.createElement('div');
+            row.className = 'flex justify-between items-center';
+            row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="text-sm font-medium">${i + 1}.</div>
+            <div class="text-sm">${e.user}</div>
+          </div>
+          <div class="text-sm font-semibold">${e.points.toFixed(0)} pts</div>
+        `;
+            $leaderboard.appendChild(row);
+        });
+    }
+
+    // ===== Actions =====
+    function placeBet(stockId, amount, direction) {
+        if (amount > balance) {
+            alert('잔액이 부족해.');
+            return;
+        }
+        if (bets.some((b) => b.stockId === stockId && !b.resolved)) {
+            alert('이미 베팅한 종목이 있어.');
+            return;
+        }
+        bets.push({ stockId, amount, direction, resolved: false });
+        balance -= amount;
+        render();
+    }
+
+    function resolveBets() {
+        if (isResolving) return;
+        isResolving = true;
+        renderHeader();
+
+        // 다음 "날" 시뮬레이션
+        setTimeout(() => {
+            // 가격 변동 먼저 적용
+            stocks = stocks.map((s) => {
+                const pct = rndPct();
+                const newPrice = Number((s.currentPrice * (1 + pct)).toFixed(2));
+                const newHistory = [...s.history.slice(1), newPrice];
+                return { ...s, currentPrice: newPrice, history: newHistory };
+            });
+
+            // 베팅 정산: 변동 후의 방향으로 판정
+            bets = bets.map((b) => {
+                if (b.resolved) return b;
+                const stock = stocks.find((s) => s.id === b.stockId);
+                const prev = stock.history[stock.history.length - 2];
+                const curr = stock.history[stock.history.length - 1];
+                const pctChange = (curr - prev) / prev;
+                const directionActual = pctChange >= 0 ? 'up' : 'down';
+                const won = directionActual === b.direction;
+                const payout = won ? b.amount * 1.8 : 0;
+                const result = payout - b.amount;
+                if (won) balance += payout;
+                return { ...b, resolved: true, result };
+            });
+
+            // 리더보드(you 반영)
+            leaderboard = leaderboard
+                .map((e) => (e.user === 'you' ? { ...e, points: balance } : e))
+                .sort((a, b) => b.points - a.points);
+
+            day += 1;
+            isResolving = false;
+            render();
+        }, 800);
+    }
+
+    function resetRound() {
+        bets = [];
+        render();
+    }
+
+    // ===== Events =====
+    $btnResolve.addEventListener('click', () => {
+        if (isResolving) return;
+        $btnResolve.textContent = '결과 계산 중...';
+        resolveBets();
+        setTimeout(() => { $btnResolve.textContent = '베팅 결과 보기'; }, 820);
+    });
+
+    $btnReset.addEventListener('click', resetRound);
+
+    // ===== Init =====
+    window.addEventListener('resize', () => {
+        // 스파크라인 리사이즈 대응: 재렌더
+        renderStocks();
+        lucide.createIcons();
+    });
+
+    render();
+</script>
+</body>
+</html>

@@ -111,10 +111,10 @@
                     <label class="text-xs text-gray-600 w-full sm:w-16 shrink-0">정렬</label>
                     <select id="sortSelect"
                             class="w-full text-sm border rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand min-w-0">
-                        <option value="latest">최신 접수순</option>
-                        <option value="oldest">오래된순</option>
-                        <option value="votes">신고 동의 많은순</option>
-                        <option value="count">누적 신고 많은순</option>
+                        <option value="latest">최신 접수 순</option>
+                        <option value="oldest">오래된 순</option>
+                        <option value="votes">신고 동의 많은 순</option>
+                        <option value="count">누적 신고 많은 순</option>
                     </select>
                 </div>
 
@@ -154,6 +154,18 @@
                 <svg data-lucide="chevrons-down" class="w-4 h-4" id="moreIcon"></svg>
                 <span>더 보기</span>
             </button>
+        </div>
+    </div>
+
+    <!-- 공용 팝오버 -->
+    <div id="userPopover"
+         class="absolute bg-white border rounded-lg shadow-lg p-3 z-50 flex items-center gap-2 hidden"
+         style="visibility: visible; left: 50px; top: 422.188px;">
+        <img id="popoverProfile"
+             class="w-10 h-10 rounded-full object-cover">
+        <div class="flex flex-col justify-center">
+            <div id="popoverName" class="font-semibold text-sm"></div>
+            <div id="popoverEmail" class="text-xs text-gray-500"></div>
         </div>
     </div>
 
@@ -199,35 +211,88 @@
             OTHER: '기타'
         };
 
-        // ===== 더미 데이터 =====
+        // ===== 리스트 렌더링 =====
+        let page = 0;
+        const pageSize = 10;
+        let currentStatus = '';
+        let currentKeyword = '';
+        let currentReason = '';
+        let fromDate = null;
+        let toDate = null;
+        let sort = 'latest';
+        let selected = new Set();
+        // 서버에서 내려준 전체 데이터 개수를 저장할 전역 변수
+        let totalElements = 0;
         let reports = [];
-        fetch('/api/admin/reports')
-            .then(res => res.json())
-            .then(data => {
-                reports = data.map(item => {
-                    return {
-                        prId: item.prId,
-                        title: item.postTitle,
-                        postId: item.pid,
-                        writer: item.postWriterName,
-                        postWriterProfileUrl: item.postWriterProfileUrl,
-                        reporter: item.reporterName,
-                        reporterProfileUrl: item.reporterProfileUrl,
-                        reason: item.reason,
-                        detail: item.description,
-                        count: item.count ?? 0,
-                        votes: item.votes ?? 0,
-                        status: item.status || 'PENDING',
-                        createdAt: formatToDateOnly(item.createdDate),
-                        today: toDateObject(item.createdDate).toDateString() === new Date().toDateString()
-                    };
+
+        // ===== 신고 목록 데이터 불러오기 =====
+        function loadReports(reset = true) {
+            const springPageIndex = Math.max(0, page);
+            const params = new URLSearchParams();
+            params.append('page', springPageIndex.toString());
+            params.append('size', pageSize.toString());
+            params.append('keyword', currentKeyword || '');
+            if (currentStatus) params.append('status', currentStatus);
+            if (currentReason) params.append('reason', currentReason);
+            if (fromDate) params.append('from', fromDate);
+            if (toDate) params.append('to', toDate);
+            params.append('sort', sort);
+
+            return fetch(`/api/reports?${params.toString()}`)
+                .then(res => res.json())
+                .then(data => {
+                    const list = Array.isArray(data) ? data : data.content;
+                    totalElements = data.totalElements ?? list.length;
+
+                    console.log(data);
+
+                    const mapped = list.map(item => {
+                        const dateObj = toDateObject(item.createdDate);
+                        const now = new Date();
+                        return {
+                            prId: item.prId,
+                            title: item.postTitle,
+                            postId: item.pid,
+                            writer: item.postWriterName,
+                            writerId: item.postWriterId,
+                            postWriterProfileUrl: item.postWriterProfileUrl,
+                            reporter: item.reporterName,
+                            reporterId: item.reporterId,
+                            reporterProfileUrl: item.reporterProfileUrl,
+                            reason: item.reason,
+                            detail: item.description,
+                            count: item.targetReportCount ?? 0,
+                            votes: item.targetApprovedCount ?? 0,
+                            status: item.status || 'PENDING',
+                            createdAt: dateObj,
+                            createdAtStr: formatToDateOnly(item.createdDate),
+                            today: dateObj.toDateString() === now.toDateString()
+                        };
+                    });
+
+                    if (reset) {
+                        reports = mapped;
+                    } else {
+                        const newOnes = mapped.filter(m => !reports.some(r => r.prId === m.prId));
+                        reports = [...reports, ...newOnes];
+                    }
+
+                    renderCounts();
+                    renderList(reset);
+
+                    // 더보기 버튼 표시 여부
+                    const moreBtn = document.getElementById('loadMoreBtn');
+                    if ((page + 1) * pageSize >= totalElements) {
+                        moreBtn.classList.add('hidden');
+                    } else {
+                        moreBtn.classList.remove('hidden');
+                    }
+                })
+                .catch(err => {
+                    showToast("신고 목록을 불러오지 못했습니다.");
+                    console.error(err);
                 });
-                renderList(true);
-            })
-            .catch(err => {
-                showToast("신고 목록을 불러오지 못했습니다.");
-                console.error(err);
-            });
+        }
 
         function formatToDateOnly(dateStr) {
             const [year, month, day] = dateStr.split(' ')[0].split('.');
@@ -238,9 +303,9 @@
             const [year, month, day] = dateStr.split(' ')[0].split('.');
             return new Date(year, month - 1, day); // JS의 month는 0부터 시작
         }
-   
 
-        // ===== 상태별 색상 배지 =====
+
+        // ===== 신고 처리 상태별 색상 배지 =====
         function statusBadge(status) {
             const map = {
                 PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -265,30 +330,19 @@
                 </span>`
         }
 
-        // ===== 리스트 렌더링 =====
-        let page = 0;
-        const pageSize = 10;
-        let currentStatus = 'ALL';
-        let currentKeyword = '';
-        let currentReason = 'ALL';
-        let fromDate = null;
-        let toDate = null;
-        let sort = 'latest';
-        let selected = new Set();
-
         function withinDate(d) {
             if (!fromDate && !toDate) return true;
             const t = d.getTime();
             if (fromDate && t < new Date(fromDate).setHours(0, 0, 0, 0)) return false;
-            if (toDate && t > new Date(toDate).setHours(23, 59, 59, 999)) return false;
+            else if (toDate && t > new Date(toDate).setHours(23, 59, 59, 999)) return false;
             return true;
         }
 
         function applyFilter(base) {
-            return base.filter(r => (currentStatus === 'ALL' || r.status === currentStatus)
-                && (currentReason === 'ALL' || r.reason === currentReason)
+            return base.filter(r => (currentStatus === '' || r.status === currentStatus)
+                && (currentReason === '' || r.reason === currentReason)
                 && withinDate(r.createdAt)
-                && (`${r.title} ${r.writer} ${r.reporter}`.toLowerCase().includes(currentKeyword))
+                && (`${r.detail} ${r.writer} ${r.reporter}`.toLowerCase().includes(currentKeyword))
             );
         }
 
@@ -314,9 +368,9 @@
             const all = applyFilter(reports);
             const today = all.filter(r => r.today).length;
             const pending = all.filter(r => r.status === 'PENDING').length;
-            document.getElementById('todayCount').textContent = today;
-            document.getElementById('pendingCount').textContent = pending;
-            document.getElementById('totalCount').textContent = all.length;
+            document.getElementById('todayCount').textContent = today.toString();
+            document.getElementById('pendingCount').textContent = pending.toString();
+            document.getElementById('totalCount').textContent = all.length.toString();
             // 탭 숫자
             const tabMap = {
                 ALL: all.length,
@@ -325,6 +379,7 @@
                 REJECTED: all.filter(r => r.status === 'REJECTED').length,
                 DELETED: all.filter(r => r.status === 'DELETED').length
             };
+            // 처리 상태 필터
             document.querySelectorAll('.status-chip').forEach(chip => {
                 const st = chip.dataset.status;
                 chip.querySelector('.count').textContent = tabMap[st] ?? 0;
@@ -339,10 +394,11 @@
                 selected.clear();
                 toggleBulkBar();
             }
-            const filteredList = sortReports(applyFilter(reports));
-            const slice = filteredList.slice(page * pageSize, (page + 1) * pageSize);
 
-            slice.forEach(r => {
+            // 서버 페이지네이션이므로 slice 불필요
+            // const displayList = reports;
+
+            reports.forEach(r => {
                 const card = document.createElement('article');
                 card.className = 'bg-white rounded-xl border shadow-soft p-3';
                 card.innerHTML = `
@@ -356,50 +412,62 @@
                  ${statusBadge(r.status)}
                  ${reasonBadge(r.reason)}
                 </div>
-<!--              <span class="inline-flex items-center gap-1 text-[11px] text-gray-400">${r.createdAt.toLocaleString()}</span>-->
               <div class="flex items-center">
-                <span class="inline-flex items-center gap-1 text-[11px] text-gray-400">${r.createdAt}</span>
+                <span class="inline-flex items-center gap-1 text-[11px] text-gray-400">${r.createdAtStr}</span>
               </div>
             </div>
-            <a href="#" class="my-2 block font-semibold text-sm line-clamp-1">${r.title}</a>
-            <div class="mt-1 text-xs text-gray-500 flex items-center gap-2 flex-wrap">
-              <span class="inline-flex items-center gap-1 truncate w-[40%]">
-              <svg data-lucide="user" class="w-3.5 h-3.5 shrink-0"></svg><span class="shrink-0 px-1">:</span>
-                <img src="${r.postWriterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
-                ${r.writer}
-              </span>
+            <a href="#" class="my-2 block font-semibold text-sm truncate">${r.detail}</a>
+            <div class="mt-1 text-xs text-gray-500 flex items-center gap-2 inline-flex">
+            <span class="inline-flex items-center gap-1 truncate w-[50%] cursor-pointer user-info-trigger"
+              data-name="${r.writer}"
+              data-email="${r.writerId}"
+              data-profile="${r.postWriterProfileUrl}">
+              <svg data-lucide="user" class="w-3.5 h-3.5 shrink-0"></svg>
+              <span class="shrink-0 px-1">:</span>
+              <img src="${r.postWriterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
+              <span class="truncate overflow-hidden whitespace-nowrap">${r.writer}</span>
+            </span>
+
               <span class="px-2 text-gray-400 shrink-0">|</span>
-              <span class="inline-flex items-center gap-1 truncate w-[40%]">
-              <svg data-lucide="flag" class="w-3.5 h-3.5 shrink-0"></svg><span class="shrink-0 px-1">:</span>
-              <img src="${r.reporterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
-                ${r.reporter}
+              <span class="inline-flex items-center gap-1 truncate w-[50%] cursor-pointer user-info-trigger"
+              data-name="${r.reporter}"
+              data-email="${r.reporterId}"
+              data-profile="${r.reporterProfileUrl}">
+                  <svg data-lucide="flag" class="w-3.5 h-3.5 shrink-0"></svg><span class="shrink-0 px-1">:</span>
+                  <img src="${r.reporterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
+                  <span class="truncate overflow-hidden whitespace-nowrap">
+                    ${r.reporter}
+                  </span>
               </span>
             </div>
-<!--            <p class="mt-2 text-sm text-gray-700 truncate">${r.detail}</p>-->
-            <div class="mt-2 flex items-center justify-end gap-2 text-xs text-gray-600">
+
+            <div class="mt-2 flex items-center justify-between gap-2 text-xs text-gray-600">
               <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-red-200 bg-red-50 text-red-600">
                 <svg data-lucide="alert-octagon" class="w-3.5 h-3.5"></svg>
                 누적 <b class="ml-1">${r.count}</b> (
                 <svg data-lucide="check-circle" class="w-3.5 h-3.5"></svg>
                 동의 <b class="ml-1">${r.votes}</b>)
               </span>
-<!--              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full border bg-[#F1EFEC]">-->
-<!--              </span>-->
+              <a href="#" class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg border hover:bg-gray-50 text-gray-700">
+                <svg data-lucide="eye" class="w-3.5 h-3.5"></svg><span>보기</span>
+              </a>
             </div>
           </div>
         </div>`;
                 container.appendChild(card);
-                if (window.lucide?.createIcons) lucide.createIcons();
             });
 
-            // 더보기 표시 제어 (변수 재사용으로 재선언 충돌 방지)
+            if (window.lucide?.createIcons) lucide.createIcons();
+
+            // ====== 더보기 버튼 표시 제어 ======
             const moreBtn = document.getElementById('loadMoreBtn');
-            if ((page + 1) * pageSize >= filteredList.length) {
+            if ((page + 1) * pageSize >= totalElements) {
                 moreBtn.classList.add('hidden');
             } else {
                 moreBtn.classList.remove('hidden');
             }
         }
+
 
         function toggleBulkBar() {
             const bar = document.getElementById('bulkBar');
@@ -437,7 +505,9 @@
                 document.querySelectorAll('.status-chip').forEach(c => c.classList.remove('active'));
                 t.classList.add('active');
                 currentStatus = t.dataset.status;
+                if (currentStatus === 'ALL') currentStatus = '';
                 renderCounts();
+                loadReports(true);
                 renderList(true);
             }
             // 필터 토글
@@ -456,22 +526,38 @@
                 toDate = document.getElementById('toDate').value || null;
                 sort = document.getElementById('sortSelect').value;
                 renderCounts();
+                loadReports(true);
                 renderList(true);
                 showToast('필터 적용됨');
                 document.getElementById('advancedFilter').classList.add('hidden');
             }
             if (t.id === 'loadMoreBtn') {
+                page++;
                 const spin = document.getElementById('moreSpinner');
                 const ico = document.getElementById('moreIcon');
                 spin.classList.remove('hidden');
                 ico.classList.add('hidden');
+
                 setTimeout(() => {
-                    page++;
-                    renderList();
-                    spin.classList.add('hidden');
-                    ico.classList.remove('hidden');
+                    loadReports(false) // 새로운 함수 호출 (append 모드)
+                        .finally(() => {
+                            spin.classList.add('hidden');
+                            ico.classList.remove('hidden');
+                        });
                 }, 400);
             }
+            // if (t.id === 'loadMoreBtn') {
+            //     const spin = document.getElementById('moreSpinner');
+            //     const ico = document.getElementById('moreIcon');
+            //     spin.classList.remove('hidden');
+            //     ico.classList.add('hidden');
+            //     setTimeout(() => {
+            //         page++;
+            //         renderList();
+            //         spin.classList.add('hidden');
+            //         ico.classList.remove('hidden');
+            //     }, 400);
+            // }
         });
 
         // 검색
@@ -481,6 +567,7 @@
         function onSearch(value) {
             currentKeyword = (value || '').trim().toLowerCase();
             renderCounts();
+            loadReports(true);
             renderList(true);
             showSpinner(false); // 검색 완료 후 스피너 OFF
         }
@@ -516,6 +603,7 @@
             });
             showToast(`${korStatus[action]} 처리 ${updated}건`);
             renderCounts();
+            loadReports(true);
             renderList(true);
         }
 
@@ -542,9 +630,96 @@
 
         // 초기 렌더
         renderCounts();
+        loadReports(true);
         renderList(true);
         // 테스트 실행 (콘솔 확인용)
-        runDevTests();
+        // runDevTests();
+
+        // 팝오버 관련 요소
+        const popover = document.getElementById('userPopover');
+        const popoverProfile = document.getElementById('popoverProfile');
+        const popoverName = document.getElementById('popoverName');
+        const popoverEmail = document.getElementById('popoverEmail');
+        const popoverClose = document.getElementById('popoverClose');
+
+        // 이벤트 위임
+        document.addEventListener('click', (e) => {
+            const trigger = e.target.closest('.user-info-trigger');
+
+            if (trigger) {
+                // 데이터 추출
+                const name = trigger.dataset.name;
+                const email = trigger.dataset.email;
+                const profileUrl = trigger.dataset.profile;
+
+                // 팝오버 내용 업데이트
+                popoverName.textContent = name;
+                popoverEmail.textContent = email;
+                popoverProfile.src = profileUrl;
+
+                // 위치 계산
+                popover.classList.remove('hidden'); // 크기 측정 위해 먼저 표시
+                popover.style.visibility = 'hidden'; // 보이지 않게
+
+                const rect = trigger.getBoundingClientRect();
+                const popoverWidth = popover.offsetWidth;
+                const popoverHeight = popover.offsetHeight;
+                const margin = 8;
+
+                let left = rect.left + window.scrollX;
+                let top = rect.bottom + window.scrollY + margin;
+
+                // 오른쪽 잘림 방지
+                if (left + popoverWidth > window.innerWidth + window.scrollX) {
+                    left = window.innerWidth + window.scrollX - popoverWidth - margin;
+                }
+                // 왼쪽 잘림 방지
+                if (left < margin) {
+                    left = margin;
+                }
+
+                // 아래쪽 잘림 방지 → 위로 배치
+                if (rect.bottom + popoverHeight + margin > window.innerHeight) {
+                    top = rect.top + window.scrollY - popoverHeight - margin;
+                }
+                // 위쪽 잘림 방지
+                if (top < margin) {
+                    top = margin;
+                }
+
+                popover.style.left = `${left}px`;
+                popover.style.top = `${top}px`;
+                popover.style.visibility = 'visible'; // 다시 보이게
+            }
+            else if (!e.target.closest('#userPopover')) {
+                // 팝오버 바깥 클릭 시 닫기
+                popover.classList.add('hidden');
+            }
+        });
+
+        // 닫기 버튼
+        if (popoverClose) {
+            popoverClose.addEventListener('click', () => {
+                popover.classList.add('hidden');
+            });
+
+        }
+
+        // 새로고침
+        document.addEventListener("DOMContentLoaded", () => {
+            const btnRefresh = document.getElementById("btnRefresh");
+            const overlay = document.getElementById("overlayBlocker");
+
+            btnRefresh.addEventListener("click", () => {
+                // 오버레이 표시
+                overlay.classList.remove("hidden");
+
+                // 0.5초 뒤 새로고침
+                setTimeout(() => {
+                    location.reload();
+                }, 500);
+            });
+        });
     </script>
 </div>
 </html>
