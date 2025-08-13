@@ -1,6 +1,7 @@
 package org.zerock.b01.service;
 
 import org.springframework.data.domain.Page;
+import org.zerock.b01.dto.CommunityDTO;
 import org.springframework.data.domain.Pageable;
 import org.zerock.b01.domain.ReportReason;
 import org.zerock.b01.domain.ReportStatus;
@@ -14,6 +15,8 @@ import java.util.Map;
 public interface ReportService {
     void reportPost(PostReportDTO dto, String userId);
 
+    Page<PostReportDTO> getReportList(int page, int size);
+    Page<CommunityDTO> getReportCommunityList(String query, int page, int size);
 //    Page<PostReportDTO> getReportList(int page, int size);
 
     PostReportDTO getReportDetail(Long prId);

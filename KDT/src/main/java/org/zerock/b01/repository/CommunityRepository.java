@@ -6,10 +6,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.zerock.b01.domain.Community;
-import org.zerock.b01.domain.CommunityBlock;
-import org.zerock.b01.domain.Game;
-import org.zerock.b01.domain.Post;
+import org.zerock.b01.domain.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -45,4 +42,11 @@ public interface CommunityRepository extends JpaRepository<Community, Long> {
 """)
     List<Community> findCommunitiesBySearch(@Param("query") String query);
 
+    @Query("SELECT c FROM Community c " +
+            "JOIN FETCH c.game p " +
+            "JOIN FETCH c.creator u " +
+            "WHERE c.name LIKE :keyword " +
+            "OR c.game.name LIKE :keyword " +
+            "ORDER BY c.cId DESC")
+    Page<Community> findCommunity(Pageable pageable, @Param("keyword") String keyword);
 }

@@ -109,8 +109,49 @@
     <div id="searchResultList" class="px-4 pt-2 pb-10 space-y-4" style="display:none;">
     </div>
 
-    <!-- 페이지네이션 -->
-    <th:block th:replace="layout/pagination :: paginationFragment"></th:block>
+    <!-- 페이지네이션 start -->
+    <div id="paginationBox" class="pagination-box space-y-3">
 
+        <!-- Prev / Next -->
+        <div class="flex justify-center gap-6 items-center text-gray-600">
+            <button id="prevBtn"
+                    class="flex items-center disabled:text-gray-300 disabled:cursor-not-allowed"
+                    disabled>
+                <i data-lucide="chevron-left" class="w-4 h-4 mr-1"></i>
+                이전
+            </button>
+            <button id="nextBtn"
+                    class="flex items-center disabled:text-gray-300 disabled:cursor-not-allowed">
+                다음
+                <i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i>
+            </button>
+        </div>
+
+        <!-- Page Numbers -->
+        <div class="py-1">
+            <div class="pagination flex justify-center items-center w-full max-w-md mx-auto gap-2" id="pagination"></div>
+        </div>
+
+        <!-- Goto Page -->
+        <div class="flex justify-center items-center space-x-2">
+            <input id="gotoInput"
+                   type="text"
+                   inputmode="numeric"
+                   placeholder="1"
+                   class="w-14 h-9 border border-gray-300 rounded text-center text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#123458]"
+            />
+            <span class="text-sm text-gray-600">/ <span id="totalPagesDisplay">1</span></span>
+            <button id="goBtn"
+                    class="px-4 py-1.5 border border-[#0065F8] text-[#0065F8] text-sm font-semibold rounded hover:bg-[#eaf2ff]">
+                이동
+            </button>
+        </div>
+    </div>
+    <!-- 페이지네이션 end -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.8/jquery.inputmask.min.js"
+            integrity="sha512-efAcjYoYT0sXxQRtxGY37CKYmqsFVOIwMApaEbrxJr4RwqVVGw8o+Lfh/+59TU07+suZn1BWq4fDl5fdgyCNkw=="
+            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script layout:fragment="script" th:inline="javascript" src="/js/admin/communityManage.js"></script>
 </div>
 </html>

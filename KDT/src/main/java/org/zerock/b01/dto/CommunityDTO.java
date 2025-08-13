@@ -1,5 +1,6 @@
 package org.zerock.b01.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -31,7 +32,10 @@ public class CommunityDTO {
     private GameDTO gameDTO;
     private String gameName;
     private String creatorName;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime regDate;
+
     private String timeAgo;
 
     public CommunityDTO(Community community) {

@@ -4,12 +4,14 @@ import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.service.CommunityService;
+import org.zerock.b01.service.ReportService;
 
 import java.io.Serializable;
 import java.security.Principal;
@@ -24,12 +26,13 @@ import java.util.Map;
 public class CommunityManageAPIController {
 
     private final CommunityService communityService;
+    private final ReportService reportService;
 
     @GetMapping("/findCommunity")
-    public ResponseEntity<?> findGames(@RequestParam("query") String query) {
-        List<CommunityDTO> communityDTOs = communityService.findSearchCommunity(query);
-
-        return ResponseEntity.ok(communityDTOs);
+    public Page<CommunityDTO> findGames(@RequestParam("query") String query,
+                                        @RequestParam(defaultValue = "0") int page,
+                                        @RequestParam(defaultValue = "5") int size) {
+        return reportService.getReportCommunityList(query, page, size);
     }
 }
 
