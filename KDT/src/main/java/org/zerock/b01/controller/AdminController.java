@@ -58,35 +58,35 @@ public class AdminController {
     }
 
     // 신고 목록
-    @PreAuthorize("isAuthenticated()")
-    @GetMapping("/report/list")
-    public String reportList(@RequestParam(defaultValue = "0") int page,
-                             @RequestParam(defaultValue = "10") int size,
-                             Model model) {
-
-        Page<PostReportDTO> reportPage = reportService.getReportList(page, size);
-
-        model.addAttribute("reportPage", reportPage);
-        model.addAttribute("currentPage", page + 1);
-        model.addAttribute("totalPages", reportPage.getTotalPages());
-
-        return "admin/report/list";
-    }
-
-    @PreAuthorize("isAuthenticated()")
-    @GetMapping("/list")
-    public String list(@RequestParam(defaultValue = "0") int page,
-                       @RequestParam(defaultValue = "10") int size,
-                       Model model) {
-
-        Page<PostReportDTO> reportPage = reportService.getReportList(page, size);
-
-        model.addAttribute("reportPage", reportPage);
-        model.addAttribute("currentPage", page + 1);
-        model.addAttribute("totalPages", reportPage.getTotalPages());
-
-        return "admin/list";
-    }
+//    @PreAuthorize("isAuthenticated()")
+//    @GetMapping("/report/list")
+//    public String reportList(@RequestParam(defaultValue = "0") int page,
+//                             @RequestParam(defaultValue = "10") int size,
+//                             Model model) {
+//
+//        Page<PostReportDTO> reportPage = reportService.getReportList(page, size);
+//
+//        model.addAttribute("reportPage", reportPage);
+//        model.addAttribute("currentPage", page + 1);
+//        model.addAttribute("totalPages", reportPage.getTotalPages());
+//
+//        return "admin/report/list";
+//    }
+//
+//    @PreAuthorize("isAuthenticated()")
+//    @GetMapping("/list")
+//    public String list(@RequestParam(defaultValue = "0") int page,
+//                       @RequestParam(defaultValue = "10") int size,
+//                       Model model) {
+//
+//        Page<PostReportDTO> reportPage = reportService.getReportList(page, size);
+//
+//        model.addAttribute("reportPage", reportPage);
+//        model.addAttribute("currentPage", page + 1);
+//        model.addAttribute("totalPages", reportPage.getTotalPages());
+//
+//        return "admin/list";
+//    }
 
 
     // 처리 중
