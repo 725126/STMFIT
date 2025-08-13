@@ -9,4 +9,5 @@ public interface PageService {
     PageResponseDTO<CommentDTO> myPageCommentWithAll(PageRequestDTO pageRequestDTO);
     //Page<CommunityBlockDTO> getCommunityBlockList(int page, int size);
     Page<CommunityDTO> getCommunityList(int page, int size);
+    Page<UserByDTO> getUserList(int page, int size);
 }

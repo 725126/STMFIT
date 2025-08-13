@@ -43,40 +43,44 @@ public class MyPageApiController {
         } else {
             pageResponseDTO = pageService.myPageWithAll(pageRequestDTO);
 
-            flattenedDataList = pageResponseDTO.getDtoList().stream()
-                    .map(postDTO -> {
-                        Map<String, String> postInfoMap = new HashMap<>();
-                        postInfoMap.put("postId", String.valueOf(postDTO.getPId()));
-                        postInfoMap.put("postTitle", postDTO.getTitle());
-                        postInfoMap.put("postContent", postDTO.getContent());
-                        postInfoMap.put("postTimeAgo", postDTO.getTimeAgo());
-                        postInfoMap.put("postCommentCount", String.valueOf(postDTO.getCommentCount()));
-                        postInfoMap.put("postThumbnailUrl", postDTO.getThumbnailUrl());
+            if(pageResponseDTO.getDtoList() != null) {
+                flattenedDataList = pageResponseDTO.getDtoList().stream()
+                        .map(postDTO -> {
+                            Map<String, String> postInfoMap = new HashMap<>();
+                            postInfoMap.put("postId", String.valueOf(postDTO.getPId()));
+                            postInfoMap.put("postTitle", postDTO.getTitle());
+                            postInfoMap.put("postContent", postDTO.getContent());
+                            postInfoMap.put("postTimeAgo", postDTO.getTimeAgo());
+                            postInfoMap.put("postCommentCount", String.valueOf(postDTO.getCommentCount()));
+                            postInfoMap.put("postThumbnailUrl", postDTO.getThumbnailUrl());
 
-                        if (postDTO.getCommunityDTO() != null) {
-                            postInfoMap.put("communityName", postDTO.getCommunityDTO().getName());
-                            postInfoMap.put("communityUrl", postDTO.getCommunityDTO().getUrl());
-                        }
+                            if (postDTO.getCommunityDTO() != null) {
+                                postInfoMap.put("communityName", postDTO.getCommunityDTO().getName());
+                                postInfoMap.put("communityUrl", postDTO.getCommunityDTO().getUrl());
+                            }
 
-                        GameDTO gameDTO = modelMapper.map(Objects.requireNonNull(postDTO.getCommunityDTO()).getGame(), GameDTO.class);
+                            GameDTO gameDTO = modelMapper.map(Objects.requireNonNull(postDTO.getCommunityDTO()).getGame(), GameDTO.class);
 
-                        if (gameDTO != null) {
-                            postInfoMap.put("gameAppid", gameDTO.getAppid());
-                            postInfoMap.put("gameName", gameDTO.getName());
-                            postInfoMap.put("gameThumbnailUrl", gameDTO.getThumbnailUrl());
-                        } else {
-                            postInfoMap.put("gameAppid", null);
-                            postInfoMap.put("gameName", null);
-                            postInfoMap.put("gameThumbnailUrl", null);
-                        }
-                        return postInfoMap;
-                    })
-                    .collect(Collectors.toList());
+                            if (gameDTO != null) {
+                                postInfoMap.put("gameAppid", gameDTO.getAppid());
+                                postInfoMap.put("gameName", gameDTO.getName());
+                                postInfoMap.put("gameThumbnailUrl", gameDTO.getThumbnailUrl());
+                            } else {
+                                postInfoMap.put("gameAppid", null);
+                                postInfoMap.put("gameName", null);
+                                postInfoMap.put("gameThumbnailUrl", null);
+                            }
+                            return postInfoMap;
+                        })
+                        .collect(Collectors.toList());
 
-            wrapperResponse = MyPageResponseWrapperDTO.builder()
-                    .pageResponse(pageResponseDTO)
-                    .dataList(flattenedDataList)
-                    .build();
+                wrapperResponse = MyPageResponseWrapperDTO.builder()
+                        .pageResponse(pageResponseDTO)
+                        .dataList(flattenedDataList)
+                        .build();
+            } else {
+                wrapperResponse = null;
+            }
         }
 
         return ResponseEntity.ok(wrapperResponse);

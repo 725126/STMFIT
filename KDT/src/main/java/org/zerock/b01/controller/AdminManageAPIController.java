@@ -1,0 +1,51 @@
+package org.zerock.b01.controller;
+
+import groovy.util.logging.Log4j2;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.web.bind.annotation.*;
+import org.zerock.b01.dto.CommunityDTO;
+import org.zerock.b01.dto.UserByDTO;
+import org.zerock.b01.service.AdminManageService;
+import org.zerock.b01.service.CommunityService;
+import org.zerock.b01.service.ReportService;
+
+@Slf4j
+@Log4j2
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/manage")
+public class AdminManageAPIController {
+
+    private final ReportService reportService;
+    private final AdminManageService adminManageService;
+
+    @GetMapping("/findCommunity")
+    public Page<CommunityDTO> findCommunity(@RequestParam("query") String query,
+                                        @RequestParam(defaultValue = "0") int page,
+                                        @RequestParam(defaultValue = "5") int size) {
+        return adminManageService.getReportCommunityList(query, page, size);
+    }
+
+    @GetMapping("/findUser")
+    public Page<UserByDTO> findUser(@RequestParam("query") String query,
+                                    @RequestParam(defaultValue = "0") int page,
+                                    @RequestParam(defaultValue = "5") int size) {
+        log.info("findUser 호출됨 - query: {}, page: {}, size: {}", query, page, size);
+
+        Page<UserByDTO> result = adminManageService.getUserList(query, page, size);
+
+        log.info("findUser 결과 - 총 요소 수: {}, 총 페이지 수: {}, 현재 페이지 요소 수: {}",
+                result.getTotalElements(), result.getTotalPages(), result.getNumberOfElements());
+
+        // 결과 목록도 보고 싶다면 (많으면 주의)
+        result.getContent().forEach(user ->
+                log.info("User: uId={}, uName={}, uEmail={}",
+                        user.getUId(), user.getUName(), user.getUEmail())
+        );
+
+        return result;
+    }
+}
+

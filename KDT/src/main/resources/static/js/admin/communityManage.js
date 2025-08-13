@@ -19,7 +19,7 @@ function onSearch(query, page = 0, size = 5) {
         searchList.style.display = "none";
         // 기본 목록의 데이터를 AJAX로 가져오기 (초기 로드 포함)
         spinner.classList.remove("hidden");
-        fetch(`/api/communityManage/findCommunity?query=&page=${currentPage}&size=${size}`)
+        fetch(`/api/manage/findCommunity?query=&page=${currentPage}&size=${size}`)
             .then(res => res.json())
             .then(data => {
                 // 이 API가 전체 목록 데이터를 줘야 합니다.
@@ -46,7 +46,7 @@ function onSearch(query, page = 0, size = 5) {
 
     // 검색어 있을 때 AJAX 요청
     spinner.classList.remove("hidden"); // 스피너 시작
-    fetch(`/api/communityManage/findCommunity?query=${encodeURIComponent(currentSearchQuery)}&page=${currentPage}&size=${size}`)
+    fetch(`/api/manage/findCommunity?query=${encodeURIComponent(currentSearchQuery)}&page=${currentPage}&size=${size}`)
         .then(res => res.json())
         .then(data => {
             // 서버에서 받은 페이지 정보 세팅

@@ -9,11 +9,13 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.zerock.b01.domain.Post;
 import org.zerock.b01.dto.CommentDTO;
 import org.zerock.b01.dto.CommunityDTO;
@@ -46,30 +48,42 @@ public class MyPageController {
     private final PostService postService;
 
     @GetMapping("/list")
-    public void list(Model model, Authentication auth) {
+    public void list(@RequestParam String userManageUId, Model model, Authentication auth) {
 
         Object principal = auth.getPrincipal();
 
         UserByDTO userByDTO = null;
 
-        if (auth instanceof UsernamePasswordAuthenticationToken) {
-            // 스팀, 커스텀 유저디테일
-            UserBySecurityDTO userDetails = (UserBySecurityDTO) principal;
-            userByDTO = UserByDTO.builder()
-                    .uId(userDetails.getUsername())
-                    .uName(userDetails.getName())
-                    .uEmail(userDetails.getUEmail())
-                    // 필요한 필드들 추가
-                    .build();
-
-        } else if (auth instanceof OAuth2AuthenticationToken) {
-            // 구글, 카카오 등 OAuth2User 처리
-            org.springframework.security.oauth2.core.user.OAuth2User oauth2User = (org.springframework.security.oauth2.core.user.OAuth2User) principal;
-
-            // 예: 카카오, 구글에서 제공하는 속성 파싱
-            String uId = oauth2User.getName();
-            userByDTO = userByService.findUserByDTO(uId);
+        // 관리자가 다른 유저 페이지를 보는 경우
+        if (!userManageUId.equals(auth.getName()) && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+            // 관리자는 지정된 uId로 조회
+            log.info("검색하려는 유저 아이디 확인: " + userManageUId);
+            userByDTO = userByService.findUserByDTO(userManageUId);
         }
+        else{
+            log.info("로그정보확인합니다");
+            if (auth instanceof UsernamePasswordAuthenticationToken) {
+                // 스팀, 커스텀 유저디테일
+                UserBySecurityDTO userDetails = (UserBySecurityDTO) principal;
+                userByDTO = UserByDTO.builder()
+                        .uId(userDetails.getUsername())
+                        .uName(userDetails.getName())
+                        .uEmail(userDetails.getUEmail())
+                        // 필요한 필드들 추가
+                        .build();
+
+            } else if (auth instanceof OAuth2AuthenticationToken) {
+                // 구글, 카카오 등 OAuth2User 처리
+                OAuth2User oauth2User = (OAuth2User) principal;
+
+                // 예: 카카오, 구글에서 제공하는 속성 파싱
+                String uId = oauth2User.getName();
+                userByDTO = userByService.findUserByDTO(uId);
+            }
+        }
+
+        log.info("최종 유저 아이디 확인: " + userByDTO);
 
         if (userByDTO != null) {
             List<PostDTO> myPostDTOs = postRepository.findByUIdForPost(userByDTO.getUId()).stream().map(post -> {

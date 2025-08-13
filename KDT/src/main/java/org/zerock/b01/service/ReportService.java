@@ -14,10 +14,6 @@ import java.util.Map;
 public interface ReportService {
     void reportPost(PostReportDTO dto, String userId);
 
-    Page<PostReportDTO> getReportList(int page, int size);
-    Page<CommunityDTO> getReportCommunityList(String query, int page, int size);
-//    Page<PostReportDTO> getReportList(int page, int size);
-
     PostReportDTO getReportDetail(Long prId);
 
     void updateReportStatus(Long prId, String statusStr, String memo, String adminUid);

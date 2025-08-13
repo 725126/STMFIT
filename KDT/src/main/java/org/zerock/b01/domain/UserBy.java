@@ -35,6 +35,7 @@ public class UserBy extends BaseEntity {
     @ElementCollection(fetch = FetchType.LAZY)
     @Builder.Default
     @org.hibernate.annotations.Cascade(org.hibernate.annotations.CascadeType.ALL)
+    @Enumerated(EnumType.ORDINAL)
     private Set<MemberRole> roleSet = new HashSet<>();
 
     public void addRole(MemberRole role) {

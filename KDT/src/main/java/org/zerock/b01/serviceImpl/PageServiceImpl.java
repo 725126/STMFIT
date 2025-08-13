@@ -10,10 +10,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.dto.*;
-import org.zerock.b01.repository.CommunityBlockRepository;
-import org.zerock.b01.repository.CommunityRepository;
-import org.zerock.b01.repository.GameRepository;
-import org.zerock.b01.repository.PostRepository;
+import org.zerock.b01.repository.*;
 import org.zerock.b01.service.PageService;
 
 import java.time.LocalDate;
@@ -33,6 +30,7 @@ public class PageServiceImpl implements PageService {
     private final PostRepository postRepository;
     private final CommunityBlockRepository communityBlockRepository;
     private final CommunityRepository communityRepository;
+    private final UserByRepository userByRepository;
 
     @Override
     public PageResponseDTO<GameDTO> gameListWithAll(PageRequestDTO pageRequestDTO){
@@ -127,5 +125,13 @@ public class PageServiceImpl implements PageService {
 
         return communityRepository.findAllCommunity(pageable)
                 .map(CommunityDTO::fromEntity); // DTO 변환
+    }
+
+    @Override
+    public Page<UserByDTO> getUserList(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("uId").descending());
+
+        return userByRepository.findAllUser(pageable)
+                .map(UserByDTO::fromEntity); // DTO 변환
     }
 }

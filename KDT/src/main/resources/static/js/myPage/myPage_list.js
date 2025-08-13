@@ -124,6 +124,11 @@ function loadPage(pageNumber) {
         })
         .then(wrapperData => {
             console.log('응답 내용:', wrapperData);
+
+            if(!wrapperData.dataList){
+                return;
+            }
+
             const data = wrapperData.dataList;
             let pageInfo;
 

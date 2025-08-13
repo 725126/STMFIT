@@ -15,6 +15,7 @@ import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.domain.ReportReason;
 import org.zerock.b01.domain.ReportStatus;
 import org.zerock.b01.dto.PostReportDTO;
+import org.zerock.b01.dto.UserByDTO;
 import org.zerock.b01.service.PageService;
 import org.zerock.b01.service.ReportService;
 
@@ -58,35 +59,31 @@ public class AdminController {
     }
 
     // 신고 목록
-//    @PreAuthorize("isAuthenticated()")
-//    @GetMapping("/report/list")
-//    public String reportList(@RequestParam(defaultValue = "0") int page,
-//                             @RequestParam(defaultValue = "10") int size,
-//                             Model model) {
-//
-//        Page<PostReportDTO> reportPage = reportService.getReportList(page, size);
-//
-//        model.addAttribute("reportPage", reportPage);
-//        model.addAttribute("currentPage", page + 1);
-//        model.addAttribute("totalPages", reportPage.getTotalPages());
-//
-//        return "admin/report/list";
-//    }
-//
-//    @PreAuthorize("isAuthenticated()")
-//    @GetMapping("/list")
-//    public String list(@RequestParam(defaultValue = "0") int page,
-//                       @RequestParam(defaultValue = "10") int size,
-//                       Model model) {
-//
-//        Page<PostReportDTO> reportPage = reportService.getReportList(page, size);
-//
-//        model.addAttribute("reportPage", reportPage);
-//        model.addAttribute("currentPage", page + 1);
-//        model.addAttribute("totalPages", reportPage.getTotalPages());
-//
-//        return "admin/list";
-//    }
+    @GetMapping("/userManage")
+    public String userManage(@RequestParam(defaultValue = "0") int page,
+                             @RequestParam(defaultValue = "5") int size,
+                             Model model) {
+
+        Page<UserByDTO> userBy = pageService.getUserList(page, size);
+
+        if (userBy != null && !userBy.getContent().isEmpty()) {
+            UserByDTO first = userBy.getContent().get(0);
+            log.info("첫 번째 content 객체: {}", first);
+        } else {
+            log.info("content가 비어있거나 null입니다.");
+        }
+
+        model.addAttribute("userBy", userBy); // 리스트만 전달
+        model.addAttribute("currentPage", page + 1);
+        model.addAttribute("totalPages", userBy.getTotalPages());
+
+        return "admin/userManage";
+    }
+
+    @GetMapping("/adminService")
+    public void adminService(){
+
+    }
 
 
     // 처리 중

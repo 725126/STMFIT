@@ -64,7 +64,7 @@
                 <ul class="py-2">
                     <th:block th:if="${userByDTO != null}">
                         <li>
-                            <a href="/myPage/list" class="flex items-center px-4 py-2">
+                            <a th:href="@{/myPage/list(userManageUId=${userByDTO.uId})}" class="flex items-center px-4 py-2">
                                 <i data-lucide="user" class="w-4 h-4 stroke-[1.5] me-2"></i> 마이페이지
                             </a>
                         </li>
@@ -152,8 +152,12 @@
     <!-- Q&A -->
     <div layout:fragment="support-faq"></div>
 
-    <!-- 관리자 페이지 -->
+    <!-- 스팀핏 관리자 -->
     <div layout:fragment="communityManage"></div>
+    <div layout:fragment="userManage"></div>
+    <div layout:fragment="adminService"></div>
+
+    <!-- 커뮤니티 매니저 -->
     <div layout:fragment="admin-report-list"></div>
     <div layout:fragment="admin-list"></div>
     <div layout:fragment="admin-report-read"></div>

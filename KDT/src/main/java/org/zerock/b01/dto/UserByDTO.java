@@ -4,6 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.zerock.b01.domain.Community;
+import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.service.TimeService;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,5 +40,45 @@ public class UserByDTO {
         this.uName = personaname;
         this.url = avatarfull;
         this.url2 = profileurl;
+    }
+
+    public UserByDTO(UserBy userBy) {
+        this.uId = userBy.getUId();
+        this.uPw = userBy.getUPw();
+        this.uName = userBy.getUName();
+        this.uEmail = userBy.getUEmail();
+        this.userType = userBy.getUserType();
+        this.birthday = userBy.getBirthday();
+        this.uPhone = userBy.getUPhone();
+        this.gender = userBy.getGender();
+        this.url = userBy.getUrl();
+        this.url2 = userBy.getUrl2();
+        this.role = userBy.getRoleSet().toString();
+        this.regDate = userBy.getRegDate();
+        this.modDate = userBy.getModDate();
+        this.actScore = userBy.getActScore();
+    }
+
+    public static UserByDTO fromEntity(UserBy userBy) {
+        if (userBy == null) {
+            return null;
+        }
+
+        return UserByDTO.builder()
+                .uId(userBy.getUId())
+                .uPw(userBy.getUPw())
+                .uName(userBy.getUName())
+                .uEmail(userBy.getUEmail())
+                .userType(userBy.getUserType())
+                .birthday(userBy.getBirthday())
+                .uPhone(userBy.getUPhone())
+                .gender(userBy.getGender())
+                .url(userBy.getUrl())
+                .url2(userBy.getUrl2())
+                .role(userBy.getRoleSet().toString())
+                .regDate(userBy.getRegDate())
+                .modDate(userBy.getModDate())
+                .actScore(userBy.getActScore())
+                .build();
     }
 }

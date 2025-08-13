@@ -87,14 +87,7 @@ public class ReportServiceImpl implements ReportService {
 //                .map(PostReportDTO::fromEntity)
 //                .collect(Collectors.toList());
 //    }
-    // 신고 목록 페이지에 뿌릴 정보 가져오기
-    @Override
-    public Page<CommunityDTO> getReportCommunityList(String query, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("cId").descending());
-        String keyword = "%" + query + "%";
-        return communityRepository.findCommunity(pageable, keyword)
-                .map(CommunityDTO::fromEntity); // DTO 변환
-    }
+
 
     @Override
     @Transactional
