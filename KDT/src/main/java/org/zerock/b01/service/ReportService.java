@@ -15,13 +15,11 @@ import java.util.Map;
 public interface ReportService {
     void reportPost(PostReportDTO dto, String userId);
 
-    Page<CommunityDTO> getReportCommunityList(String query, int page, int size);
+    List<PostReportDTO> getAllReports();
 
     PostReportDTO getReportDetail(Long prId);
 
     void updateReportStatus(Long prId, String statusStr, String memo, String adminUid);
-
-    List<PostReportDTO> getAllReports();
 
     // 신고 목록 페이징 구현
     Page<PostReportDTO> search(int page, int size,

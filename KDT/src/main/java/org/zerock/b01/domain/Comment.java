@@ -31,7 +31,7 @@ public class Comment extends BaseEntity { // 댓글
     private UserBy user;
 
     @Column(nullable = false)
-    private int recommendCount = 0;
+    private int recommendCount;
 
     public void edit(String content) {
         this.content = content;
