@@ -15,6 +15,7 @@ import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.dto.PostReportDTO;
 import org.zerock.b01.dto.ReportSummaryDTO;
+import org.zerock.b01.repository.CommunityRepository;
 import org.zerock.b01.repository.PostReportRepository;
 import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.repository.UserByRepository;
@@ -68,7 +69,6 @@ public class ReportServiceImpl implements ReportService {
 
         postReportRepository.save(report);
     }
-
 
 //    public Page<PostReportDTO> getReportList(int page, int size) {
 //        Pageable pageable = PageRequest.of(page, size, Sort.by("prId").descending());
