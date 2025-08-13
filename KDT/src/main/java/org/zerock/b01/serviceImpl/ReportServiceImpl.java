@@ -9,7 +9,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.*;
+import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.dto.PostReportDTO;
+import org.zerock.b01.repository.CommunityRepository;
 import org.zerock.b01.repository.PostReportRepository;
 import org.zerock.b01.repository.PostRepository;
 import org.zerock.b01.repository.UserByRepository;
@@ -24,6 +26,7 @@ public class ReportServiceImpl implements ReportService {
     private final PostRepository postRepository;
     private final UserByRepository userByRepository;
     private final PostReportRepository postReportRepository;
+    private final CommunityRepository communityRepository;
 
     @Override
     public void reportPost(PostReportDTO dto, String userId) {
@@ -64,6 +67,14 @@ public class ReportServiceImpl implements ReportService {
 
         return postReportRepository.findAllWithPostAndUser(pageable)
                 .map(PostReportDTO::fromEntity); // DTO 변환
+    }
+
+    @Override
+    public Page<CommunityDTO> getReportCommunityList(String query, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("cId").descending());
+        String keyword = "%" + query + "%";
+        return communityRepository.findCommunity(pageable, keyword)
+                .map(CommunityDTO::fromEntity); // DTO 변환
     }
 
     @Override

@@ -134,10 +134,16 @@ document.getElementById("goBtn").onclick = () => {
 };
 
 function goToPage(targetPage) {
-    const url = new URL(window.location.href);
-    const params = new URLSearchParams(url.search);
-    params.set("page", targetPage);
-    location.href = url.pathname + "?" + params.toString();
+    if (window.currentSearchQuery && window.currentSearchQuery.trim() !== "") {
+        // 검색 중이면 ajax 호출로 페이지 변경
+        onSearch(window.currentSearchQuery, targetPage);
+    } else {
+        // 검색 중 아니면 기존 URL 이동 (서버 렌더링 방식)
+        const url = new URL(window.location.href);
+        const params = new URLSearchParams(url.search);
+        params.set("page", targetPage);
+        location.href = url.pathname + "?" + params.toString();
+    }
 }
 
 updateUI();

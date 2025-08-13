@@ -79,7 +79,7 @@ public class AdminController {
                        @RequestParam(defaultValue = "10") int size,
                        Model model) {
 
-        Page<PostReportDTO> reportPage = postReportService.getReportList(page, size);
+        Page<PostReportDTO> reportPage = reportService.getReportList(page, size);
 
         model.addAttribute("reportPage", reportPage);
         model.addAttribute("currentPage", page + 1);
