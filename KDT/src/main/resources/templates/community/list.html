@@ -107,7 +107,7 @@
             <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
         <button onclick="filterByCategory('전체')"
-                th:classappend="${currentCategory == null or currentCategory == '전체'} ? ' font-semibold text-[#123458]' : ' text-gray-700'"
+                th:classappend="${currentCategory == null or currentCategory == '전체'} ? ' font-semibold text-blue-500' : ' text-gray-700'"
                 class="px-3 py-1 mr-2 font-medium whitespace-nowrap">전체
         </button>
 
@@ -116,7 +116,7 @@
                 th:id="${currentCategory == category.caName ? 'selectedCategory' : null}"
                 th:attr="data-category=${category.caName}"
                 onclick="filterByCategory(this.dataset.category)"
-                th:classappend="${currentCategory == category.caName} ? ' font-semibold text-[#123458]' : ' text-gray-700'"
+                th:classappend="${currentCategory == category.caName} ? ' font-semibold text-blue-500' : ' text-gray-700'"
                 class="px-3 py-1 mr-2 font-medium whitespace-nowrap">
         </button>
     </div>
@@ -282,7 +282,8 @@
                 <a onclick="sessionStorage.setItem('prevUrl', window.location.href)"
                    th:href="@{'/community/read/' + ${post.pid}}">
                     <p class="block w-[96%] font-semibold truncate">
-                        [[${'[' + post.category.caName + '] ' + post.title}]]
+                        <span class="text-blue-500" th:text="${post.category.caName}"></span>
+                        [[${post.title}]]
                     </p>
                 </a>
 

@@ -46,6 +46,10 @@ public class Post extends BaseEntity {
     @Column(name = "is_important")
     private boolean important;   // 필독 여부
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private PostVisibility visibility = PostVisibility.PUBLIC; // 게시글 공개 여부 (관리자 기능)
+
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PostImage> images;
 

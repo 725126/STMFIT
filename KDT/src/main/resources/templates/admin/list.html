@@ -265,11 +265,11 @@
                             reporterProfileUrl: item.reporterProfileUrl,
                             reason: item.reason,
                             detail: item.description,
-                            count: item.targetReportCount ?? 0,
-                            votes: item.targetApprovedCount ?? 0,
+                            count: item.writerTotalReports ?? 0,
+                            votes: item.writerApprovedReports ?? 0,
                             status: item.status || 'PENDING',
                             createdAt: dateObj,
-                            createdAtStr: formatToDateOnly(item.createdDate),
+                            createdAtStr: item.createdDate,
                             today: dateObj.toDateString() === now.toDateString()
                         };
                     });
@@ -360,26 +360,33 @@
             );
         }
 
-        function renderCounts() {
-            const all = applyFilter(reports);
-            const today = all.filter(r => r.today).length;
-            const pending = all.filter(r => r.status === 'PENDING').length;
-            document.getElementById('todayCount').textContent = today.toString();
-            document.getElementById('pendingCount').textContent = pending.toString();
-            document.getElementById('totalCount').textContent = all.length.toString();
-            // 탭 숫자
-            const tabMap = {
-                ALL: all.length,
-                PENDING: all.filter(r => r.status === 'PENDING').length,
-                HIDDEN: all.filter(r => r.status === 'HIDDEN').length,
-                REJECTED: all.filter(r => r.status === 'REJECTED').length,
-                DELETED: all.filter(r => r.status === 'DELETED').length
-            };
-            // 처리 상태 필터
-            document.querySelectorAll('.status-chip').forEach(chip => {
-                const st = chip.dataset.status;
-                chip.querySelector('.count').textContent = tabMap[st] ?? 0;
-            })
+        async function renderCounts() {
+            const params = new URLSearchParams();
+            if (currentKeyword) params.append('keyword', currentKeyword);
+            if (currentReason)  params.append('reason', currentReason);
+            if (fromDate)       params.append('from', fromDate);
+            if (toDate)         params.append('to', toDate);
+
+            try {
+                const res = await fetch(`/api/reports/summary?${params.toString()}`);
+                if (!res.ok) throw new Error('summary failed');
+                const s = await res.json();
+
+                // 상단 요약 카드
+                document.getElementById('todayCount').textContent   = String(s.today ?? 0);
+                document.getElementById('pendingCount').textContent = String(s.PENDING ?? 0);
+                document.getElementById('totalCount').textContent   = String(s.total ?? 0);
+
+                // 탭 숫자
+                document.querySelectorAll('.status-chip').forEach(chip => {
+                    const st = chip.dataset.status; // ALL, PENDING, HIDDEN, REJECTED, DELETED
+                    const n = (st === 'ALL') ? (s.total ?? 0) : (s[st] ?? 0);
+                    chip.querySelector('.count').textContent = String(n);
+                });
+            } catch (e) {
+                console.error(e);
+                showToast('요약 정보 조회 실패');
+            }
         }
 
         // 신고 목록 리스트 렌더
@@ -418,7 +425,8 @@
                       data-name="${r.writer}"
                       data-email="${r.writerId}"
                       data-profile="${r.postWriterProfileUrl}">
-                      <svg data-lucide="user" class="w-3.5 h-3.5 shrink-0"></svg>
+                      <span class="shrink-0">작성자</span>
+<!--                      <svg data-lucide="user" class="w-3.5 h-3.5 shrink-0"></svg>-->
                       <span class="shrink-0 px-1">:</span>
                       <img src="${r.postWriterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
                       <span class="truncate overflow-hidden whitespace-nowrap">${r.writer}</span>
@@ -429,7 +437,9 @@
                       data-name="${r.reporter}"
                       data-email="${r.reporterId}"
                       data-profile="${r.reporterProfileUrl}">
-                          <svg data-lucide="flag" class="w-3.5 h-3.5 shrink-0"></svg><span class="shrink-0 px-1">:</span>
+                          <span class="shrink-0">신고자</span>
+<!--                          <svg data-lucide="flag" class="w-3.5 h-3.5 shrink-0"></svg>-->
+                          <span class="shrink-0 px-1">:</span>
                           <img src="${r.reporterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
                           <span class="truncate overflow-hidden whitespace-nowrap">
                             ${r.reporter}
@@ -444,7 +454,8 @@
                         <svg data-lucide="check-circle" class="w-3.5 h-3.5"></svg>
                         동의 <b class="ml-1">${r.votes}</b>)
                       </span>
-                      <a href="#" class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg border hover:bg-gray-50 text-gray-700">
+                      <a href="/admin/report/read/${r.prId}"
+                         class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg border hover:bg-gray-50 text-gray-700">
                         <svg data-lucide="eye" class="w-3.5 h-3.5"></svg><span>보기</span>
                       </a>
                     </div>

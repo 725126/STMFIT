@@ -32,8 +32,8 @@ public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페
     private String reporterProfileUrl; // 신고자 프로필 url
 
     // 신고대상자 집계
-    private long targetReportCount;   // 해당 작성자가 누적 신고당한 수
-    private long targetApprovedCount; // 그중 '삭제됨(인정)' 처리 수
+    private long writerTotalReports;    // 작성자별 누적 신고 수
+    private long writerApprovedReports; // 작성자별 인정(삭제됨) 수
 
     private String reasonKor; // 한글로 변환된 신고 사유
     private String reason; // 신고 사유
@@ -51,7 +51,7 @@ public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페
         return fromEntityWithCounts(entity, 0L, 0L);
     }
 
-    public static PostReportDTO fromEntityWithCounts(PostReport entity,  long targetReportCount, long targetApprovedCount) {
+    public static PostReportDTO fromEntityWithCounts(PostReport entity,  long total, long approved) {
         return PostReportDTO.builder()
                 .prId(entity.getPrId())
                 .pid(entity.getPost().getPid())
@@ -66,8 +66,8 @@ public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페
                 .reporterId(entity.getReporter().getUId())
                 .reporterProfileUrl(Optional.ofNullable(entity.getReporter().getUrl())
                         .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png"))
-                .targetReportCount(targetReportCount)
-                .targetApprovedCount(targetApprovedCount)
+                .writerTotalReports(total)
+                .writerApprovedReports(approved)
                 .reason(entity.getReason().name())
                 .reasonKor(getKorReason(entity.getReason()))
                 .status(entity.getStatus())

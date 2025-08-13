@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.domain.ReportReason;
 import org.zerock.b01.domain.ReportStatus;
 import org.zerock.b01.dto.PostReportDTO;
+import org.zerock.b01.dto.ReportSummaryDTO;
 import org.zerock.b01.service.ReportService;
 
 import java.security.Principal;
@@ -77,7 +78,7 @@ public class ReportAPIController {
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/summary")
-    public Map<String, Long> summary(
+    public ReportSummaryDTO summary(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) ReportReason reason,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
