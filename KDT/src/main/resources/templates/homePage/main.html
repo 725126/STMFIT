@@ -20,6 +20,7 @@
             <div class="flex justify-between items-center mb-2">
                 <!-- 제목 + 더보기 버튼 -->
                 <h2 class="text-lg font-semibold flex items-center">
+                    <svg data-lucide="crown" class="w-5 h-5 mr-2" stroke-width="2" aria-hidden="true"></svg>
                     이번 달 인기 출시작
                     <!-- 더보기 버튼 (텍스트형) -->
                     <a href="/game/list"
@@ -92,6 +93,7 @@
             <div class="flex justify-between items-center mb-2">
                 <!-- 제목 + 더보기 (PC용) -->
                 <h2 class="text-lg font-semibold flex items-center">
+                    <svg data-lucide="gamepad-2" class="w-5 h-5 mr-2" stroke-width="2" aria-hidden="true"></svg>
                     장르별 인기 게임
                     <a href="/game/list"
                        class="ml-3 text-sm text-[#123458] hover:underline font-normal hidden sm:inline">더보기</a>
@@ -163,7 +165,10 @@
 
         <!-- ✅ [7] 유저 기반 커뮤니티 추천 -->
         <section class="px-4">
-            <h2 class="text-lg font-semibold mb-2">인기 커뮤니티</h2>
+            <h2 class="text-lg font-semibold flex items-center mb-2">
+                <svg data-lucide="users" class="w-5 h-5 mr-2" stroke-width="2" aria-hidden="true"></svg>
+                인기 커뮤니티
+            </h2>
 
             <!-- 이 grid는 1번만 존재 -->
             <div class="grid grid-cols-4 gap-4 text-xs">
@@ -180,7 +185,7 @@
                     </div>
                     <div class="text-center mt-1 leading-tight">
                         <span th:text=" '[' + ${community.game.name} + ']'"></span><br>
-                        <span th:text="${community.name}"></span>
+                        <span class="truncate" th:text="${community.name}"></span>
                     </div>
                 </div>
             </div>

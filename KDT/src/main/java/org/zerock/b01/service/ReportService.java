@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.zerock.b01.domain.ReportReason;
 import org.zerock.b01.domain.ReportStatus;
 import org.zerock.b01.dto.PostReportDTO;
+import org.zerock.b01.dto.ReportSummaryDTO;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -26,7 +27,9 @@ public interface ReportService {
                                String keyword, ReportStatus status, ReportReason reason,
                                LocalDate from, LocalDate to, String sort);
 
-    Map<String, Long> summary(String keyword, ReportReason reason,
-                              LocalDate from, LocalDate to);
+    ReportSummaryDTO summary(String keyword, ReportReason reason, LocalDate from, LocalDate to);
+
+//    Map<String, Long> summary(String keyword, ReportReason reason,
+//                              LocalDate from, LocalDate to);
 
 }
