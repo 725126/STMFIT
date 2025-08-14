@@ -37,11 +37,11 @@ public class PostLikeServiceImpl implements PostLikeService {
 
         if (existing.isPresent()) {
             postLikeRepository.delete(existing.get());
-            post.setLikesCount(post.getLikesCount() - 1);
+            post.decrementLikesCount();
             return false; // 좋아요 취소됨
         } else {
             postLikeRepository.save(PostLike.builder().user(user).post(post).build());
-            post.setLikesCount(post.getLikesCount() + 1);
+            post.incrementLikesCount();
             return true; // 좋아요 추가됨
         }
     }

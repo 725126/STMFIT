@@ -5,7 +5,7 @@ document.getElementById("reportForm").addEventListener("submit", async function 
     const reason = document.querySelector('input[name="reason"]:checked').value;
     const description = document.getElementById('description').value.trim();
 
-    const res = await fetch('/api/reports/post', {
+    const res = await fetch('/api/reports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pid, reason, description })

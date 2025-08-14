@@ -35,9 +35,10 @@ public class PostReport extends BaseEntity{ // 게시글 신고
     @Column(length = 500)
     private String description; // 신고자의 설명
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private ReportStatus status; // 처리 상태 (예: PENDING, DELETED, REJECTED, HIDDEN)
+    private ReportStatus status = ReportStatus.PENDING; // 처리 상태 (예: PENDING, DELETED, REJECTED, HIDDEN)
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admin_uid")

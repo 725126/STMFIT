@@ -54,7 +54,7 @@ public class CommentServiceImpl implements CommentService {
         Comment saved = commentRepository.save(comment);
 
         // 댓글 수++
-        post.setCommentCount(post.getCommentCount() + 1);
+        post.incrementCommentCount();
 
         return CommentDTO.builder()
                 .userId(userId)
@@ -145,7 +145,7 @@ public class CommentServiceImpl implements CommentService {
         Post post = comment.getPost();
 
         // 댓글 수--
-        post.setCommentCount(post.getCommentCount() - 1);
+        post.decrementCommentCount();
 
         user.calculate("comment", 0, "sub");
         commentRepository.delete(comment);

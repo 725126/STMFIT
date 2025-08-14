@@ -83,7 +83,7 @@
     <div class="px-4 pt-2 pb-10 space-y-4">
         <div th:each="report : ${reportPage.content}"
              class="bg-white rounded-2xl border border-gray-200 px-4 py-3 flex flex-col gap-3">
-            <a th:href="@{/admin/report/read/{prId}(prId=${report.prId})}">
+            <a th:href="@{/reports/read/{prId}(prId=${report.prId})}">
                 <div class="flex justify-between items-center">
 
                     <div class="text-sm font-semibold text-gray-900 truncate max-w-100 flex items-center gap-1">

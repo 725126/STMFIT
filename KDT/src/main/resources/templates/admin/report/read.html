@@ -65,19 +65,40 @@
                         </div>
                         <h3 class="font-semibold text-gray-800 mb-1 truncate" th:text="${report.postTitle}">게시글 제목</h3>
                         <p class="text-sm text-gray-600 line-clamp-2" th:text="${report.postContent}">게시글 내용 요약입니다.</p>
-                        <div id="statusBadge" class="flex items-center justify-end"></div>
+                        <div id="statusBadge" class="flex items-center justify-end">
+                            <span th:classappend="${report.status.toString() != 'HIDDEN'} ? 'hidden'" id="badgeHidden"
+                                  class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-600">
+                                게시글 숨김
+                            </span>
+                            <span th:classappend="${report.status.toString() != 'DELETED'} ? 'hidden'" id="badgeDeleted"
+                                  class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-600">
+                                게시글 삭제
+                            </span>
+                        </div>
+
+                        <div class="border-t my-2"></div>
+
+                        <div class="flex flex-wrap gap-2 items-center justify-end text-sm text-gray-600">
+                            <!-- 누적 신고수 -->
+                            <span class="inline-flex items-center gap-1 text-gray-800">
+                                <i data-lucide="file-text" class="w-4 h-4 stroke-[1.5]"></i>
+                                누적 신고수: <span th:text="${report.writerTotalReports}" class="font-semibold text-gray-900">0</span>
+                            </span>
+                        </div>
                     </div>
                 </a>
+                <small id="hasReportsMsg" class="text-red-500 hidden">신고를 반려했지만, 동일 게시글에 다른 신고가 남아 있어 게시글이 복원되지 않았습니다.</small>
 
-                <div class="flex flex-wrap gap-2 items-center justify-end text-sm text-gray-600 mt-2">
-                    <!-- 누적 신고수 -->
-                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-gray-100 text-gray-800">
-                            <i data-lucide="alert-octagon" class="w-4 h-4 stroke-[1.5]"></i>
-                            누적 신고수: <span class="font-semibold text-gray-900">0</span>
-                        (신고 동의 수: 0)
+            </div>
+
+            <div class="flex flex-wrap gap-2 items-center justify-end text-sm text-gray-600 mt-2">
+                <!-- 누적 신고수 -->
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-gray-100 text-gray-800">
+                            <i data-lucide="user" class="w-4 h-4 stroke-[1.5]"></i>
+                            누적 신고수: <span th:text="${report.writerTotalReports}"
+                                          class="font-semibold text-gray-900">0</span>
+                        (신고 동의 수: <span th:text="${report.writerApprovedReports}">0</span>)
                     </span>
-                </div>
-
             </div>
 
             <!-- 하단 버튼 + 처리 상태 -->
@@ -88,117 +109,199 @@
                     <select id="reportStatus" name="status"
                             class="text-sm rounded border border-gray-300 px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-[#123458]">
                         <!-- 확인 및 조치를 안한 상태 -->
-                        <option value="PENDING" selected disabled>미 처리</option>
+                        <option value="PENDING" th:selected="${report.status.toString() == 'PENDING'}">미 처리</option>
                         <!-- 게시글을 숨김 처리 -->
-                        <option value="HIDDEN">신고 보류</option>
+                        <option value="HIDDEN" th:selected="${report.status.toString() == 'HIDDEN'}">신고 보류</option>
+
                         <!-- 문제 없는 게시글임을 확인 -->
-                        <option value="REJECTED">신고 반려</option>
+                        <option value="REJECTED" th:selected="${report.status.toString() == 'REJECTED'}">신고 반려</option>
+
                         <!-- 해당 게시글 삭제 -->
-                        <option value="DELETED">신고 동의</option>
+                        <option value="DELETED" th:selected="${report.status.toString() == 'DELETED'}">신고 승인</option>
                     </select>
                 </div>
 
                 <!-- 목록으로 버튼 -->
-                <a href="#" class="text-[#123458] hover:underline flex items-center gap-1 text-sm font-medium">
+                <a href="/reports" class="text-[#123458] hover:underline flex items-center gap-1 text-sm font-medium">
                     <i class="bi bi-list text-base"></i> 목록으로
                 </a>
             </div>
         </div>
 
+
+
         <!-- 관리자 메모 작성 -->
         <div class="space-y-2 mt-5">
-            <div id="memoEditArea" class="space-y-2">
-                <label for="adminMemo" class="text-sm font-semibold text-gray-700 ml-1">관리자 메모</label>
-                <textarea id="adminMemo" name="adminMemo" rows="4"
-                          class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#123458]"></textarea>
+            <div th:classappend="${report.status.toString() != 'PENDING'} ? 'hidden'" id="memoEditArea" class="space-y-2">
+                <div class="flex items-center justify-between px-1">
+                    <label for="description" class="text-sm font-semibold text-gray-700 ml-1">관리자 메모</label>
+                    <button id="cancelMemoBtn" class="text-sm text-red-500 hover:underline">취소</button>
+                </div>
+                <textarea id="description" name="adminMemo" rows="4" th:text="${report.adminMemo}"
+                          maxlength="99"
 
-                <button type="button" id="saveMemoBtn"
-                        class="w-full bg-[#123458] text-white text-sm font-semibold py-2 rounded-xl hover:bg-opacity-90 flex items-center justify-center gap-2">
-                    <i data-lucide="save" class="w-4 h-4"></i>
-                    저장하기
-                </button>
+                          class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#123458]"></textarea>
+                <div class="text-xs text-gray-500 text-right mt-1"><span id="charCount">0</span>/100</div>
             </div>
 
-            <div id="memoDisplayArea" class="space-y-2 hidden">
+            <div th:classappend="${report.status.toString() == 'PENDING'} ? 'hidden'" id="memoDisplayArea"
+                 class="space-y-2">
                 <div class="flex items-center justify-between px-1">
                     <h3 class="text-sm font-semibold text-gray-700">관리자 메모</h3>
                     <button id="editMemoBtn" class="text-sm text-blue-500 hover:underline">수정</button>
                 </div>
-                <div class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 leading-relaxed"
+                <div th:text="${#strings.isEmpty(report.adminMemo?.trim()) ? '저장된 메모가 없습니다.' :  #strings.trim(report.adminMemo)}"
+                        class="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 leading-relaxed"
                      id="memoContentDisplay">
                     저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다.
                 </div>
             </div>
+
+<!--            <div id="forceRejectBox" class="flex items-start gap-2 px-2 pt-2">-->
+
+<!--                <label for="forceReject" class="text-xs text-gray-700 leading-snug">-->
+<!--                    동일 게시글에 다른 신고가 있어도 강제 반려합니다.-->
+<!--                </label>-->
+<!--            </div>-->
+            <div class="px-2 pt-2 space-y-1">
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="forceReject" name="forceReject"
+                           class="w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500 shrink-0">
+                    <label for="forceReject" class="leading-none">일괄 처리</label>
+                </div>
+                <small class="text-gray-400 pl-6">
+                    동일 게시글의 다른 신고도 함께 처리합니다.
+                </small>
+            </div>
+
+
+
+
+            <button type="button" id="saveMemoBtn"
+                    class="w-full bg-[#123458] text-white text-sm font-semibold py-2 rounded-xl hover:bg-opacity-90 flex items-center justify-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                저장하기
+            </button>
         </div>
     </div>
 
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const prId = [[${report.prId}]];
+        /*]]>*/
+    </script>
+
     <script>
-        // 뱃지 생성 함수
-        function insertBadge(text, type) {
-            const badge = document.createElement('span');
-            badge.className = `mt-2 shrink-0 px-2 py-1 text-xs rounded-full ${
-                type === 'red' ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-600'
-            }`;
-            badge.textContent = text;
-            const container = document.getElementById('statusBadge');
-            container.innerHTML = '';
-            container.appendChild(badge);
-            container.classList.remove("hidden");
-        }
-
-        // classList.add("hidden");
-
         document.getElementById('reportStatus').addEventListener('change', function () {
+            const hiddenBadge = document.getElementById('badgeHidden');
+            const deletedBadge = document.getElementById('badgeDeleted');
+
+            // 일단 전부 숨기기
+            hiddenBadge.classList.add('hidden');
+            deletedBadge.classList.add('hidden');
+
             const val = this.value;
             if (val === 'HIDDEN') {
                 showConfirmModal({
                     message: '게시글을 숨김 처리 하시겠습니까?',
-                    onConfirm: () => insertBadge('게시글 숨김', 'yellow')
+                    onConfirm: () => hiddenBadge.classList.remove('hidden')
                 });
             } else if (val === 'DELETED') {
                 showConfirmModal({
                     message: '게시글을 삭제 처리 하시겠습니까?',
-                    onConfirm: () => insertBadge('게시글 삭제', 'red')
+                    onConfirm: () => deletedBadge.classList.remove('hidden')
                 });
-            } else {
-                document.getElementById('statusBadge').innerHTML = '';
             }
         });
 
-        document.getElementById("saveMemoBtn").addEventListener("click", async () => {
+        document.getElementById("saveMemoBtn").addEventListener("click", () => {
             const status = document.getElementById("reportStatus").value;
-            const memo = document.getElementById("adminMemo").value.trim();
-            const prId = /* Thymeleaf 또는 전역에서 주입받기 */ [[${report.prId}]];
+            const statusText = document.querySelector("#reportStatus option:checked").text;
+            const memo = document.getElementById("description").value.trim();
+
+            const msg = '해당 신고를 ' + statusText + '(' + status + ')하시겠습니까?';
+
 
             if (!status || status === 'PENDING') {
                 showToast("처리 상태를 선택해주세요.");
                 return;
             }
 
+            if (status === 'DELETED') {
+                showConfirmModal({
+                    message: '신고 승인 시 해당 게시글은 삭제 대상으로 분류되어 사용자에게 보이지 않으며, 30일 후 삭제됩니다. 삭제 전까지는 신고 처리 내용을 수정할 수 있습니다.',
+                    onConfirm: () => {
+                        showConfirmModal({
+                            message: msg,
+                            onConfirm: () => updateReportStatus(prId, status, memo)
+                        });
+                    }
+                });
+                return;
+            }
+
+            showConfirmModal({
+                message: msg,
+                onConfirm: () => updateReportStatus(prId, status, memo)
+            });
+        });
+
+        async function updateReportStatus(prId, status, memo) {
             try {
-                const res = await fetch(`/api/admin/report/${prId}`, {
+                const res = await fetch(`/api/reports/${prId}/status`, {
                     method: "PUT",
-                    headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({status, memo})
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status, memo })
                 });
 
-                if (res.ok) {
-                    showToast("신고 처리 완료!");
-                    // UI 업데이트 (예: 메모 보기 영역으로 전환)
-                    document.getElementById("memoContentDisplay").textContent = memo || "저장된 메모가 없습니다.";
+                const data = await res.json(); // 항상 JSON 응답
+
+                if (res.ok && data.result === "success") {
+                    showToast(data.message || "신고 처리 완료!");
+
+                    // UI 업데이트
+                    document.getElementById("memoContentDisplay").textContent =
+                        memo?.trim() || "저장된 메모가 없습니다.";
                     document.getElementById("memoEditArea").classList.add("hidden");
                     document.getElementById("memoDisplayArea").classList.remove("hidden");
                 } else {
-                    showToast("저장 실패 😢");
+                    showToast(data.message || "저장 실패 😢");
                 }
             } catch (err) {
-                showToast("에러 발생: " + err);
+                showToast("에러 발생: " + err.message);
             }
-        });
+        }
+
+        // async function updateReportStatus(prId, status, memo) {
+        //     try {
+        //         const res = await fetch(`/api/reports/${prId}/status`, {
+        //             method: "PUT",
+        //             headers: {"Content-Type": "application/json"},
+        //             body: JSON.stringify({status, memo})
+        //         });
+        //
+        //         if (res.ok) {
+        //             showToast("신고 처리 완료!");
+        //             // UI 업데이트 (예: 메모 보기 영역으로 전환)
+        //             document.getElementById("memoContentDisplay").textContent = memo || "저장된 메모가 없습니다.";
+        //             document.getElementById("memoEditArea").classList.add("hidden");
+        //             document.getElementById("memoDisplayArea").classList.remove("hidden");
+        //         } else {
+        //             showToast("저장 실패 😢");
+        //         }
+        //     } catch (err) {
+        //         showToast("에러 발생: " + err);
+        //     }
+        // }
 
         document.getElementById("editMemoBtn")?.addEventListener("click", () => {
             document.getElementById("memoEditArea").classList.remove("hidden");
             document.getElementById("memoDisplayArea").classList.add("hidden");
+        });
+
+        document.getElementById("cancelMemoBtn")?.addEventListener("click", () => {
+            document.getElementById("memoEditArea").classList.add("hidden");
+            document.getElementById("memoDisplayArea").classList.remove("hidden");
         });
     </script>
 

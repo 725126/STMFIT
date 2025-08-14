@@ -32,6 +32,11 @@ public class UserBy extends BaseEntity {
 
     private long actScore;
 
+    @Builder.Default
+    private long totalReports = 0; // 누적 신고 수
+    @Builder.Default
+    private long approvedReports = 0; // 승인된 신고 수
+
     @ElementCollection(fetch = FetchType.LAZY)
     @Builder.Default
     @org.hibernate.annotations.Cascade(org.hibernate.annotations.CascadeType.ALL)
@@ -46,5 +51,21 @@ public class UserBy extends BaseEntity {
     }
     public void calculate(String type, long point, String gameCalculate) {
         this.actScore = TimeService.calculateScore(this.actScore, point, type, gameCalculate);
+    }
+
+    public void incrementTotalReports() {
+        this.totalReports++;
+    }
+
+    public void decrementTotalReports() {
+        if (this.totalReports > 0) this.totalReports--;
+    }
+
+    public void incrementApprovedReports() {
+        this.approvedReports++;
+    }
+
+    public void decrementApprovedReports() {
+        if (this.approvedReports > 0) this.approvedReports--;
     }
 }

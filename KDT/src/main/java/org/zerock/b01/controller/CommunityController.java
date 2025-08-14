@@ -100,7 +100,7 @@ public class CommunityController {
             if (category == null || category.equals("전체")) {
                 switch (dataType) {
                     case "title":
-                        posts = postRepository.findByCategory_CommunityAndTitleContaining(community, keyword, pageable);
+                        posts = postRepository.findPublicByCommunityAndTitleContaining(community, keyword, pageable);
                         break;
                     case "writer":
                         posts = postRepository.findByCommunityAndWriterNameContaining(community, keyword, pageable);
@@ -359,11 +359,12 @@ public class CommunityController {
     @Transactional
     @GetMapping("/read/{pid}")
     public String read(@PathVariable("pid") Long pid, Principal principal, Model model) {
-        // 조회수 증가
-        postRepository.incrementViewCount(pid);
-
         Post post = postRepository.findById(pid)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 게시글 없음"));
+
+        if (!post.getVisibility().equals(PostVisibility.PUBLIC)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 게시글 없음");
+        }
 
         // 게시글 작성자 차단 여부 확인
         boolean isWriterBlocked = communityUserRepository.findByCommunityAndUser(
@@ -374,6 +375,7 @@ public class CommunityController {
         // 댓글 미리보기용 10개
         List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 12);
 
+        // 마지막 댓글 페이지 계산
         int totalComments = commentRepository.countVisibleByPostId(pid);
         int lastPage = totalComments / 12;
         if (totalComments % 12 > 0) {
@@ -382,8 +384,6 @@ public class CommunityController {
 
         // 마지막 댓글 페이지
         String lastPageUrl = "/community/comment/" + pid + "?page=" + (lastPage - 1) + "&scroll=last";
-
-        log.info("lastPageUrl: {}", lastPageUrl);
 
         // 로그인 유저 정보 조회
         boolean isFavorite = false;
@@ -422,6 +422,9 @@ public class CommunityController {
             }
 
         }
+
+        // 조회수 증가
+        postRepository.incrementViewCount(pid);
 
         // ✅ 댓글 작성자 → 관리자 여부 매핑
         Map<String, Boolean> commentWriterManagerMap = new HashMap<>();

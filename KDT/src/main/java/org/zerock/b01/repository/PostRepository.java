@@ -8,9 +8,11 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.Post;
+import org.zerock.b01.domain.ReportStatus;
 import org.zerock.b01.domain.UserBy;
 import org.zerock.b01.service.AllSearch;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,50 +34,61 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
     @Query("select count(p) from Post p where p.category.community.cId =:cId")
     Long findPostCountFromCommunity(@Param("cId") Long cId);
 
-    @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid ORDER BY p.regDate DESC")
-    Page<Post> findByCommunityIdPaged(@Param("cid") Long cid, Pageable pageable);
-
     @Modifying
     @Query("UPDATE Post p SET p.viewCount = p.viewCount + 1 WHERE p.pid = :pid")
     void incrementViewCount(@Param("pid") Long pid);
 
-    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.category.caName = :category ORDER BY p.regDate DESC")
+    // === 커뮤니티 게시판: 게시글 조회 ===
+    // 검색 조건 없을 때
+    @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid AND p.visibility = 'PUBLIC' ORDER BY p.regDate DESC")
+    Page<Post> findByCommunityIdPaged(@Param("cid") Long cid, Pageable pageable);
+    // 카테고리 있을 때
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.visibility = 'PUBLIC' AND p.category.caName = :category ORDER BY p.regDate DESC")
     Page<Post> findByCommunityAndCategoryNamePaged(@Param("community") Community community,
                                                    @Param("category") String category,
                                                    Pageable pageable);
 
     // 검색 전용
     // 🔍 제목만 검색
-    Page<Post> findByCategory_CommunityAndTitleContaining(Community community, String keyword, Pageable pageable);
+    @Query("SELECT p FROM Post p " +
+            "WHERE p.category.community = :community " +
+            "AND p.title LIKE %:keyword% " +
+            "AND p.visibility = 'PUBLIC'")
+    Page<Post> findPublicByCommunityAndTitleContaining(
+            @Param("community") Community community,
+            @Param("keyword") String keyword,
+            Pageable pageable);
+
+//    Page<Post> findByCategory_CommunityAndTitleContaining(Community community, String keyword, Pageable pageable);
 
     // 🔍 작성자 검색 (커스텀 쿼리)
-    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.writer.uName LIKE %:keyword%")
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.visibility = 'PUBLIC' AND p.writer.uName LIKE %:keyword%")
     Page<Post> findByCommunityAndWriterNameContaining(@Param("community") Community community,
                                                       @Param("keyword") String keyword,
                                                       Pageable pageable);
 
     // 🔍 제목 + 본문 통합 검색
-    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND (p.title LIKE %:keyword% OR p.content LIKE %:keyword%)")
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.visibility = 'PUBLIC' AND (p.title LIKE %:keyword% OR p.content LIKE %:keyword%)")
     Page<Post> findByCommunityAndTitleOrContentContaining(@Param("community") Community community,
                                                           @Param("keyword") String keyword,
                                                           Pageable pageable);
 
     // 🔍 제목 + 카테고리 필터
-    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.category.caName = :category AND p.title LIKE %:keyword%")
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.visibility = 'PUBLIC' AND p.category.caName = :category AND p.title LIKE %:keyword%")
     Page<Post> findByCommunityAndCategoryNameAndTitleContaining(@Param("community") Community community,
                                                                 @Param("category") String category,
                                                                 @Param("keyword") String keyword,
                                                                 Pageable pageable);
 
     // 🔍 작성자 + 카테고리 필터
-    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.category.caName = :category AND p.writer.uName LIKE %:keyword%")
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.visibility = 'PUBLIC' AND p.category.caName = :category AND p.writer.uName LIKE %:keyword%")
     Page<Post> findByCommunityAndCategoryNameAndWriterNameContaining(@Param("community") Community community,
                                                                      @Param("category") String category,
                                                                      @Param("keyword") String keyword,
                                                                      Pageable pageable);
 
     // 🔍 제목 + 본문 통합 + 카테고리 필터
-    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.category.caName = :category AND (p.title LIKE %:keyword% OR p.content LIKE %:keyword%)")
+    @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.visibility = 'PUBLIC' AND p.category.caName = :category AND (p.title LIKE %:keyword% OR p.content LIKE %:keyword%)")
     Page<Post> findByCommunityAndCategoryNameAndTitleOrContentContaining(@Param("community") Community community,
                                                                          @Param("category") String category,
                                                                          @Param("keyword") String keyword,

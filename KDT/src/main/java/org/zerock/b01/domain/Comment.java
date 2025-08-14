@@ -38,10 +38,10 @@ public class Comment extends BaseEntity { // 댓글
     }
 
     public void increaseRecommend() {
-        recommendCount++;
+        this.recommendCount++;
     }
 
     public void decreaseRecommend() {
-        recommendCount--;
+        if(this.recommendCount > 0) this.recommendCount--;
     }
 }

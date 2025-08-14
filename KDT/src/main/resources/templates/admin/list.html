@@ -426,7 +426,6 @@
                       data-email="${r.writerId}"
                       data-profile="${r.postWriterProfileUrl}">
                       <span class="shrink-0">작성자</span>
-<!--                      <svg data-lucide="user" class="w-3.5 h-3.5 shrink-0"></svg>-->
                       <span class="shrink-0 px-1">:</span>
                       <img src="${r.postWriterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
                       <span class="truncate overflow-hidden whitespace-nowrap">${r.writer}</span>
@@ -438,7 +437,6 @@
                       data-email="${r.reporterId}"
                       data-profile="${r.reporterProfileUrl}">
                           <span class="shrink-0">신고자</span>
-<!--                          <svg data-lucide="flag" class="w-3.5 h-3.5 shrink-0"></svg>-->
                           <span class="shrink-0 px-1">:</span>
                           <img src="${r.reporterProfileUrl}" class="w-3.5 h-3.5 rounded-full object-cover" alt="프로필">
                           <span class="truncate overflow-hidden whitespace-nowrap">
@@ -454,7 +452,7 @@
                         <svg data-lucide="check-circle" class="w-3.5 h-3.5"></svg>
                         동의 <b class="ml-1">${r.votes}</b>)
                       </span>
-                      <a href="/admin/report/read/${r.prId}"
+                      <a href="/reports/read/${r.prId}"
                          class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg border hover:bg-gray-50 text-gray-700">
                         <svg data-lucide="eye" class="w-3.5 h-3.5"></svg><span>보기</span>
                       </a>

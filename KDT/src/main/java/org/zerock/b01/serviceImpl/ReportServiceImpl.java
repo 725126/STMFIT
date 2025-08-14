@@ -36,6 +36,8 @@ public class ReportServiceImpl implements ReportService {
     private final PostReportRepository postReportRepository;
     private final CommunityRepository communityRepository;
 
+    // 게시글 신고
+    @Transactional
     @Override
     public void reportPost(PostReportDTO dto, String userId) {
         Post post = postRepository.findById(dto.getPid())
@@ -43,6 +45,9 @@ public class ReportServiceImpl implements ReportService {
 
         UserBy reporter = userByRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("유저 정보 없음"));
+
+        UserBy writer = post.getWriter();
+        writer.incrementTotalReports();
 
         if (dto.getDescription() != null && dto.getDescription().length() > 200) {
             throw new IllegalArgumentException("설명은 최대 200자까지 입력 가능합니다.");
@@ -69,22 +74,6 @@ public class ReportServiceImpl implements ReportService {
 
         postReportRepository.save(report);
     }
-
-//    public Page<PostReportDTO> getReportList(int page, int size) {
-//        Pageable pageable = PageRequest.of(page, size, Sort.by("prId").descending());
-//
-//        return postReportRepository.findAllWithPostAndUser(pageable)
-//                .map(PostReportDTO::fromEntity); // DTO 변환
-//    }
-
-    // 신고 목록 페이지에 뿌릴 정보 가져오기
-//    @Override
-//    public List<PostReportDTO> getAllReports() {
-//        return postReportRepository.findAll().stream()
-//                .map(PostReportDTO::fromEntity)
-//                .collect(Collectors.toList());
-//    }
-
 
     @Override
     @Transactional
@@ -129,18 +118,112 @@ public class ReportServiceImpl implements ReportService {
 
     @Transactional
     @Override
-    public void updateReportStatus(Long prId, String statusStr, String memo, String adminUid) {
+    public boolean updateReportStatus(Long prId, String statusStr, String memo, String adminUid) {
         PostReport report = postReportRepository.findById(prId)
                 .orElseThrow(() -> new EntityNotFoundException("신고 내역이 없습니다."));
 
-        ReportStatus status = ReportStatus.valueOf(statusStr);
+        // 1) 입력값 검증 (레거시 값 호환 포함)
+        ReportStatus newStatus;
+        try {
+            // 혹시 "DELETE"로 오는 구버전 대응
+            String normalized = "DELETE".equalsIgnoreCase(statusStr) ? "DELETED" : statusStr;
+            newStatus = ReportStatus.valueOf(normalized.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("잘못된 상태 값입니다: " + statusStr);
+        }
+
         UserBy admin = userByRepository.findById(adminUid)
                 .orElseThrow(() -> new EntityNotFoundException("관리자 정보 없음"));
+        // 필요 시 관리자 권한 체크 (예: hasRole)
+        // if (!isAdmin(admin)) throw new AccessDeniedException("관리자 권한 없음");
 
-        report.setStatus(status);
+        Post post = report.getPost();
+        UserBy writer = post.getWriter();
+
+        ReportStatus oldStatus = report.getStatus(); // null 가능 (초기 미처리)
+
+        boolean hasBlockingReports = false;
+
+        // 2) 상태 전이별 사이드 이펙트는 "변경될 때만" 적용
+        if (oldStatus != newStatus) {
+            switch (newStatus) {
+                case DELETED -> {
+                    // 승인 카운트 ++ (중복 방지)
+                    writer.incrementApprovedReports(); // 내부에서 null/초깃값 처리 & not overflow
+                    // 게시글 숨김/삭제 예정 마킹
+                    post.setVisibility(PostVisibility.DELETED);
+                    // 30일 후 삭제 예정 시각 기록 (배치용) - 엔티티에 필드가 있다면
+                    // post.setDeletedDueAt(LocalDateTime.now().plusDays(30));
+                    // 또는 삭제큐 테이블에 insert
+                }
+                case HIDDEN -> {
+                    // 보류 시 게시글 숨김
+                    post.setVisibility(PostVisibility.HIDDEN);
+                    // 삭제 예정값이 있었다면 해제할지 정책 결정 필요
+                    // 이전 상태가 삭제일 때만 --
+                    if (oldStatus == ReportStatus.DELETED) {
+                        writer.decrementApprovedReports(); // 내부에서 0 미만 방지
+                    }
+                }
+                case REJECTED -> {
+                    // 반려 시 승인카운트 조정
+                    // 이전 상태가 삭제일 때만 --
+                    if (oldStatus == ReportStatus.DELETED) {
+                        writer.decrementApprovedReports(); // 내부에서 0 미만 방지
+                    }
+                    // **총 신고 수 조정** >> '반려'인 신고 게시글 삭제 할 때 --
+                    // 다른 신고 건이 더 이상 'HIDDEN/DELETED/PENDING'이 없으면 복원
+                    hasBlockingReports = postReportRepository.existsByPostAndStatusIn(
+                            post, List.of(ReportStatus.PENDING, ReportStatus.HIDDEN, ReportStatus.DELETED)
+                    );
+                    if (!hasBlockingReports) {
+                        post.setVisibility(PostVisibility.PUBLIC);
+                    }
+                }
+                case PENDING -> {
+                    // 되돌리기 케이스가 필요하면 정의: 예) 관리자 오조작 롤백
+                    // 필요 시 가시성/카운트 재조정
+                }
+            }
+        }
+
+        // 3) 공통 업데이트
+        report.setStatus(newStatus);
         report.setAdminMemo(memo);
         report.setAdmin(admin);
+
+        return hasBlockingReports;
+
+        // 영속성 컨텍스트에 붙어 있으니 @Transactional이면 flush 자동
+        // 필요 시 명시적 save 호출 가능:
+        // postReportRepository.save(report);
     }
+//    @Transactional
+//    @Override
+//    public void updateReportStatus(Long prId, String statusStr, String memo, String adminUid) {
+//        PostReport report = postReportRepository.findById(prId)
+//                .orElseThrow(() -> new EntityNotFoundException("신고 내역이 없습니다."));
+//
+//        ReportStatus status = ReportStatus.valueOf(statusStr);
+//        UserBy admin = userByRepository.findById(adminUid)
+//                .orElseThrow(() -> new EntityNotFoundException("관리자 정보 없음"));
+//
+//        UserBy writer = report.getPost().getWriter();
+//        Post reportPost = report.getPost();
+//
+//        if (status == ReportStatus.DELETED) { // 신고 승인 > 30일 뒤 게시글 물리 삭제
+//            writer.incrementApprovedReports(); // 승인된 신고 수 ++
+//            reportPost.setVisibility(PostVisibility.DELETED);
+//        } else if (status == ReportStatus.REJECTED) { // 신고 반려 > 30일 뒤 해당 신고글 물리 삭제
+//            writer.decrementTotalReports(); // 신고 누적 --
+//        } else if (status == ReportStatus.HIDDEN) { // 신고 보류 > 게시글 숨김처리만
+//            reportPost.setVisibility(PostVisibility.HIDDEN);
+//        }
+//
+//        report.setStatus(status);
+//        report.setAdminMemo(memo);
+//        report.setAdmin(admin);
+//    }
 
     @Override
     public Page<PostReportDTO> search(int page, int size, String keyword,
@@ -209,57 +292,6 @@ public class ReportServiceImpl implements ReportService {
         });
     }
 
-
-//    @Override
-//    public Page<PostReportDTO> search(int page, int size, String keyword,
-//                                      ReportStatus status, ReportReason reason,
-//                                      LocalDate from, LocalDate to, String sort) {
-//
-//        Sort sortSpec = switch (sort) {
-//            case "oldest" -> Sort.by(Sort.Direction.ASC, "regDate");
-//            case "votes"  -> Sort.by(Sort.Direction.DESC, "post.viewCount");
-//            case "count"  -> Sort.by(Sort.Direction.DESC, "prId");
-//            default       -> Sort.by(Sort.Direction.DESC, "regDate");
-//        };
-//
-//        Pageable pageable = PageRequest.of(page, size, sortSpec);
-//
-//        LocalDateTime fromDt = (from == null) ? null : from.atStartOfDay();
-//        LocalDateTime toPlusOne = (to == null) ? null : to.plusDays(1).atStartOfDay();
-//        String kw = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
-//
-//        // 1) 필터/페이지 적용해서 목록 조회 (그대로)
-//        Page<PostReport> pageData = postReportRepository.search(
-//                status, reason, kw, fromDt, toPlusOne, pageable);
-//
-//        // 2) 현재 페이지에 등장한 작성자 IDs 추출
-//        Set<String> writerIds = pageData.getContent().stream()
-//                .map(r -> r.getPost() != null && r.getPost().getWriter() != null ? r.getPost().getWriter().getUId() : null)
-//                .filter(Objects::nonNull)
-//                .collect(Collectors.toCollection(LinkedHashSet::new));
-//
-//        Map<String, long[]> lifetimeByWriter = new HashMap<>();
-//        if (!writerIds.isEmpty()) {
-//            // 3) 작성자별 신고 누적/인정 집계 조회
-//            List<Object[]> rows = postReportRepository.aggregateCountsByWriter(writerIds);
-//            for (Object[] row : rows) {
-//                String wId     = (String) row[0];
-//                long total     = row[1] == null ? 0L : ((Number) row[1]).longValue();
-//                long approved  = row[2] == null ? 0L : ((Number) row[2]).longValue();
-//                lifetimeByWriter.put(wId, new long[]{ total, approved });
-//            }
-//        }
-//
-//        // 4) DTO 매핑 시 "전체 누적/인정" 값 주입
-//        return pageData.map(r -> {
-//            String wId = (r.getPost() != null && r.getPost().getWriter() != null) ? r.getPost().getWriter().getUId() : null;
-//            long[] agg = (wId != null) ? lifetimeByWriter.getOrDefault(wId, new long[]{0L, 0L}) : new long[]{0L, 0L};
-//            long totalReportsOfWriter    = agg[0]; // 평생 누적 신고 수
-//            long approvedReportsOfWriter = agg[1]; // 평생 '신고 인정(삭제됨)' 수
-//            return PostReportDTO.fromEntityWithCounts(r, totalReportsOfWriter, approvedReportsOfWriter);
-//        });
-//    }
-
     @Override
     @Transactional
     public ReportSummaryDTO summary(String keyword, ReportReason reason, LocalDate from, LocalDate to) {
@@ -286,42 +318,4 @@ public class ReportServiceImpl implements ReportService {
 
         return new ReportSummaryDTO(total, today, pending, hidden, rejected, deleted);
     }
-
-//    @Override
-//    public Map<String, Long> summary(String keyword, ReportReason reason,
-//                                     LocalDate from, LocalDate to) {
-//
-//        LocalDateTime fromDt = (from == null) ? null : from.atStartOfDay();
-//        LocalDateTime toPlusOne = (to == null) ? null : to.plusDays(1).atStartOfDay();
-//        String kw = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
-//
-//        LocalDate today = LocalDate.now();
-//        LocalDateTime todayStart = today.atStartOfDay();
-//        LocalDateTime todayEnd = today.plusDays(1).atStartOfDay();
-//
-//        long todayCount = postReportRepository.countToday(
-//                reason, kw, fromDt, toPlusOne, todayStart, todayEnd
-//        );
-//
-//        List<Object[]> rows = postReportRepository.countByStatus(reason, kw, fromDt, toPlusOne);
-//        Map<String, Long> byStatus = new HashMap<>();
-//        byStatus.put("PENDING", 0L);
-//        byStatus.put("HIDDEN", 0L);
-//        byStatus.put("REJECTED", 0L);
-//        byStatus.put("DELETED", 0L);
-//
-//        long total = 0L;
-//        for (Object[] r : rows) {
-//            ReportStatus st = (ReportStatus) r[0];
-//            long cnt = (long) r[1];
-//            total += cnt;
-//            byStatus.put(st.name(), cnt);
-//        }
-//
-//        Map<String, Long> result = new LinkedHashMap<>();
-//        result.put("today", todayCount);
-//        result.put("total", total);
-//        result.putAll(byStatus);
-//        return result;
-//    }
 }

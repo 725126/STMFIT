@@ -42,6 +42,7 @@ public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페
 
     private ReportStatus status; // 처리 상태
     private String statusKor; // 처리 상태
+    private String adminMemo; // 관리자 메모
 
     public ReportReason toReasonEnum() {
         return ReportReason.from(this.reason);  // ← 대소문자 허용 + 예외 메시지 통일
@@ -66,12 +67,13 @@ public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페
                 .reporterId(entity.getReporter().getUId())
                 .reporterProfileUrl(Optional.ofNullable(entity.getReporter().getUrl())
                         .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png"))
-                .writerTotalReports(total)
-                .writerApprovedReports(approved)
+                .writerTotalReports(entity.getPost().getWriter().getTotalReports())
+                .writerApprovedReports(entity.getPost().getWriter().getApprovedReports())
                 .reason(entity.getReason().name())
                 .reasonKor(getKorReason(entity.getReason()))
                 .status(entity.getStatus())
                 .statusKor(getKorStatus(entity.getStatus()))
+                .adminMemo(entity.getAdminMemo())
                 .description(entity.getDescription())
                 .createdDate(formatDate(entity.getRegDate()))
                 .build();

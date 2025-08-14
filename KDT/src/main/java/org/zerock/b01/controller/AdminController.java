@@ -84,17 +84,4 @@ public class AdminController {
     public void adminService(){
 
     }
-
-
-    // 처리 중
-    // 신고 내용 상세 페이지
-    @PreAuthorize("isAuthenticated()")
-    @GetMapping("/report/read/{prId}")
-    public String reportRead(@PathVariable("prId") Long prId, Principal principal, Model model) {
-        PostReportDTO reportDTO = reportService.getReportDetail(prId);
-
-        model.addAttribute("report", reportDTO);
-
-        return "admin/report/read";
-    }
 }

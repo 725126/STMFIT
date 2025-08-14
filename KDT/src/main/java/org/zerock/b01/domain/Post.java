@@ -36,9 +36,10 @@ public class Post extends BaseEntity {
     private int commentCount = 0;   // 댓글 수
 
     @Builder.Default
-    private int likesCount   = 0;   // 좋아요 수
+    private int likesCount = 0;   // 좋아요 수
 
-    private long viewCount; // 조회수
+    @Builder.Default // Lombok 빌더 기본값 유지
+    private long viewCount = 0; // 조회수
 
     @Column(name = "is_pinned")
     private boolean pinned;      // 고정 여부
@@ -46,8 +47,9 @@ public class Post extends BaseEntity {
     @Column(name = "is_important")
     private boolean important;   // 필독 여부
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 16)
+    @Column(nullable = false, length = 16, columnDefinition = "VARCHAR(16) DEFAULT 'PUBLIC'")
     private PostVisibility visibility = PostVisibility.PUBLIC; // 게시글 공개 여부 (관리자 기능)
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -60,12 +62,18 @@ public class Post extends BaseEntity {
         this.thumbnailUrl = postDTO.getThumbnailUrl();
     }
 
-    public void setCommentCount(int commentCount) {
-        this.commentCount = commentCount;
+    public void incrementCommentCount() {
+        this.commentCount++;
+    }
+    public void decrementCommentCount() {
+        if(this.commentCount > 0) this.commentCount--;
     }
 
-    public void setLikesCount(int likesCount) {
-        this.likesCount = likesCount;
+    public void incrementLikesCount() { this.likesCount++; }
+    public void decrementLikesCount() { if (this.likesCount > 0) this.likesCount--; }
+
+    public void setVisibility(PostVisibility visibility) {
+        this.visibility = visibility;
     }
 
     public void setPinned(boolean pinned) {
@@ -74,9 +82,5 @@ public class Post extends BaseEntity {
 
     public void setImportant(boolean important) {
         this.important = important;
-    }
-
-    public void increaseViewCount() {
-        this.viewCount++;
     }
 }

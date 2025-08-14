@@ -379,8 +379,10 @@
     <th:block th:replace="layout/pagination :: paginationFragment"></th:block>
 
     <script th:inline="javascript">
+        /*<![CDATA[*/
         const postSize = [[${posts.content.size()}]];
         const keyword = [[${keyword}]];
+        /*]]>*/
     </script>
 
 

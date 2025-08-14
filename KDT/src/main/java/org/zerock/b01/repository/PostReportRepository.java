@@ -287,4 +287,13 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
             Pageable pageable
     );
 
+    @Query("""
+           select case when count(pr) > 0 then true else false end
+           from PostReport pr
+           where pr.post = :post
+             and pr.status in :statuses
+           """)
+    boolean existsByPostAndStatusIn(@Param("post") Post post,
+                                    @Param("statuses") Collection<ReportStatus> statuses);
+
 }
