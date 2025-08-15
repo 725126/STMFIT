@@ -17,21 +17,21 @@
     <!-- 상단 바 -->
     <div class="flex items-center justify-between px-4 py-3 shadow bg-[#123458] text-white">
         <div class="flex items-center gap-2">
-            <button th:attr="data-appid=${post.category.community.game.appid}"
+            <button th:attr="data-appid=${post?.appid}"
                     onclick="goBackToPrevOrList(this.dataset.appid)">
                 <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
             </button>
             <h1 class="text-lg font-semibold"
-                th:title="${post.category.community.game.name}"
-                th:text="${post.category.community.name}">
+                th:title="${post?.gameTitle}"
+                th:text="${post?.communityName}">
             </h1>
         </div>
         <div>
             <!-- 즐겨찾기 버튼 -->
             <button th:if="${userByDTO != null}"
-                    id="favoriteBtn" th:onclick="|toggleFavorite(${post.category.community.getCId()})|"
+                    id="favoriteBtn" th:onclick="|toggleFavorite(${post?.getCId()})|"
                     class="flex items-center justify-center w-6 h-6">
-                <i th:id="'favoriteIcon-' + ${post.category.community.getCId()}"
+                <i th:id="'favoriteIcon-' + ${post.getCId()}"
                    th:classappend="${isFavorite} ? 'bi-star-fill text-yellow-300' : 'bi-star' "
                    class="bi text-xl"></i>
             </button>
@@ -41,10 +41,10 @@
     <!-- 게시글 컨테이너 -->
     <div class="p-4">
         <!-- 브레드크럼 형식 게시판명 -->
-        <div class="text-sm text-[#0065F8] mb-2 inline-flex">
+        <div class="text-sm text-[#0065F8] inline-flex">
             <a class="hover:underline hover:text-[#123458] transition-colors"
-               th:href="|@{/community/list/}${post.category.community.game.appid}?category=${post.category.caName}|"
-               th:text="${post.category.caName}"></a>
+               th:href="|@{/community/list/}${post.appid}?category=${post?.categoryName}|"
+               th:text="${post?.categoryName}"></a>
             <span class="mx-1 text-[#0065F8] flex items-center justify-center">
                 <i data-lucide="chevron-right" class="w-4 h-4 stroke-[1.5]"></i>
             </span>
@@ -66,9 +66,8 @@
             </span>
 
             <!-- 제목 -->
-            <span th:text="'[' + ${post.category.caName} + '] ' + ${post.title}"
-                  class="align-middle">
-                [카테고리] 제목
+            <span class="align-middle">
+                <span th:text="${post.title}">제목</span>
             </span>
         </h2>
 
@@ -79,19 +78,19 @@
             <!-- 왼쪽: 프로필 이미지 + 닉네임/날짜 -->
             <div class="flex items-center gap-x-3">
                 <a href="#">
-                    <img th:src="${#strings.isEmpty(post.writer.url) ? 'https://cdn-icons-png.flaticon.com/512/149/149071.png' : post.writer.url}"
+                    <img th:src="${post.writerProfileUrl}"
                          alt="프로필"
                          class="w-10 h-10 rounded-full object-cover"/>
                 </a>
 
                 <div class="flex flex-col">
                     <a href="#">
-                        <span class="font-medium" th:text="${post.writer.getUName()}">닉네임</span>
+                        <span class="font-medium" th:text="${post?.writerName}">닉네임</span>
                     </a>
                     <span class="text-gray-400 text-xs"
-                          th:text="${#temporals.format(post.regDate, 'yyyy.MM.dd. HH:mm')} + ' · 조회 ' + ${post.viewCount}">
+                          th:text="${post.createdDate} + ' · 조회 ' + ${post.viewCount}">
                     </span>
-                    <span th:if="${post.modDate.isAfter(post.regDate)}"
+                    <span th:if="${post.modified}"
                           class="text-[10px] text-gray-400 ml-1">(수정됨)</span>
                 </div>
             </div>
@@ -107,13 +106,13 @@
                     <ul class="py-1">
                         <li>
                             <a th:href="@{'/community/edit/' + ${post.pid}}"
-                               th:if="${#authentication.name == post.writer.getUId()}"
+                               th:if="${#authentication.name == post.writerId}"
                                class="block px-4 py-2 hover:bg-gray-100 text-blue-500">
                                 수정
                             </a>
                         </li>
                         <th:block
-                                th:if="${userByDTO != null and (isManagerOrSub or #authentication.name == post.writer.getUId())}">
+                                th:if="${userByDTO != null and (isManagerOrSub or #authentication.name == post.writerId)}">
                             <li>
                                 <button class="block px-4 py-2 hover:bg-gray-100 text-red-500"
                                         th:attr="data-pid=${post.pid}"
@@ -127,18 +126,18 @@
                         </th:block>
                         <th:block th:if="${isWriterManagerOrSub != null and isManagerOrSub != null and
                                             !isWriterManagerOrSub and isManagerOrSub
-                                            and (#authentication?.name != post.writer.UId)}">
+                                            and (#authentication?.name != post.writerId)}">
                             <li th:if="${!isWriterBlocked}">
-                                <button th:attr="data-userid=${post.writer.getUId()}, data-name=${post.writer.getUName()},
-                                             data-cid=${post.category.community.getCId()}"
+                                <button th:attr="data-userid=${post.writerId}, data-name=${post.writerName},
+                                             data-cid=${post?.CId}"
                                         onclick="confirmBlockUser(this.dataset.userid, this.dataset.name, this.dataset.cid, this)"
                                         class="block px-4 py-2 hover:bg-gray-100">
                                     차단
                                 </button>
                             </li>
                             <li th:if="${isWriterBlocked}">
-                                <button th:attr="data-userid=${post.writer.getUId()}, data-name=${post.writer.getUName()},
-                                             data-cid=${post.category.community.getCId()}"
+                                <button th:attr="data-userid=${post.writerId}, data-name=${post.writerName},
+                                             data-cid=${post?.CId}"
                                         onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.name, this.dataset.cid, this)"
                                         class="block px-4 py-2 hover:bg-gray-100">
                                     차단 해제
@@ -148,7 +147,7 @@
                             <!-- 구분선 -->
                             <div class="border-t my-1 mx-2"></div>
                         </th:block>
-                        <li><a th:if="${userByDTO != null and #authentication.name != post.writer.getUId()}" th:href="@{'/community/report/' + ${pid}}" class="block px-4 py-2 hover:bg-gray-100">신고</a></li>
+                        <li><a th:if="${userByDTO != null and #authentication.name != post.writerId}" th:href="@{'/community/report/' + ${pid}}" class="block px-4 py-2 hover:bg-gray-100">신고</a></li>
                         <li><a th:href="@{'/myPage/userPage/' + ${pid}}" class="block px-4 py-2 hover:bg-gray-100">작성글</a></li>
                     </ul>
                 </div>
@@ -157,12 +156,12 @@
 
         <!-- 본문 -->
         <div class="prose text-sm leading-relaxed whitespace-pre-wrap bg-white py-2 px-3"
-             th:utext="${post.content}">
+             th:utext="${post.contentHtml}">
         </div>
 
         <!-- 하단 인터랙션 -->
         <div class="flex justify-between items-center text-sm text-gray-600 mt-4">
-            <button th:attr="data-appid=${post?.category?.community?.game?.appid}"
+            <button th:attr="data-appid=${post?.appid}"
                     onclick="goBackToPrevOrList(this.dataset.appid)"
                     class="flex items-center justify-center gap-1">
                 <i data-lucide="list" class="w-4 h-4 stroke-[1.5]"></i> 목록으로
@@ -194,13 +193,12 @@
                             <i data-lucide="link" class="w-4 h-4 stroke-[1.5]"></i>
                             <span>링크 복사</span>
                         </button>
-                        <button id="kakaotalk-sharing-btn" href="javascript:;"
-                                type="button"
-                                class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
-                            <i data-lucide="message-circle" class="w-4 h-4 stroke-[1.5]"></i>
-                            <span>카카오톡</span>
-                        </button>
-
+<!--                        <button id="kakaotalk-sharing-btn" href="javascript:;"-->
+<!--                                type="button"-->
+<!--                                class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">-->
+<!--                            <i data-lucide="message-circle" class="w-4 h-4 stroke-[1.5]"></i>-->
+<!--                            <span>카카오톡</span>-->
+<!--                        </button>-->
                         <a id="twitterShare" target="_blank"
                            class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
                             <i data-lucide="twitter" class="w-4 h-4 stroke-[1.5]"></i>
@@ -269,14 +267,14 @@
                                             and (#authentication?.name != comment?.userId)}">
                             <button th:if="${blockedUserIds != null and !#lists.contains(blockedUserIds, comment?.userId)}"
                                     th:attr="data-userid=${comment?.userId}, data-name=${comment?.nickname},
-                                             data-cid=${post?.category?.community?.getCId()}"
+                                             data-cid=${post?.getCId()}"
                                     onclick="confirmBlockUser(this.dataset.userid, this.dataset.name, this.dataset.cid, this)"
                                     class="block w-full text-left px-3 py-2">
                                 차단
                             </button>
                             <button th:if="${blockedUserIds != null and #lists.contains(blockedUserIds, comment?.userId)}"
                                     th:attr="data-userid=${comment?.userId}, data-name=${comment?.nickname},
-                                             data-cid=${post?.category?.community?.getCId()}"
+                                             data-cid=${post?.getCId()}"
                                     onclick="confirmUnBlockUser(this.dataset.userid, this.dataset.name, this.dataset.cid, this)"
                                     class="block w-full text-left px-3 py-2">
                                 차단 해제
@@ -313,54 +311,54 @@
         const pid = [[${post.pid}]];
         const lastPageUrl = [[${lastPageUrl}]];
     </script>
-    <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.5/kakao.min.js"
-            integrity="sha384-dok87au0gKqJdxs7msEdBPNnKSRT+/mhTVzq+qOhcL464zXwvcrpjeWvyj1kCdq6"
-            crossorigin="anonymous"></script>
+<!--    <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.5/kakao.min.js"-->
+<!--            integrity="sha384-dok87au0gKqJdxs7msEdBPNnKSRT+/mhTVzq+qOhcL464zXwvcrpjeWvyj1kCdq6"-->
+<!--            crossorigin="anonymous"></script>-->
 
-    <script>
-        Kakao.init('3c13bfa6949d3bc10bcf20e9fa7b2bdd');  // 사용하려는 앱의 JavaScript 키 입력
-    </script>
-    <script>
-        const encodedText = encodeURIComponent("스팀핏 공유");
-        const url = window.location.href;
+<!--    <script>-->
+<!--        Kakao.init('3c13bfa6949d3bc10bcf20e9fa7b2bdd');  // 사용하려는 앱의 JavaScript 키 입력-->
+<!--    </script>-->
+<!--    <script>-->
+<!--        const encodedText = encodeURIComponent("스팀핏 공유");-->
+<!--        const url = window.location.href;-->
 
-        Kakao.Share.createDefaultButton({
-            container: '#kakaotalk-sharing-btn',
-            objectType: 'feed',
-            content: {
-                title: '딸기 치즈 케익',
-                description: '#케익 #딸기 #삼평동 #카페 #분위기 #소개팅',
-                imageUrl:
-                    `https://placehold.co/600x400/123458/ffffff?text=${encodedText}`,
-                link: {
-                    // [내 애플리케이션] > [플랫폼] 에서 등록한 사이트 도메인과 일치해야 함
-                    mobileWebUrl: 'http://localhost:8080',
-                    webUrl: 'http://localhost:8080',
-                },
-            },
-            social: {
-                likeCount: 286,
-                commentCount: 45,
-                sharedCount: 845,
-            },
-            buttons: [
-                {
-                    title: '웹으로 보기',
-                    link: {
-                        mobileWebUrl: url,
-                        webUrl: url,
-                    },
-                },
-                {
-                    title: '앱으로 보기',
-                    link: {
-                        mobileWebUrl: url,
-                        webUrl: url,
-                    },
-                },
-            ],
-        });
-    </script>
+<!--        Kakao.Share.createDefaultButton({-->
+<!--            container: '#kakaotalk-sharing-btn',-->
+<!--            objectType: 'feed',-->
+<!--            content: {-->
+<!--                title: '딸기 치즈 케익',-->
+<!--                description: '#케익 #딸기 #삼평동 #카페 #분위기 #소개팅',-->
+<!--                imageUrl:-->
+<!--                    `https://placehold.co/600x400/123458/ffffff?text=${encodedText}`,-->
+<!--                link: {-->
+<!--                    // [내 애플리케이션] > [플랫폼] 에서 등록한 사이트 도메인과 일치해야 함-->
+<!--                    mobileWebUrl: 'http://localhost:8080',-->
+<!--                    webUrl: 'http://localhost:8080',-->
+<!--                },-->
+<!--            },-->
+<!--            social: {-->
+<!--                likeCount: 286,-->
+<!--                commentCount: 45,-->
+<!--                sharedCount: 845,-->
+<!--            },-->
+<!--            buttons: [-->
+<!--                {-->
+<!--                    title: '웹으로 보기',-->
+<!--                    link: {-->
+<!--                        mobileWebUrl: url,-->
+<!--                        webUrl: url,-->
+<!--                    },-->
+<!--                },-->
+<!--                {-->
+<!--                    title: '앱으로 보기',-->
+<!--                    link: {-->
+<!--                        mobileWebUrl: url,-->
+<!--                        webUrl: url,-->
+<!--                    },-->
+<!--                },-->
+<!--            ],-->
+<!--        });-->
+<!--    </script>-->
 </div>
 <!-- 커뮤니티 게시글 보기 페이지 end -->
 </html>
