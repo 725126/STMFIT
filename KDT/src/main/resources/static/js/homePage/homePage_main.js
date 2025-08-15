@@ -13,8 +13,6 @@ document.querySelectorAll(".genre-btn").forEach(btn => {
     });
 });
 
-
-
 function renderGames(games) {
     const container = document.getElementById('genreSlider');
     container.innerHTML = ''; // 기존 카드 비우기
@@ -55,3 +53,18 @@ function renderGames(games) {
         container.appendChild(card);
     });
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    // itemContainerDiv가 존재할 경우에만 실행
+    const itemContainerDiv = document.getElementById('itemContainer'); // ID는 상황에 맞게 변경
+    if (!itemContainerDiv) return;
+
+    const elements = itemContainerDiv.querySelectorAll('.shortContent');
+
+    elements.forEach(el => {
+        const text = el.textContent.trim(); // 공백 제거
+        if (text.length > 20) {
+            el.textContent = text.slice(0, 20) + '...';
+        }
+    });
+});

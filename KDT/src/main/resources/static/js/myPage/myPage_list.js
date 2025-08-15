@@ -46,6 +46,7 @@ function showTab(tabId, clickedBtn) {
     currentTab = tabId;
     currentPage = 1;
     hasNextPage = true;
+    console.log(`탭 id가 ${tabId}, ${currentTab}, ${currentPage}, ${hasNextPage}`);
     loadPage(1);
 }
 
@@ -103,8 +104,11 @@ document.addEventListener('DOMContentLoaded', () => {
 function loadPage(pageNumber) {
 
     currentPage = pageNumber;
+    const urlParams = new URLSearchParams(window.location.search);
+    const userManageUId = urlParams.get('userManageUId');
+
     const params = new URLSearchParams({
-        uId: window.myUId,
+        uId: userManageUId,
         page: pageNumber,
         size: 5,
         myPageListType: currentTab,
@@ -131,11 +135,17 @@ function loadPage(pageNumber) {
 
             const data = wrapperData.dataList;
             let pageInfo;
+            let listData = [];
 
-            if(currentTab === 'comments'){
-                pageInfo = wrapperData.pageResponseComment;
+            if (currentTab === 'comments') {
+                pageInfo = wrapperData.pageResponseComment || { dtoList: [], total: 0, size: 5, page: 1, hasNext: false };
+                listData = pageInfo.dtoList;
+            } else if (currentTab === 'posts' || currentTab === 'likes') {
+                pageInfo = wrapperData.pageResponse || { dtoList: [], total: 0, size: 5, page: 1, hasNext: false };
+                listData = wrapperData.dataList || [];
             } else {
-                pageInfo = wrapperData.pageResponse;
+                console.error('알 수 없는 탭 타입:', currentTab);
+                return;
             }
 
             const tabContentDiv = document.getElementById(`tab-${currentTab}`);
@@ -148,27 +158,17 @@ function loadPage(pageNumber) {
             totalCountDiv.innerHTML = `<span>총 <strong>${pageInfo.total}</strong>건</span>`;
             tabContentDiv.appendChild(totalCountDiv);
 
-            if(currentTab === 'comments'){
-                pageInfo.dtoList.forEach(item => {
-                    const itemEl = createItemElement(item, currentTab);
-                    tabContentDiv.appendChild(itemEl);
-                });
-            } else{
-
-                if (!Array.isArray(data)) { // 응답이 배열 형태가 아니면 오류
-                    console.error('서버 응답이 예상치 못한 형식입니다:', data);
-                    return;
-                }
-
-                data.forEach(item => {
-                    const itemEl = createItemElement(item, currentTab);
-                    tabContentDiv.appendChild(itemEl);
-                });
-            }
+            listData.forEach(item => {
+                const itemEl = createItemElement(item, currentTab);
+                tabContentDiv.appendChild(itemEl);
+            });
 
             hasNextPage = pageInfo.hasNext;
             updatePagination(pageInfo.page, pageInfo.total, pageInfo.size);
 
+        })
+        .then(wrapperData => {
+            if (!wrapperData) return;
         })
         .catch(err => console.error('페이지 로딩 오류 (fetch 자체 오류):', err));
 }
@@ -190,9 +190,6 @@ document.getElementById('pagination').addEventListener('click', (e) => {
 });
 
 function updatePagination(currentPage, totalElements, pageSize) {
-    // ⭐⭐1단계: updatePagination 함수의 첫 부분에 로그 추가⭐
-    // console.log("updatePagination 호출됨. currentPage:", currentPage, "totalElements:", totalElements, "pageSize:", pageSize);
-
     const container = document.getElementById('pagination');
     if (!container) return;
 
