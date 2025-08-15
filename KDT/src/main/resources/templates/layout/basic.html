@@ -68,6 +68,13 @@
                                 <i data-lucide="user" class="w-4 h-4 stroke-[1.5] me-2"></i> 마이페이지
                             </a>
                         </li>
+                        <th:block th:if="${userByDTO.roleSet != null and userByDTO.roleSet.![name()].contains(T(org.zerock.b01.domain.MemberRole).ADMIN.name())}">
+                            <li>
+                                <a th:href="@{/admin/adminService}" class="flex items-center px-4 py-2">
+                                    <i data-lucide="user" class="w-4 h-4 stroke-[1.5] me-2"></i> 스팀핏 관리
+                                </a>
+                            </li>
+                        </th:block>
                         <li>
                             <a href="#" class="flex items-center px-4 py-2">
                                 <i data-lucide="bell" class="w-4 h-4 stroke-[1.5] me-2"></i> 알림

@@ -50,15 +50,15 @@
 
         <!-- 수정 버튼 추가 -->
         <button th:data-user="${userByDTOJson}"
-        onclick="openMyProfileModal(this)"
-        class="simple-button text-sm">
-        수정 <i class="bi bi-pencil"></i>
+                onclick="openMyProfileModal(this)"
+                class="simple-button text-sm">
+            수정 <i class="bi bi-pencil"></i>
         </button>
 
         <!-- 닉네임 및 설명 -->
         <th:block th:if="userByDTO != null">
-        <div class="mt-2 text-xl font-bold" th:text="'이름 :' + ${userByDTO.uName}"></div>
-        <div class="text-sm text-gray-500" th:text="'이메일 :' + ${userByDTO.uEmail}"></div>
+            <div class="mt-2 text-xl font-bold" th:text="'이름 :' + ${userByDTO.uName}"></div>
+            <div class="text-sm text-gray-500" th:text="'이메일 :' + ${userByDTO.uEmail}"></div>
         </th:block>
     </div>
 
@@ -80,21 +80,21 @@
         <!-- 게시글 카드  -->
         <div th:each="post : ${myPost}" class="space-y-4 pt-4">
             <a th:href="@{/community/read/findMyPost/{postId}(postId=${post.pId})}" class="block">
-            <div class="flex items-start border-b pb-3">
-                <div class="mr-3 shrink-0">
-                    <img th:src="@{${post.thumbnailUrl}}"
-                         alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="block w-full font-semibold truncate shortContent" th:text="${post.title}"></p>
-                    <span class="shortContent" th:text="${post.content}"></span>
-                    <div class="text-xs text-gray-500 mt-1">
-                        <span th:text="${post.timeAgo}"></span>
-                        · <i class="bi bi-chat"></i> <span th:text="${post.commentCount}"></span>
-                        · <span><i th:text="${post.category.community.game.name}"></i> </span>
+                <div class="flex items-start border-b pb-3">
+                    <div class="mr-3 shrink-0">
+                        <img th:src="@{${post.thumbnailUrl}}"
+                             alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="block w-full font-semibold truncate shortContent" th:text="${post.title}"></p>
+                        <span class="shortContent" th:text="${post.content}"></span>
+                        <div class="text-xs text-gray-500 mt-1">
+                            <span th:text="${post.timeAgo}"></span>
+                            · <i class="bi bi-chat"></i> <span th:text="${post.commentCount}"></span>
+                            · <span><i th:text="${post.category.community.game.name}"></i> </span>
+                        </div>
                     </div>
                 </div>
-            </div>
             </a>
         </div>
     </div>
@@ -155,10 +155,6 @@
 
     <!-- 커뮤니티 즐겨찾기 -->
     <div id="tab-bookmarks" class="tab-content hidden divide-y px-3">
-        <!-- 즐겨찾기 커뮤니티 수 -->
-        <div class="flex justify-between items-center text-sm text-gray-500 py-2">
-            <span>총 <strong>5</strong>건</span>
-        </div>
         <!-- ✅ 본인이 운영 중인 커뮤니티 -->
         <div class="flex justify-between items-center text-sm text-gray-500 py-2">
             <span class="text-gray-800 font-semibold">운영 중인 커뮤니티</span>
@@ -167,29 +163,29 @@
 
         <!-- 내 커뮤니티 카드 1 -->
         <div th:each="mycommu : ${myCommunity}" class="flex items-center gap-3 py-3 bg-[#F9F9F9] rounded-lg px-2">
-            <img th:src="@{${mycommu.game.thumbnailUrl}}"
-                 alt="community card"
-                 class="w-12 h-12 rounded-lg object-cover"/>
-            <div class="flex-1 min-w-0">
-                <p class="font-semibold text-sm truncate" th:text="${mycommu.game.name}"></p>
-                <span th:text="${mycommu.name}"></span>
-                <p class="text-xs text-gray-500">
-                    <i class="bi bi-star-fill"></i><span th:text="${mycommu.favorites}">1,833</span>명
-                    · 게시글 <span th:text="${mycommu.posts}"></span>개</p>
-            </div>
-            <button class="text-gray-500 hover:text-[#123458] pe-2">
-                <i class="bi bi-box-arrow-up-right text-lg"></i>
-            </button>
+            <a th:href="@{${mycommu.url}}" class="flex items-center gap-3 text-gray-500 hover:text-[#123458] pe-2 w-full">
+                <img th:src="@{${mycommu.game.thumbnailUrl}}"
+                     alt="community card"
+                     class="w-12 h-12 rounded-lg object-cover"/>
+                <div class="flex-1 min-w-0"> <!-- 이 flex-1 min-w-0도 유지하는 것이 좋습니다. -->
+                    <p class="font-semibold text-sm truncate" th:text="${mycommu.game.name}"></p>
+                    <span th:text="${mycommu.name}"></span>
+                    <p class="text-xs text-gray-500">
+                        <i class="bi bi-star-fill"></i><span th:text="${mycommu.favorites}">1,833</span>명
+                        · 게시글 <span th:text="${mycommu.posts}"></span>개</p>
+                </div>
+            </a>
         </div>
 
         <!-- 일반 커뮤니티 -->
         <div class="flex justify-between items-center text-sm text-gray-500 py-2">
-            <span class="text-gray-800 font-semibold">일반 커뮤니티</span>
+            <span class="text-gray-800 font-semibold">즐겨찾기 커뮤니티</span>
             <span class="text-gray-800 font-semibold"><strong th:text="${#lists.size(myFavorites)}"></strong> 건</span>
         </div>
 
         <!-- 커뮤니티 카드 1 -->
-        <div th:each="myfavor : ${myFavorites}" class="flex items-center gap-3 py-3">
+        <div th:each="myfavor : ${myFavorites}" class="flex items-center gap-3 py-3 bg-[#F9F9F9] rounded-lg px-2">
+            <a th:href="@{${myfavor.url}}" class="flex items-center gap-3 text-gray-500 hover:text-[#123458] pe-2 w-full">
             <img th:src="@{${myfavor.game.thumbnailUrl}}"
                  alt="myFavorites"
                  class="w-12 h-12 rounded-lg object-cover"/>
@@ -208,30 +204,39 @@
                    th:classappend="${isFavorite} ? 'bi-star-fill text-yellow-300' : 'bi-star' "
                    class="bi text-lg"></i>
             </button>
+            </a>
         </div>
     </div>
     <!-- 개인정보 수정 모달 -->
     <!-- 마이 프로필 수정 모달 -->
-    <div id="myProfileModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div id="myProfileModal"
+         class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
         <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
             <div class="flex justify-between items-center border-b pb-3 mb-4">
                 <h2 id="myProfileModalTitle" class="text-xl font-semibold"></h2>
                 <!-- 모달 닫기 버튼 -->
-                <button type="button" onclick="document.getElementById('myProfileModal').classList.add('hidden')" class="text-gray-500 hover:text-gray-700 text-2xl leading-none">&times;</button>
+                <button type="button" onclick="document.getElementById('myProfileModal').classList.add('hidden')"
+                        class="text-gray-500 hover:text-gray-700 text-2xl leading-none">&times;
+                </button>
             </div>
             <form id="myProfileForm">
                 <div class="mb-4">
-                    <label for="modalUIdInput" class="block text-gray-700 text-sm font-bold mb-2">사용자 ID (소셜 ID):</label>
+                    <label for="modalUIdInput" class="block text-gray-700 text-sm font-bold mb-2">사용자 ID (소셜
+                        ID):</label>
                     <!-- 사용자 ID는 보통 수정 불가 -->
-                    <input type="text" id="modalUIdInput" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 bg-gray-100 cursor-not-allowed" readonly>
+                    <input type="text" id="modalUIdInput"
+                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 bg-gray-100 cursor-not-allowed"
+                           readonly>
                 </div>
                 <div class="mb-4">
                     <label for="modalUNameInput" class="block text-gray-700 text-sm font-bold mb-2">별칭:</label>
-                    <input type="text" id="modalUNameInput" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    <input type="text" id="modalUNameInput"
+                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                 </div>
                 <div class="mb-4">
                     <label for="modalBirthdayInput" class="block text-gray-700 text-sm font-bold mb-2">생년월일:</label>
-                    <input type="email" id="modalBirthdayInput" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    <input type="email" id="modalBirthdayInput"
+                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                 </div>
                 <div class="mb-4">
                     <span class="block text-gray-700 text-sm font-bold mb-2">성별:</span>
@@ -248,11 +253,17 @@
                 </div>
                 <div class="mb-6">
                     <label for="modalPhoneInput" class="block text-gray-700 text-sm font-bold mb-2">휴대전화:</label>
-                    <input type="password" id="modalPhoneInput" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" placeholder=" '-' 를 제외한 숫지만 표기">
+                    <input type="password" id="modalPhoneInput"
+                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                           placeholder=" '-' 를 제외한 숫지만 표기">
                 </div>
                 <div id="myProfileModalActions" class="flex justify-end gap-2">
-                    <button type="button" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded" onclick="document.getElementById('myProfileModal').classList.add('hidden')">취소</button>
-                    <button type="submit" class="bg-[#123458] hover:opacity-90 text-white font-bold py-2 px-4 rounded">정보 수정</button>
+                    <button type="button" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
+                            onclick="document.getElementById('myProfileModal').classList.add('hidden')">취소
+                    </button>
+                    <button type="submit" class="bg-[#123458] hover:opacity-90 text-white font-bold py-2 px-4 rounded">
+                        정보 수정
+                    </button>
                 </div>
             </form>
         </div>

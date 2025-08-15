@@ -56,7 +56,7 @@ function onSearch(query, page = 0, size = 5) {
             // 리스트 렌더링
             initialList.style.display = "none";
             searchList.style.display = "block";
-            renderList(searchList, data.content); // searchList에 렌더링
+            renderList(searchList, data.content);
 
             updatePaginationUI(); // 페이지네이션 UI 갱신
         })
@@ -96,9 +96,12 @@ function renderList(targetElement, content) {
               <span class="text-[11px] text-gray-400 whitespace-nowrap">${formatDateAdmin(c.regDate)}</span>
             </div>
             <div class="flex justify-between items-center">
-              <span class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-red-100 text-red-600 font-medium">
-                <i data-lucide="alert-circle" class="w-4 h-4"></i> 미처리
+              <span class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-purple-100 text-black-600 font-medium">
+                미처리
               </span>
+              <a onclick="blockCommunity(${c.cId})" class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-red-100 text-red-600 font-medium">
+              <i data-lucide="alert-circle" class="w-4 h-4"></i>차단
+              </a>
             </div>`;
         targetElement.appendChild(item);
     });
@@ -108,6 +111,48 @@ function renderList(targetElement, content) {
     }
 }
 
+function blockCommunity(cId) {
+
+    if (!confirm(`정말로 커뮤니티 ID ${cId}를 차단하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
+        console.log(`커뮤니티 ID ${cId} 차단이 취소되었습니다.`);
+        return;
+    }
+
+    console.log(`커뮤니티 ID ${cId} 차단 요청 시작...`);
+
+    const url = `/api/manage/block/${cId}`;
+
+    fetch(`${url}`)
+        .then(response => {
+            if (!response.ok) {
+                // 서버에서 에러 메시지를 JSON 형태로 보내줄 경우를 대비
+                return response.json().then(errorData => {
+                    throw new Error(errorData.message || `서버 오류 발생: ${response.status}`);
+                });
+            }
+            // 응답 본문이 없을 수 있으므로 (예: 204 No Content), JSON 파싱 전에 체크
+            const contentType = response.headers.get("content-type");
+            if (contentType && contentType.indexOf("application/json") !== -1) {
+                return response.json(); // 응답이 JSON이면 파싱
+            } else {
+                return response.text(); // JSON이 아니면 텍스트로 읽음
+            }
+        })
+        .then(data => {
+            console.log(`커뮤니티 ID ${cId} 차단 성공!`, data);
+            alert(`커뮤니티 ID ${cId}가 성공적으로 차단되었습니다.`);
+
+            const itemToRemove = document.querySelector(`a[onclick*="blockCommunity(${cId})"]`).closest('.flex-col.gap-3');
+            if (itemToRemove) {
+                itemToRemove.remove(); // 해당 커뮤니티 항목을 화면에서 제거
+            }
+        })
+        .catch(error => {
+            // 4. 에러 처리
+            console.error(`커뮤니티 ID ${cId} 차단 중 오류 발생:`, error);
+            alert(`커뮤니티 차단에 실패했습니다: ${error.message}`);
+        });
+}
 
 // --- 페이지네이션 UI 생성 함수 ---
 function createPaginationButtons(total, current) { // total: totalPages, current: currentPage (0-based)

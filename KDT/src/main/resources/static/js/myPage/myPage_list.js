@@ -129,11 +129,12 @@ function loadPage(pageNumber) {
         .then(wrapperData => {
             console.log('응답 내용:', wrapperData);
 
-            if(!wrapperData.dataList){
+            if (!wrapperData) {
+                console.error("wrapperData가 비어 있습니다.");
+                updatePagination(1, 0, 5);
                 return;
             }
 
-            const data = wrapperData.dataList;
             let pageInfo;
             let listData = [];
 
@@ -145,6 +146,7 @@ function loadPage(pageNumber) {
                 listData = wrapperData.dataList || [];
             } else {
                 console.error('알 수 없는 탭 타입:', currentTab);
+                updatePagination(1, 0, 5); // 알 수 없는 타입일 경우 페이지네이션 초기화
                 return;
             }
 
@@ -158,17 +160,21 @@ function loadPage(pageNumber) {
             totalCountDiv.innerHTML = `<span>총 <strong>${pageInfo.total}</strong>건</span>`;
             tabContentDiv.appendChild(totalCountDiv);
 
-            listData.forEach(item => {
-                const itemEl = createItemElement(item, currentTab);
-                tabContentDiv.appendChild(itemEl);
-            });
-
+            if (listData.length === 0) {
+                const noDataMessage = document.createElement('div');
+                noDataMessage.className = 'text-center text-gray-500 py-10';
+                noDataMessage.textContent = '아직 작성된 내용이 없습니다.';
+                tabContentDiv.appendChild(noDataMessage);
+            } else {
+                listData.forEach(item => {
+                    console.log(item);
+                    const itemEl = createItemElement(item, currentTab);
+                    tabContentDiv.appendChild(itemEl);
+                });
+            }
             hasNextPage = pageInfo.hasNext;
             updatePagination(pageInfo.page, pageInfo.total, pageInfo.size);
 
-        })
-        .then(wrapperData => {
-            if (!wrapperData) return;
         })
         .catch(err => console.error('페이지 로딩 오류 (fetch 자체 오류):', err));
 }

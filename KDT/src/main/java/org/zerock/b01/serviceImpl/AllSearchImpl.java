@@ -363,40 +363,35 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
     public Page<CommentDTO> commentSearchWithAll(String[] types, String keyword, String myPageListType, String uId, Pageable pageable) {
 
         QComment comment = QComment.comment;
-        QPost post = QPost.post;
         JPQLQuery<Comment> query = from(comment);
 
         BooleanBuilder booleanBuilder = new BooleanBuilder();
 
-        if (uId != null) {
-            booleanBuilder.and(JPAExpressions.selectOne()
-                    .from(comment)
-                    .where(comment.post.eq(post)
-                            .and(comment.user.uId.eq(uId))
-                            .and(comment.hidden.eq(false)))
-                    .exists());
-        }
+        booleanBuilder.and(comment.user.uId.eq(uId)); // 이 댓글의 작성자 uId가 매개변수 uId와 같은지 필터링
+        booleanBuilder.and(comment.hidden.eq(false)); // 숨겨지지 않은 댓글만
 
         query.where(booleanBuilder);
-        query.offset(pageable.getOffset())
-                .limit(pageable.getPageSize());
 
-        query.orderBy(comment.modDate.desc());
+        // 정렬은 그대로 유지
+        query.orderBy(comment.modDate.desc()); // 최신 댓글 순
 
-        List<Comment> resultList = query.fetch();
+        // 페이징 처리 전 총 개수 계산
+        long total = query.fetchCount(); // booleanBuilder가 적용된 총 댓글 수
 
-        long total = from(comment)
-                .where(booleanBuilder)
-                .fetchCount();
+        // 페이징 처리 적용 (offset, limit는 total 계산 후 적용)
+        List<Comment> resultList = query.offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .fetch(); // 페이징된 실제 댓글 목록 가져오기
+
 
         List<CommentDTO> dtoList = resultList.stream()
                 .map(cmt -> CommentDTO.builder()
                         .commentId(cmt.getCoId())
                         .postDTO(cmt.getPost() != null ? new PostDTO(cmt.getPost()) : null)
-                        .postId(cmt.getPost().getPid())
-                        .userId(uId)
+                        .postId(cmt.getPost() != null ? cmt.getPost().getPid() : null) // NPE 방지
+                        .userId(cmt.getUser().getUId()) // 매개변수 uId가 아닌 실제 댓글 작성자의 uId를 DTO에 담기
                         .content(cmt.getContent())
-                        .profileUrl(cmt.getUser().getUrl())
+                        .profileUrl(cmt.getUser() != null ? cmt.getUser().getUrl() : null) // NPE 방지
                         .timeAgo(TimeService.calculateTimeAgo(cmt.getRegDate()))
                         .build())
                 .collect(Collectors.toList());

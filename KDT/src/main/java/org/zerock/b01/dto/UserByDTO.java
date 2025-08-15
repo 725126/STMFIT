@@ -5,11 +5,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.zerock.b01.domain.Community;
+import org.zerock.b01.domain.MemberRole;
 import org.zerock.b01.domain.UserBy;
 import org.zerock.b01.service.TimeService;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Data
 @Builder
@@ -30,6 +32,7 @@ public class UserByDTO {
     private String url2;
 
     private String role;
+    private Set<MemberRole> roleSet;
     private LocalDateTime regDate;
     private LocalDateTime modDate;
 
@@ -54,6 +57,7 @@ public class UserByDTO {
         this.url = userBy.getUrl();
         this.url2 = userBy.getUrl2();
         this.role = userBy.getRoleSet().toString();
+        this.roleSet = userBy.getRoleSet();
         this.regDate = userBy.getRegDate();
         this.modDate = userBy.getModDate();
         this.actScore = userBy.getActScore();
@@ -76,6 +80,7 @@ public class UserByDTO {
                 .url(userBy.getUrl())
                 .url2(userBy.getUrl2())
                 .role(userBy.getRoleSet().toString())
+                .roleSet(userBy.getRoleSet())
                 .regDate(userBy.getRegDate())
                 .modDate(userBy.getModDate())
                 .actScore(userBy.getActScore())
