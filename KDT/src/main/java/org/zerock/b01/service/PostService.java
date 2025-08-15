@@ -3,6 +3,7 @@ package org.zerock.b01.service;
 import org.zerock.b01.dto.PageRequestDTO;
 import org.zerock.b01.dto.PageResponseDTO;
 import org.zerock.b01.dto.PostDTO;
+import org.zerock.b01.dto.PostReadDTO;
 
 import java.util.List;
 
@@ -16,4 +17,8 @@ public interface PostService {
     PageResponseDTO<PostDTO> getPagedPosts(Long cid, PageRequestDTO pageRequestDTO);
 
     List<PostDTO> getPostByUId(String uId);
+
+    void bump(Long pid);
+
+    PostReadDTO getReadDto(Long pid, String currentUserId);
 }

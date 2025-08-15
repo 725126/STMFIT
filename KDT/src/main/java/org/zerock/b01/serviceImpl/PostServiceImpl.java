@@ -1,43 +1,48 @@
 package org.zerock.b01.serviceImpl;
 
 import groovy.util.logging.Log4j2;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.modelmapper.ModelMapper;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.zerock.b01.domain.*;
-import org.zerock.b01.dto.CommunityUserDTO;
+
 import org.zerock.b01.dto.PageRequestDTO;
 import org.zerock.b01.dto.PageResponseDTO;
 import org.zerock.b01.dto.PostDTO;
+import org.zerock.b01.dto.PostReadDTO;
 import org.zerock.b01.repository.*;
 import org.zerock.b01.service.CommunityUserService;
 import org.zerock.b01.service.PostService;
 import org.zerock.b01.service.TimeService;
 
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-@Slf4j
 @Service
 @Log4j2
 @RequiredArgsConstructor
 public class PostServiceImpl implements PostService {
+    private static final Logger log = LogManager.getLogger(PostServiceImpl.class);
     private final UserByRepository userByRepository;
     private final CategoryRepository categoryRepository;
     private final PostRepository postRepository;
     private final PostImageRepository postImageRepository;
     private final CommunityUserRepository communityUserRepository;
     private final CommunityUserService communityUserService;
-    private final ModelMapper modelMapper;
     private static final int MAX_PINNED = 8;
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy.MM.dd. HH:mm");
 
     @Override
     @Transactional
@@ -293,4 +298,63 @@ public class PostServiceImpl implements PostService {
                 )
                 .toList();
     }
+
+    // 읽기 페이지 DTO 반환
+    @Transactional(readOnly = true)
+    @Override
+    public PostReadDTO getReadDto(Long pid, String currentUserId) {
+        Post p = postRepository.findDetailByPid(pid)
+                .orElseThrow(() -> new IllegalArgumentException("게시글이 존재하지 않습니다. pid=" + pid));
+
+        var writer = p.getWriter();
+        var category = p.getCategory();
+        var community = category.getCommunity();
+        var game = community.getGame();
+
+        boolean mine = (currentUserId != null) && currentUserId.equals(writer.getUId());
+        // 매니저/부매니저 여부는 네 권한 로직에 맞게 주입(예: Security/별도 조회)
+        boolean managerOrSub = false;
+
+        return PostReadDTO.builder()
+                .pid(p.getPid())
+                .title(p.getTitle())
+                .contentHtml(p.getContent())
+                .contentText(stripHtml(p.getContent()))
+                .createdDate(p.getRegDate() != null ? p.getRegDate().format(FMT) : "")
+                .viewCount(p.getViewCount())
+                .pinned(p.isPinned())
+                .important(p.isImportant())
+                .modified(p.getModDate().isAfter(p.getRegDate()))
+
+                .writerId(writer.getUId())
+                .writerName(writer.getUName())
+                .writerProfileUrl(writer.getUrl() != null ? writer.getUrl()
+                        : "https://cdn-icons-png.flaticon.com/512/149/149071.png")
+
+                .caId(category.getCaId())
+                .categoryName(category.getCaName())
+                .cId(community.getCId())
+                .communityName(safe(community.getName())) // 커뮤니티에 name이 없으면 제거
+                .appid(game.getAppid() != null ? game.getAppid() : null)
+                .gameTitle(game.getName())
+
+                .mine(mine)
+                .managerOrSub(managerOrSub)
+                .build();
+    }
+
+    private static String stripHtml(String html) {
+        if (html == null) return "";
+        return html.replaceAll("<[^>]*>", "");
+    }
+
+    private static String safe(String s) { return s == null ? "" : s; }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
+    public void bump(Long pid) {
+        log.info("bump 조회수 증가: {}", pid);
+        postRepository.incrementViewCount(pid);
+    }
+
 }

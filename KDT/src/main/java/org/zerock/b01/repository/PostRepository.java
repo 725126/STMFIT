@@ -107,4 +107,16 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
                 GROUP BY p.category.community.cId
             """)
     List<Object[]> getPostCountsGroupedByCommunity();
+
+    // read 페이지 최적화 쿼리
+    @Query("""
+        select p
+        from Post p
+        join fetch p.category c
+        join fetch c.community cm
+        join fetch cm.game g
+        join fetch p.writer w
+        where p.pid = :pid
+    """)
+    Optional<Post> findDetailByPid(@Param("pid") Long pid);
 }
