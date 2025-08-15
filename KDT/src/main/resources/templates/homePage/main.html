@@ -171,7 +171,7 @@
             </h2>
 
             <!-- 이 grid는 1번만 존재 -->
-            <div class="grid grid-cols-4 gap-4 text-xs">
+            <div id="itemContainer" class="grid grid-cols-4 gap-4 text-xs">
                 <!-- 각 커뮤니티 1칸씩 반복 -->
                 <div th:each="community, iterState : ${favorites}"
                      th:if="${iterState.index < 12}"
@@ -184,7 +184,7 @@
                         <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
                     </div>
                     <div class="text-center mt-1 leading-tight">
-                        <span th:text=" '[' + ${community.game.name} + ']'"></span><br>
+                        <span class="shortContent" th:text=" '[' + ${community.game.name} + ']'"></span><br>
                         <span class="truncate" th:text="${community.name}"></span>
                     </div>
                 </div>

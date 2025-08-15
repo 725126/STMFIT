@@ -105,6 +105,7 @@ public class MyPageController {
             List<CommentDTO> myComments = commentService.getCommentsForUser(userByDTO.getUId());
             List<PostDTO> likePosts = postLikeService.findLikePostsByUserId(userByDTO.getUId());
 
+            model.addAttribute("userByDTO", userByDTO);
             model.addAttribute("myFavorites", myFavoritesCommunity);
             model.addAttribute("myCommunity", myCommunities);
             model.addAttribute("myPost", myPostDTOs);

@@ -5,6 +5,7 @@ import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.domain.Game;
@@ -17,7 +18,7 @@ import java.util.stream.Collectors;
 @Log4j2
 @Controller
 @RequiredArgsConstructor
-@PreAuthorize("isAuthenticated()") // && hasRole('ADMIN')
+@PreAuthorize("isAuthenticated()")
 @RequestMapping("/api/myPage")
 public class MyPageApiController {
 
@@ -26,13 +27,21 @@ public class MyPageApiController {
 
     @GetMapping("/list")
     @ResponseBody
-    public ResponseEntity<MyPageResponseWrapperDTO> getMyPageTabData(PageRequestDTO pageRequestDTO) {
+    public ResponseEntity<MyPageResponseWrapperDTO> getMyPageTabData(PageRequestDTO pageRequestDTO, Authentication auth) {
 
         String myPageListType = pageRequestDTO.getMyPageListType();
         PageResponseDTO<PostDTO> pageResponseDTO;
         PageResponseDTO<CommentDTO> pageResponseDTO2;
         MyPageResponseWrapperDTO wrapperResponse;
         List<Map<String, String>> flattenedDataList;
+
+        String userManageUId = pageRequestDTO.getUId();
+
+        if (!userManageUId.equals(auth.getName()) && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+            // 관리자는 지정된 uId로 조회
+            log.info("검색하려는 유저 아이디 확인 API: " + userManageUId);
+        }
 
         if (myPageListType.equals("comments")) {
             pageResponseDTO2 = pageService.myPageCommentWithAll(pageRequestDTO);
