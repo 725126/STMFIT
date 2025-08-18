@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.zerock.b01.dto.PostDTO;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -50,7 +51,10 @@ public class Post extends BaseEntity {
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16, columnDefinition = "VARCHAR(16) DEFAULT 'PUBLIC'")
-    private PostVisibility visibility = PostVisibility.PUBLIC; // 게시글 공개 여부 (관리자 기능)
+    private Visibility visibility = Visibility.PUBLIC; // 게시글 공개 여부 (관리자 기능)
+
+    @Column
+    private LocalDateTime deleteDueAt; // 물리 삭제 예정 시각
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PostImage> images;
@@ -62,17 +66,27 @@ public class Post extends BaseEntity {
         this.thumbnailUrl = postDTO.getThumbnailUrl();
     }
 
+    public void setDeleteDueAtPlus30Days() {
+        this.deleteDueAt = LocalDateTime.now().plusDays(30);
+    }
+
     public void incrementCommentCount() {
         this.commentCount++;
     }
+
     public void decrementCommentCount() {
-        if(this.commentCount > 0) this.commentCount--;
+        if (this.commentCount > 0) this.commentCount--;
     }
 
-    public void incrementLikesCount() { this.likesCount++; }
-    public void decrementLikesCount() { if (this.likesCount > 0) this.likesCount--; }
+    public void incrementLikesCount() {
+        this.likesCount++;
+    }
 
-    public void setVisibility(PostVisibility visibility) {
+    public void decrementLikesCount() {
+        if (this.likesCount > 0) this.likesCount--;
+    }
+
+    public void setVisibility(Visibility visibility) {
         this.visibility = visibility;
     }
 
@@ -82,5 +96,13 @@ public class Post extends BaseEntity {
 
     public void setImportant(boolean important) {
         this.important = important;
+    }
+
+    public void setDeleteDueAt(LocalDateTime deleteDueAt) {
+        this.deleteDueAt = deleteDueAt;
+    }
+
+    public void clearDeleteDueAtIfAny() {
+        this.deleteDueAt = null;
     }
 }

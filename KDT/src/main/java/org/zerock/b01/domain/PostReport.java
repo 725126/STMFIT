@@ -47,7 +47,6 @@ public class PostReport extends BaseEntity{ // 게시글 신고
     @Column(length = 1000)
     private String adminMemo; // 처리 사유 또는 판단 근거 메모
 
-
     public void setStatus(ReportStatus status) {
         this.status = status;
     }

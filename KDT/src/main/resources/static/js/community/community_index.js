@@ -266,14 +266,30 @@ function bindDeleteButtons() {
         btn.onclick = function (e) {
             e.stopPropagation();
             const item = e.target.closest('.category-box');
-            if (item) {
-                categoryList.removeChild(item);
-                updateOrderNumbers();
-            }
+            if (!item) return;
+
+            // 1순위: data-name, 2순위: .category-name 텍스트, 최종 기본값
+            const rawName =
+                (item.dataset.name ?? item.querySelector('.category-name')?.textContent ?? '카테고리').trim();
+
+            showConfirmModal({
+                message: `[${escapeHtml(rawName)}]을(를) 삭제하시겠습니까?<br><small class="text-red-500">※ 해당 카테고리의 모든 게시물이 삭제됩니다.</small>`,
+                onConfirm: () => {
+                    categoryList.removeChild(item);
+                    updateOrderNumbers();
+                }
+            });
         };
     });
 
     updateAccordionHeight('accordionContent1');
+}
+
+// HTML 이스케이프(모달에 HTML로 꽂을 때 XSS 방지)
+function escapeHtml(str = '') {
+    return str.replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[m]));
 }
 
 // 카테고리 추가

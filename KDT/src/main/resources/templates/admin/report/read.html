@@ -82,12 +82,14 @@
                             <!-- 누적 신고수 -->
                             <span class="inline-flex items-center gap-1 text-gray-800">
                                 <i data-lucide="file-text" class="w-4 h-4 stroke-[1.5]"></i>
-                                누적 신고수: <span th:text="${report.writerTotalReports}" class="font-semibold text-gray-900">0</span>
+                                누적 신고수: <span th:text="${report.postTotalReports}" class="font-semibold text-gray-900"></span>
                             </span>
                         </div>
                     </div>
                 </a>
-                <small id="hasReportsMsg" class="text-red-500 hidden">신고를 반려했지만, 동일 게시글에 다른 신고가 남아 있어 게시글이 복원되지 않았습니다.</small>
+                <small id="hasReportsMsg"
+                       th:if="${report.status.toString() == 'REJECTED' and report.hasBlockingReports}"
+                       class="text-red-500">신고를 반려했지만, 동일 게시글에 다른 신고가 남아 있어 게시글이 복원되지 않았습니다.</small>
 
             </div>
 
@@ -218,6 +220,7 @@
             const status = document.getElementById("reportStatus").value;
             const statusText = document.querySelector("#reportStatus option:checked").text;
             const memo = document.getElementById("description").value.trim();
+            const forceReject = document.getElementById('forceReject').checked;
 
             const msg = '해당 신고를 ' + statusText + '(' + status + ')하시겠습니까?';
 
@@ -233,7 +236,7 @@
                     onConfirm: () => {
                         showConfirmModal({
                             message: msg,
-                            onConfirm: () => updateReportStatus(prId, status, memo)
+                            onConfirm: () => updateReportStatus(prId, status, memo, forceReject)
                         });
                     }
                 });
@@ -242,16 +245,16 @@
 
             showConfirmModal({
                 message: msg,
-                onConfirm: () => updateReportStatus(prId, status, memo)
+                onConfirm: () => updateReportStatus(prId, status, memo, forceReject)
             });
         });
 
-        async function updateReportStatus(prId, status, memo) {
+        async function updateReportStatus(prId, status, memo, forceReject) {
             try {
                 const res = await fetch(`/api/reports/${prId}/status`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ status, memo })
+                    body: JSON.stringify({ status, memo, forceReject })
                 });
 
                 const data = await res.json(); // 항상 JSON 응답
@@ -259,11 +262,24 @@
                 if (res.ok && data.result === "success") {
                     showToast(data.message || "신고 처리 완료!");
 
-                    // UI 업데이트
-                    document.getElementById("memoContentDisplay").textContent =
-                        memo?.trim() || "저장된 메모가 없습니다.";
-                    document.getElementById("memoEditArea").classList.add("hidden");
-                    document.getElementById("memoDisplayArea").classList.remove("hidden");
+                    // 잠그고 로딩 표시
+                    document.getElementById("overlayBlocker").classList.remove("hidden");
+
+                    setTimeout(() => {
+                        document.getElementById("overlayBlocker").classList.add("hidden");
+                        location.reload();
+                    }, 1000);
+
+                    // // UI 업데이트
+                    // document.getElementById("memoContentDisplay").textContent =
+                    //     memo?.trim() || "저장된 메모가 없습니다.";
+                    // document.getElementById("memoEditArea").classList.add("hidden");
+                    // document.getElementById("memoDisplayArea").classList.remove("hidden");
+
+                    // if (data.hasReports) {
+                    //     document.getElementById('hasReportsMsg').classList.remove("hidden");
+                    //
+                    // }
                 } else {
                     showToast(data.message || "저장 실패 😢");
                 }
@@ -271,28 +287,6 @@
                 showToast("에러 발생: " + err.message);
             }
         }
-
-        // async function updateReportStatus(prId, status, memo) {
-        //     try {
-        //         const res = await fetch(`/api/reports/${prId}/status`, {
-        //             method: "PUT",
-        //             headers: {"Content-Type": "application/json"},
-        //             body: JSON.stringify({status, memo})
-        //         });
-        //
-        //         if (res.ok) {
-        //             showToast("신고 처리 완료!");
-        //             // UI 업데이트 (예: 메모 보기 영역으로 전환)
-        //             document.getElementById("memoContentDisplay").textContent = memo || "저장된 메모가 없습니다.";
-        //             document.getElementById("memoEditArea").classList.add("hidden");
-        //             document.getElementById("memoDisplayArea").classList.remove("hidden");
-        //         } else {
-        //             showToast("저장 실패 😢");
-        //         }
-        //     } catch (err) {
-        //         showToast("에러 발생: " + err);
-        //     }
-        // }
 
         document.getElementById("editMemoBtn")?.addEventListener("click", () => {
             document.getElementById("memoEditArea").classList.remove("hidden");

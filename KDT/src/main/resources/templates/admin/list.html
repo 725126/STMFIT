@@ -32,7 +32,7 @@
                          class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></svg>
                     <label for="searchReportInput"></label>
                     <input id="searchReportInput" type="text"
-                           placeholder="제목, 작성자, 신고자 검색"
+                           placeholder="제목, 작성자, 신고자, pid"
                            oninput="handleSearchInput(this)"
                            class="w-full pl-9 pr-9 py-2 text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-brand focus:outline-none bg-white"/>
                     <div id="loadingSpinner"
@@ -406,9 +406,10 @@
                 card.className = 'bg-white rounded-xl border shadow-soft p-3';
                 card.innerHTML = `
                 <div class="flex items-start gap-2">
-                  <label class="mt-1">
-                    <input type="checkbox" class="accent-brand" data-id="${r.prId}">
-                  </label>
+                      <small class="text-[11px] text-gray-400 mt-1">#${r.postId}</small>
+<!--                  <label class="mt-1">-->
+<!--                    <input type="checkbox" class="accent-brand" data-id="${r.prId}">-->
+<!--                  </label>-->
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2 px-1">
                        <div class="flex items-center gap-2">

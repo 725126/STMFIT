@@ -69,7 +69,7 @@ public class PostServiceImpl implements PostService {
                 .title(postDTO.getTitle())
                 .content(postDTO.getContent())
                 .thumbnailUrl(thumbnailUrl)
-                .visibility(PostVisibility.PUBLIC)
+                .visibility(Visibility.PUBLIC)
                 .viewCount(0)
                 .build();
 

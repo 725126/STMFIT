@@ -7,12 +7,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.zerock.b01.domain.Community;
-import org.zerock.b01.domain.Post;
-import org.zerock.b01.domain.ReportStatus;
-import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.domain.*;
 import org.zerock.b01.service.AllSearch;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -43,6 +41,7 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
     // 검색 조건 없을 때
     @Query("SELECT p FROM Post p WHERE p.category.community.cId = :cid AND p.visibility = 'PUBLIC' ORDER BY p.regDate DESC")
     Page<Post> findByCommunityIdPaged(@Param("cid") Long cid, Pageable pageable);
+
     // 카테고리 있을 때
     @Query("SELECT p FROM Post p WHERE p.category.community = :community AND p.visibility = 'PUBLIC' AND p.category.caName = :category ORDER BY p.regDate DESC")
     Page<Post> findByCommunityAndCategoryNamePaged(@Param("community") Community community,
@@ -111,13 +110,26 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
 
     // read 페이지 최적화 쿼리
     @Query("""
-        select p
-        from Post p
-        join fetch p.category c
-        join fetch c.community cm
-        join fetch cm.game g
-        join fetch p.writer w
-        where p.pid = :pid
-    """)
+                select p
+                from Post p
+                join fetch p.category c
+                join fetch c.community cm
+                join fetch cm.game g
+                join fetch p.writer w
+                where p.pid = :pid
+            """)
     Optional<Post> findDetailByPid(@Param("pid") Long pid);
+
+    // 카테고리 삭제 > 해당 카테고리 게시글 삭제 (소프트)
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+                UPDATE Post p
+                   SET p.visibility = :visibility,
+                       p.deleteDueAt  = :deleteDueAt
+                 WHERE p.category.caId IN :caIds
+            """)
+    int updateVisibilityByCategoryIds(@Param("caIds") List<Long> caIds,
+                                      @Param("visibility") Visibility visibility,
+                                      @Param("deleteDueAt") LocalDateTime deleteDueAt);
+
 }

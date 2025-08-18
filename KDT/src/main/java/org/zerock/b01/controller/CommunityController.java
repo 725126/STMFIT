@@ -1,6 +1,5 @@
 package org.zerock.b01.controller;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -63,7 +62,7 @@ public class CommunityController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 커뮤니티 없음"));
 
         // 카테고리 가져오기
-        List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(community);
+        List<Category> categories = categoryRepository.findPublicCategoriesByCommunity(community);
 
         // 로그인 유저 정보 조회
         boolean isFavorite = false;
@@ -222,7 +221,7 @@ public class CommunityController {
         model.addAttribute("isManager", isManager);
 
         // 카테고리 가져오기
-        List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(community);
+        List<Category> categories = categoryRepository.findPublicCategoriesByCommunity(community);
 
         model.addAttribute("community", community);
         model.addAttribute("game", game);
@@ -346,7 +345,7 @@ public class CommunityController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 커뮤니티 없음"));
 
         // 카테고리 가져오기
-        List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(community);
+        List<Category> categories = categoryRepository.findPublicCategoriesByCommunity(community);
 
         CommunityUserType userType = communityUserService.getUserType(community.getCId(), principal.getName());
         boolean isManagerOrSub = userType == CommunityUserType.MANAGER || userType == CommunityUserType.SUB_MANAGER;
@@ -370,7 +369,7 @@ public class CommunityController {
         String currentUserId = (principal != null) ? principal.getName() : null;
 
         // 2) 가시성 체크
-        if (!post.getVisibility().equals(PostVisibility.PUBLIC)) {
+        if (!post.getVisibility().equals(Visibility.PUBLIC)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 게시글 없음");
         }
 
@@ -491,7 +490,7 @@ public class CommunityController {
             model.addAttribute("isManagerOrSub", isManagerOrSub);
         }
 
-        List<Category> categories = categoryRepository.findByCommunityOrderBySortOrderAsc(post.getCategory().getCommunity());
+        List<Category> categories = categoryRepository.findPublicCategoriesByCommunity(post.getCategory().getCommunity());
 
         List<String> imageUrls = post.getImages().stream()
                 .map(PostImage::getImageUrl)

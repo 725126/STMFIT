@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.zerock.b01.domain.*;
@@ -296,4 +297,21 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
     boolean existsByPostAndStatusIn(@Param("post") Post post,
                                     @Param("statuses") Collection<ReportStatus> statuses);
 
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        UPDATE PostReport pr
+           SET pr.status = :status,
+               pr.admin = :admin,
+               pr.adminMemo = :memo
+         WHERE pr.post = :post
+    """)
+    int updateAllByPost(@Param("post") Post post,
+                        @Param("status") ReportStatus status,
+                        @Param("admin") UserBy admin,
+                        @Param("memo") String memo);
+
+    List<PostReport> findByPost(Post post);
+
+    // 1) 누적 신고수(전체) - Post 엔티티로
+    long countByPost(Post post);
 }

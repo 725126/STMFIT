@@ -44,6 +44,10 @@ public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페
     private String statusKor; // 처리 상태
     private String adminMemo; // 관리자 메모
 
+    private long PostTotalReports;
+
+    private boolean hasBlockingReports;
+
     public ReportReason toReasonEnum() {
         return ReportReason.from(this.reason);  // ← 대소문자 허용 + 예외 메시지 통일
     }

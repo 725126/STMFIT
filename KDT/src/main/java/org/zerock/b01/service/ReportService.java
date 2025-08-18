@@ -19,7 +19,7 @@ public interface ReportService {
 
     PostReportDTO getReportDetail(Long prId);
 
-    boolean updateReportStatus(Long prId, String statusStr, String memo, String adminUid);
+    boolean updateReportStatus(Long prId, String statusStr, String memo, String adminUid, Boolean forceReject);
 
     // 신고 목록 페이징 구현
     Page<PostReportDTO> search(int page, int size,

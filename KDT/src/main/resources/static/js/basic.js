@@ -69,7 +69,7 @@ function showConfirmModal({ message = "확인하시겠습니까?", onConfirm, on
     const cancelBtn = document.getElementById("commonModalCancelBtn");
     const confirmBtn = document.getElementById("commonModalConfirmBtn");
 
-    messageEl.textContent = message;
+    messageEl.innerHTML = message;
     modal.classList.remove("hidden");
     modal.classList.add("flex");
 
