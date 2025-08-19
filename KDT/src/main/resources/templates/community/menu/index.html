@@ -149,32 +149,6 @@
                         </span>
                     </div>
                 </div>
-<!--                <div class="flex justify-between items-center bg-white px-3 py-2 rounded border mb-1 category-delete-item"-->
-<!--                     data-id="2" data-name="정보">-->
-<!--                    &lt;!&ndash; 카테고리명 &ndash;&gt;-->
-<!--                    <span class="font-medium text-gray-800">정보</span>-->
-<!--                    &lt;!&ndash; 오른쪽 영역 &ndash;&gt;-->
-<!--                    <div class="flex flex-col text-right mt-2 sm:mt-0">-->
-<!--                        &lt;!&ndash; 삭제 예정일 &ndash;&gt;-->
-<!--                        <span class="text-xs text-gray-400 whitespace-nowrap mb-1 sm:mb-0 inline-flex items-center gap-1 rounded-full border bg-gray-50 px-2.5 py-1">-->
-<!--                            <i class="bi bi-trash"></i>:-->
-<!--                            <span class="font-semibold">D-7</span> · 2025-09-18-->
-<!--                        </span>-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--                <div class="flex justify-between items-center bg-white px-3 py-2 rounded border mb-1 category-delete-item"-->
-<!--                     data-id="3" data-name="테스트">-->
-<!--                    &lt;!&ndash; 카테고리명 &ndash;&gt;-->
-<!--                    <span class="font-medium text-gray-800">테스트</span>-->
-<!--                    &lt;!&ndash; 오른쪽 영역 &ndash;&gt;-->
-<!--                    <div class="flex flex-col text-right mt-2 sm:mt-0">-->
-<!--                        &lt;!&ndash; 삭제 예정일 &ndash;&gt;-->
-<!--                        <span class="text-xs text-gray-400 whitespace-nowrap mb-1 sm:mb-0 inline-flex items-center gap-1 rounded-full border bg-gray-50 px-2.5 py-1">-->
-<!--                            <i class="bi bi-trash"></i>:-->
-<!--                            <span class="font-semibold">D-7</span> · 2025-09-18-->
-<!--                        </span>-->
-<!--                    </div>-->
-<!--                </div>-->
             </div>
             <!-- 저장 버튼 -->
             <div class="pt-4">
@@ -332,17 +306,17 @@
             confirmCancel.addEventListener("click", async () => {
                 const caId = targetCategory.dataset.id;
                 // 서버에 요청
-                // const res = await fetch(`/api/categories/${caId}/restore`, {
-                //     method: "PUT",
-                //     headers: { "Content-Type": "application/json" }
-                // });
-                //
-                // if (res.ok) {
-                //     showToast("삭제 취소가 완료되었습니다.", "success"); // 네가 이미 구현해둔 토스트 호출
-                //     cancelModal.classList.add("hidden");
-                // } else {
-                //     showToast("실패했습니다. 다시 시도해주세요.", "error");
-                // }
+                const res = await fetch(`/api/categories/${caId}/restore`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" }
+                });
+
+                if (res.ok) {
+                    showToast("삭제 취소가 완료되었습니다.", "success"); // 네가 이미 구현해둔 토스트 호출
+                    cancelModal.classList.add("hidden");
+                } else {
+                    showToast("실패했습니다. 다시 시도해주세요.", "error");
+                }
             });
         });
     </script>
