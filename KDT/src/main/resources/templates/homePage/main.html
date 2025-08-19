@@ -64,8 +64,8 @@
                                  th:text="'₩ ' + ${game.getOriginalPrice()}"></div>
                             <!-- 할인가 -->
                             <th:block th:if="${game.price != '0'}">
-                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
-                                 th:text="'₩ ' + ${game.price}"></div>
+                                <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
+                                     th:text="'₩ ' + ${game.price}"></div>
                             </th:block>
                             <th:block th:if="${game.price == '0'}">
                                 <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]"
@@ -75,8 +75,9 @@
 
                         <!-- 썸네일 -->
                         <img th:src="${game.thumbnailUrl}" th:alt="${game.name}"
-                              th:attr="data-name=${game.name}, data-url=${game.gameUrl}, data-appid=${game.appid}"
-                              onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" class="w-full h-full object-cover cursor-pointer"/>
+                             th:attr="data-name=${game.name}, data-url=${game.gameUrl}, data-appid=${game.appid}"
+                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"
+                             class="w-full h-full object-cover cursor-pointer"/>
                     </div>
 
                     <div class="px-2 py-1 space-y-0.5">
@@ -116,7 +117,8 @@
             </div>
 
             <div class="mb-3">
-                <th:block th:replace="~{layout/genre :: genreSelectFragment}"></th:block></div>
+                <th:block th:replace="~{layout/genre :: genreSelectFragment}"></th:block>
+            </div>
             <div id="genreSlider" class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex">
                 <div th:each="game, iterState : ${gameDTOs}"
                      th:if="${iterState.index < 12}"
@@ -150,8 +152,9 @@
 
                         <!-- 썸네일 -->
                         <img th:src="${game.thumbnailUrl}" th:alt="${game.name}"
-                              th:attr="data-name=${game.name}, data-url=${game.gameUrl}, data-appid=${game.appid}"
-                              onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" class="w-full h-full object-cover cursor-pointer" />
+                             th:attr="data-name=${game.name}, data-url=${game.gameUrl}, data-appid=${game.appid}"
+                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"
+                             class="w-full h-full object-cover cursor-pointer"/>
                     </div>
 
                     <div class="px-2 py-1 space-y-0.5">
@@ -171,24 +174,60 @@
             </h2>
 
             <!-- 이 grid는 1번만 존재 -->
-            <div id="itemContainer" class="grid grid-cols-4 gap-4 text-xs">
+            <div id="itemContainer"
+                 class="grid grid-cols-4 gap-4 text-xs justify-items-center sm:grid-cols-5 md:grid-cols-6">
                 <!-- 각 커뮤니티 1칸씩 반복 -->
                 <div th:each="community, iterState : ${favorites}"
                      th:if="${iterState.index < 12}"
-                     class="flex flex-col items-center relative cursor-pointer">
-                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">
-                        <img th:src="${community.game.thumbnailUrl}"
-                             th:alt="${community.game.name}"
-                             th:attr="data-name=${community.game.name}, data-url=${community.game.gameUrl}, data-appid=${community.game.appid}"
-                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" class="w-full h-full object-cover cursor-pointer"/>
-                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>
-                    </div>
-                    <div class="text-center mt-1 leading-tight">
-                        <span class="shortContent" th:text=" '[' + ${community.game.name} + ']'"></span><br>
-                        <span class="truncate" th:text="${community.name}"></span>
-                    </div>
+                     class="relative flex flex-col items-center cursor-pointer select-none w-24">
+
+                    <!-- 카드 전체 클릭 -->
+                    <button type="button"
+                            class="group focus:outline-none flex flex-col items-center"
+                            th:attr="data-name=${community.game.name}, data-url=${community.game.gameUrl}, data-appid=${community.game.appid}"
+                            onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)">
+
+                        <!-- 썸네일 (폭/높이 통일) -->
+                        <div class="relative w-16 h-16 md:w-24 md:h-24 rounded-2xl overflow-hidden">
+                            <img th:src="${community.game.thumbnailUrl}"
+                                 th:alt="${community.game.name}"
+                                 class="w-full h-full object-cover transition-transform group-hover:scale-[1.03]"/>
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full shadow">
+                                N
+                            </span>
+                        </div>
+
+                        <!-- 텍스트 (이미지와 같은 폭으로 고정) -->
+                        <div class="w-20 md:w-24 mt-1 text-center leading-tight">
+                        <span class="shortContent block w-full truncate"
+                              th:text="'[' + ${community.game.name} + ']'"
+                              th:attr="title=${community.game.name}"></span>
+                                    <span class="block w-full truncate"
+                                          th:text="${community.name}"
+                                          th:attr="title=${community.name}"></span>
+                        </div>
+                    </button>
                 </div>
             </div>
+
+            <!--            <div id="itemContainer" class="grid grid-cols-4 gap-4 text-xs">-->
+            <!--                &lt;!&ndash; 각 커뮤니티 1칸씩 반복 &ndash;&gt;-->
+            <!--                <div th:each="community, iterState : ${favorites}"-->
+            <!--                     th:if="${iterState.index < 12}"-->
+            <!--                     class="flex flex-col items-center relative cursor-pointer">-->
+            <!--                    <div class="w-16 h-16 rounded-2xl overflow-hidden relative">-->
+            <!--                        <img th:src="${community.game.thumbnailUrl}"-->
+            <!--                             th:alt="${community.game.name}"-->
+            <!--                             th:attr="data-name=${community.game.name}, data-url=${community.game.gameUrl}, data-appid=${community.game.appid}"-->
+            <!--                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" class="w-full h-full object-cover cursor-pointer"/>-->
+            <!--                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] px-1 rounded-full">N</span>-->
+            <!--                    </div>-->
+            <!--                    <div class="text-center mt-1 leading-tight max-w-[25%]">-->
+            <!--                        <span class="shortContent truncate" th:text=" '[' + ${community.game.name} + ']'"></span><br>-->
+            <!--                        <span class="truncate" th:text="${community.name}"></span>-->
+            <!--                    </div>-->
+            <!--                </div>-->
+            <!--            </div>-->
         </section>
     </main>
 

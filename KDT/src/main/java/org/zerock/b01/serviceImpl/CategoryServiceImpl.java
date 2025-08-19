@@ -39,7 +39,7 @@ public class CategoryServiceImpl implements CategoryService {
                 .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티가 존재하지 않습니다: " + cid));
 
         // 1) 기존 카테고리 조회
-        List<Category> existing = categoryRepository.findByCommunity(community);
+        List<Category> existing = categoryRepository.findPublicCategoriesByCommunity(community);
 
         // 2) 클라이언트에서 온 caId 집합
         Set<Long> incomingIds = categories.stream()
@@ -58,14 +58,16 @@ public class CategoryServiceImpl implements CategoryService {
                     .map(Category::getCaId)
                     .toList();
 
+            log.info("삭제 대상 카테고리: {}", caIds.toString());
+
             // 3-2) 게시글 먼저 소프트 삭제 → 일관성 유지
-            int updatedPostCount = postRepository.updateVisibilityByCategoryIds(caIds, Visibility.DELETED, LocalDateTime.now().plusDays(30));
+            int updatedPostCount = postRepository.updateVisibilityByCategoryIds(caIds, Visibility.DELETED, LocalDateTime.now().plusDays(7));
             if (updatedPostCount != caIds.size()) {
                 log.warn("[카테고리 수정] 해당 카테고리 게시글 삭제됨 (소프트): {} / {}", updatedPostCount, caIds.size());
             }
 
             // 3-3) 카테고리 소프트 삭제
-            int updatedCategoryCount = categoryRepository.updateVisibilityByIds(caIds, Visibility.DELETED, LocalDateTime.now().plusDays(30));
+            int updatedCategoryCount = categoryRepository.updateVisibilityByIds(caIds, Visibility.DELETED, LocalDateTime.now().plusDays(7));
             if (updatedCategoryCount != caIds.size()) {
                 log.warn("[카테고리 수정] 카테고리 삭제됨 (소프트): {} / {}", updatedCategoryCount, caIds.size());
             }

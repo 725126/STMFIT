@@ -27,6 +27,9 @@ public class Category extends BaseEntity {
     @Column
     private LocalDateTime deleteDueAt; // 물리 삭제 예정 시각
 
+    @Column
+    private LocalDateTime restoreDueAt; // 복원 예정 시각
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "community_id")
     private Community community;

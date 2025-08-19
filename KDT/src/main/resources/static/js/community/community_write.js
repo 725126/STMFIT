@@ -11,7 +11,7 @@ function selectBoard(name) {
         .find(b => b.dataset.name === name);
 
     if (!btn) {
-        showToast("카테고리 정보를 찾을 수 없습니다.");
+        showToast('카테고리 정보를 찾을 수 없습니다.', null, { type: 'error', timeout: 5000 });
         return;
     }
 
@@ -179,13 +179,13 @@ async function handlePostSubmit() {
         if (!src.startsWith("data:image")) continue;
 
         if (imageCount >= 3) {
-            showToast("이미지는 최대 3장까지만 등록 가능합니다.");
+            showToast('이미지는 최대 3장까지만 등록 가능합니다.', null, { type: 'error', timeout: 5000 });
             return;
         }
 
         const blob = await (await fetch(src)).blob();
         if (blob.size > 1024 * 1024) {
-            showToast("이미지 최대 용량은 1MB입니다.");
+            showToast('이미지 최대 용량은 1MB입니다.', null, { type: 'error', timeout: 5000 });
             return;
         }
 
@@ -198,7 +198,7 @@ async function handlePostSubmit() {
         });
 
         if (!res.ok) {
-            showToast("이미지 업로드 실패");
+            showToast('이미지 업로드 실패.', null, { type: 'error', timeout: 5000 });
             return;
         }
 
@@ -215,7 +215,7 @@ async function handlePostSubmit() {
     const isImportant = document.querySelector('input[name="important"]')?.checked || false;
 
     if (!caId || !title || !finalContent) {
-        showToast("카테고리, 제목, 내용을 모두 입력해주세요.");
+        showToast('카테고리, 제목, 내용을 모두 입력해주세요.', null, { type: 'error', timeout: 5000 });
         return;
     }
 
@@ -246,12 +246,12 @@ async function handlePostSubmit() {
 
     if (res.ok) {
         const targetPid = isEditMode ? pid : await res.json();
-        showToast(isEditMode ? "수정 완료!" : "등록 완료!");
+        showToast(isEditMode ? '수정 완료!' : '등록 완료!', null, { type: 'success', timeout: 5000 });
         setTimeout(() => {
             location.href = `/community/read/${targetPid}`;
         }, 1000);
     } else {
-        showToast(isEditMode ? "수정 실패!" : "등록 실패!");
+        showToast(isEditMode ? '수정 실패!' : '등록 실패!', null, { type: 'success', timeout: 5000 });
     }
 }
 

@@ -33,6 +33,14 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
             """)
     List<Category> findPublicCategoriesByCommunity(@Param("community") Community community);
 
+    @Query("""
+                SELECT c FROM Category c
+                 WHERE c.community = :community
+                   AND c.visibility = 'DELETED'
+                 ORDER BY c.modDate DESC
+            """)
+    List<Category> findDeleteCategoriesByCommunity(@Param("community") Community community);
+
 
     List<Category> findByCommunity(Community community);
 
@@ -48,4 +56,12 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
                               @Param("visibility") Visibility visibility,
                               @Param("deleteDueAt") LocalDateTime deleteDueAt);
 
+    // 특정 커뮤니티의 공개(PUBLIC) 아닌 카테고리 수
+    @Query("""
+        SELECT COUNT(c)
+          FROM Category c
+         WHERE c.community.cId = :communityId
+           AND c.visibility <> 'PUBLIC'
+    """)
+    long countNonPublicByCommunityId(@Param("communityId") Long communityId);
 }

@@ -35,28 +35,100 @@ function goToPageAndSaveBack(url) {
 }
 
 // *** 토스트 메세지 ***
-function showToast(message, linkUrl = null) {
-    const toast = document.getElementById("toast");
-    const toastMessage = document.getElementById("toastMessage");
-    const toastLink = document.getElementById("toastLink");
+// ▼ 사용 예시 ▼
+// 1. 단순 호출
+// >> showToast('카테고리가 저장되었습니다.');
+// 2. 링크 포함(기존 시그니처 유지)
+// >> showToast('차단된 사용자가 있습니다.', '/community/blocks');
+// 3. 확장 옵션 사용
+// >> showToast('저장 중 오류가 발생했습니다.', null, { type: 'error', timeout: 5000 });
+// >> showToast('차단 내역 확인', '/community/blocks', { type: 'warning', linkText: '바로가기' });
+(() => {
+    const el   = document.getElementById('toast');
+    const card = document.getElementById('toastCard');
+    const icon = document.getElementById('toastIcon');
+    const msg  = document.getElementById('toastMessage');
+    const link = document.getElementById('toastLink');
+    const closeBtn = document.getElementById('toastClose');
 
-    toastMessage.textContent = message;
+    let timer;
 
-    if (linkUrl) {
-        toastLink.href = linkUrl;
-        toastLink.classList.remove("hidden");
-    } else {
-        toastLink.classList.add("hidden");
+    // 타입별 스타일 스위치 (원하면 이 부분만 커스텀)
+    function setToastStyle(type) {
+        let bg = 'bg-black', text = 'text-white', iconName = 'info', linkColor = 'text-yellow-300';
+
+        switch (type) {
+            case 'success': bg = 'bg-emerald-600'; iconName = 'check-circle'; linkColor = 'text-white'; break;
+            case 'warning': bg = 'bg-amber-600';   iconName = 'alert-triangle'; linkColor = 'text-black'; break;
+            case 'error':   bg = 'bg-red-600';     iconName = 'alert-octagon'; linkColor = 'text-white'; break;
+            default:        bg = 'bg-black';       iconName = 'info';           linkColor = 'text-yellow-300';
+        }
+
+        card.className = `flex items-start gap-3 ${bg} ${text} text-sm px-4 py-3 rounded-xl shadow-lg`;
+        icon?.setAttribute('data-lucide', iconName);
+        // lucide 갱신 (네 환경 기준 createIcons 사용)
+        if (window.lucide?.createIcons) window.lucide.createIcons({ icons: { [iconName]: window.lucide.icons[iconName] } });
+
+        link.classList.remove('text-yellow-300', 'text-white', 'text-black');
+        link.classList.add(linkColor);
     }
 
-    toast.classList.remove("opacity-0", "pointer-events-none");
-    toast.classList.add("opacity-100");
+    function open() {
+        el.setAttribute('data-state', 'open');
+        el.setAttribute('aria-hidden', 'false');
+        // 예전 클래스 토글과의 호환(원래 코드 방식도 지원)
+        el.classList.remove('opacity-0', 'pointer-events-none');
+        el.classList.add('opacity-100');
+    }
 
-    setTimeout(() => {
-        toast.classList.add("opacity-0", "pointer-events-none");
-        toast.classList.remove("opacity-100");
-    }, 4000);
-}
+    function close() {
+        el.removeAttribute('data-state');
+        el.setAttribute('aria-hidden', 'true');
+        el.classList.add('opacity-0', 'pointer-events-none');
+        el.classList.remove('opacity-100');
+    }
+
+    // ✅ 공개 API: 기존 시그니처 유지 + 옵션 확장
+    // showToast(message, linkUrl = null, options = { timeout?: number, type?: 'info'|'success'|'warning'|'error', linkText?: string })
+    window.showToast = function(message, linkUrl = null, options = {}) {
+        const { timeout = 4000, type = 'info', linkText } = options;
+
+        // 메시지
+        msg.textContent = message ?? '';
+
+        // 링크
+        if (linkUrl) {
+            link.href = linkUrl;
+            if (linkText) link.textContent = linkText; // 지정 시 텍스트 교체
+            link.classList.remove('hidden');
+        } else {
+            link.classList.add('hidden');
+            link.removeAttribute('href');
+        }
+
+        // 스타일
+        setToastStyle(type);
+
+        // 오픈 + 타이머
+        open();
+        clearTimeout(timer);
+        if (timeout > 0) {
+            timer = setTimeout(close, timeout);
+        }
+    };
+
+    // 필요하면 외부에서 강제 닫기
+    window.closeToast = close;
+
+    // UX 보완: hover 동안 자동닫기 일시정지
+    el.addEventListener('mouseenter', () => clearTimeout(timer));
+    el.addEventListener('mouseleave', () => {
+        if (el.getAttribute('data-state') === 'open') {
+            timer = setTimeout(close, 1200);
+        }
+    });
+    closeBtn?.addEventListener('click', close);
+})();
 
 // *** 확인 모달 ***
 document.getElementById("commonConfirmModal").addEventListener("click", function(e) {
@@ -389,6 +461,12 @@ if (desc) {
     });
 }
 
+// *** 커뮤니티명 글자수 제한 검증 ***
+function getByteLength(str) {
+    return [...str].reduce((len, ch) => {
+        return len + (ch.charCodeAt(0) > 127 ? 2 : 1);
+    }, 0);
+}
 
 
 

@@ -220,12 +220,19 @@ public class CommunityController {
         // 페이지 접근한 사용자의 권한 확인하여 전송
         model.addAttribute("isManager", isManager);
 
-        // 카테고리 가져오기
+        // [PUBLIC] 카테고리 가져오기
         List<Category> categories = categoryRepository.findPublicCategoriesByCommunity(community);
+
+        // [DELETED] 카테고리 가져오기
+        List<Category> deletedCategories = categoryRepository.findDeleteCategoriesByCommunity(community);
+
+        long hiddenCount = categoryRepository.countNonPublicByCommunityId(community.getCId());
 
         model.addAttribute("community", community);
         model.addAttribute("game", game);
         model.addAttribute("categories", categories);
+        model.addAttribute("deletedCategories", deletedCategories);
+        model.addAttribute("hiddenCount", hiddenCount);
 
         return "community/menu/index";
     }

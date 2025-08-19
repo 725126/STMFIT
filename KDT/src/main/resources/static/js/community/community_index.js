@@ -20,6 +20,12 @@ function toggleAccordion(button) {
 
 // 외부 클릭 시 모든 아코디언 닫기
 document.addEventListener("click", function (e) {
+    const cancelModal = document.getElementById("cancelModal");
+    // 모달이 열려 있으면 아코디언 닫기 로직 실행 안 함
+    if (!cancelModal.classList.contains("hidden")) {
+        return;
+    }
+
     document.querySelectorAll(".accordion-content.open").forEach((content) => {
         const iconId = content.getAttribute("data-icon");
         const icon = document.getElementById(iconId);
@@ -137,11 +143,11 @@ function confirmInviteEdit(cid, deleted) {
                 document.getElementById("inviteDisplay").classList.remove("hidden");
                 document.getElementById("inviteEditBtn").classList.remove("hidden");
             } else {
-                showToast("[디코 URL] 저장 실패 😢");
+                showToast('[디코 URL] 저장 실패.', null, { type: 'error', timeout: 5000 });
             }
         })
         .catch(err => {
-            showToast("[디코 URL] 에러 발생: " + err);
+            showToast('[디코 URL] 에러 발생: ' + err, null, { type: 'error', timeout: 5000 });
         });
 }
 
@@ -152,14 +158,13 @@ function copyInviteLink() {
     navigator.clipboard.writeText(linkText).then(() => {
         showToast("복사되었습니다.");
     }).catch(err => {
-        showToast("복사에 실패했습니다. 다시 시도해주세요.");
+        showToast('복사에 실패했습니다. 다시 시도해주세요.', null, { type: 'error', timeout: 5000 });
         console.error(err);
     });
 }
 
 // *** 카테고리 수정 ***
 const categoryList = document.getElementById('categoryList');
-// const modal = document.getElementById('confirmModal');
 const MAX_CATEGORIES = 15;
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -300,13 +305,13 @@ function addCategory() {
     const input = document.getElementById('newCategory');
     const value = input.value.trim().replace(/\s+/g, '');
     if (!value) {
-        showToast("카테고리명을 입력해주세요.");
+        showToast('카테고리명을 입력해주세요.', null, { type: 'error', timeout: 5000 });
         return;
     }
 
-    const totalCount = categoryList.children.length;
+    const totalCount = categoryList.children.length + hiddenCount;
     if (totalCount >= MAX_CATEGORIES) {
-        showToast(`카테고리는 최대 ${MAX_CATEGORIES}개까지 추가할 수 있어요.`);
+        showToast(`카테고리는 최대 ${MAX_CATEGORIES}개까지 추가할 수 있어요.`, null, { type: 'error', timeout: 5000 });
         return;
     }
 
@@ -348,7 +353,7 @@ function confirmCategorySave(cid) {
 }
 
 function saveCategories(cid) {
-    const totalCount = categoryList.children.length;
+    const totalCount = categoryList.children.length + hiddenCount;
 
     if (totalCount < 1) {
         showToast("카테고리는 1개 이상 존재해야 해요.");
@@ -379,15 +384,20 @@ function saveCategories(cid) {
     })
         .then(res => {
             if (res.ok) {
-                showToast("[카테고리] 저장 완료!");
+                showToast('[카테고리] 저장 완료!', null, { type: 'success', timeout: 5000 });
+
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+
                 // 저장 완료 후 비활성화
                 document.getElementById('saveBtn').disabled = true;
             } else {
-                showToast("[카테고리] 저장 실패 😢");
+                showToast('[카테고리] 저장 실패.', null, { type: 'error', timeout: 5000 });
             }
         })
         .catch(err => {
-            showToast("[카테고리] 에러 발생: " + err);
+            showToast('[카테고리] 에러 발생: ' + err, null, { type: 'error', timeout: 5000 });
         });
 }
 
