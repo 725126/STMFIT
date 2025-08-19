@@ -12,7 +12,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.*;
-import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.dto.PostReportDTO;
 import org.zerock.b01.dto.ReportSummaryDTO;
 import org.zerock.b01.repository.CommunityRepository;
@@ -113,12 +112,23 @@ public class ReportServiceImpl implements ReportService {
         PostReport report = postReportRepository.findById(prId)
                 .orElseThrow(() -> new EntityNotFoundException("신고 내역을 찾을 수 없습니다."));
 
-        return PostReportDTO.fromEntity(report);
+        PostReportDTO dto = PostReportDTO.fromEntity(report);
+        Post post = report.getPost();
+        dto.setPostTotalReports(postReportRepository.countByPost(post));
+
+        boolean hasBlocking = postReportRepository.existsByPostAndStatusIn(
+                post, List.of(ReportStatus.PENDING, ReportStatus.HIDDEN, ReportStatus.DELETED)
+        );
+
+        dto.setHasBlockingReports(hasBlocking);
+
+        return dto;
     }
 
     @Transactional
     @Override
-    public boolean updateReportStatus(Long prId, String statusStr, String memo, String adminUid) {
+    public boolean updateReportStatus(Long prId, String statusStr, String memo, String adminUid, Boolean forceReject) {
+        // void로 바꾸기
         PostReport report = postReportRepository.findById(prId)
                 .orElseThrow(() -> new EntityNotFoundException("신고 내역이 없습니다."));
 
@@ -142,42 +152,45 @@ public class ReportServiceImpl implements ReportService {
 
         ReportStatus oldStatus = report.getStatus(); // null 가능 (초기 미처리)
 
+        // 다른 신고 건에 'HIDDEN/DELETED/PENDING' 이 있는 지 여부
         boolean hasBlockingReports = false;
 
         // 2) 상태 전이별 사이드 이펙트는 "변경될 때만" 적용
-        if (oldStatus != newStatus) {
+        if (oldStatus != newStatus || Boolean.TRUE.equals(forceReject)) {
             switch (newStatus) {
                 case DELETED -> {
                     // 승인 카운트 ++ (중복 방지)
                     writer.incrementApprovedReports(); // 내부에서 null/초깃값 처리 & not overflow
                     // 게시글 숨김/삭제 예정 마킹
-                    post.setVisibility(PostVisibility.DELETED);
-                    // 30일 후 삭제 예정 시각 기록 (배치용) - 엔티티에 필드가 있다면
-                    // post.setDeletedDueAt(LocalDateTime.now().plusDays(30));
-                    // 또는 삭제큐 테이블에 insert
+                    post.setVisibility(Visibility.DELETED);
+                    // 30일 후 삭제 예정 시각 기록 (배치용)
+                    post.setDeleteDueAtPlus30Days();
                 }
                 case HIDDEN -> {
                     // 보류 시 게시글 숨김
-                    post.setVisibility(PostVisibility.HIDDEN);
-                    // 삭제 예정값이 있었다면 해제할지 정책 결정 필요
+                    post.setVisibility(Visibility.HIDDEN);
+                    // 삭제 예정값이 있었다면 해제
+                    post.clearDeleteDueAtIfAny();
                     // 이전 상태가 삭제일 때만 --
                     if (oldStatus == ReportStatus.DELETED) {
                         writer.decrementApprovedReports(); // 내부에서 0 미만 방지
                     }
                 }
-                case REJECTED -> {
+                case REJECTED -> { // 총 신고 수 조정은 물리 삭제 시 진행
                     // 반려 시 승인카운트 조정
                     // 이전 상태가 삭제일 때만 --
                     if (oldStatus == ReportStatus.DELETED) {
                         writer.decrementApprovedReports(); // 내부에서 0 미만 방지
                     }
-                    // **총 신고 수 조정** >> '반려'인 신고 게시글 삭제 할 때 --
                     // 다른 신고 건이 더 이상 'HIDDEN/DELETED/PENDING'이 없으면 복원
                     hasBlockingReports = postReportRepository.existsByPostAndStatusIn(
                             post, List.of(ReportStatus.PENDING, ReportStatus.HIDDEN, ReportStatus.DELETED)
                     );
-                    if (!hasBlockingReports) {
-                        post.setVisibility(PostVisibility.PUBLIC);
+                    if (!hasBlockingReports || Boolean.TRUE.equals(forceReject)) {
+                        post.setVisibility(Visibility.PUBLIC);
+                        // 삭제 예정값이 있었다면 해제
+                        post.clearDeleteDueAtIfAny();
+                        hasBlockingReports = false;
                     }
                 }
                 case PENDING -> {
@@ -188,9 +201,36 @@ public class ReportServiceImpl implements ReportService {
         }
 
         // 3) 공통 업데이트
-        report.setStatus(newStatus);
-        report.setAdminMemo(memo);
-        report.setAdmin(admin);
+        if (Boolean.TRUE.equals(forceReject)) { // 3.A) 일괄 업데이트
+            // 3.A.1) 대상 글의 모든 신고 로드
+            List<PostReport> all = postReportRepository.findByPost(post);
+
+            // 3.A.2) 통일 전/후 DELETED 개수 비교 → approvedReports 보정에 사용
+            long beforeDeleted = all.stream().filter(r -> r.getStatus() == ReportStatus.DELETED).count();
+            long afterDeleted  = (newStatus == ReportStatus.DELETED) ? all.size() : 0L;
+            long delta = afterDeleted - beforeDeleted; // +면 증가, -면 감소
+
+            // 3.A.3) 모든 신고 상태/메모/관리자 통일
+            for (PostReport r : all) {
+                // 동일 상태로 이미 세팅된 건도 메모/관리자는 최신화
+                r.setStatus(newStatus);
+                r.setAdminMemo(memo);
+                r.setAdmin(admin);
+            }
+            // 3.A.4) 승인 카운트 보정 (신고건 수 기준)
+            if (delta > 0) {
+                for (int i = 0; i < delta; i++) writer.incrementApprovedReports();
+            } else if (delta < 0) {
+                for (int i = 0; i < Math.abs(delta); i++) writer.decrementApprovedReports();
+            }
+
+            hasBlockingReports = false;
+
+        } else { // 3.B) 단일 업데이트
+            report.setStatus(newStatus);
+            report.setAdminMemo(memo);
+            report.setAdmin(admin);
+        }
 
         return hasBlockingReports;
 
@@ -198,6 +238,8 @@ public class ReportServiceImpl implements ReportService {
         // 필요 시 명시적 save 호출 가능:
         // postReportRepository.save(report);
     }
+
+
 //    @Transactional
 //    @Override
 //    public void updateReportStatus(Long prId, String statusStr, String memo, String adminUid) {

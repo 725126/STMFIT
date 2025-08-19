@@ -48,6 +48,12 @@
         <span class="font-medium">차단 유저 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
+    <a th:if="${isManager}"
+       href="/reports"
+       class="flex items-center justify-between px-4 py-4 bg-white">
+        <span class="font-medium">신고 목록</span>
+        <i class="bi bi-chevron-right text-gray-400"></i>
+    </a>
 
     <!-- 카테고리 관리 -->
     <div class="max-w-md mx-auto bg-white p-4">
@@ -115,7 +121,69 @@
                     저장
                 </button>
             </div>
+        </div>
+    </div>
 
+    <!-- 1. 카테고리 삭제 -->
+    <div class="max-w-md mx-auto bg-white p-4">
+        <!-- 아코디언 헤더 -->
+        <button onclick="toggleAccordion(this)" data-target="accordionContent0" data-icon="accordionIcon0"
+                class="w-full flex justify-between items-center text-left">
+            <span class="font-medium">삭제 예정 카테고리</span>
+            <i id="accordionIcon0" class="bi bi-chevron-down transition-transform text-gray-400"></i>
+        </button>
+        <!-- 아코디언 내용 -->
+        <div id="accordionContent0" class="accordion-content accordion1 transition-all" data-icon="accordionIcon0">
+            <div id="categoryDeleteList" class="space-y-2">
+                <div th:each="category : ${deletedCategories}"
+                     th:attr="data-id=${category?.getCaId()}, data-name=${category?.getCaName()}"
+                     class="flex justify-between items-center bg-white px-3 py-2 rounded border mb-1 category-delete-item">
+                    <!-- 카테고리명 -->
+                    <span th:text="${category?.getCaName()}" class="font-medium text-gray-800">카테고리명</span>
+                    <!-- 오른쪽 영역 -->
+                    <div class="flex flex-col text-right mt-2 sm:mt-0">
+                        <!-- 삭제 예정일 -->
+                        <span class="text-xs text-gray-400 whitespace-nowrap mb-1 sm:mb-0 inline-flex items-center gap-1 rounded-full border bg-gray-50 px-2.5 py-1">
+                            <i class="bi bi-trash"></i>:
+                            <span th:text="${@datex.dday(category.deleteDueAt)}" class="font-semibold">D-7</span> · <span th:text="${#temporals.format(category.deleteDueAt,'yyyy-MM-dd')}"></span>
+                        </span>
+                    </div>
+                </div>
+<!--                <div class="flex justify-between items-center bg-white px-3 py-2 rounded border mb-1 category-delete-item"-->
+<!--                     data-id="2" data-name="정보">-->
+<!--                    &lt;!&ndash; 카테고리명 &ndash;&gt;-->
+<!--                    <span class="font-medium text-gray-800">정보</span>-->
+<!--                    &lt;!&ndash; 오른쪽 영역 &ndash;&gt;-->
+<!--                    <div class="flex flex-col text-right mt-2 sm:mt-0">-->
+<!--                        &lt;!&ndash; 삭제 예정일 &ndash;&gt;-->
+<!--                        <span class="text-xs text-gray-400 whitespace-nowrap mb-1 sm:mb-0 inline-flex items-center gap-1 rounded-full border bg-gray-50 px-2.5 py-1">-->
+<!--                            <i class="bi bi-trash"></i>:-->
+<!--                            <span class="font-semibold">D-7</span> · 2025-09-18-->
+<!--                        </span>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="flex justify-between items-center bg-white px-3 py-2 rounded border mb-1 category-delete-item"-->
+<!--                     data-id="3" data-name="테스트">-->
+<!--                    &lt;!&ndash; 카테고리명 &ndash;&gt;-->
+<!--                    <span class="font-medium text-gray-800">테스트</span>-->
+<!--                    &lt;!&ndash; 오른쪽 영역 &ndash;&gt;-->
+<!--                    <div class="flex flex-col text-right mt-2 sm:mt-0">-->
+<!--                        &lt;!&ndash; 삭제 예정일 &ndash;&gt;-->
+<!--                        <span class="text-xs text-gray-400 whitespace-nowrap mb-1 sm:mb-0 inline-flex items-center gap-1 rounded-full border bg-gray-50 px-2.5 py-1">-->
+<!--                            <i class="bi bi-trash"></i>:-->
+<!--                            <span class="font-semibold">D-7</span> · 2025-09-18-->
+<!--                        </span>-->
+<!--                    </div>-->
+<!--                </div>-->
+            </div>
+            <!-- 저장 버튼 -->
+            <div class="pt-4">
+                <button
+                        class="w-full bg-[#123458] text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition"
+                        onclick="saveCategories()">
+                    저장
+                </button>
+            </div>
         </div>
     </div>
 
@@ -187,10 +255,97 @@
         </div>
     </div>
 
+    <!-- 카테고리 삭제 취소 모달 -->
+    <div id="cancelModal" class="hidden fixed inset-0 flex items-center justify-center bg-black/50 z-[999]">
+        <div class="bg-white rounded-2xl shadow-lg p-6 w-72">
+            <!-- 제목 영역 -->
+            <h2 class="flex items-center gap-2 text-sm font-semibold mb-3">
+                <svg data-lucide="trash-2" class="w-4 h-4"></svg>
+                삭제 취소
+            </h2>
+
+            <!-- 본문 -->
+            <div class="text-sm text-gray-600 mb-4 flex-col items-start gap-2">
+                <span>
+                    <span id="modalCategoryName" class="font-semibold text-red-500"></span>
+                    카테고리의 삭제를 취소하시겠습니까?
+                </span>
+                <small class="block text-xs text-red-500 pt-2">※ 삭제 취소 시, 7일 후 복원됩니다.</small>
+            </div>
+
+            <!-- 버튼 영역 -->
+            <div class="flex justify-end gap-2">
+                <button id="cancelModalClose" type="button"
+                        class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm bg-gray-100 hover:bg-gray-200">
+                    <svg data-lucide="x" class="w-4 h-4"></svg>
+                    닫기
+                </button>
+                <button id="confirmCancel" type="button"
+                        class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm bg-red-500 text-white hover:bg-red-600">
+                    <svg data-lucide="rotate-ccw" class="w-4 h-4"></svg>
+                    취소 실행
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- JS -->
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <script src="/js/community/community_index.js"></script>
     <script src="/js/discord-url-check.js"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const hiddenCount = [[${hiddenCount}]];
+        /*]]>*/
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            let pressTimer;
+            const cancelModal = document.getElementById("cancelModal");
+            const cancelModalClose = document.getElementById("cancelModalClose");
+            const confirmCancel = document.getElementById("confirmCancel");
+            const modalCategoryName = document.getElementById("modalCategoryName");
+            let targetCategory = null;
+
+            // 롱프레스 이벤트 등록
+            document.querySelectorAll(".category-delete-item").forEach(item => {
+                item.addEventListener("touchstart", (e) => {
+                    pressTimer = setTimeout(() => {
+                        targetCategory = item;
+                        const name = item.dataset.name || item.querySelector(".font-medium").textContent.trim();
+                        modalCategoryName.textContent = `${name}`; // 모달에 카테고리 이름 표시
+                        cancelModal.classList.remove("hidden");
+                    }, 600); // 0.6초 이상 누르면 실행
+                });
+
+                item.addEventListener("touchend", () => clearTimeout(pressTimer));
+                item.addEventListener("touchmove", () => clearTimeout(pressTimer));
+            });
+
+            // 모달 닫기
+            cancelModalClose.addEventListener("click", (e) => {
+                e.stopPropagation();
+                cancelModal.classList.add("hidden");
+            });
+
+            // 삭제 취소 실행
+            confirmCancel.addEventListener("click", async () => {
+                const caId = targetCategory.dataset.id;
+                // 서버에 요청
+                // const res = await fetch(`/api/categories/${caId}/restore`, {
+                //     method: "PUT",
+                //     headers: { "Content-Type": "application/json" }
+                // });
+                //
+                // if (res.ok) {
+                //     showToast("삭제 취소가 완료되었습니다.", "success"); // 네가 이미 구현해둔 토스트 호출
+                //     cancelModal.classList.add("hidden");
+                // } else {
+                //     showToast("실패했습니다. 다시 시도해주세요.", "error");
+                // }
+            });
+        });
+    </script>
 </div>
 
 

@@ -26,53 +26,83 @@
 
         <!-- 로그인한 사용자에게만 보이는 버튼 -->
         <th:block th:if="${userByDTO != null}">
-            <!-- ⭐ 즐겨찾기 버튼 -->
-            <button id="favoriteBtn" th:onclick="|toggleFavorite(${community.getCId()})|"
-                    class="absolute top-3 right-3 w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-yellow-300 transition">
-                <i th:id="'favoriteIcon-' + ${community.getCId()}"
-                   th:classappend="${isFavorite} ? 'bi-star-fill text-yellow-300' : 'bi-star' "
-                   class="bi text-lg"></i>
-            </button>
-
             <!-- ⚙️ 설정 버튼 -->
             <button th:if="${isManagerOrSub}"
                     th:attr="data-appid=${game.appid}"
                     onclick="goToPageAndSaveBack('/community/menu/' + this.dataset.appid)"
-                    th:classappend="${community.discordLinked ? 'top-3 right-[104px]' : 'top-3 right-14'}"
-                    class="absolute  w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
+                    th:classappend="${community.discordLinked ? 'top-3 right-[152px]' : 'top-3 right-[104px]'}"
+                    class="absolute w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
                 <!--                <i class="bi bi-gear-fill text-lg"></i>-->
                 <i data-lucide="settings" class="w-5 h-5 stroke-[1.5]"></i>
             </button>
 
             <!-- 디스코드 초대 버튼 -->
             <a th:if="${community.discordLinked}" th:href="${community.inviteUrl}" target="_blank"
-               class="absolute top-3 right-14 w-10 h-10 flex items-center justify-center bg-transparent rounded-full">
+               class="absolute top-3 right-[104px] w-10 h-10 flex items-center justify-center bg-transparent rounded-full">
                 <img th:src="@{${imgPath + '/discord-round-color-icon.svg'}}" alt="Discord Icon"
                      class="w-10 h-10 object-contain"/>
             </a>
+
+            <!-- ⭐ 즐겨찾기 버튼 -->
+            <button id="favoriteBtn" th:onclick="|toggleFavorite(${community.getCId()})|"
+                    class="absolute top-3 right-14 w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-yellow-300 transition">
+                <i th:id="'favoriteIcon-' + ${community.getCId()}"
+                   th:classappend="${isFavorite} ? 'bi-star-fill text-yellow-300' : 'bi-star' "
+                   class="bi text-lg"></i>
+            </button>
+
+            <!-- 공유 버튼 -->
+            <div class="absolute top-3 right-3">
+                <div class="relative inline-block flex items-center">
+                    <button id="shareButton" onclick="openShareOptions()" type="button"
+                            class="w-10 h-10 flex items-center  bg-black bg-opacity-50 rounded-full group justify-center text-white">
+                        <i data-lucide="share-2" class="w-5 h-5 stroke-[1.5]"></i>
+                    </button>
+                    <div id="shareOptions"
+                         class="hidden absolute top-full mt-2 right-0 bg-white border shadow rounded-md z-50 w-44">
+                        <button type="button" onclick="copyPostUrl()"
+                                class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
+                            <i data-lucide="link" class="w-4 h-4 stroke-[1.5]"></i>
+                            <span>링크 복사</span>
+                        </button>
+                        <a id="twitterShare" target="_blank"
+                           class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
+                            <i data-lucide="twitter" class="w-4 h-4 stroke-[1.5]"></i>
+                            <span>트위터</span>
+                        </a>
+                        <a id="emailShare" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100">
+                            <i data-lucide="mail" class="w-4 h-4 stroke-[1.5]"></i>
+                            <span>이메일</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </th:block>
 
         <!-- 텍스트 오버레이 -->
         <div class="absolute bottom-3 left-4 right-4 flex justify-between items-end">
             <!-- 텍스트 영역 -->
             <div class="bg-black bg-opacity-50 text-white px-4 py-2 rounded-xl shadow-md">
-                <div class="text-sm opacity-80" th:text="'[' + ${game.name} + '] 커뮤니티'">[타이틀명] 커뮤니티</div>
-                <div class="flex items-center text-xl font-bold gap-2">
+                <div class="text-sm opacity-80 inline-flex items-center">
+                    <span th:text="'[' + ${game.name} + '] 커뮤니티'">[타이틀명]</span>
+                </div>
+                <div class="flex items-center text-xl gap-2">
                     <!-- 스팀 페이지 이동 버튼 -->
                     <a th:href="${game.gameUrl}" target="_blank">
                         <img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" alt="Steam"
                              class="w-8 h-8 object-contain"/>
                     </a>
                     <!-- 커뮤니티명 영역 -->
-                    <span id="communityName" th:text="${community.name}">커뮤니티명</span>
+                    <span id="communityName" class="text-base font-semibold" th:text="${community.name}">커뮤니티명</span>
 
                     <!-- 수정용 input -->
                     <input id="communityNameInput" type="text"
+                           placeholder="커뮤니티명 입력..."
                            class="hidden px-2 py-1 rounded text-black text-sm"/>
 
                     <!-- 확인 / 취소 버튼 (초기에는 숨김) -->
                     <div id="editBtns" class="hidden flex gap-1">
-                        <button
+                        <button type="button"
                                 th:attr="data-cid=${community.getCId()}"
                                 onclick="submitCommunityName(this.dataset.cid)"
                                 class="text-xs bg-white text-[#123458] px-2 py-1 rounded font-semibold">
@@ -84,11 +114,11 @@
                         </button>
                     </div>
 
-                    <!-- 연필 아이콘 버튼 -->
+                    <!-- 커뮤니티명 수정 버튼 -->
                     <th:block th:if="${isManagerOrSub}">
-                        <button id="editBtn" onclick="editCommunityName()"
+                        <button id="editBtn" type="button" onclick="editCommunityName()"
                                 class="w-6 h-6 flex items-center justify-center rounded-full">
-                            <i class="bi bi-pencil-square text-white text-xl"></i>
+                            <i data-lucide="edit" class="w-5 h-5 text-white"></i>
                         </button>
                     </th:block>
                 </div>
@@ -126,7 +156,7 @@
          class="hidden fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center">
         <div class="bg-white w-11/12 max-w-md rounded-xl p-4">
             <div class="flex justify-between items-center mb-3">
-                <h2 class="text-sm font-semibold">전체 카테고리</h2>
+                <h2 class="text-sm font-semibold flex items-center"><i data-lucide="folders" class="w-4 h-4 me-1"></i>전체 카테고리</h2>
                 <button onclick="toggleCategoryModal()" class="text-gray-500 hover:text-gray-700">
                     <i class="bi bi-x-lg"></i>
                 </button>
@@ -386,7 +416,8 @@
     </script>
 
 
-    <script src="/js/community/community_list.js"></script>
+    <script src="/js/community/community_list.js" defer></script>
+    <script src="/js/community/community_share.js" defer></script>
 </div>
 
 </html>

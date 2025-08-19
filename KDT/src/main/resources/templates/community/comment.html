@@ -26,7 +26,7 @@
     </div>
 
     <!-- 서브타이틀 -->
-    <div class="text-xs text-center text-gray-500 py-1 border-b">
+    <div class="text-xs text-center text-gray-500 py-1 border-b px-2">
         <i data-lucide="gamepad" class="w-[14px] h-[14px] stroke-[1.5] inline-block align-middle"></i>
         [[${post.category.community.name}]] - [[${post.title}]]
     </div>
@@ -45,22 +45,6 @@
                 최신순
             </button>
         </div>
-<!--        <div class="flex items-center gap-1 text-gray-600">-->
-<!--            <i data-lucide="bell" class="w-4 h-4 stroke-[1.5]"></i>-->
-<!--            <span>관심글 댓글 알림</span>-->
-<!--            <label class="inline-flex items-center cursor-pointer ml-1">-->
-<!--                <input type="checkbox" class="sr-only peer"/>-->
-<!--                <div class="relative inline-block w-9 h-5 bg-gray-300 rounded-full">-->
-<!--                    <input id="toggle-switch" type="checkbox"-->
-<!--                           class="peer appearance-none w-9 h-5 bg-gray-300 rounded-full-->
-<!--                    checked:bg-[#0065F8] transition-colors duration-200 cursor-pointer" />-->
-<!--                    <label for="toggle-switch"-->
-<!--                           class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full border border-gray-300 shadow-sm-->
-<!--                    transition-transform duration-200 cursor-pointer peer-checked:translate-x-4">-->
-<!--                    </label>-->
-<!--                </div>-->
-<!--            </label>-->
-<!--        </div>-->
     </div>
 
     <!-- 댓글 -->
@@ -197,7 +181,7 @@
     <th:block th:replace="~{layout/comment :: commentWriteFragment}"></th:block>
     <!-- JS -->
     <script src="/js/community/community_comment.js"></script>
-    <script src="/js/community/community-block.js"></script>
+    <script src="/js/community/community_block.js"></script>
     <script th:inline="javascript">
         /*<![CDATA[*/
         const pid = [[${post.pid}]];

@@ -32,11 +32,11 @@ function blockUser(userId, cid, button) {
                 }, 1000);
 
             } else {
-                showToast("[차단] 실패");
+                showToast('[차단] 실패', null, { type: 'error', timeout: 5000 });
             }
         })
         .catch(err => {
-            showToast("[차단] 에러 발생: " + err);
+            showToast("[차단] 에러 발생: " + err, null, { type: 'error', timeout: 5000 });
         });
 }
 
@@ -60,11 +60,11 @@ function unblockUser(userId, cid, button) {
                 }, 1000);
 
             } else {
-                showToast("[차단 해제] 실패");
+                showToast('[차단 해제] 실패', null, { type: 'error', timeout: 5000 });
             }
         })
         .catch(err => {
-            showToast("[차단 해제] 에러 발생: " + err);
+            showToast("[차단 해제] 에러 발생: " + err, null, { type: 'error', timeout: 5000 });
         });
 }
 

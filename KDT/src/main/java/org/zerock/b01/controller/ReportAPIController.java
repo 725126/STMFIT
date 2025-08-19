@@ -20,6 +20,7 @@ import org.zerock.b01.domain.ReportReason;
 import org.zerock.b01.domain.ReportStatus;
 import org.zerock.b01.dto.PostReportDTO;
 import org.zerock.b01.dto.ReportSummaryDTO;
+import org.zerock.b01.dto.UpdateReportRequest;
 import org.zerock.b01.service.ReportService;
 
 import java.security.Principal;
@@ -36,7 +37,7 @@ public class ReportAPIController {
     private final ReportService reportService;
 
     // 3. 신고 로직 구현
-
+    //  게시글 read > 신고
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<Map<String, Object>> reportPost(@RequestBody PostReportDTO dto, Principal principal) {
@@ -89,8 +90,10 @@ public class ReportAPIController {
                     .body(Map.of("result","fail","message","메모는 100자 이하여야 합니다."));
         }
 
+        Boolean forceReject = req.forceReject() != null && req.forceReject();
+
         try {
-            boolean hasBlockingReports = reportService.updateReportStatus(prId, status.name(), memo, principal.getName());
+            boolean hasBlockingReports = reportService.updateReportStatus(prId, status.name(), memo, principal.getName(), forceReject);
             return ResponseEntity.ok(Map.of(
                     "result","success",
                     "message","처리 완료",
@@ -110,28 +113,6 @@ public class ReportAPIController {
                     .body(Map.of("result","error","message","처리 실패"));
         }
     }
-
-    // 요청 DTO (검증 포함)
-    public record UpdateReportRequest(
-            @NotBlank(message = "status는 필수입니다.") String status,
-            @Size(max = 1000, message = "메모는 1000자 이하여야 합니다.") String memo
-    ) {}
-//    @PreAuthorize("isAuthenticated()")
-//    @PutMapping("/{prId}/status")
-//    public ResponseEntity<?> updateReport(@PathVariable Long prId,
-//                                          @RequestBody Map<String, String> body,
-//                                          Principal principal) {
-//        try {
-//            String statusStr = body.get("status");
-//            String memo = body.get("memo");
-//            String adminUid = principal.getName();
-//
-//            reportService.updateReportStatus(prId, statusStr, memo, adminUid);
-//            return ResponseEntity.ok("처리 완료");
-//        } catch (Exception e) {
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("처리 실패");
-//        }
-//    }
 
     @PreAuthorize("isAuthenticated()") // 필요 시 hasRole('ADMIN')로 변경
     @GetMapping

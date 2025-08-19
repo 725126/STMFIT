@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Getter
 @Builder
@@ -22,9 +24,24 @@ public class Category extends BaseEntity {
 
     private boolean operatorOnly; // 구:managerOnly, true이면  커뮤니티 관리자(매니저/부매니저)만 글쓰기 가능
 
+    @Column
+    private LocalDateTime deleteDueAt; // 물리 삭제 예정 시각
+
+    @Column
+    private LocalDateTime restoreDueAt; // 복원 예정 시각
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "community_id")
     private Community community;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16, columnDefinition = "VARCHAR(16) DEFAULT 'PUBLIC'")
+    private Visibility visibility = Visibility.PUBLIC; // 카테고리 공개 여부 (관리자 기능)
+
+    public void setDeleteDueAtPlus30Days() {
+        this.deleteDueAt = LocalDateTime.now().plusDays(30);
+    }
 
     public void changeName(String newName) {
         this.caName = newName;
@@ -36,5 +53,9 @@ public class Category extends BaseEntity {
 
     public void changeOperatorOnly(boolean operatorOnly) {
         this.operatorOnly = operatorOnly;
+    }
+
+    public void setVisibility(Visibility visibility) {
+        this.visibility = visibility;
     }
 }
