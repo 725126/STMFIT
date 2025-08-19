@@ -49,4 +49,7 @@ public interface CommunityRepository extends JpaRepository<Community, Long> {
             "OR c.game.name LIKE :keyword " +
             "ORDER BY c.cId DESC")
     Page<Community> findCommunity(Pageable pageable, @Param("keyword") String keyword);
+
+    @Query("select c from Community c where c.cId = :cId")
+    Optional<Community> findCommunityByCId(@Param("cId") Long cId);
 }

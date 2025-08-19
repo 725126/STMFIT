@@ -38,6 +38,12 @@ public class Community extends BaseEntity { // 커뮤니티
     @Builder.Default
     private Long favorites = 0L;
 
+    private boolean blocked;
+
+    public void SetBlocked(boolean blocked) {
+        this.blocked = blocked;
+    }
+
     public void addFavorite() {
         if (favorites == null) favorites = 0L;
         favorites++;

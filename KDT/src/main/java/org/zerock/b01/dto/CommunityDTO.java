@@ -32,6 +32,8 @@ public class CommunityDTO {
     private GameDTO gameDTO;
     private String gameName;
     private String creatorName;
+    private String managerName;
+    private boolean blocked;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime regDate;
@@ -51,6 +53,7 @@ public class CommunityDTO {
         this.inviteUrl = community.getInviteUrl();
         this.favorites = community.getFavorites();
         this.regDate = community.getRegDate();
+        this.blocked = community.isBlocked();
 
         if (community.getGame() != null) {
             this.gameDTO = new GameDTO(community.getGame()); // <-- Community 엔티티를 CommunityDTO로 변환해서 할당!
@@ -76,6 +79,7 @@ public class CommunityDTO {
                 .discordLinked(community.isDiscordLinked())
                 .inviteUrl(community.getInviteUrl())
                 .favorites(community.getFavorites())
+                .blocked(community.isBlocked())
                 .regDate(community.getRegDate())
                 .timeAgo(TimeService.calculateTimeAgo(community.getRegDate()))
                 .build();

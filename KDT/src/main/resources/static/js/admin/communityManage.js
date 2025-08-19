@@ -2,6 +2,7 @@
 let currentPage = 0; // 0-based 인덱스
 let totalPages = 1;  // 총 페이지 수 (기본 1)
 let currentSearchQuery = ""; // 현재 검색어
+let cIdWorld = '';
 
 // --- onSearch 함수 (메인 데이터 로딩 함수) ---
 function onSearch(query, page = 0, size = 5) {
@@ -87,6 +88,11 @@ function renderList(targetElement, content) {
     content.forEach(c => {
         const item = document.createElement("div");
         item.className = "bg-white rounded-2xl border border-gray-200 px-4 py-3 flex flex-col gap-3";
+
+        const blockedHtml = !c.blocked
+            ? `<i data-lucide="alert-circle" class="w-4 h-4"></i>차단`
+            : "차단해제";
+
         item.innerHTML = `
             <div class="flex justify-between items-center">
               <a href="/community/list/${c.appid}" class="text-sm font-semibold text-gray-900 truncate max-w-[70%] flex items-center gap-1">
@@ -96,12 +102,14 @@ function renderList(targetElement, content) {
               <span class="text-[11px] text-gray-400 whitespace-nowrap">${formatDateAdmin(c.regDate)}</span>
             </div>
             <div class="flex justify-between items-center">
-              <span class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-purple-100 text-black-600 font-medium">
-                미처리
-              </span>
-              <a onclick="blockCommunity(${c.cId})" class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-red-100 text-red-600 font-medium">
-              <i data-lucide="alert-circle" class="w-4 h-4"></i>차단
+              <a onclick="dismissal(${c.cid}, '${c.managerName}')"
+              class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-purple-100 text-black-600 font-medium">
+                매니저 - ${c.managerName}
               </a>
+            <a onclick="blockCommunity(${c.cid}, '${c.name}')" 
+               class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-red-100 text-red-600 font-medium">
+               ${blockedHtml}
+            </a>
             </div>`;
         targetElement.appendChild(item);
     });
@@ -111,14 +119,16 @@ function renderList(targetElement, content) {
     }
 }
 
-function blockCommunity(cId) {
+//커뮤니티 차단
+function blockCommunity(cId, communityName) {
+    cIdWorld = cId;
 
-    if (!confirm(`정말로 커뮤니티 ID ${cId}를 차단하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
-        console.log(`커뮤니티 ID ${cId} 차단이 취소되었습니다.`);
+    if (!confirm(`정말로 커뮤니티 ID ${communityName}를 차단하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
+        console.log(`커뮤니티 ID ${communityName} 차단이 취소되었습니다.`);
         return;
     }
 
-    console.log(`커뮤니티 ID ${cId} 차단 요청 시작...`);
+    console.log(`커뮤니티 ID ${communityName} 차단 요청 시작...`);
 
     const url = `/api/manage/block/${cId}`;
 
@@ -139,20 +149,93 @@ function blockCommunity(cId) {
             }
         })
         .then(data => {
-            console.log(`커뮤니티 ID ${cId} 차단 성공!`, data);
-            alert(`커뮤니티 ID ${cId}가 성공적으로 차단되었습니다.`);
-
-            const itemToRemove = document.querySelector(`a[onclick*="blockCommunity(${cId})"]`).closest('.flex-col.gap-3');
-            if (itemToRemove) {
-                itemToRemove.remove(); // 해당 커뮤니티 항목을 화면에서 제거
-            }
+            console.log(`커뮤니티 ID ${communityName} 차단 성공!`, data);
+            alert(`커뮤니티 ID ${communityName}가 성공적으로 차단되었습니다.`);
+            location.reload();
         })
         .catch(error => {
             // 4. 에러 처리
-            console.error(`커뮤니티 ID ${cId} 차단 중 오류 발생:`, error);
+            console.error(`커뮤니티 ID ${communityName} 차단 중 오류 발생:`, error);
             alert(`커뮤니티 차단에 실패했습니다: ${error.message}`);
         });
 }
+
+//매니저 해임
+function dismissal(cId, managerName) {
+    cIdWorld = cId;
+
+    if (!confirm(`정말로 매니저 ${managerName}를 해임하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
+        console.log(`매니저 ${managerName} 해임이 취소되었습니다.`);
+        return;
+    }
+
+    console.log(`매니저 ${managerName} 해임 요청 시작...`);
+
+    const sub = `/api/manage/subManager/${cId}`;
+
+    fetch(`${sub}`)
+        .then(res => res.json())
+        .then(data => {
+            subManagers = data; // [{uId: 101, name: "홍길동"}, {uId: 102, name: "김철수"}]
+
+            if (!subManagers || subManagers.length === 0) {
+                alert("부매니저가 없습니다. 매니저를 해임할 수 없습니다.");
+                return;
+            }
+
+            // 2. 모달에 리스트 렌더링
+            const listDiv = document.getElementById("subManagerList");
+            listDiv.innerHTML = "";
+            subManagers.forEach(m => {
+                listDiv.innerHTML += `
+                  <label class="flex items-center gap-2">
+                    <input type="radio" name="subManager" value="${m.userId}">
+                    <span>(ID: ${m.userId})</span>
+                  </label>`;
+            });
+
+            // 3. 모달 열기
+            document.getElementById("subManagerModal").classList.remove("hidden");
+        })
+        .catch(err => {
+            console.error("부매니저 목록 불러오기 실패:", err);
+            alert("부매니저 목록을 불러올 수 없습니다.");
+        });
+}
+
+function closeModal() {
+    document.getElementById("subManagerModal").classList.add("hidden");
+}
+
+function confirmPromotion() {
+    const selected = document.querySelector('input[name="subManager"]:checked');
+    if (!selected) {
+        alert("승격시킬 부매니저를 선택하세요.");
+        return;
+    }
+
+    const newManagerId = selected.value;
+
+    if (!confirm(`정말로 기존 매니저 ${cIdWorld}를 해임하고, ${newManagerId}를 새 매니저로 승격하시겠습니까?`)) {
+        return;
+    }
+
+    // 1. 매니저 해임 + 새 매니저 승격 API 호출
+    fetch(`/api/manage/dismissal/${cIdWorld}/${encodeURIComponent(newManagerId)}`)
+        .then(res => {
+            if (!res.ok) throw new Error("서버 오류");
+            return res.text();
+        })
+        .then(msg => {
+            alert(msg);
+            closeModal();
+        })
+        .catch(err => {
+            console.error(err);
+            alert("처리에 실패했습니다.");
+        });
+}
+
 
 // --- 페이지네이션 UI 생성 함수 ---
 function createPaginationButtons(total, current) { // total: totalPages, current: currentPage (0-based)
@@ -289,10 +372,10 @@ function formatDateAdmin(dateOrObj) {
     if (typeof dateOrObj === "string") {
         const d = new Date(dateOrObj);
         if (isNaN(d)) return dateOrObj;
-        return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+        return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
     }
     if (typeof dateOrObj === "object" && dateOrObj.year) {
-        return `${dateOrObj.year}.${String(dateOrObj.month).padStart(2,'0')}.${String(dateOrObj.day).padStart(2,'0')}`;
+        return `${dateOrObj.year}.${String(dateOrObj.month).padStart(2, '0')}.${String(dateOrObj.day).padStart(2, '0')}`;
     }
     return "";
 }
@@ -322,7 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // 디바운스 함수 (검색 인풋 시 불필요한 호출 방지)
 function debounce(func, delay) {
     let timeout;
-    return function(...args) {
+    return function (...args) {
         const context = this;
         clearTimeout(timeout);
         timeout = setTimeout(() => func.apply(context, args), delay);

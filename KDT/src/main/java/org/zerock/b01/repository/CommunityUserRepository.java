@@ -10,6 +10,7 @@ import org.zerock.b01.domain.CommunityUser;
 import org.zerock.b01.domain.CommunityUserType;
 import org.zerock.b01.domain.UserBy;
 
+import javax.swing.text.html.Option;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -50,4 +51,16 @@ public interface CommunityUserRepository extends JpaRepository<CommunityUser, Lo
 
     @Query("select c from Community c where c.creator.uId =:uId")
     List<Community> findCommunityByCreator(@Param("uId") String uId);
+
+    @Query("SELECT cu.user.uId FROM CommunityUser cu WHERE cu.community.cId = :cId AND cu.type = 'MANAGER'")
+    String findCommunityManager(@Param("cId") Long cId);
+
+    @Query("SELECT cu FROM CommunityUser cu WHERE cu.community.cId = :cId AND cu.type = 'MANAGER'")
+    Optional<CommunityUser> findManager(@Param("cId") Long cId);
+
+    @Query("SELECT cu FROM CommunityUser cu WHERE cu.community.cId = :cId and cu.type = 'SUB_MANAGER'")
+    List<CommunityUser> findCommunityManagers(@Param("cId") Long cId);
+
+    @Query("SELECT cu FROM CommunityUser cu WHERE cu.community.cId = :cId and cu.type = 'SUB_MANAGER' and cu.user.uId = :subId")
+    Optional<CommunityUser> findCommunityUser(@Param("cId") Long cId, @Param("subId") String subId);
 }

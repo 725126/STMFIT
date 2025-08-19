@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CommunityUserDTO {
+    private Long cuId;
     private String userId;
     private String nickname;
     private String email;

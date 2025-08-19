@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.MemberRole;
 import org.zerock.b01.domain.UserBy;
+import org.zerock.b01.repository.CommunityUserRepository;
 import org.zerock.b01.service.TimeService;
 
 import java.time.LocalDate;
@@ -38,6 +39,9 @@ public class UserByDTO {
 
     private long actScore;
 
+    private String block;
+    private LocalDateTime blockDate;
+
     public void steam(String steamid, String personaname, String avatarfull, String profileurl, String role, LocalDateTime regDate, LocalDateTime modDate) {
         this.uId = steamid;
         this.uName = personaname;
@@ -61,6 +65,8 @@ public class UserByDTO {
         this.regDate = userBy.getRegDate();
         this.modDate = userBy.getModDate();
         this.actScore = userBy.getActScore();
+        this.block = userBy.getBlock();
+        this.blockDate = userBy.getBlockDate();
     }
 
     public static UserByDTO fromEntity(UserBy userBy) {
@@ -84,6 +90,8 @@ public class UserByDTO {
                 .regDate(userBy.getRegDate())
                 .modDate(userBy.getModDate())
                 .actScore(userBy.getActScore())
+                .block(userBy.getBlock())
+                .blockDate(userBy.getBlockDate())
                 .build();
     }
 }

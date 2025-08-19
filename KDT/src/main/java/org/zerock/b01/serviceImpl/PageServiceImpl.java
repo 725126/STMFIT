@@ -31,6 +31,7 @@ public class PageServiceImpl implements PageService {
     private final CommunityBlockRepository communityBlockRepository;
     private final CommunityRepository communityRepository;
     private final UserByRepository userByRepository;
+    private final CommunityUserRepository communityUserRepository;
 
     @Override
     public PageResponseDTO<GameDTO> gameListWithAll(PageRequestDTO pageRequestDTO){
@@ -124,7 +125,11 @@ public class PageServiceImpl implements PageService {
         Pageable pageable = PageRequest.of(page, size, Sort.by("cId").descending());
 
         return communityRepository.findAllCommunity(pageable)
-                .map(CommunityDTO::fromEntity); // DTO 변환
+                .map(community ->{
+                    CommunityDTO dto = CommunityDTO.fromEntity(community);
+                    dto.setManagerName(communityUserRepository.findCommunityManager(community.getCId()));
+                    return dto;
+                });
     }
 
     @Override

@@ -5,6 +5,7 @@ import lombok.*;
 import org.zerock.b01.service.TimeService;
 
 import java.awt.*;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -31,6 +32,9 @@ public class UserBy extends BaseEntity {
     private String url2;
 
     private long actScore;
+
+    private String block;
+    private LocalDateTime blockDate;
 
     @Builder.Default
     private long totalReports = 0; // 누적 신고 수
