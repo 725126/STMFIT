@@ -35,7 +35,7 @@
     <a th:if="${isManager}"
        th:href="@{/community/delegate/{id}(id=${community.getCId()})}"
        class="flex items-center justify-between px-4 py-4 bg-white">
-        <span class="font-medium">관리자 목록</span>
+        <span class="font-medium">운영진 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
     <a th:href="@{/community/favorite/{id}(id=${community.getCId()})}"
@@ -49,7 +49,7 @@
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
     <a th:if="${isManager}"
-       href="/reports"
+       th:href="@{/community/{id}/reports(id=${community.getCId()})}"
        class="flex items-center justify-between px-4 py-4 bg-white">
         <span class="font-medium">신고 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
@@ -66,7 +66,19 @@
             <i id="accordionIcon1" class="bi bi-chevron-down transition-transform text-gray-400"></i>
         </button>
         <!-- 아코디언 내용 -->
-        <div id="accordionContent1" class="accordion-content accordion1 transition-all" data-icon="accordionIcon1">
+        <div id="accordionContent1" class="accordion-content mt-1 transition-all" data-icon="accordionIcon1">
+            <div class="flex flex-col gap-1 text-xs text-gray-500 py-1 pl-1">
+                <!-- 정렬 안내 -->
+                <div class="flex items-center gap-1">
+                    <i data-lucide="move" class="w-3.5 h-3.5 text-gray-400"></i>
+                    <span>: 카테고리 이동시켜 정렬 순서 변경 가능</span>
+                </div>
+                <!-- 운영진 안내 -->
+                <div class="flex items-center gap-1">
+                    <i data-lucide="shield" class="w-3.5 h-3.5 text-gray-400"></i>
+                    <span>: ON > 커뮤니티 운영진만 작성 가능</span>
+                </div>
+            </div>
             <!-- 카테고리 정렬 영역 -->
             <div id="categoryList" class="space-y-2">
                 <div th:each="category, iterStat : ${categories}"
@@ -116,7 +128,7 @@
             <div class="pt-4">
                 <button type="button" id="saveBtn"
                         th:onclick="|confirmCategorySave(${community?.getCId()})|"
-                        class="disabled:opacity-50 disabled:cursor-not-allowed w-full bg-[#123458]
+                        class="disabled:opacity-50 disabled:cursor-not-allowed w-full bg-blue-500
                         text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition" disabled>
                     저장
                 </button>
@@ -124,7 +136,7 @@
         </div>
     </div>
 
-    <!-- 1. 카테고리 삭제 -->
+    <!-- 카테고리 삭제 -->
     <div class="max-w-md mx-auto bg-white p-4">
         <!-- 아코디언 헤더 -->
         <button onclick="toggleAccordion(this)" data-target="accordionContent0" data-icon="accordionIcon0"
@@ -133,7 +145,12 @@
             <i id="accordionIcon0" class="bi bi-chevron-down transition-transform text-gray-400"></i>
         </button>
         <!-- 아코디언 내용 -->
-        <div id="accordionContent0" class="accordion-content accordion1 transition-all" data-icon="accordionIcon0">
+        <div id="accordionContent0" class="accordion-content mt-1 transition-all" data-icon="accordionIcon0">
+            <small class="text-gray-500 flex items-center gap-1 py-1 pl-1">
+                <i data-lucide="rotate-ccw" class="w-4 h-4 text-gray-400"></i>
+                : 해당 카테고리를 1초 이상 눌러주세요.
+            </small>
+
             <div id="categoryDeleteList" class="space-y-2">
                 <div th:each="category : ${deletedCategories}"
                      th:attr="data-id=${category?.getCaId()}, data-name=${category?.getCaName()}"
@@ -152,8 +169,8 @@
             </div>
             <!-- 저장 버튼 -->
             <div class="pt-4">
-                <button
-                        class="w-full bg-[#123458] text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition"
+                <button type="button"
+                        class="w-full bg-blue-500 text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition"
                         onclick="saveCategories()">
                     저장
                 </button>
@@ -171,7 +188,7 @@
         </button>
 
         <!-- 아코디언 내용 -->
-        <div id="accordionContent2" class="accordion-content transition-all" data-icon="accordionIcon2">
+        <div id="accordionContent2" class="accordion-content mt-1 transition-all" data-icon="accordionIcon2">
             <div class="bg-white px-3 pb-3 rounded shadow space-y-3">
                 <!-- 링크 영역 -->
                 <div class="flex justify-between items-center text-sm" id="inviteDisplay">
@@ -232,12 +249,6 @@
     <!-- 카테고리 삭제 취소 모달 -->
     <div id="cancelModal" class="hidden fixed inset-0 flex items-center justify-center bg-black/50 z-[999]">
         <div class="bg-white rounded-2xl shadow-lg p-6 w-72">
-            <!-- 제목 영역 -->
-            <h2 class="flex items-center gap-2 text-sm font-semibold mb-3">
-                <svg data-lucide="trash-2" class="w-4 h-4"></svg>
-                삭제 취소
-            </h2>
-
             <!-- 본문 -->
             <div class="text-sm text-gray-600 mb-4 flex-col items-start gap-2">
                 <span>
@@ -267,60 +278,12 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <script src="/js/community/community_index.js"></script>
     <script src="/js/discord-url-check.js"></script>
+    <script src="/js/community/unsave_gard.js"></script>
     <script th:inline="javascript">
         /*<![CDATA[*/
         const hiddenCount = [[${hiddenCount}]];
+        const deletedCategoryNames = /*[[${deletedCategoryNames}]]*/ [];
         /*]]>*/
     </script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            let pressTimer;
-            const cancelModal = document.getElementById("cancelModal");
-            const cancelModalClose = document.getElementById("cancelModalClose");
-            const confirmCancel = document.getElementById("confirmCancel");
-            const modalCategoryName = document.getElementById("modalCategoryName");
-            let targetCategory = null;
-
-            // 롱프레스 이벤트 등록
-            document.querySelectorAll(".category-delete-item").forEach(item => {
-                item.addEventListener("touchstart", (e) => {
-                    pressTimer = setTimeout(() => {
-                        targetCategory = item;
-                        const name = item.dataset.name || item.querySelector(".font-medium").textContent.trim();
-                        modalCategoryName.textContent = `${name}`; // 모달에 카테고리 이름 표시
-                        cancelModal.classList.remove("hidden");
-                    }, 600); // 0.6초 이상 누르면 실행
-                });
-
-                item.addEventListener("touchend", () => clearTimeout(pressTimer));
-                item.addEventListener("touchmove", () => clearTimeout(pressTimer));
-            });
-
-            // 모달 닫기
-            cancelModalClose.addEventListener("click", (e) => {
-                e.stopPropagation();
-                cancelModal.classList.add("hidden");
-            });
-
-            // 삭제 취소 실행
-            confirmCancel.addEventListener("click", async () => {
-                const caId = targetCategory.dataset.id;
-                // 서버에 요청
-                const res = await fetch(`/api/categories/${caId}/restore`, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" }
-                });
-
-                if (res.ok) {
-                    showToast("삭제 취소가 완료되었습니다.", "success"); // 네가 이미 구현해둔 토스트 호출
-                    cancelModal.classList.add("hidden");
-                } else {
-                    showToast("실패했습니다. 다시 시도해주세요.", "error");
-                }
-            });
-        });
-    </script>
 </div>
-
-
 </html>

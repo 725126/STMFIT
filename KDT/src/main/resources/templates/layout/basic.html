@@ -242,16 +242,18 @@
     </div>
 </div>
 
-<!-- 확인 모달 -->
+<!-- Confirm Modal (공통) -->
 <div id="commonConfirmModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
     <div class="bg-white rounded-lg shadow-lg w-80 p-6 text-center">
         <div id="commonModalMessage" class="text-base mb-4">메시지</div>
         <div class="flex justify-center gap-4 mt-4">
-            <button id="commonModalCancelBtn"
-                    class="px-4 py-2 rounded bg-gray-200 text-gray-800 hover:bg-gray-300">취소
+            <button id="commonModalCancelBtn" type="button"
+                    class="min-w-20 px-4 py-2.5 rounded-xl text-[13px] font-medium bg-gray-100 text-gray-800 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300">
+                취소
             </button>
-            <button id="commonModalConfirmBtn"
-                    class="px-4 py-2 rounded bg-[#123458] text-white hover:bg-[#0f2e4a]">확인
+            <button id="commonModalConfirmBtn" type="button"
+                    class="min-w-20 px-4 py-2.5 rounded-xl text-[13px] font-medium bg-[#123458] text-white hover:bg-[#0f2e4a] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand">
+                확인
             </button>
         </div>
     </div>
@@ -265,9 +267,6 @@
         <button onclick="closeGameModal()" class="w-full text-sm text-gray-500 mt-2">닫기</button>
     </div>
 </div>
-
-<!-- 페이지 전환 애니메이션 레이어 -->
-<!--<div id="pageTransition" class="page-transition"></div>-->
 
 <!-- 화면 전체를 덮는 로딩 오버레이 -->
 <div id="overlayBlocker"

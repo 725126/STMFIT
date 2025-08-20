@@ -231,7 +231,6 @@
             if (reset) {
                 page = 0;                 // 요청 전에 보정
             }
-
             const params = new URLSearchParams();
             params.append('page', String(Math.max(0, targetPage)));
             params.append('size', String(pageSize));
@@ -241,6 +240,9 @@
             if (fromDate) params.append('from', fromDate);
             if (toDate) params.append('to', toDate);
             params.append('sort', sort);
+
+            const cid = getCommunityIdFromPath();
+            params.append("cid", cid);
 
             return fetch(`/api/reports?${params}`)
                 .then(res => res.json())
@@ -366,6 +368,9 @@
             if (currentReason)  params.append('reason', currentReason);
             if (fromDate)       params.append('from', fromDate);
             if (toDate)         params.append('to', toDate);
+
+            const cid = getCommunityIdFromPath();
+            params.append("cid", cid);
 
             try {
                 const res = await fetch(`/api/reports/summary?${params.toString()}`);
@@ -734,6 +739,12 @@
                 }, 500);
             });
         });
+
+        function getCommunityIdFromPath() {
+            const path = window.location.pathname;
+            const segments = path.split("/");
+            return segments[2] || null; // 없으면 null 반환
+        }
     </script>
 </div>
 </html>

@@ -15,20 +15,15 @@ import java.util.Map;
 public interface ReportService {
     void reportPost(PostReportDTO dto, String userId);
 
-    List<PostReportDTO> getAllReports();
-
     PostReportDTO getReportDetail(Long prId);
 
     boolean updateReportStatus(Long prId, String statusStr, String memo, String adminUid, Boolean forceReject);
 
     // 신고 목록 페이징 구현
-    Page<PostReportDTO> search(int page, int size,
+    Page<PostReportDTO> search(Long cid, int page, int size,
                                String keyword, ReportStatus status, ReportReason reason,
                                LocalDate from, LocalDate to, String sort);
 
-    ReportSummaryDTO summary(String keyword, ReportReason reason, LocalDate from, LocalDate to);
-
-//    Map<String, Long> summary(String keyword, ReportReason reason,
-//                              LocalDate from, LocalDate to);
+    ReportSummaryDTO summary(Long cid, String keyword, ReportReason reason, LocalDate from, LocalDate to);
 
 }

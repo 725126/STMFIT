@@ -75,39 +75,6 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    @Transactional
-    public List<PostReportDTO> getAllReports() {
-        // 1) fetch join으로 전부 로드 (작성자/신고자까지)
-        List<PostReport> reports = postReportRepository.findAllWithPostAndUser();
-
-        // 2) 작성자별 누적 신고 수
-        Map<String, Long> totalByWriter = reports.stream()
-                .collect(Collectors.groupingBy(
-                        r -> r.getPost().getWriter().getUId(),
-                        Collectors.counting()
-                ));
-
-        // 3) 작성자별 '인정(삭제됨)' 처리 수
-        Map<String, Long> approvedByWriter = reports.stream()
-                .filter(r -> r.getStatus() == ReportStatus.DELETED)
-                .collect(Collectors.groupingBy(
-                        r -> r.getPost().getWriter().getUId(),
-                        Collectors.counting()
-                ));
-
-        // 4) DTO 매핑 시 집계 주입
-        return reports.stream()
-                .map(r -> {
-                    String writerId = r.getPost().getWriter().getUId();
-                    long total = totalByWriter.getOrDefault(writerId, 0L);
-                    long approved = approvedByWriter.getOrDefault(writerId, 0L);
-                    return PostReportDTO.fromEntityWithCounts(r, total, approved);
-                })
-                .collect(Collectors.toList());
-    }
-
-
-    @Override
     public PostReportDTO getReportDetail(Long prId) {
         PostReport report = postReportRepository.findById(prId)
                 .orElseThrow(() -> new EntityNotFoundException("신고 내역을 찾을 수 없습니다."));
@@ -239,36 +206,8 @@ public class ReportServiceImpl implements ReportService {
         // postReportRepository.save(report);
     }
 
-
-//    @Transactional
-//    @Override
-//    public void updateReportStatus(Long prId, String statusStr, String memo, String adminUid) {
-//        PostReport report = postReportRepository.findById(prId)
-//                .orElseThrow(() -> new EntityNotFoundException("신고 내역이 없습니다."));
-//
-//        ReportStatus status = ReportStatus.valueOf(statusStr);
-//        UserBy admin = userByRepository.findById(adminUid)
-//                .orElseThrow(() -> new EntityNotFoundException("관리자 정보 없음"));
-//
-//        UserBy writer = report.getPost().getWriter();
-//        Post reportPost = report.getPost();
-//
-//        if (status == ReportStatus.DELETED) { // 신고 승인 > 30일 뒤 게시글 물리 삭제
-//            writer.incrementApprovedReports(); // 승인된 신고 수 ++
-//            reportPost.setVisibility(PostVisibility.DELETED);
-//        } else if (status == ReportStatus.REJECTED) { // 신고 반려 > 30일 뒤 해당 신고글 물리 삭제
-//            writer.decrementTotalReports(); // 신고 누적 --
-//        } else if (status == ReportStatus.HIDDEN) { // 신고 보류 > 게시글 숨김처리만
-//            reportPost.setVisibility(PostVisibility.HIDDEN);
-//        }
-//
-//        report.setStatus(status);
-//        report.setAdminMemo(memo);
-//        report.setAdmin(admin);
-//    }
-
     @Override
-    public Page<PostReportDTO> search(int page, int size, String keyword,
+    public Page<PostReportDTO> search(Long cid, int page, int size, String keyword,
                                       ReportStatus status, ReportReason reason,
                                       LocalDate from, LocalDate to, String sort) {
 
@@ -336,7 +275,7 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     @Transactional
-    public ReportSummaryDTO summary(String keyword, ReportReason reason, LocalDate from, LocalDate to) {
+    public ReportSummaryDTO summary(Long cid, String keyword, ReportReason reason, LocalDate from, LocalDate to) {
         String kw = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
         LocalDateTime fromDt = (from == null) ? null : from.atStartOfDay();
         LocalDateTime toPlusOne = (to == null) ? null : to.plusDays(1).atStartOfDay();

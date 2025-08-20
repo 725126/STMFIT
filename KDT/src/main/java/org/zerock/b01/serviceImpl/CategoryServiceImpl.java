@@ -10,6 +10,7 @@ import org.zerock.b01.domain.Category;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.Visibility;
 import org.zerock.b01.dto.CategoryDTO;
+import org.zerock.b01.dto.RestoreResult;
 import org.zerock.b01.repository.CategoryRepository;
 import org.zerock.b01.repository.CommunityRepository;
 import org.zerock.b01.repository.PostRepository;
@@ -97,53 +98,38 @@ public class CategoryServiceImpl implements CategoryService {
             }
         }
     }
-//    @Override
-//    @Transactional
-//    public void saveCategoryList(List<CategoryDTO> categories, Long cid) {
-//        // 공통 커뮤니티 ID로 조회
-//        Community community = communityRepository.findById(cid)
-//                .orElseThrow(() -> new IllegalArgumentException("해당 커뮤니티가 존재하지 않습니다: " + cid));
-//
-//        log.info("categories: {}", categories);
-//
-//
-//        // 기존 카테고리 전체 조회
-//        List<Category> existing = categoryRepository.findByCommunity(community);
-//
-//        // 클라이언트에서 보낸 caId 목록
-//        Set<Long> incomingIds = categories.stream()
-//                .map(CategoryDTO::getCaId)
-//                .filter(Objects::nonNull)
-//                .collect(Collectors.toSet());
-//
-////        // 삭제 대상: 기존 DB에 있는데, 클라이언트에 없는 것
-////        List<Category> toDelete = existing.stream()
-////                .filter(cat -> !incomingIds.contains(cat.getCaId()))
-////                .toList();
-////
-////        categoryRepository.deleteAll(toDelete); // 일괄 삭제
-//
-//        // 업데이트 or 새로 추가
-//        for (CategoryDTO dto : categories) {
-//            if (dto.getCaId() != null) {
-//                // 기존 카테고리 → 업데이트
-//                categoryRepository.findById(dto.getCaId()).ifPresent(category -> {
-//                    category.changeName(dto.getCaName());
-//                    category.changeSortOrder(dto.getSortOrder());
-//                    category.changeOperatorOnly(dto.isOperatorOnly());
-//                    categoryRepository.save(category);
-//                });
-//            } else {
-//                // 새 카테고리 → 삽입
-//                Category newCategory = Category.builder()
-//                        .caName(dto.getCaName())
-//                        .sortOrder(dto.getSortOrder())
-//                        .operatorOnly(dto.isOperatorOnly())
-//                        .community(community)
-//                        .build();
-//                categoryRepository.save(newCategory);
-//            }
-//        }
-//    }
 
+    /**
+     * 카테고리(및 소속 게시글) 복원
+     * - 대상 카테고리가 존재해야 함
+     * - 이미 PUBLIC이면 409 충돌로 간주 (비즈니스 에러)
+     * - 카테고리 visibility = PUBLIC
+     * - 카테고리 소속 게시글: DELETED -> PUBLIC, deleteDueAt = null
+     */
+    @Override
+    @Transactional
+    public RestoreResult restoreCategory(Long caId) {
+        Category category = categoryRepository.findById(caId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 카테고리입니다. caId=" + caId));
+
+        if (category.getVisibility() == Visibility.PUBLIC) {
+            // 컨트롤러에서 409로 변환하도록 런타임 예외 던짐
+            throw new IllegalStateException("이미 복원된 카테고리입니다.");
+        }
+
+        // 1) 카테고리 복원
+        category.setVisibility(Visibility.PENDING_RESTORE);
+        category.cleanDeleteDueAt();
+        category.setRestoreDueAtPlus7Days();
+
+        // 2) 소속 게시글 복원
+        int restoredPostCount = postRepository.updateVisibilityAndDeleteDueAtByCategory(
+                caId,
+                Visibility.DELETED,
+                Visibility.PENDING_RESTORE,
+                null
+        );
+
+        return new RestoreResult(caId, restoredPostCount);
+    }
 }
