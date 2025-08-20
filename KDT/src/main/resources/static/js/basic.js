@@ -77,15 +77,13 @@ function goToPageAndSaveBack(url) {
         el.setAttribute('data-state', 'open');
         el.setAttribute('aria-hidden', 'false');
         // 예전 클래스 토글과의 호환(원래 코드 방식도 지원)
-        el.classList.remove('opacity-0', 'pointer-events-none');
-        el.classList.add('opacity-100');
+        el.classList.remove('hidden', 'pointer-events-none');
     }
 
     function close() {
         el.removeAttribute('data-state');
         el.setAttribute('aria-hidden', 'true');
-        el.classList.add('opacity-0', 'pointer-events-none');
-        el.classList.remove('opacity-100');
+        el.classList.add('hidden', 'pointer-events-none');
     }
 
     // ✅ 공개 API: 기존 시그니처 유지 + 옵션 확장
