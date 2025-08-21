@@ -20,7 +20,7 @@
             <i data-lucide="settings" class="w-5 h-5 stroke-[1.5]"></i>
             커뮤니티 관리 메뉴
         </h2>
-        <button onclick="goBack()" class="text-gray-400 hover:text-gray-600"><i
+        <button onclick="history.back()" class="text-gray-400 hover:text-gray-600"><i
                 class="bi bi-x-lg text-lg"></i>
         </button>
     </div>
@@ -141,17 +141,27 @@
         <!-- 아코디언 헤더 -->
         <button onclick="toggleAccordion(this)" data-target="accordionContent0" data-icon="accordionIcon0"
                 class="w-full flex justify-between items-center text-left">
-            <span class="font-medium">삭제 예정 카테고리</span>
+            <span class="font-medium">삭제/복원 예정 카테고리</span>
             <i id="accordionIcon0" class="bi bi-chevron-down transition-transform text-gray-400"></i>
         </button>
         <!-- 아코디언 내용 -->
         <div id="accordionContent0" class="accordion-content mt-1 transition-all" data-icon="accordionIcon0">
             <small class="text-gray-500 flex items-center gap-1 py-1 pl-1">
-                <i data-lucide="rotate-ccw" class="w-4 h-4 text-gray-400"></i>
+                <i data-lucide="rotate-ccw" class="w-4 h-4 text-gray-400"></i> 복원
                 : 해당 카테고리를 1초 이상 눌러주세요.
             </small>
 
+            <div th:if="${#lists.isEmpty(deletedCategories)}" id="emptyDeletedCategoryMessage"
+                 class="text-center text-sm text-gray-500 pt-8 px-4">
+                <div class="flex flex-col items-center justify-center">
+                    <i data-lucide="folder-x" class="w-8 h-8 mb-3 stroke-[1.5] text-gray-400"></i>
+                    <p class="text-base font-medium text-gray-600">삭제 예정 카테고리가 없어요</p>
+                    <p class="text-sm text-gray-400 mt-1">삭제된 카테고리가 있으면 이곳에 표시됩니다.</p>
+                </div>
+            </div>
+
             <div id="categoryDeleteList" class="space-y-2">
+                <!-- 삭제 예정 카테고리 -->
                 <div th:each="category : ${deletedCategories}"
                      th:attr="data-id=${category?.getCaId()}, data-name=${category?.getCaName()}"
                      class="flex justify-between items-center bg-white px-3 py-2 rounded border mb-1 category-delete-item">
@@ -161,14 +171,31 @@
                     <div class="flex flex-col text-right mt-2 sm:mt-0">
                         <!-- 삭제 예정일 -->
                         <span class="text-xs text-gray-400 whitespace-nowrap mb-1 sm:mb-0 inline-flex items-center gap-1 rounded-full border bg-gray-50 px-2.5 py-1">
-                            <i class="bi bi-trash"></i>:
-                            <span th:text="${@datex.dday(category.deleteDueAt)}" class="font-semibold">D-7</span> · <span th:text="${#temporals.format(category.deleteDueAt,'yyyy-MM-dd')}"></span>
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span th:text="${@datex.dday(category.deleteDueAt)}" class="font-semibold">D-7</span> ·
+                            <span th:text="${#temporals.format(category.deleteDueAt,'yyyy-MM-dd')}"></span>
+                        </span>
+                    </div>
+                </div>
+                <!-- 복원 예정 카테고리 -->
+                <div th:each="category : ${restoreCategories}"
+                     th:attr="data-id=${category?.getCaId()}, data-name=${category?.getCaName()}"
+                     class="flex justify-between items-center px-3 py-2 rounded border mb-1 bg-red-50">
+                    <!-- 카테고리명 -->
+                    <span th:text="${category?.getCaName()}" class="font-medium text-gray-800">카테고리명</span>
+                    <!-- 오른쪽 영역 -->
+                    <div class="flex flex-col text-right mt-2 sm:mt-0">
+                        <!-- 삭제 예정일 -->
+                        <span class="text-xs text-gray-400 whitespace-nowrap mb-1 sm:mb-0 inline-flex items-center gap-1 rounded-full border bg-gray-50 px-2.5 py-1">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span th:text="${@datex.dday(category.restoreDueAt)}" class="font-semibold">D-7</span> ·
+                            <span th:text="${#temporals.format(category.restoreDueAt,'yyyy-MM-dd')}"></span>
                         </span>
                     </div>
                 </div>
             </div>
             <!-- 저장 버튼 -->
-            <div class="pt-4">
+            <div th:if="${!#lists.isEmpty(deletedCategories)}" class="pt-4">
                 <button type="button"
                         class="w-full bg-blue-500 text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition"
                         onclick="saveCategories()">

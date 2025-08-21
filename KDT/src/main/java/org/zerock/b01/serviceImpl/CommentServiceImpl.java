@@ -143,11 +143,16 @@ public class CommentServiceImpl implements CommentService {
         }
 
         Post post = comment.getPost();
+        // 1) 댓글 추천 먼저 정리
+        commentRecommendRepository.deleteByComment(comment);
 
-        // 댓글 수--
+        // 2) 댓글 수 --
         post.decrementCommentCount();
 
+        // 3) 활동점수 등 로직 유지
         user.calculate("comment", 0, "sub");
+
+        // 4) 댓글 삭제
         commentRepository.delete(comment);
     }
 

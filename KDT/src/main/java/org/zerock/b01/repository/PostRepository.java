@@ -145,4 +145,40 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
                                                  @Param("fromVisibility") Visibility fromVisibility,
                                                  @Param("toVisibility") Visibility toVisibility,
                                                  @Param("deleteDueAt") LocalDateTime deleteDueAt);
+
+    // === 물리 삭제용 메서드 ===
+    @Query("""
+        SELECT p.pid FROM Post p
+        WHERE p.visibility = org.zerock.b01.domain.Visibility.DELETED
+          AND p.deleteDueAt IS NOT NULL
+          AND p.deleteDueAt <= :now
+        ORDER BY p.pid ASC
+    """)
+    List<Long> findDeletablePostIds(@Param("now") LocalDateTime now, Pageable limit);
+
+    // 의존 데이터 정리 (댓글 추천 → 댓글 → 좋아요 → 신고 → 이미지(Orphan) 순)
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+        DELETE FROM CommentRecommend cr
+        WHERE cr.comment.coId IN (
+          SELECT c.coId FROM Comment c WHERE c.post.pid IN :postIds
+        )
+    """)
+    int deleteCommentRecommendsByPostIds(@Param("postIds") List<Long> postIds);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM Comment c WHERE c.post.pid IN :postIds")
+    int deleteCommentsByPostIds(@Param("postIds") List<Long> postIds);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM PostLike pl WHERE pl.post.pid IN :postIds")
+    int deleteLikesByPostIds(@Param("postIds") List<Long> postIds);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM PostReport pr WHERE pr.post.pid IN :postIds")
+    int deleteReportsByPostIds(@Param("postIds") List<Long> postIds);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM Post p WHERE p.pid IN :postIds")
+    int deletePostsByIds(@Param("postIds") List<Long> postIds);
 }

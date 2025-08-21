@@ -66,6 +66,7 @@
                 <div class="flex items-center gap-2 text-sm">
                     <span class="font-medium text-gray-800" th:text="${comment?.user?.getUName()}">닉네임</span>
                 </div>
+                <!-- 댓글 내용 -->
                 <p class="text-sm mt-1 comment-content" th:text="${comment?.content}">내용</p>
                 <div class="flex items-center gap-2 text-xs text-gray-400 mt-1">
                     <span class="whitespace-nowrap leading-none" th:text="${#temporals.format(comment.regDate, 'yyyy.MM.dd. HH:mm')}">작성일</span>
@@ -98,12 +99,12 @@
                                 th:onclick="|confirmDeleteComment(${comment?.coId})|"
                                 class="block w-full text-left px-3 py-2 text-red-500">삭제
                         </button>
-                        <!-- 구분선 -->
-                        <div class="border-t my-1 mx-2"></div>
                     </th:block>
                     <th:block th:if="${commentWriterManagerMap != null and isManagerOrSub != null and
                                             !commentWriterManagerMap[comment?.user?.getUId()] and isManagerOrSub
                                             and (#authentication?.name != comment?.user?.getUId())}">
+                        <!-- 구분선 -->
+                        <div class="border-t my-1 mx-2"></div>
                         <button th:if="${blockedUserIds != null and !#lists.contains(blockedUserIds, comment?.user?.getUId())}"
                                 th:attr="data-userid=${comment?.user?.getUId()}, data-name=${comment?.user?.getUName()},
                                              data-cid=${post?.category?.community?.getCId()}"
@@ -121,12 +122,9 @@
                         <!-- 구분선 -->
                         <div class="border-t my-1 mx-2"></div>
                     </th:block>
-                    <a href="#" class="block w-full text-left px-3 py-2">
-                        작성글
-                    </a>
-                    <a href="#" th:if="${#authentication?.name != comment?.user?.UId}"
-                            class="block w-full text-left px-3 py-2">신고
-                    </a>
+<!--                    <a href="#" class="block w-full text-left px-3 py-2">-->
+<!--                        작성글-->
+<!--                    </a>-->
                 </div>
             </div>
         </div>

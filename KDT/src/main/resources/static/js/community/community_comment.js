@@ -38,9 +38,11 @@ if (commentForm != null) {
 }
 
 let editingCommentId = null;
+let lastEditBtn = null;
 
 // 댓글 수정 모달
 function openEditModal(btn) {
+    lastEditBtn = btn;
     editingCommentId = btn.dataset.commentId;
 
     const modal = document.getElementById("commentEditModal");
@@ -86,8 +88,13 @@ async function submitCommentEdit() {
 
                 setTimeout(() => {
                     if (target) {
-                        target.querySelector(".comment-content").innerHTML = data.updatedContent;
-                        target.classList.add("ring", "ring-[#0065F8]", "rounded-md");
+                        const updatedHtml = data.updatedContent ?? content;
+                        target.querySelector(".comment-content").innerHTML = updatedHtml;
+                        target.classList.add("ring", "ring-inset", "rounded-md", "z-[100000]");
+
+                        if (lastEditBtn) {
+                            lastEditBtn.dataset.content = updatedHtml;
+                        }
 
                         // ✅ 수동 위치 보정 스크롤
                         const rect = target.getBoundingClientRect();
@@ -95,7 +102,7 @@ async function submitCommentEdit() {
                         window.scrollTo({top: offset, behavior: "smooth"});
 
                         setTimeout(() => {
-                            target.classList.remove("ring", "ring-[#0065F8]");
+                            target.classList.remove("ring", "ring-inset", "rounded-md", "z-[100000]");
                         }, 1500);
 
                         showToast("댓글이 수정되었습니다.");

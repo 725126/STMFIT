@@ -226,6 +226,9 @@ public class CommunityController {
         // [DELETED] 카테고리 가져오기
         List<Category> deletedCategories = categoryRepository.findDeleteCategoriesByCommunity(community);
 
+        // [PENDING_RESTORE] 카테고리 가져오기
+        List<Category> restoreCategories = categoryRepository.findRestoreCategoriesByCommunity(community);
+
         long hiddenCount = categoryRepository.countNonPublicByCommunityId(community.getCId());
 
         List<String> deletedCategoryNames = deletedCategories.stream()
@@ -237,6 +240,7 @@ public class CommunityController {
         model.addAttribute("game", game);
         model.addAttribute("categories", categories);
         model.addAttribute("deletedCategories", deletedCategories);
+        model.addAttribute("restoreCategories", restoreCategories);
         model.addAttribute("hiddenCount", hiddenCount);
 
         return "community/menu/index";

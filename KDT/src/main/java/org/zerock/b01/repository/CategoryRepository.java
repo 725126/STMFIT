@@ -1,5 +1,6 @@
 package org.zerock.b01.repository;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -41,6 +42,13 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
             """)
     List<Category> findDeleteCategoriesByCommunity(@Param("community") Community community);
 
+    @Query("""
+                SELECT c FROM Category c
+                 WHERE c.community = :community
+                   AND c.visibility = 'PENDING_RESTORE'
+                 ORDER BY c.modDate DESC
+            """)
+    List<Category> findRestoreCategoriesByCommunity(@Param("community") Community community);
 
     List<Category> findByCommunity(Community community);
 
@@ -64,4 +72,21 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
            AND c.visibility <> 'PUBLIC'
     """)
     long countNonPublicByCommunityId(@Param("communityId") Long communityId);
+
+    // 카테고리 물리 삭제
+    @Query("""
+        SELECT c.caId FROM Category c
+        WHERE c.visibility = org.zerock.b01.domain.Visibility.DELETED
+          AND c.deleteDueAt IS NOT NULL
+          AND c.deleteDueAt <= :now
+        ORDER BY c.caId ASC
+    """)
+    List<Long> findDeletableCategoryIds(@Param("now") LocalDateTime now, Pageable limit);
+
+    @Query("SELECT COUNT(p) FROM Post p WHERE p.category.caId = :caId")
+    long countPostsInCategory(@Param("caId") Long caId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM Category c WHERE c.caId IN :ids")
+    void deleteCategoriesByIds(@Param("ids") List<Long> ids);
 }

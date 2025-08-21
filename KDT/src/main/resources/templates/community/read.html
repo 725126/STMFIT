@@ -17,7 +17,7 @@
     <!-- 상단 바 -->
     <div class="flex items-center justify-between px-4 py-3 shadow bg-[#123458] text-white">
         <div class="flex items-center gap-2">
-            <button th:attr="data-appid=${post?.appid}"
+            <button th:attr="data-appid=${post?.appid}" type="button"
                     onclick="goBackToPrevOrList(this.dataset.appid)">
                 <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
             </button>
@@ -77,8 +77,8 @@
 
             <!-- 왼쪽: 프로필 이미지 + 닉네임/날짜 -->
             <div class="flex items-center gap-x-3">
-                <a href="#">
-                    <img th:src="${post.writerProfileUrl}"
+                <a th:href="@{'/myPage/userPage/' + ${pid}}">
+                    <img th:src="${post?.writerProfileUrl}"
                          alt="프로필"
                          class="w-10 h-10 rounded-full object-cover"/>
                 </a>
@@ -88,9 +88,9 @@
                         <span class="font-medium" th:text="${post?.writerName}">닉네임</span>
                     </a>
                     <span class="text-gray-400 text-xs"
-                          th:text="${post.createdDate} + ' · 조회 ' + ${post.viewCount}">
+                          th:text="${post?.createdDate} + ' · 조회 ' + ${post?.viewCount}">
                     </span>
-                    <span th:if="${post.modified}"
+                    <span th:if="${post?.modified}"
                           class="text-[10px] text-gray-400 ml-1">(수정됨)</span>
                 </div>
             </div>

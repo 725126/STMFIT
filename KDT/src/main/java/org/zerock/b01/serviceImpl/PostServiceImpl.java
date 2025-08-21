@@ -38,9 +38,16 @@ public class PostServiceImpl implements PostService {
     private final UserByRepository userByRepository;
     private final CategoryRepository categoryRepository;
     private final PostRepository postRepository;
+
+    private final CommentRecommendRepository commentRecommendRepository;
+    private final CommentRepository commentRepository;
+    private final PostLikeRepository postLikeRepository;
+    private final PostReportRepository postReportRepository;
+
     private final PostImageRepository postImageRepository;
     private final CommunityUserRepository communityUserRepository;
     private final CommunityUserService communityUserService;
+
     private static final int MAX_PINNED = 8;
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy.MM.dd. HH:mm");
 
@@ -228,32 +235,76 @@ public class PostServiceImpl implements PostService {
 
     @Transactional
     public String deletePost(Long pid, String currentUid) {
+        // 1) 게시글 로딩 (권한/리다이렉트용 appid 확보)
         Post post = postRepository.findById(pid)
                 .orElseThrow(() -> new IllegalArgumentException("해당 게시글이 존재하지 않습니다."));
 
-        // 작성자 본인 여부
+        String appid = post.getCategory().getCommunity().getGame().getAppid();
+
+        // 2) 권한 체크 (작성자 또는 커뮤니티 매니저/부매니저)
         boolean isWriter = post.getWriter().getUId().equals(currentUid);
 
-        // 커뮤니티 관리자 or 부매니저 여부 확인
         Community community = post.getCategory().getCommunity();
         UserBy user = userByRepository.findById(currentUid)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
 
         boolean isManagerOrSub = communityUserRepository.findByCommunityAndUser(community, user)
-                .map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+                .map(cu -> cu.getType() == CommunityUserType.MANAGER
+                        || cu.getType() == CommunityUserType.SUB_MANAGER)
                 .orElse(false);
 
         if (!isWriter && !isManagerOrSub) {
             throw new AccessDeniedException("삭제 권한이 없습니다.");
         }
 
+        // 3) 자식부터 순서대로 삭제
+        commentRecommendRepository.deleteByPostPid(pid);
+        commentRepository.deleteByPostPid(pid);
+        postLikeRepository.deleteByPostPid(pid);
+        postReportRepository.deleteByPostPid(pid);
+
+        // 4) 사용자 통계(네 로직대로 유지)
         user.calculate("post", 0, "sub");
+
+        // 5) 마지막으로 Post 삭제
         postRepository.delete(post);
+        // 또는 postRepository.deleteById(pid); // 동일 효과
 
-        log.info("[{}] deletePost: 게시글 삭제 완료.", pid);
-
-        return post.getCategory().getCommunity().getGame().getAppid();
+        // 6) 로그 & 리다이렉트용 appid 반환
+        log.info("[{}] deletePost: 게시글 및 연관 데이터 삭제 완료.", pid);
+        return appid;
     }
+
+//    @Transactional
+//    public String deletePost(Long pid, String currentUid) {
+//        Post post = postRepository.findById(pid)
+//                .orElseThrow(() -> new IllegalArgumentException("해당 게시글이 존재하지 않습니다."));
+//
+//        String appid = post.getCategory().getCommunity().getGame().getAppid();
+//
+//        // 작성자 본인 여부
+//        boolean isWriter = post.getWriter().getUId().equals(currentUid);
+//
+//        // 커뮤니티 관리자 or 부매니저 여부 확인
+//        Community community = post.getCategory().getCommunity();
+//        UserBy user = userByRepository.findById(currentUid)
+//                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+//
+//        boolean isManagerOrSub = communityUserRepository.findByCommunityAndUser(community, user)
+//                .map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+//                .orElse(false);
+//
+//        if (!isWriter && !isManagerOrSub) {
+//            throw new AccessDeniedException("삭제 권한이 없습니다.");
+//        }
+//
+//        user.calculate("post", 0, "sub");
+//        postRepository.delete(post);
+//
+//        log.info("[{}] deletePost: 게시글 삭제 완료.", pid);
+//
+//        return appid;
+//    }
 
     public PageResponseDTO<PostDTO> getPagedPosts(Long cid, PageRequestDTO pageRequestDTO) {
         Pageable pageable = pageRequestDTO.getBase0Pageable();

@@ -227,19 +227,19 @@ public class ReportServiceImpl implements ReportService {
         switch (sort) {
             case "count" -> // 누적 신고 많은 순 (작성자 평생 누적)
                     pageData = postReportRepository.searchOrderByWriterTotal(
-                            status, reason, kw, fromDt, toPlusOne, pageable);
+                            cid, status, reason, kw, fromDt, toPlusOne, pageable);
 
             case "votes" -> // 신고 ‘동의(삭제됨)’ 많은 순 (작성자 평생 인정)
                     pageData = postReportRepository.searchOrderByWriterApproved(
-                            status, reason, kw, fromDt, toPlusOne, pageable);
+                            cid, status, reason, kw, fromDt, toPlusOne, pageable);
 
             case "oldest" -> // 오래된 순
                     pageData = postReportRepository.search(
-                            status, reason, kw, fromDt, toPlusOne, pageable);
+                            cid, status, reason, kw, fromDt, toPlusOne, pageable);
 
             default -> // latest
                     pageData = postReportRepository.search(
-                            status, reason, kw, fromDt, toPlusOne, pageable);
+                            cid, status, reason, kw, fromDt, toPlusOne, pageable);
         }
 
         // ⚠️ 카드에 찍을 r.count / r.votes는 "작성자 평생 누적/인정" 값이므로,
@@ -283,11 +283,11 @@ public class ReportServiceImpl implements ReportService {
         LocalDateTime todayStart = LocalDate.now().atStartOfDay();
         LocalDateTime todayEnd = todayStart.plusDays(1);
 
-        long total = postReportRepository.countAllForSummary(reason, kw, fromDt, toPlusOne);
-        long today = postReportRepository.countTodayForSummary(reason, kw, fromDt, toPlusOne, todayStart, todayEnd);
+        long total = postReportRepository.countAllForSummary(cid, reason, kw, fromDt, toPlusOne);
+        long today = postReportRepository.countTodayForSummary(cid, reason, kw, fromDt, toPlusOne, todayStart, todayEnd);
 
         long pending = 0, hidden = 0, rejected = 0, deleted = 0;
-        List<Object[]> rows = postReportRepository.countByStatusForSummary(reason, kw, fromDt, toPlusOne);
+        List<Object[]> rows = postReportRepository.countByStatusForSummary(cid, reason, kw, fromDt, toPlusOne);
         for (Object[] r : rows) {
             ReportStatus st = (ReportStatus) r[0];
             long cnt = ((Number) r[1]).longValue();

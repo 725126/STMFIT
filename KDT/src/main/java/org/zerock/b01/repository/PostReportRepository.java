@@ -134,7 +134,7 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
     @Query("""
         SELECT COALESCE(r.status, org.zerock.b01.domain.ReportStatus.PENDING), COUNT(r)
         FROM PostReport r
-        WHERE (:reason IS NULL OR r.reason = :reason) 
+        WHERE (:reason IS NULL OR r.reason = :reason)
           AND ( :keyword IS NULL OR
                 LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
                 LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
@@ -142,9 +142,11 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
               )
           AND (:from IS NULL OR r.regDate >= :from)
           AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
+          AND r.post.category.community.cId = :cid
         GROUP BY COALESCE(r.status, org.zerock.b01.domain.ReportStatus.PENDING)
-    """)
+   """)
     List<Object[]> countByStatusForSummary(
+            @Param("cid") Long cid,
             @Param("reason") ReportReason reason,
             @Param("keyword") String keyword,
             @Param("from") LocalDateTime from,
@@ -163,8 +165,10 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
               )
           AND (:from IS NULL OR r.regDate >= :from)
           AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
+          AND r.post.category.community.cId = :cid
     """)
     long countAllForSummary(
+            @Param("cid") Long cid,
             @Param("reason") ReportReason reason,
             @Param("keyword") String keyword,
             @Param("from") LocalDateTime from,
@@ -184,8 +188,10 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
           AND r.regDate >= :todayStart AND r.regDate < :todayEnd
           AND (:from IS NULL OR r.regDate >= :from)
           AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
+          AND r.post.category.community.cId = :cid
     """)
     long countTodayForSummary(
+            @Param("cid") Long cid,
             @Param("reason") ReportReason reason,
             @Param("keyword") String keyword,
             @Param("from") LocalDateTime from,
@@ -210,8 +216,10 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
         )
     AND (:from IS NULL OR r.regDate >= :from)
     AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
+    AND r.post.category.community.cId = :cid
 """)
     Page<PostReport> search(
+            @Param("cid") Long cid,
             @Param("status") ReportStatus status,
             @Param("reason") ReportReason reason,
             @Param("keyword") String keyword,
@@ -221,7 +229,7 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
     );
 
     // ✅ 누적 신고 많은 순 (피신고자 평생 누적)
-//   - w.uId(작성자)별 전체 신고 건수로 정렬
+    // 작성자별 전체 신고 건수로 정렬
     @EntityGraph(attributePaths = {"post", "post.writer", "reporter"})
     @Query("""
   SELECT r FROM PostReport r
@@ -236,6 +244,7 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
         )
     AND (:from IS NULL OR r.regDate >= :from)
     AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
+    AND r.post.category.community.cId = :cid
   ORDER BY (
       SELECT COUNT(r2)
       FROM PostReport r2
@@ -246,6 +255,7 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
   r.regDate DESC
 """)
     Page<PostReport> searchOrderByWriterTotal(
+            @Param("cid") Long cid,
             @Param("status") ReportStatus status,
             @Param("reason") ReportReason reason,
             @Param("keyword") String keyword,
@@ -257,29 +267,31 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
     // ✅ 신고 ‘동의(=DELETED)’ 많은 순 (피신고자 평생 인정 수)
     @EntityGraph(attributePaths = {"post", "post.writer", "reporter"})
     @Query("""
-  SELECT r FROM PostReport r
-  JOIN r.post p
-  JOIN p.writer w
-  WHERE (:status IS NULL OR r.status = :status)
-    AND (:reason IS NULL OR r.reason = :reason)
-    AND ( :keyword IS NULL OR
-          LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-          LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-          LOWER(w.uName) LIKE LOWER(CONCAT('%', :keyword, '%'))
-        )
-    AND (:from IS NULL OR r.regDate >= :from)
-    AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
-  ORDER BY (
-      SELECT COUNT(r3)
-      FROM PostReport r3
-      JOIN r3.post p3
-      JOIN p3.writer w3
-      WHERE w3.uId = w.uId
-        AND r3.status = org.zerock.b01.domain.ReportStatus.DELETED
-  ) DESC,
-  r.regDate DESC
-""")
+              SELECT r FROM PostReport r
+              JOIN r.post p
+              JOIN p.writer w
+              WHERE (:status IS NULL OR r.status = :status)
+                AND (:reason IS NULL OR r.reason = :reason)
+                AND ( :keyword IS NULL OR
+                      LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+                      LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+                      LOWER(w.uName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                    )
+                AND (:from IS NULL OR r.regDate >= :from)
+                AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
+                AND r.post.category.community.cId = :cid
+              ORDER BY (
+                  SELECT COUNT(r3)
+                  FROM PostReport r3
+                  JOIN r3.post p3
+                  JOIN p3.writer w3
+                  WHERE w3.uId = w.uId
+                    AND r3.status = org.zerock.b01.domain.ReportStatus.DELETED
+              ) DESC,
+              r.regDate DESC
+            """)
     Page<PostReport> searchOrderByWriterApproved(
+            @Param("cid") Long cid,
             @Param("status") ReportStatus status,
             @Param("reason") ReportReason reason,
             @Param("keyword") String keyword,
@@ -314,4 +326,9 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
 
     // 1) 누적 신고수(전체) - Post 엔티티로
     long countByPost(Post post);
+
+    // 게시글 삭제 : 하위 연관 엔터티(게시글 신고) 삭제
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM PostReport r WHERE r.post.pid = :pid")
+    int deleteByPostPid(@Param("pid") Long pid);
 }

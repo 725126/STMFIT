@@ -1,6 +1,7 @@
 package org.zerock.b01.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.zerock.b01.domain.Post;
@@ -29,4 +30,8 @@ public interface PostLikeRepository extends JpaRepository<PostLike, Long> {
             """)
     List<Object[]> countByPostIds(@Param("postIds") List<Long> postIds);
 
+    // 게시글 삭제 : 하위 연관 엔터티(게시글 좋아요) 삭제
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM PostLike l WHERE l.post.pid = :pid")
+    int deleteByPostPid(@Param("pid") Long pid);
 }

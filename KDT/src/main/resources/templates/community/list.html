@@ -29,10 +29,9 @@
             <!-- ⚙️ 설정 버튼 -->
             <button th:if="${isManagerOrSub}"
                     th:attr="data-appid=${game.appid}"
-                    onclick="goToPageAndSaveBack('/community/menu/' + this.dataset.appid)"
+                    onclick="location.href='/community/menu/' + this.dataset.appid"
                     th:classappend="${community.discordLinked ? 'top-3 right-[152px]' : 'top-3 right-[104px]'}"
                     class="absolute w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-gray-300 transition">
-                <!--                <i class="bi bi-gear-fill text-lg"></i>-->
                 <i data-lucide="settings" class="w-5 h-5 stroke-[1.5]"></i>
             </button>
 
@@ -84,7 +83,7 @@
             <!-- 텍스트 영역 -->
             <div class="bg-black bg-opacity-50 text-white px-4 py-2 rounded-xl shadow-md">
                 <div class="text-sm opacity-80 inline-flex items-center">
-                    <span th:text="'[' + ${game.name} + '] 커뮤니티'">[타이틀명]</span>
+                    <span th:text="'[' + ${game.name} + ']'">[타이틀명]</span>
                 </div>
                 <div class="flex items-center text-xl gap-2">
                     <!-- 스팀 페이지 이동 버튼 -->
