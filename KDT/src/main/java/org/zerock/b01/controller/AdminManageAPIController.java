@@ -49,10 +49,19 @@ public class AdminManageAPIController {
         return result;
     }
 
-    @GetMapping("/block/{cId}")
-    public String block(@PathVariable("cId") Long cId) {
-        log.info("차단 요청 들어옴! Community ID: {}", cId);
-        adminManageService.blockedCommunity(cId);
+    @GetMapping("/block/{cId}/{blocked}")
+    public String block(@PathVariable("cId") Long cId, @PathVariable("blocked") Boolean blocked) {
+        log.info("차단 요청 들어옴! Community ID: {}, {}", cId, blocked);
+        adminManageService.blockedCommunity(cId, blocked);
+        return "차단 완료";
+    }
+
+    @GetMapping("/block/user/{uId}/{blocked}/{days}")
+    public String blockUser(@PathVariable("uId") String uId,
+                            @PathVariable("blocked") Boolean blocked,
+                            @PathVariable("days") int days) {
+        log.info("차단 요청 들어옴! Community ID: {}, {}, {}", uId, blocked, days);
+        adminManageService.blockedUser(uId, blocked, days);
         return "차단 완료";
     }
 

@@ -36,4 +36,7 @@ public interface UserByRepository extends JpaRepository<UserBy, String> {
             "OR u.uName LIKE :keyword " +
             "ORDER BY u.uId DESC")
     Page<UserBy> findUser(Pageable pageable, @Param("keyword") String keyword);
+
+    @Query("select u from UserBy u where u.uId = :uId")
+    Optional<UserBy> findUserByUId(@Param("uId") String uId);
 }

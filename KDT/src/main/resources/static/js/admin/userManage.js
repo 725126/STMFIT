@@ -2,6 +2,8 @@
 let currentPage = 0; // 0-based 인덱스
 let totalPages = 1;  // 총 페이지 수 (기본 1)
 let currentSearchQuery = ""; // 현재 검색어
+let uIdWorld = false;
+let currentBlockTarget = null;
 
 // --- onSearch 함수 (메인 데이터 로딩 함수) ---
 function onSearch(query, page = 0, size = 5) {
@@ -88,6 +90,10 @@ function renderList(targetElement, content) {
         console.log("각 유저 데이터:", u);
         const item = document.createElement("div");
         item.className = "bg-white rounded-2xl border border-gray-200 px-4 py-3 flex flex-col gap-3";
+        const blockedHtml = !u.block
+            ? `<i data-lucide="alert-circle" class="w-4 h-4"></i>차단`
+            : "차단해제";
+
         item.innerHTML = `
             <div class="flex justify-between items-center">
               <a href="/myPage/list?userManageUId=${u.uid}" class="text-sm font-semibold text-gray-900 truncate max-w-[70%] flex items-center gap-1">
@@ -97,9 +103,10 @@ function renderList(targetElement, content) {
               <span class="text-[11px] text-gray-400 whitespace-nowrap">${formatDateAdmin(u.regDate)}</span>
             </div>
             <div class="flex justify-between items-center">
-              <span class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-red-100 text-red-600 font-medium">
-                <i data-lucide="alert-circle" class="w-4 h-4"></i> 미처리
-              </span>
+                <a onclick="blockUser('${encodeURIComponent(u.uid)}', '${u.uname}', ${u.block})" 
+               class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-red-100 text-red-600 font-medium">
+               <input type="date" id="blockDatePicker-${encodeURIComponent(u.uid)}" class="hidden" /> ${blockedHtml}
+                </a>
             </div>`;
         targetElement.appendChild(item);
     });
@@ -109,6 +116,77 @@ function renderList(targetElement, content) {
     }
 }
 
+function blockUser(uId, uName, isBlocked) {
+    uIdWorld = uId;
+    const action = isBlocked ? "차단해제" : "차단";
+    let url = `/api/manage/block/user/${uId}/${isBlocked}/0`;
+
+    // 차단해제라면 바로 처리
+    if (isBlocked) {
+        fetch(`${url}`)
+            .then(res => res.text())
+            .then(data => {
+                alert("차단 해제 완료: " + data);
+                onSearch(currentSearchQuery, currentPage);
+            });
+        return;
+    }
+
+    const datePicker = document.getElementById(`blockDatePicker-${uId}`);
+    currentBlockTarget = { uId, uName };
+    datePicker.classList.remove("hidden");
+    datePicker.value = "";
+    datePicker.click();
+
+    // 날짜 선택 이벤트
+    datePicker.onchange = function () {
+        const selectedDate = new Date(this.value);
+        const now = new Date();
+
+        // 시간 차이를 일 단위로 계산
+        const diffTime = selectedDate.getTime() - now.getTime();
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays <= 0) {
+            alert("오늘 이후 날짜를 선택해야 합니다.");
+            return;
+        }
+
+        if (!confirm(`${uName} 유저를 ${action} 하시겠습니까?`)) {
+            return;
+        }
+
+        console.log(`유저 ${uName} 형태 ${action} 차단일수 ${diffDays}`);
+        url = `/api/manage/block/user/${uId}/${isBlocked}/${diffDays}`;
+
+        fetch(`${url}`)
+            .then(response => {
+                if (!response.ok) {
+                    // 서버에서 에러 메시지를 JSON 형태로 보내줄 경우를 대비
+                    return response.json().then(errorData => {
+                        throw new Error(errorData.message || `서버 오류 발생: ${response.status}`);
+                    });
+                }
+                // 응답 본문이 없을 수 있으므로 (예: 204 No Content), JSON 파싱 전에 체크
+                const contentType = response.headers.get("content-type");
+                if (contentType && contentType.indexOf("application/json") !== -1) {
+                    return response.json(); // 응답이 JSON이면 파싱
+                } else {
+                    return response.text(); // JSON이 아니면 텍스트로 읽음
+                }
+            })
+            .then(data => {
+                console.log(`유저 ${uName} ${action} 성공!`, data);
+                alert(`유저 ${uName}가 성공적으로 ${action} 되었습니다.`);
+                onSearch(currentSearchQuery, currentPage);
+            })
+            .catch(error => {
+                // 4. 에러 처리
+                console.error(`유저 ${uName} ${action} 중 오류 발생:`, error);
+                alert(`유저 ${action} 에 실패했습니다: ${error.message}`);
+            });
+    }
+}
 
 // --- 페이지네이션 UI 생성 함수 ---
 function createPaginationButtons(total, current) { // total: totalPages, current: currentPage (0-based)
@@ -283,12 +361,4 @@ function debounce(func, delay) {
         clearTimeout(timeout);
         timeout = setTimeout(() => func.apply(context, args), delay);
     };
-}
-
-
-// 토스트 메시지 (예시, 실제 구현은 서승원5833 님 프로젝트에 맞게)
-function showToast(message) {
-    console.log("Toast: " + message);
-    // 실제 토스트 UI 구현 (예: alert, 또는 커스텀 토스트 라이브러리 사용)
-    // alert(message);
 }
