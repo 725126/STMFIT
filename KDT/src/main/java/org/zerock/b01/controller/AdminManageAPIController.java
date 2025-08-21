@@ -56,6 +56,15 @@ public class AdminManageAPIController {
         return "차단 완료";
     }
 
+    @GetMapping("/block/user/{uId}/{blocked}/{days}")
+    public String blockUser(@PathVariable("uId") String uId,
+                            @PathVariable("blocked") Boolean blocked,
+                            @PathVariable("days") int days) {
+        log.info("차단 요청 들어옴! Community ID: {}, {}, {}", uId, blocked, days);
+        adminManageService.blockedUser(uId, blocked, days);
+        return "차단 완료";
+    }
+
     @GetMapping("/subManager/{cId}")
     public List<CommunityUserDTO> subManager(@PathVariable("cId") Long cId) {
         return adminManageService.findSubManager(cId);

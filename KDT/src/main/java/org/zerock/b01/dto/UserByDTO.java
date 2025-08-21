@@ -39,7 +39,7 @@ public class UserByDTO {
 
     private long actScore;
 
-    private String block;
+    private boolean block;
     private LocalDateTime blockDate;
 
     public void steam(String steamid, String personaname, String avatarfull, String profileurl, String role, LocalDateTime regDate, LocalDateTime modDate) {
@@ -65,7 +65,7 @@ public class UserByDTO {
         this.regDate = userBy.getRegDate();
         this.modDate = userBy.getModDate();
         this.actScore = userBy.getActScore();
-        this.block = userBy.getBlock();
+        this.block = userBy.isBlock();
         this.blockDate = userBy.getBlockDate();
     }
 
@@ -90,7 +90,7 @@ public class UserByDTO {
                 .regDate(userBy.getRegDate())
                 .modDate(userBy.getModDate())
                 .actScore(userBy.getActScore())
-                .block(userBy.getBlock())
+                .block(userBy.isBlock())
                 .blockDate(userBy.getBlockDate())
                 .build();
     }

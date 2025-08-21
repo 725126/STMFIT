@@ -33,8 +33,9 @@ public class UserBy extends BaseEntity {
 
     private long actScore;
 
-    private String block;
+    private boolean block;
     private LocalDateTime blockDate;
+    private LocalDateTime blockUntil;
 
     @Builder.Default
     private long totalReports = 0; // 누적 신고 수
@@ -55,6 +56,17 @@ public class UserBy extends BaseEntity {
     }
     public void calculate(String type, long point, String gameCalculate) {
         this.actScore = TimeService.calculateScore(this.actScore, point, type, gameCalculate);
+    }
+
+    public void setBlock(boolean blocked, int days) {
+        this.block = !blocked;
+        if (!blocked) {
+            this.blockDate = LocalDateTime.now();
+            this.blockUntil = blockDate.plusDays(days);
+        } else {
+            this.blockDate = null;
+            this.blockUntil = null;
+        }
     }
 
     public void incrementTotalReports() {

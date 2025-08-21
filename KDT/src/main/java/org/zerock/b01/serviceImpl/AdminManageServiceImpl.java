@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.CommunityUser;
 import org.zerock.b01.domain.CommunityUserType;
+import org.zerock.b01.domain.UserBy;
 import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.dto.CommunityUserDTO;
 import org.zerock.b01.dto.UserByDTO;
@@ -50,6 +51,14 @@ public class AdminManageServiceImpl implements AdminManageService {
                 .orElseThrow(() -> new RuntimeException("커뮤니티 없음"));
         community.SetBlocked(!blocked);
         communityRepository.save(community);
+    }
+
+    @Override
+    public void blockedUser(String uId, boolean blocked, int days) {
+        UserBy userBy = userByRepository.findUserByUId(uId)
+                .orElseThrow(() -> new RuntimeException("커뮤니티 없음"));
+        userBy.setBlock(blocked, days);
+        userByRepository.save(userBy);
     }
 
     @Override
