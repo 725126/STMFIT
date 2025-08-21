@@ -123,7 +123,7 @@ function confirmInviteEdit(cid, deleted) {
     })
         .then(res => {
             if (res.ok) {
-                showToast("[디코 URL] 저장 완료!");
+                showToast('[디코 URL] 저장 완료!', null, { type: 'success', timeout: 5000 });
                 // 저장 완료 후 비활성화
                 document.getElementById('discordSaveBtn').disabled = true;
                 if (deleted) {
@@ -142,6 +142,9 @@ function confirmInviteEdit(cid, deleted) {
                 document.getElementById("inviteInputArea").classList.add("hidden");
                 document.getElementById("inviteDisplay").classList.remove("hidden");
                 document.getElementById("inviteEditBtn").classList.remove("hidden");
+
+                UnsavedGuard.markClean();
+                isDirty = false;
             } else {
                 showToast('[디코 URL] 저장 실패.', null, { type: 'error', timeout: 5000 });
             }
@@ -220,16 +223,35 @@ function bindEditButtons() {
             const editBtn = row.querySelector('.edit-btn');
             const cancelBtn = row.querySelector('.cancel-btn');
             const operatorBox = row.querySelector('.operator-box');
-
-            const newName = input.value.trim().replace(/\s+/g, '');
+            const oldName = nameSpan.textContent.trim();
+            const newName = input.value.trim()
+                .replace(/\s+/g, '') // 공백 제거
+                .replace(/[^a-zA-Z0-9가-힣]/g, ''); // 특수문자 제거
 
             if (newName) {
+                const result = isCategoryDuplicate(newName);
+                if (result.duplicate) {
+                    if (result.type === "existing") {
+                        showToast('이미 존재하는 카테고리 이름입니다.', null, { type: 'error', timeout: 5000 });
+                        return;
+                    } else if (result.type === "deleted") {
+                        showToast('삭제 예정 카테고리와 동일한 이름입니다.', null, { type: 'error', timeout: 5000 });
+                        return;
+                    }
+                }
+
+                // 글자 수 체크 (한글 4자, 영문 최대 8자)
+                if (getByteLength(newName) > 4) {
+                    showToast('한글 4자, 영문 8자까지 입력 가능합니다.', null, { type: 'error', timeout: 5000 });
+                    return;
+                }
+
                 nameSpan.textContent = newName;
                 row.setAttribute('data-name', newName);
                 const saveBtn = document.getElementById('saveBtn');
                 enableSaveButton(saveBtn);
             } else {
-                showToast("카테고리명을 입력해주세요.");
+                showToast('카테고리명을 입력해주세요.', null, { type: 'error', timeout: 5000 });
                 return;
             }
 
@@ -239,6 +261,8 @@ function bindEditButtons() {
             cancelBtn.classList.add('hidden');
             editBtn.classList.remove('hidden');
             operatorBox.classList.remove('hidden');
+
+            showToast(`[${escapeHtml(oldName)}]>[${newName}]<br>(으)로 변경되었습니다.<br>※ 저장해야 적용됩니다.`);
         };
     });
 
@@ -278,10 +302,12 @@ function bindDeleteButtons() {
                 (item.dataset.name ?? item.querySelector('.category-name')?.textContent ?? '카테고리').trim();
 
             showConfirmModal({
-                message: `[${escapeHtml(rawName)}]을(를) 삭제하시겠습니까?<br><small class="text-red-500">※ 해당 카테고리의 모든 게시물이 삭제됩니다.</small>`,
+                message: `[${escapeHtml(rawName)}]을(를) 삭제하시겠습니까?<br><small class="text-red-500">※ 해당 카테고리의 모든 게시물이 삭제됩니다.<br>※ 삭제 후 7일간 복원 가능하며, 이후에는 완전 삭제됩니다.(복구불가)</small>`,
                 onConfirm: () => {
                     categoryList.removeChild(item);
                     updateOrderNumbers();
+
+                    showToast(`${escapeHtml(rawName)}가 삭제되었습니다.<br>※ 저장해야 적용됩니다.`);
                 }
             });
         };
@@ -303,15 +329,35 @@ function addCategory() {
     enableSaveButton(saveBtn);
 
     const input = document.getElementById('newCategory');
-    const value = input.value.trim().replace(/\s+/g, '');
+    const value = input.value.trim()
+        .replace(/\s+/g, '') // 공백 제거
+        .replace(/[^a-zA-Z0-9가-힣]/g, ''); // 특수문자 제거
+    const totalCount = categoryList.children.length + hiddenCount;
+
+    if (totalCount >= MAX_CATEGORIES) {
+        showToast(`카테고리는 최대 ${MAX_CATEGORIES}개까지 추가할 수 있어요.`, null, { type: 'error', timeout: 5000 });
+        return;
+    }
+
     if (!value) {
         showToast('카테고리명을 입력해주세요.', null, { type: 'error', timeout: 5000 });
         return;
     }
 
-    const totalCount = categoryList.children.length + hiddenCount;
-    if (totalCount >= MAX_CATEGORIES) {
-        showToast(`카테고리는 최대 ${MAX_CATEGORIES}개까지 추가할 수 있어요.`, null, { type: 'error', timeout: 5000 });
+    const result = isCategoryDuplicate(value);
+    if (result.duplicate) {
+        if (result.type === "existing") {
+            showToast('이미 존재하는 카테고리 이름입니다.', null, { type: 'error', timeout: 5000 });
+            return;
+        } else if (result.type === "deleted") {
+            showToast('삭제 예정 카테고리와 동일한 이름입니다.', null, { type: 'error', timeout: 5000 });
+            return;
+        }
+    }
+
+    // 글자 수 체크 (한글 4자, 영문 최대 8자)
+    if (getByteLength(value) > 4) {
+        showToast('한글 4자, 영문 8자까지 입력 가능합니다.', null, { type: 'error', timeout: 5000 });
         return;
     }
 
@@ -342,6 +388,8 @@ function addCategory() {
 
     // 아코디언 콘텐츠 높이 재설정
     updateAccordionHeight('accordionContent1');
+
+    showToast(`${escapeHtml(value)}가 추가되었습니다.<br>※ 저장해야 적용됩니다.`);
 }
 
 // 저장 버튼 클릭 시
@@ -356,7 +404,7 @@ function saveCategories(cid) {
     const totalCount = categoryList.children.length + hiddenCount;
 
     if (totalCount < 1) {
-        showToast("카테고리는 1개 이상 존재해야 해요.");
+        showToast('카테고리는 1개 이상 존재해야 해요.', null, { type: 'error', timeout: 5000 });
         return;
     }
 
@@ -386,6 +434,9 @@ function saveCategories(cid) {
             if (res.ok) {
                 showToast('[카테고리] 저장 완료!', null, { type: 'success', timeout: 5000 });
 
+                UnsavedGuard.markClean();
+                isDirty = false;
+
                 setTimeout(() => {
                     location.reload();
                 }, 1000);
@@ -413,5 +464,139 @@ function updateAccordionHeight(contentId) {
         accordionContent.style.maxHeight = accordionContent.scrollHeight + 'px';
     }
 }
+
+// === [초기화 예시] ===
+// 폼 기반 화면일 때:
+document.addEventListener('DOMContentLoaded', () => {
+    UnsavedGuard.init({
+        watchSelectors: 'input, textarea, select, [contenteditable=true]',
+        saveBtnSelector: '#saveBtn'     // 저장 버튼 id로 교체
+    });
+});
+
+// 카테고리 권한 체크박스 이벤트 바인딩
+document.querySelectorAll('.operator-only-checkbox').forEach(cb => {
+    cb.addEventListener('change', (e) => {
+        const checkbox = e.target;
+
+        // 카테고리 div 찾기
+        const categoryBox = checkbox.closest('.category-box');
+        const categoryId = categoryBox.dataset.id;
+        const categoryName = categoryBox.querySelector('.category-name').textContent.trim();
+        const isChecked = checkbox.checked;
+
+        // 여기서 원하는 동작 실행
+        console.log(`[카테고리 권한 변경] id=${categoryId}, name=${categoryName}, checked=${isChecked}`);
+
+        // 예시: 토스트 메시지 띄우기
+        showToast(`[${categoryName}] 운영진 전용 카테고리 권한이 ${isChecked ? "ON" : "OFF"} 상태로 변경되었습니다.<br>※ 저장해야 적용됩니다.`);
+    });
+});
+
+// 1) 현재 화면의 카테고리 이름만 배열로 추출
+function getCategoryNames() {
+    const list = document.querySelectorAll('#categoryList > div');
+    return Array.from(list).map(el => el.dataset.name?.trim() || "");
+}
+
+// 2) 중복 확인 함수
+function isCategoryDuplicate(value) {
+    const existingNames = getCategoryNames().map(n => n.replace(/\s+/g, ''));
+    const deletedNames = deletedCategoryNames.map(n => n.replace(/\s+/g, ''));
+
+    // 현재 화면에 있는 카테고리와 중복 OR 삭제된 카테고리와 중복
+    if (existingNames.includes(value)) {
+        return { duplicate: true, type: "existing" };
+    }
+    if (deletedNames.includes(value)) {
+        return { duplicate: true, type: "deleted" };
+    }
+    return { duplicate: false };
+}
+
+// === 카테고리 삭제 취소(복원) ===
+document.addEventListener("DOMContentLoaded", () => {
+    let pressTimer;
+    const cancelModal = document.getElementById("cancelModal");
+    const cancelModalClose = document.getElementById("cancelModalClose");
+    const confirmCancel = document.getElementById("confirmCancel");
+    const modalCategoryName = document.getElementById("modalCategoryName");
+    let targetCategory = null;
+
+    // 롱프레스 이벤트 등록
+    document.querySelectorAll(".category-delete-item").forEach(item => {
+        item.addEventListener("touchstart", (e) => {
+            pressTimer = setTimeout(() => {
+                targetCategory = item;
+                const name = item.dataset.name || item.querySelector(".font-medium").textContent.trim();
+                modalCategoryName.textContent = `${name}`; // 모달에 카테고리 이름 표시
+                cancelModal.classList.remove("hidden");
+            }, 600); // 0.6초 이상 누르면 실행
+        });
+
+        item.addEventListener("touchend", () => clearTimeout(pressTimer));
+        item.addEventListener("touchmove", () => clearTimeout(pressTimer));
+    });
+
+    // 모달 닫기
+    cancelModalClose.addEventListener("click", (e) => {
+        e.stopPropagation();
+        cancelModal.classList.add("hidden");
+    });
+
+    // 삭제 취소 실행
+    confirmCancel.addEventListener("click", async () => {
+        const caId = targetCategory.dataset.id;
+        const name = modalCategoryName.textContent;
+        // 서버에 요청
+        const res = await fetch(`/api/community/categories/${caId}/restore`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" }
+        });
+
+        let data = null;
+
+        try {
+            data = await res.json();
+        } catch (_) {
+            // JSON 파싱 실패 시 대비
+            data = null;
+        }
+
+        if (res.ok && data?.success) {
+            const restoredCount = Number.isFinite(data.restoredPostCount) ? data.restoredPostCount : 0;
+            const msg = `${escapeHtml(name)}가 삭제 취소되었습니다.
+                                <br>※ 7일 후 복원됩니다.
+                                <br>※ 복원 예정 게시글: ${restoredCount.toLocaleString()}건`;
+
+            showToast(
+                `${msg}`,
+                null,
+                { type: 'success', timeout: 5000 }
+            );
+
+            cancelModal.classList.add("hidden");
+
+            setTimeout(() => {
+                document.getElementById("overlayBlocker").classList.add("hidden");
+                location.reload();
+            }, 2000);
+        } else {
+            // 404/409 포함 에러 메시지 표시
+            const errMsg =
+                (data && data.message)
+                || (res.status === 404 ? "해당 카테고리를 찾을 수 없습니다."
+                    : res.status === 409 ? "이미 복원된 카테고리입니다."
+                        : "실패했습니다. 다시 시도해주세요.");
+
+            showToast(errMsg, null, { type: 'error', timeout: 5000 });
+        }
+    });
+});
+
+
+
+
+
 
 

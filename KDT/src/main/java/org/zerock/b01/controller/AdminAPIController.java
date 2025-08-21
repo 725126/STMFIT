@@ -24,9 +24,5 @@ public class AdminAPIController {
 
     private final ReportService reportService;
 
-    // 신고 목록 페이지 신고 목록 데이터 가져오기
-    @GetMapping("/reports")
-    public List<PostReportDTO> getReports() {
-        return reportService.getAllReports();
-    }
+
 }

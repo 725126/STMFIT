@@ -1,6 +1,8 @@
 package org.zerock.b01.serviceImpl;
 
 import jakarta.transaction.Transactional;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
@@ -8,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.dto.PostDTO;
+import org.zerock.b01.dto.RestoreResult;
 import org.zerock.b01.repository.*;
 import org.zerock.b01.service.CommunityService;
 import org.zerock.b01.service.DiscordService;

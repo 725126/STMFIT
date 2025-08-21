@@ -228,6 +228,11 @@ public class CommunityController {
 
         long hiddenCount = categoryRepository.countNonPublicByCommunityId(community.getCId());
 
+        List<String> deletedCategoryNames = deletedCategories.stream()
+                .map(Category::getCaName)
+                .toList();
+
+        model.addAttribute("deletedCategoryNames", deletedCategoryNames);
         model.addAttribute("community", community);
         model.addAttribute("game", game);
         model.addAttribute("categories", categories);
@@ -596,3 +601,5 @@ public class CommunityController {
         return "community/report";
     }
 }
+
+

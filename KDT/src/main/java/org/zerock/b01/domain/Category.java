@@ -39,8 +39,12 @@ public class Category extends BaseEntity {
     @Column(nullable = false, length = 16, columnDefinition = "VARCHAR(16) DEFAULT 'PUBLIC'")
     private Visibility visibility = Visibility.PUBLIC; // 카테고리 공개 여부 (관리자 기능)
 
-    public void setDeleteDueAtPlus30Days() {
-        this.deleteDueAt = LocalDateTime.now().plusDays(30);
+    public void setRestoreDueAtPlus7Days() {
+        this.restoreDueAt = LocalDateTime.now().plusDays(7);
+    }
+
+    public void cleanDeleteDueAt() {
+        this.deleteDueAt = null;
     }
 
     public void changeName(String newName) {

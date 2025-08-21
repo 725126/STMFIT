@@ -134,7 +134,7 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
     @Query("""
         SELECT COALESCE(r.status, org.zerock.b01.domain.ReportStatus.PENDING), COUNT(r)
         FROM PostReport r
-        WHERE (:reason IS NULL OR r.reason = :reason)
+        WHERE (:reason IS NULL OR r.reason = :reason) 
           AND ( :keyword IS NULL OR
                 LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
                 LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR

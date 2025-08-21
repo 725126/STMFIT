@@ -26,6 +26,7 @@ import org.zerock.b01.service.ReportService;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Log4j2
@@ -36,7 +37,6 @@ public class ReportAPIController {
     private static final Logger log = LogManager.getLogger(ReportAPIController.class);
     private final ReportService reportService;
 
-    // 3. 신고 로직 구현
     //  게시글 read > 신고
     @PreAuthorize("isAuthenticated()")
     @PostMapping
@@ -63,7 +63,7 @@ public class ReportAPIController {
     }
 
     // 신고 상세 페이지 > 신고 처리
-    @PreAuthorize("isAuthenticated()") // 필요하면 hasRole('ADMIN')로 강화
+    @PreAuthorize("isAuthenticated()")
     @PutMapping(
             value = "/{prId}/status",
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -114,7 +114,7 @@ public class ReportAPIController {
         }
     }
 
-    @PreAuthorize("isAuthenticated()") // 필요 시 hasRole('ADMIN')로 변경
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public Page<PostReportDTO> list(
             @RequestParam(defaultValue = "0") int page,
@@ -122,12 +122,15 @@ public class ReportAPIController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) ReportStatus status,
             @RequestParam(required = false) ReportReason reason,
+            @RequestParam(required = false) Long cid,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(defaultValue = "latest") String sort
     ) {
-        Page<PostReportDTO> postReportDTOPage = reportService.search(page, size, keyword, status, reason, from, to, sort);
-        log.info(postReportDTOPage.get());
+        Page<PostReportDTO> postReportDTOPage = reportService.search(cid, page, size, keyword, status, reason, from, to, sort);
+
+        log.info("신고목록 페이지 list cid: {}", cid);
+        log.info( postReportDTOPage.get());
 
         return postReportDTOPage;
     }
@@ -137,10 +140,11 @@ public class ReportAPIController {
     public ReportSummaryDTO summary(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) ReportReason reason,
+            @RequestParam(required = false) Long cid,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
     ) {
-        return reportService.summary(keyword, reason, from, to);
+        log.info("신고목록 페이지 summary cid: {}", cid);
+        return reportService.summary(cid, keyword, reason, from, to);
     }
-
 }

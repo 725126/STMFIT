@@ -4,6 +4,7 @@ import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -178,6 +179,35 @@ public class CommunityAPIController {
                                                   Principal principal) {
         communityUserService.delegateManager(communityId, email, principal.getName());
         return ResponseEntity.ok("매니저 권한이 위임되었습니다.");
+    }
+
+    @PutMapping(value = "/categories/{caId}/restore", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Map<String, Object>> restore(@PathVariable Long caId) {
+        try {
+            RestoreResult result = categoryService.restoreCategory(caId);
+
+            Map<String, Object> body = new HashMap<>();
+            body.put("success", true);
+            body.put("caId", result.caId());
+            body.put("restoredPostCount", result.restoredPostCount());
+
+            return ResponseEntity.ok(body);
+
+        } catch (IllegalArgumentException e) {
+            // 카테고리 없음
+            Map<String, Object> body = new HashMap<>();
+            body.put("success", false);
+            body.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+
+        } catch (IllegalStateException e) {
+            // 이미 PUBLIC 등 비즈니스 충돌
+            Map<String, Object> body = new HashMap<>();
+            body.put("success", false);
+            body.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+        }
     }
 
 }

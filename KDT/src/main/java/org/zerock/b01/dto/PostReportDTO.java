@@ -17,6 +17,7 @@ import java.util.Optional;
 @Setter
 @Getter
 public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페이지(read)용 DTO
+    private Long cId; // 소속 커뮤니티 ID (기본키)
     private Long prId; // 게시글 신고 ID (기본키)
     private Long pid; // 게시글 ID (기본키)
 
@@ -58,6 +59,7 @@ public class PostReportDTO { // 게시글 신고 목록(list), 신고 상세 페
 
     public static PostReportDTO fromEntityWithCounts(PostReport entity,  long total, long approved) {
         return PostReportDTO.builder()
+                .cId(entity.getPost().getCategory().getCommunity().getCId())
                 .prId(entity.getPrId())
                 .pid(entity.getPost().getPid())
                 .postTitle(entity.getPost().getTitle())

@@ -132,4 +132,17 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
                                       @Param("visibility") Visibility visibility,
                                       @Param("deleteDueAt") LocalDateTime deleteDueAt);
 
+    // 카테고리 복원 시: 해당 카테고리의 게시글이 DELETED 상태라면 PUBLIC으로, 삭제예정시간은 초기화
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        UPDATE Post p
+           SET p.visibility = :toVisibility,
+               p.deleteDueAt = :deleteDueAt
+         WHERE p.category.caId = :caId
+           AND p.visibility = :fromVisibility
+        """)
+    int updateVisibilityAndDeleteDueAtByCategory(@Param("caId") Long caId,
+                                                 @Param("fromVisibility") Visibility fromVisibility,
+                                                 @Param("toVisibility") Visibility toVisibility,
+                                                 @Param("deleteDueAt") LocalDateTime deleteDueAt);
 }

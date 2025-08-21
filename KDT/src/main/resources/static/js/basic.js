@@ -3,15 +3,6 @@ document.addEventListener("DOMContentLoaded", () => {
     lucide.createIcons();
 });
 
-// *** 페이지 이동 (슬라이드) ***
-// function slideAndNavigate(url) {
-//     const overlay = document.getElementById("pageTransition");
-//     overlay.classList.add("active");
-//     setTimeout(() => {
-//         location.href = url;
-//     }, 400); // 400ms 후 이동
-// }
-
 // *** 뒤로가기 ***
 // 페이지 이동 버튼에 onclick="sessionStorage.setItem('prevUrl', window.location.href)" 넣어서 이전 페이지 url을 세션에 저장
 // 뒤로가기 버튼에 onclick="goBack(); return false;" 넣어서 사용
@@ -66,7 +57,7 @@ function goToPageAndSaveBack(url) {
 
         card.className = `flex items-start gap-3 ${bg} ${text} text-sm px-4 py-3 rounded-xl shadow-lg`;
         icon?.setAttribute('data-lucide', iconName);
-        // lucide 갱신 (네 환경 기준 createIcons 사용)
+        // lucide 갱신
         if (window.lucide?.createIcons) window.lucide.createIcons({ icons: { [iconName]: window.lucide.icons[iconName] } });
 
         link.classList.remove('text-yellow-300', 'text-white', 'text-black');
@@ -92,7 +83,7 @@ function goToPageAndSaveBack(url) {
         const { timeout = 4000, type = 'info', linkText } = options;
 
         // 메시지
-        msg.textContent = message ?? '';
+        msg.innerHTML = message ?? '';
 
         // 링크
         if (linkUrl) {
@@ -125,7 +116,12 @@ function goToPageAndSaveBack(url) {
             timer = setTimeout(close, 1200);
         }
     });
-    closeBtn?.addEventListener('click', close);
+
+    closeBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+    });
 })();
 
 // *** 확인 모달 ***
