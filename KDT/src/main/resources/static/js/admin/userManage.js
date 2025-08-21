@@ -284,11 +284,3 @@ function debounce(func, delay) {
         timeout = setTimeout(() => func.apply(context, args), delay);
     };
 }
-
-
-// 토스트 메시지 (예시, 실제 구현은 서승원5833 님 프로젝트에 맞게)
-function showToast(message) {
-    console.log("Toast: " + message);
-    // 실제 토스트 UI 구현 (예: alert, 또는 커스텀 토스트 라이브러리 사용)
-    // alert(message);
-}

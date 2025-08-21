@@ -45,10 +45,10 @@ public class AdminManageServiceImpl implements AdminManageService {
     }
 
     @Override
-    public void blockedCommunity(Long cId){
+    public void blockedCommunity(Long cId, boolean blocked) {
         Community community = communityRepository.findCommunityByCId(cId)
                 .orElseThrow(() -> new RuntimeException("커뮤니티 없음"));
-        community.SetBlocked(true);
+        community.SetBlocked(!blocked);
         communityRepository.save(community);
     }
 

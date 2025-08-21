@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface AdminManageService {
     Page<CommunityDTO> getReportCommunityList(String query, int page, int size);
-    void blockedCommunity(Long cId);
+    void blockedCommunity(Long cId, boolean blocked);
     List<CommunityUserDTO> findSubManager(Long cId);
     void dismissal(Long cId, String subManagerId);
     Page<UserByDTO> getUserList(String query, int page, int size);

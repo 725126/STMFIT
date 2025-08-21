@@ -106,7 +106,7 @@ function renderList(targetElement, content) {
               class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-purple-100 text-black-600 font-medium">
                 매니저 - ${c.managerName}
               </a>
-            <a onclick="blockCommunity(${c.cid}, '${c.name}')" 
+            <a onclick="blockCommunity(${c.cid}, '${c.name}', ${c.blocked})" 
                class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-red-100 text-red-600 font-medium">
                ${blockedHtml}
             </a>
@@ -120,17 +120,18 @@ function renderList(targetElement, content) {
 }
 
 //커뮤니티 차단
-function blockCommunity(cId, communityName) {
-    cIdWorld = cId;
+function blockCommunity(cId, communityName, isBlocked) {
 
-    if (!confirm(`정말로 커뮤니티 ID ${communityName}를 차단하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
-        console.log(`커뮤니티 ID ${communityName} 차단이 취소되었습니다.`);
+    cIdWorld = cId;
+    const action = isBlocked ? "차단해제" : "차단";
+
+    if (!confirm(`${communityName} 커뮤니티를 ${action} 하시겠습니까?`)) {
         return;
     }
 
-    console.log(`커뮤니티 ID ${communityName} 차단 요청 시작...`);
+    console.log(`커뮤니티 ID ${communityName} ${action} 요청 시작...`);
 
-    const url = `/api/manage/block/${cId}`;
+    const url = `/api/manage/block/${cId}/${isBlocked}`;
 
     fetch(`${url}`)
         .then(response => {
@@ -149,14 +150,14 @@ function blockCommunity(cId, communityName) {
             }
         })
         .then(data => {
-            console.log(`커뮤니티 ID ${communityName} 차단 성공!`, data);
-            alert(`커뮤니티 ID ${communityName}가 성공적으로 차단되었습니다.`);
+            console.log(`커뮤니티 ID ${communityName} ${action} 성공!`, data);
+            alert(`커뮤니티 ID ${communityName}가 성공적으로 ${action} 되었습니다.`);
             location.reload();
         })
         .catch(error => {
             // 4. 에러 처리
-            console.error(`커뮤니티 ID ${communityName} 차단 중 오류 발생:`, error);
-            alert(`커뮤니티 차단에 실패했습니다: ${error.message}`);
+            console.error(`커뮤니티 ID ${communityName} ${action} 중 오류 발생:`, error);
+            alert(`커뮤니티 ${action} 에 실패했습니다: ${error.message}`);
         });
 }
 
@@ -169,8 +170,6 @@ function dismissal(cId, managerName) {
         return;
     }
 
-    console.log(`매니저 ${managerName} 해임 요청 시작...`);
-
     const sub = `/api/manage/subManager/${cId}`;
 
     fetch(`${sub}`)
@@ -179,7 +178,7 @@ function dismissal(cId, managerName) {
             subManagers = data; // [{uId: 101, name: "홍길동"}, {uId: 102, name: "김철수"}]
 
             if (!subManagers || subManagers.length === 0) {
-                alert("부매니저가 없습니다. 매니저를 해임할 수 없습니다.");
+                showToast('부매니저가 없습니다. 해임을 취소합니다.', null, { type: 'error', timeout: 5000 });
                 return;
             }
 
@@ -199,7 +198,7 @@ function dismissal(cId, managerName) {
         })
         .catch(err => {
             console.error("부매니저 목록 불러오기 실패:", err);
-            alert("부매니저 목록을 불러올 수 없습니다.");
+            showToast('부매니저 목록을 불러올 수 없습니다.', null, { type: 'error', timeout: 5000 });
         });
 }
 
@@ -227,12 +226,12 @@ function confirmPromotion() {
             return res.text();
         })
         .then(msg => {
-            alert(msg);
+            showToast(msg, null, {type: 'success', timeout:5000});
             closeModal();
         })
         .catch(err => {
             console.error(err);
-            alert("처리에 실패했습니다.");
+            showToast('처리에 실패했습니다.', null, { type: 'error', timeout: 5000 });
         });
 }
 
@@ -410,12 +409,4 @@ function debounce(func, delay) {
         clearTimeout(timeout);
         timeout = setTimeout(() => func.apply(context, args), delay);
     };
-}
-
-
-// 토스트 메시지 (예시, 실제 구현은 서승원5833 님 프로젝트에 맞게)
-function showToast(message) {
-    console.log("Toast: " + message);
-    // 실제 토스트 UI 구현 (예: alert, 또는 커스텀 토스트 라이브러리 사용)
-    // alert(message);
 }
