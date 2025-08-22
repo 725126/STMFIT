@@ -378,9 +378,7 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
                     ${checkReleaseStatus(releaseDate, originalPrice, price)}
                 </div>
             </div>
-            
 <!--            onclick="openGameModal('${name}', '${gameUrl}', '${appid}')" -->
-
                 <img src="${thumbnailUrl}" alt="${name}" 
                     data-name="${name}" data-url="${gameUrl}" data-appid="${appid}"
                     onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" 

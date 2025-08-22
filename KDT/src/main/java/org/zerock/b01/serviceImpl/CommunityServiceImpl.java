@@ -35,7 +35,7 @@ public class CommunityServiceImpl implements CommunityService {
     private final DiscordService discordService;
     private final PostRepository postRepository;
 
-    private static final int MAX_MANAGERS = 3;
+    private static final int MAX_MANAGERS = 5;
 
     private static final List<String> DEFAULT_CATEGORIES = List.of(
             "공지", "자유", "공략", "질문"

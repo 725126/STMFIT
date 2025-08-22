@@ -35,8 +35,8 @@ public class CommunityUserServiceImpl implements CommunityUserService {
     private final UserByRepository userByRepository;
     private final CommunityUserRepository communityUserRepository;
 
-    private static final int MAX_MANAGERS = 3;
-    private static final int MAX_SUB_MANAGERS = 5;
+    private static final int MAX_MANAGERS = 5;
+    private static final int MAX_SUB_MANAGERS = 10;
 
     @Override
     public void blockUser(Long communityId, String userId, String managerId) {
