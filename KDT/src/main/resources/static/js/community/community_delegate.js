@@ -13,19 +13,33 @@ async function promoteToSubManager(email, name) {
                     method: 'POST'
                 });
 
-                const result = await res.json();
+                // const result = await res.json();
+                const result = await res.json().catch(() => ({}));
 
                 if (res.ok && result.success) {
-                    showToast(result.message);
+                    showToast(result.message || "부매니저로 지정되었습니다.", null, { type: 'success' });
                     setTimeout(() => location.href = `/community/delegate/${communityId}`, 1000);
                 } else {
-                    console.error('[매니저 지정] 실패 응답:', result.message);
-                    showToast("[매니저 지정] 실패");
+                    const msg = result.message || "[매니저 지정] 실패";
+                    console.error('[부매니저 지정] 실패 응답:', msg);
+                    showToast(msg, null, { type: 'error' });
                 }
             } catch (err) {
-                console.error('[매니저 지정] 요청 중 오류 발생:', err);
-                showToast("[매니저 지정] 오류 발생");
+                console.error('[부매니저 지정] 요청 중 오류 발생:', err);
+                showToast(err.message, null, { type: 'error' });
             }
+
+            //     if (res.ok && result.success) {
+            //         showToast(result.message);
+            //         setTimeout(() => location.href = `/community/delegate/${communityId}`, 1000);
+            //     } else {
+            //         console.error('[매니저 지정] 실패 응답:', result.message);
+            //         showToast("[매니저 지정] 실패");
+            //     }
+            // } catch (err) {
+            //     console.error('[매니저 지정] 요청 중 오류 발생:', err);
+            //     showToast("[매니저 지정] 오류 발생");
+            // }
         }
     });
 }
@@ -75,17 +89,18 @@ async function delegateToManager(email, name) {
                 const message = await res.text();
 
                 if (res.ok) {
-                    showToast(message);
+                    showToast(message, null, { type: 'success' });
                     setTimeout(() => {
                         location.href = `/community/list/${appId}`;
                     }, 1000);
                 } else {
                     console.error('[매니저 권한 위임] 실패 응답:', message);
-                    showToast("[매니저 권한 위임] 실패");
+                    // 서버가 보낸 구체 사유(예: 한도 초과)를 그대로 보여줌
+                    showToast(message || "[매니저 권한 위임] 실패", null, { type: 'error' });
                 }
-            } catch (err) {
+            }  catch (err) {
                 console.error('[매니저 권한 위임] 오류 발생:', err);
-                showToast("[매니저 권한 위임] 오류가 발생했어요.");
+                showToast("[매니저 권한 위임] 오류가 발생", null, { type: 'error' });
             }
         }
     });

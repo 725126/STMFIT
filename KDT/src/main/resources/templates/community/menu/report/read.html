@@ -12,9 +12,9 @@
     <div class="max-w-md mx-auto px-4 pb-12 pt-6">
         <!-- 헤더 -->
         <div class="flex items-center mb-6">
-            <button onclick="history.back()" class="text-gray-600 mr-4">
+            <a th:href="@{/community/{id}/reports(id=${report.getCId()})}" class="text-gray-600 mr-4">
                 <i data-lucide="arrow-left" class="w-6 h-6"></i>
-            </button>
+            </a>
             <h1 class="text-xl font-bold text-[#123458]">게시글 신고 목록</h1>
         </div>
 
@@ -53,7 +53,8 @@
             <div class="mt-6 border-t pt-4">
 
                 <!-- 신고대상 게시물 미리보기 -->
-                <a th:href="@{'/community/read/' + ${report.pid}}">
+                <a th:href="@{'/community/read/' + ${report.pid}}"
+                   th:classappend="${report.status.toString() == 'DELETED' or report.status.toString() == 'HIDDEN'} ? 'pointer-events-none text-gray-400 cursor-not-allowed' : ''">
                     <div class="bg-gray-50 bg-opacity-80 border rounded-lg p-4">
                         <div class="flex items-center mb-2">
                             <img th:src="${report.postWriterProfileUrl}" alt="신고 대상자 프로필"
@@ -124,7 +125,7 @@
                 </div>
 
                 <!-- 목록으로 버튼 -->
-                <a href="/reports" class="text-[#123458] hover:underline flex items-center gap-1 text-sm font-medium">
+                <a th:href="@{/community/{id}/reports(id=${report.getCId()})}" class="text-[#123458] hover:underline flex items-center gap-1 text-sm font-medium">
                     <i class="bi bi-list text-base"></i> 목록으로
                 </a>
             </div>
@@ -158,13 +159,6 @@
                     저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다. 저장된 메모 내용이 여기에 표시됩니다.
                 </div>
             </div>
-
-<!--            <div id="forceRejectBox" class="flex items-start gap-2 px-2 pt-2">-->
-
-<!--                <label for="forceReject" class="text-xs text-gray-700 leading-snug">-->
-<!--                    동일 게시글에 다른 신고가 있어도 강제 반려합니다.-->
-<!--                </label>-->
-<!--            </div>-->
             <div class="px-2 pt-2 space-y-1">
                 <div class="flex items-center gap-2">
                     <input type="checkbox" id="forceReject" name="forceReject"

@@ -112,10 +112,15 @@ document.querySelector('#createBtn').addEventListener('click', async () => {
 
     if (res.ok) {
         const data = await res.json();
-        // window.location.href = data.url;
         openSuccessModal(data.url);
     } else {
-        alert("생성 실패: 중복된 커뮤니티거나 오류 발생");
+        const err = await res.json().catch(() => ({}));
+        if (res.status === 409) {
+            // 매니저 한도 초과 or 중복 커뮤니티 등
+            showToast(err.error || '생성 조건을 충족하지 않습니다.', null, { type: 'error' });
+        } else {
+            showToast(err.error || '요청 처리 중 오류가 발생했습니다.', null, { type: 'error' });
+        }
     }
 });
 

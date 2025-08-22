@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.dto.*;
 import org.zerock.b01.repository.CommunityRepository;
+import org.zerock.b01.security.ManagerLimitExceededException;
 import org.zerock.b01.service.CommunityUserService;
 import org.zerock.b01.service.CategoryService;
 import org.zerock.b01.service.CommunityService;
@@ -39,8 +40,16 @@ public class CommunityAPIController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Map<String, String>> create(@RequestBody CommunityDTO dto, Principal principal) {
         String loginUid = principal.getName();
-        String communityUrl = communityService.createCommunity(dto, loginUid);
-        return ResponseEntity.ok(Map.of("url", communityUrl));
+        try {
+            String communityUrl = communityService.createCommunity(dto, loginUid);
+            return ResponseEntity.ok(Map.of("url", communityUrl));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", e.getMessage()));
+        }
     }
 
     @GetMapping("/check")
@@ -141,14 +150,43 @@ public class CommunityAPIController {
     public ResponseEntity<Map<String, Object>> promoteToSubManager(@PathVariable Long communityId,
                                                                    @RequestParam String email,
                                                                    Principal principal) {
-        communityUserService.promoteToSubManager(communityId, email, principal.getName());
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
-        response.put("message", "부매니저로 지정되었습니다.");
-
-        return ResponseEntity.ok(response);
+        try {
+            communityUserService.promoteToSubManager(communityId, email, principal.getName());
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", "부매니저로 지정되었습니다."
+            ));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", e.getMessage()
+            ));
+        } catch (IllegalStateException e) { // 한도 초과 등
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "success", false,
+                    "message", e.getMessage()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    "success", false,
+                    "message", e.getMessage()
+            ));
+        }
     }
+
+//    @PostMapping("/promote/{communityId}")
+//    @PreAuthorize("isAuthenticated()")
+//    public ResponseEntity<Map<String, Object>> promoteToSubManager(@PathVariable Long communityId,
+//                                                                   @RequestParam String email,
+//                                                                   Principal principal) {
+//        communityUserService.promoteToSubManager(communityId, email, principal.getName());
+//
+//        Map<String, Object> response = new HashMap<>();
+//        response.put("success", true);
+//        response.put("message", "부매니저로 지정되었습니다.");
+//
+//        return ResponseEntity.ok(response);
+//    }
 
 
     // 2. 부매니저 권한 취소
@@ -177,8 +215,19 @@ public class CommunityAPIController {
     public ResponseEntity<String> delegateManager(@PathVariable Long communityId,
                                                   @RequestParam String email,
                                                   Principal principal) {
-        communityUserService.delegateManager(communityId, email, principal.getName());
-        return ResponseEntity.ok("매니저 권한이 위임되었습니다.");
+        try {
+            communityUserService.delegateManager(communityId, email, principal.getName());
+            return ResponseEntity.ok("매니저 권한이 위임되었습니다.");
+        } catch (ManagerLimitExceededException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage()); // 409
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage()); // 400
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(e.getMessage());
+        }
     }
 
     @PutMapping(value = "/categories/{caId}/restore", produces = MediaType.APPLICATION_JSON_VALUE)

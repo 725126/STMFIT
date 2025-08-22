@@ -69,6 +69,7 @@
                             </p>
                         </div>
                         <a th:href="@{/community/list(cId=${community.cId})}"
+                           onclick="sessionStorage.setItem('prevUrl', window.location.href)"
                            class="text-sm text-[#123458] font-medium">
                             <i data-lucide="external-link" class="w-5 h-5 stroke-[1.5]"></i>
                         </a>

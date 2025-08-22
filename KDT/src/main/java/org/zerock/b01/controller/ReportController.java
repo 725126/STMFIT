@@ -10,7 +10,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
+import org.zerock.b01.domain.Community;
+import org.zerock.b01.domain.Game;
 import org.zerock.b01.dto.PostReportDTO;
+import org.zerock.b01.repository.CommunityRepository;
+import org.zerock.b01.repository.GameRepository;
 import org.zerock.b01.service.ReportService;
 
 import java.security.Principal;
@@ -21,11 +25,16 @@ import java.security.Principal;
 @RequestMapping("/community/{cid}/reports")
 public class ReportController {
     private final ReportService reportService;
+    private final CommunityRepository communityRepository;
 
     // 신고 목록
     @GetMapping
     @PreAuthorize("isAuthenticated() and @authService.isManagerOrSubManager(#cid, principal.name)")
     public String list(@PathVariable Long cid, Principal principal, Model model) {
+        Community community = communityRepository.findById(cid)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 커뮤니티 없음"));
+
+        model.addAttribute("appid", community.getGame().getAppid());
 
         return "community/menu/report/list";
     }
