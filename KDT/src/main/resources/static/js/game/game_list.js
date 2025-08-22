@@ -11,7 +11,7 @@ let checkedPoint = '';
 // 드롭다운 필터 상태
 const selectedValues = {
     sort: '최신',
-    status: '출시됨',
+    status: '전체',
     price: '전체',
     keyword: ''
 };
@@ -281,6 +281,8 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
         return;
     }
 
+    console.log(dataResponse.dtoList.length);
+
     // (7) dtoList가 배열이 아니거나 비어있을 경우
     if (!Array.isArray(dataResponse.dtoList) || dataResponse.dtoList.length === 0) {
         if(selectedValues['keyword'] === ''){
@@ -381,7 +383,7 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
 
                 <img src="${thumbnailUrl}" alt="${name}" 
                     data-name="${name}" data-url="${gameUrl}" data-appid="${appid}"
-                    onclick="openGameModal('${name}', '${gameUrl}', '${appid}')" 
+                    onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" 
                     onerror="this.onerror=null; this.src='${defaultThumbnail}'" class="w-full h-full object-cover cursor-pointer"/>
             </div>
             <div class="px-2 py-1 space-y-0.5">

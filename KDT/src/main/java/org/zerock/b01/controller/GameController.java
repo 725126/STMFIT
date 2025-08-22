@@ -36,6 +36,7 @@ public class GameController {
     @GetMapping("/list/data")
     @ResponseBody
     public PageResponseDTO<GameDTO> getPagedGames(PageRequestDTO pageRequestDTO) {
+        PageResponseDTO<GameDTO> test = pageService.gameListWithAll(pageRequestDTO);
         return pageService.gameListWithAll(pageRequestDTO);
     }
 
