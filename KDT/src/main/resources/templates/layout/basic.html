@@ -71,16 +71,16 @@
                         <th:block th:if="${userByDTO.roleSet != null and userByDTO.roleSet.![name()].contains(T(org.zerock.b01.domain.MemberRole).ADMIN.name())}">
                             <li>
                                 <a th:href="@{/admin/adminService}" class="flex items-center px-4 py-2">
-                                    <i data-lucide="user" class="w-4 h-4 stroke-[1.5] me-2"></i> 스팀핏 관리
+                                    <i data-lucide="user-cog" class="w-4 h-4 stroke-[1.5] me-2"></i> 스팀핏 관리
                                 </a>
                             </li>
                         </th:block>
-                        <li>
-                            <a href="#" class="flex items-center px-4 py-2">
-                                <i data-lucide="bell" class="w-4 h-4 stroke-[1.5] me-2"></i> 알림
-                                <span class="ml-auto text-[#123458] font-bold">(1)</span>
-                            </a>
-                        </li>
+<!--                        <li>-->
+<!--                            <a href="#" class="flex items-center px-4 py-2">-->
+<!--                                <i data-lucide="bell" class="w-4 h-4 stroke-[1.5] me-2"></i> 알림-->
+<!--                                <span class="ml-auto text-[#123458] font-bold">(1)</span>-->
+<!--                            </a>-->
+<!--                        </li>-->
                         <li>
                             <a href="/favorite/list" class="flex items-center px-4 py-2">
                                 <i data-lucide="star" class="w-4 h-4 stroke-[1.5] me-2"></i> 즐겨찾기
@@ -96,7 +96,7 @@
                     <th:block th:unless="${userByDTO != null}">
                         <li>
                             <a href="/homePage/login" class="flex items-center px-4 py-2">
-                                로그인
+                                <i data-lucide="log-in" class="w-4 h-4 stroke-[1.5] me-2"></i> 로그인
                             </a>
                         </li>
                         <hr class="my-1">
@@ -111,7 +111,7 @@
                             <i data-lucide="help-circle" class="w-4 h-4 stroke-[1.5] me-2"></i> 자주 묻는 질문
                         </a>
                     </li>
-                    <li><a onclick="pathFileDownLoad('/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">게임데이터
+                    <li><a onclick="pathFileDownLoad('/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">게임 데이터
                         저장</a></li>
                     <li><a onclick="gameUpdate('3417780', '/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">업데이트
                         테스트</a></li>

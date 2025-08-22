@@ -63,4 +63,14 @@ public interface CommunityUserRepository extends JpaRepository<CommunityUser, Lo
 
     @Query("SELECT cu FROM CommunityUser cu WHERE cu.community.cId = :cId and cu.type = 'SUB_MANAGER' and cu.user.uId = :subId")
     Optional<CommunityUser> findCommunityUser(@Param("cId") Long cId, @Param("subId") String subId);
+
+    // 운영 커뮤니티 수 제한 : 유저별 역할 카운트
+    @Query("""
+           SELECT COUNT(cu)
+           FROM CommunityUser cu
+           WHERE cu.user.uId = :userId
+             AND cu.type = :type
+           """)
+    long countByUserIdAndType(@Param("userId") String userId,
+                              @Param("type") CommunityUserType type);
 }

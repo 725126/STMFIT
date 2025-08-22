@@ -17,8 +17,10 @@
     <!-- 상단 바 -->
     <div class="flex items-center justify-between px-4 py-3 shadow bg-[#123458] text-white">
         <div class="flex items-center gap-2">
-            <button th:attr="data-appid=${post?.appid}" type="button"
-                    onclick="goBackToPrevOrList(this.dataset.appid)">
+<!--            <button th:attr="data-appid=${post?.appid}" type="button"-->
+<!--                    onclick="goBackToPrevOrList(this.dataset.appid)">-->
+            <button type="button"
+                    onclick="history.back()">
                 <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
             </button>
             <h1 class="text-lg font-semibold"

@@ -242,6 +242,7 @@ public class CommunityController {
         model.addAttribute("deletedCategories", deletedCategories);
         model.addAttribute("restoreCategories", restoreCategories);
         model.addAttribute("hiddenCount", hiddenCount);
+        model.addAttribute("backUrl", "/community/list/" + appid);
 
         return "community/menu/index";
     }

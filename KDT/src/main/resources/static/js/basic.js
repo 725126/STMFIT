@@ -10,10 +10,8 @@ function goBack() {
     const prevUrl = sessionStorage.getItem('prevUrl');
     if (prevUrl) {
         sessionStorage.removeItem('prevUrl');
-        // slideAndNavigate(prevUrl);
         window.location.href = prevUrl;
     } else {
-        // slideAndNavigate('/homePage/main');
         window.location.href = '/homePage/main'; // fallback
     }
 }

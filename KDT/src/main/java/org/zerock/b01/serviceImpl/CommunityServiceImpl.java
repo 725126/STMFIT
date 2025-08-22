@@ -35,6 +35,8 @@ public class CommunityServiceImpl implements CommunityService {
     private final DiscordService discordService;
     private final PostRepository postRepository;
 
+    private static final int MAX_MANAGERS = 3;
+
     private static final List<String> DEFAULT_CATEGORIES = List.of(
             "공지", "자유", "공략", "질문"
     );
@@ -44,21 +46,29 @@ public class CommunityServiceImpl implements CommunityService {
 
     @Override
     public String createCommunity(CommunityDTO dto, String loginUid) {
+        // 1) 필수 엔티티 조회
         Game game = gameRepository.findById(dto.getAppid())
                 .orElseThrow(() -> new IllegalArgumentException("게임 없음"));
 
+        UserBy user = userByRepository.findById(loginUid)
+                .orElseThrow(() -> new IllegalArgumentException("사용자 없음"));
+
+        // 2) 동일 게임으로 이미 커뮤니티 존재하는지
         if (communityRepository.existsByGame(game)) {
             throw new IllegalStateException("이미 존재하는 커뮤니티입니다");
         }
 
-        UserBy user = userByRepository.findById(loginUid)
-                .orElseThrow(() -> new IllegalArgumentException("사용자 없음"));
+        // 3) 매니저 한도 체크
+        long managerCount = communityUserRepository.countByUserIdAndType(loginUid, CommunityUserType.MANAGER);
+        if (managerCount >= MAX_MANAGERS) {
+            throw new IllegalStateException("개인이 운영 가능한 커뮤니티(매니저) 최대 개수(" + MAX_MANAGERS + "개)를 초과했습니다.");
+        }
 
         String url = "/community/list/" + game.getAppid();
 
         String inviteUrl = dto.isDiscordLinked() ? dto.getInviteUrl() : null;
 
-        // 커뮤니티 저장
+        // 4) 커뮤니티 생성 및 저장
         Community community = Community.builder()
                 .name(dto.getName())
                 .url(url)
@@ -70,7 +80,7 @@ public class CommunityServiceImpl implements CommunityService {
 
         Community savedCommunity = communityRepository.save(community);
 
-        // 커뮤니티 유저 정보 저장
+        // 5) 생성자 → 커뮤니티 매니저로 등록
         CommunityUser manager = CommunityUser.builder()
                 .community(savedCommunity)
                 .user(user)

@@ -41,7 +41,7 @@ function renderGames(games) {
 
                 <img src="${game.thumbnailUrl}" alt="${game.name}"
                      data-name="${game.name}" data-url="${game.gameUrl}" data-appid="${game.appid}"
-                     onclick="openGameModal('${game.name}', '${game.gameUrl}', '${game.appid}')" class="w-full h-full object-cover cursor-pointer"/>
+                     onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" class="w-full h-full object-cover cursor-pointer"/>
             </div>
 
             <div class="px-2 py-1 space-y-0.5">

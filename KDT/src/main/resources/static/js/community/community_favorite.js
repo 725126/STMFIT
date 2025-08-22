@@ -78,19 +78,19 @@ function fetchFavoriteUsers() {
                         </button>
                         <div class="dropdown-menu absolute right-0 bottom-full mb-2 w-40 bg-white border rounded hidden z-10 ${user.blocked ? 'hidden' : ''}">
                             <!-- 부매니저 지정 -->
-                            <button data-email="${user.email}" data-name="${user.nickname}" 
+                            <button type="button" data-email="${user.email}" data-name="${user.nickname}" 
                                     onclick="promoteToSubManager(this.dataset.email, this.dataset.name)"
                                     class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">
                                 부매니저 지정
                             </button>
                             <!-- 매니저 권한 위임 -->
-                            <button data-email="${user.email}" data-name="${user.nickname}" 
+                            <button type="button" data-email="${user.email}" data-name="${user.nickname}" 
                                     onclick="delegateToManager(this.dataset.email, this.dataset.name)"
                                     class="w-full text-left px-4 py-2 hover:bg-gray-100 text-sm">
                                 매니저 권한 위임
                             </button>
                             <!-- 차단 -->
-                           <button data-nickname="${user.nickname}"
+                           <button  type="button" data-nickname="${user.nickname}"
                                     data-userid="${user.userId}" data-cid="${communityId}"
                                     onclick="confirmBlockUser(this.dataset.userid, this.dataset.nickname, this.dataset.cid, this)"
                                     class="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 hover:text-red-700 text-sm font-semibold">

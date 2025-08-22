@@ -1,6 +1,5 @@
 package org.zerock.b01.serviceImpl;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -9,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.CommunityUser;
@@ -20,6 +20,7 @@ import org.zerock.b01.dto.PageResponseDTO;
 import org.zerock.b01.repository.CommunityRepository;
 import org.zerock.b01.repository.CommunityUserRepository;
 import org.zerock.b01.repository.UserByRepository;
+import org.zerock.b01.security.ManagerLimitExceededException;
 import org.zerock.b01.service.CommunityUserService;
 
 import java.util.HashMap;
@@ -33,6 +34,9 @@ public class CommunityUserServiceImpl implements CommunityUserService {
     private final CommunityRepository communityRepository;
     private final UserByRepository userByRepository;
     private final CommunityUserRepository communityUserRepository;
+
+    private static final int MAX_MANAGERS = 3;
+    private static final int MAX_SUB_MANAGERS = 5;
 
     @Override
     public void blockUser(Long communityId, String userId, String managerId) {
@@ -141,13 +145,28 @@ public class CommunityUserServiceImpl implements CommunityUserService {
         Community community = getCommunityWithAuthCheck(communityId, managerId);
         UserBy target = getUserByEmail(email);
 
-        // 부매니저 지정 수 제한
+        // (A) 개인 한도(부매니저 5개) 먼저 체크 — 실패 시 어떤 변경도 없음
+        assertSubManagerSlotAvailable(target);
+
+        // (B) 커뮤니티 내 부매니저 수(최대 10명) 체크
         long subManagerCount = communityUserRepository.countByCommunityAndType(community, CommunityUserType.SUB_MANAGER);
         if (subManagerCount >= 10) {
             throw new IllegalStateException("부매니저는 최대 10명까지만 지정할 수 있습니다.");
         }
 
         upsertCommunityUser(community, target, CommunityUserType.SUB_MANAGER);
+    }
+
+    /** 개인 한도: 부매니저로 운영 중인 커뮤니티 수 < subManagerMax */
+    private void assertSubManagerSlotAvailable(UserBy target) {
+        long current = communityUserRepository.countByUserIdAndType(
+                target.getUId(), CommunityUserType.SUB_MANAGER);
+        if (current >= MAX_SUB_MANAGERS) {
+            throw new IllegalStateException(
+                    "해당 회원은 이미 부매니저로 운영 중인 커뮤니티가 " + current + "개입니다. " +
+                            "개인별 부매니저 한도는 최대 " + MAX_SUB_MANAGERS + "개예요."
+            );
+        }
     }
 
     // 2. 부매니저 권한 해제
@@ -163,18 +182,38 @@ public class CommunityUserServiceImpl implements CommunityUserService {
     @Transactional
     public void delegateManager(Long communityId, String email, String managerId) {
         Community community = getCommunityWithAuthCheck(communityId, managerId);
-        UserBy newManager = getUserByEmail(email);
+        UserBy newManager = getUserByEmailOrId(email);
         UserBy oldManager = userByRepository.findById(managerId)
-                .orElseThrow(() -> new RuntimeException("기존 매니저 없음"));
+                .orElseThrow(() -> new IllegalArgumentException("기존 매니저를 찾을 수 없습니다."));
 
-        // 기존 매니저 → SUB_MANAGER로 강등
+        // (1) 위임 대상자 매니저 한도 먼저 체크 — 실패 시 기존 매니저 강등 같은 부작용 없음
+        assertManagerSlotAvailable(newManager);
+
+        // (2) 기존 매니저 → SUB_MANAGER로 강등
         CommunityUser oldCU = communityUserRepository.findByCommunityAndUser(community, oldManager)
-                .orElseThrow();
+                .orElseThrow(() -> new IllegalStateException("기존 매니저 권한 정보를 찾을 수 없습니다."));
         oldCU.setType(CommunityUserType.SUB_MANAGER);
         communityUserRepository.save(oldCU);
 
-        // 새 매니저 → MANAGER로 갱신 or 생성
+        // (3) 새 매니저 → MANAGER로 갱신 또는 생성
         upsertCommunityUser(community, newManager, CommunityUserType.MANAGER);
+    }
+
+    private void assertManagerSlotAvailable(UserBy candidate) {
+        long current = communityUserRepository.countByUserIdAndType(candidate.getUId(), CommunityUserType.MANAGER);
+        if (current >= MAX_MANAGERS) {
+            throw new ManagerLimitExceededException(
+                    "해당 회원은 이미 매니저로 운영 중인 커뮤니티가 " + current + "개입니다. " +
+                            "최대 " + MAX_MANAGERS + "개까지만 운영할 수 있어요."
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    protected UserBy getUserByEmailOrId(String emailOrId) {
+        return userByRepository.findByUEmail(emailOrId)
+                .or(() -> userByRepository.findById(emailOrId))
+                .orElseThrow(() -> new IllegalArgumentException("위임 대상 회원을 찾을 수 없습니다."));
     }
 
     // cid로 커뮤니티 조회 및 반환 & 매니저 권한 확인
