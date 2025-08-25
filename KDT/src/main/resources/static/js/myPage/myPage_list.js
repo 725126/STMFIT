@@ -27,13 +27,24 @@ function showTab(tabId, clickedBtn) {
     }
 
     // 버튼 스타일 토글
-    const buttons = document.querySelectorAll('#profileTabs button');
-    buttons.forEach(btn => btn.classList.remove('border-black', 'font-semibold', 'text-black'));
+    const tabBtns = document.querySelectorAll('#profileTabs button');
+    tabBtns.forEach(btn => btn.addEventListener('click', () => {
+        const name = btn.dataset.tab;
+        tabBtns.forEach(b => {
+            b.classList.remove('text-[#123458]','border-b-2','border-[#123458]', 'font-semibold');
+            b.classList.add('text-gray-500'); });
+        btn.classList.add('text-[#123458]','border-b-2','border-[#123458]', 'font-semibold');
+        btn.classList.remove('text-gray-500');
+        document.getElementById('tab-' + name).classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
 
-    if (clickedBtn) {
-        clickedBtn.classList.add('border-black', 'font-semibold');
-        clickedBtn.classList.remove('text-gray-500');
-    }
+    // buttons.forEach(btn => btn.classList.remove('border-black', 'font-semibold', 'text-black'));
+
+    // if (clickedBtn) {
+    //     clickedBtn.classList.add('border-black', 'font-semibold');
+    //     clickedBtn.classList.remove('text-gray-500');
+    // }
 
     if(tabId === "bookmarks"){
         paginationUI.classList.add('hidden');
@@ -56,7 +67,7 @@ function openMyProfileModal(button) {
 
     // 모달 제목 설정
     // userObj.uname은 없을 경우를 대비하여 기본값 설정
-    document.getElementById('myProfileModalTitle').innerHTML = `<span class="truncate block w-full"><i class="bi bi-person-fill pe-2"></i>${userObj.uname || '사용자 정보 수정'}</span>`;
+    // document.getElementById('myProfileModalTitle').innerHTML = `<span class="truncate block w-full"><i class="bi bi-person-fill pe-2"></i>${userObj.uname || '사용자 정보 수정'}</span>`;
     // 입력 필드에 데이터 채우기
     document.getElementById('modalUIdInput').value = userObj.uid || ''; // uid는 읽기 전용으로 가정
     document.getElementById('modalUNameInput').value = userObj.uname || '';
@@ -74,11 +85,24 @@ function openMyProfileModal(button) {
         const modalPhoneInput = document.getElementById('modalPhoneInput').value;
 
         let updateGender = null;
-        if (document.getElementById('genderMale').checked) {
+        const genderEl = document.querySelector('input[name="gender"]:checked');
+        if (genderEl) {
+            updateGender = genderEl.value; // value="male" 또는 value="female"
+        }
+
+        // 한글로 매핑
+        if (updateGender === 'male') {
             updateGender = '남';
-        } else if (document.getElementById('genderFemale').checked) {
+        } else if (updateGender === 'female') {
             updateGender = '여';
         }
+
+        // let updateGender = null;
+        // if (document.getElementById('genderMale').checked) {
+        //     updateGender = '남';
+        // } else if (document.getElementById('genderFemale').checked) {
+        //     updateGender = '여';
+        // }
 
         console.log('업데이트 요청 데이터:', {
             uid: userObj.uid,
@@ -207,10 +231,17 @@ function updatePagination(currentPage, totalElements, pageSize) {
     // --- 이전 버튼 ---
     const prev = document.createElement('button');
     prev.id = 'prevPageBtn';
-    prev.textContent = '이전';
+    prev.innerHTML = '<i data-lucide="chevron-left" class="w-4 h-4"></i>';
     prev.disabled = currentPage <= 1;
+    prev.className = "p-2 rounded-lg border bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed";
     prev.onclick = () => loadPage(currentPage - 1);
     container.appendChild(prev);
+    // const prev = document.createElement('button');
+    // prev.id = 'prevPageBtn';
+    // prev.textContent = '이전';
+    // prev.disabled = currentPage <= 1;
+    // prev.onclick = () => loadPage(currentPage - 1);
+    // container.appendChild(prev);
 
     const pageGroupSize = 5; // 한 번에 보여줄 페이지 번호 개수 (예: 1 2 3 4 5)
     const currentGroup = Math.ceil(currentPage / pageGroupSize); // 현재 페이지 그룹
@@ -225,56 +256,98 @@ function updatePagination(currentPage, totalElements, pageSize) {
     for (let i = startPage; i <= endPage; i++) {
         const pageBtn = document.createElement('button');
         pageBtn.textContent = i;
+        pageBtn.className = (i === currentPage)
+            ? "w-8 h-8 shrink-0 rounded-full bg-[#123458] text-white text-sm font-semibold"
+            : "w-8 h-8 shrink-0 rounded-full bg-white border text-gray-700 hover:bg-gray-50 text-sm";
         pageBtn.onclick = () => loadPage(i);
         if (i === currentPage) {
             pageBtn.disabled = true; // 현재 페이지는 클릭 비활성화
-            pageBtn.style.fontWeight = 'bold'; // 현재 페이지 강조
         }
         container.appendChild(pageBtn);
     }
+    // for (let i = startPage; i <= endPage; i++) {
+    //     const pageBtn = document.createElement('button');
+    //     pageBtn.textContent = i;
+    //     pageBtn.onclick = () => loadPage(i);
+    //     if (i === currentPage) {
+    //         pageBtn.disabled = true; // 현재 페이지는 클릭 비활성화
+    //         pageBtn.style.fontWeight = 'bold'; // 현재 페이지 강조
+    //     }
+    //     container.appendChild(pageBtn);
+    // }
 
+    // --- 다음 버튼 ---
     const next = document.createElement('button');
     next.id = 'nextPageBtn';
-    next.textContent = '다음';
+    next.innerHTML = '<i data-lucide="chevron-right" class="w-4 h-4"></i>';
     next.disabled = isLastPage;
+    next.className = "p-2 rounded-lg border bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed";
     next.onclick = () => loadPage(currentPage + 1);
     container.appendChild(next);
+    // const next = document.createElement('button');
+    // next.id = 'nextPageBtn';
+    // next.textContent = '다음';
+    // next.disabled = isLastPage;
+    // next.onclick = () => loadPage(currentPage + 1);
+    // container.appendChild(next);
+
+    // Lucide 아이콘 렌더링
+    if (window.lucide?.createIcons) lucide.createIcons();
+}
+
+function extractText(html, maxLength = 100) {
+    // HTML 태그 제거
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html;
+    const text = tmp.textContent || tmp.innerText || "";
+
+    // 지정한 길이까지만 잘라내기
+    return text.length > maxLength ? text.substring(0, maxLength) + "…" : text;
 }
 
 function createItemElement(item, tabType) {
     const itemContainerDiv = document.createElement('div');
-    itemContainerDiv.className = 'space-y-4 pt-4';
+    itemContainerDiv.className = 'border-b p-4';
 
     let innerHtmlContent = '';
     const defaultThumbnailUrl = '/images/default_thumbnail.png';
 
     if (tabType === 'posts') {
         const thumbnailUrl = item.postThumbnailUrl ? item.postThumbnailUrl : (item.gameThumbnailUrl ? item.gameThumbnailUrl : defaultThumbnailUrl);
+        const rawContent = item.postContent;
+        const shortText = extractText(rawContent, 50);
 
         innerHtmlContent = `
             <a href="/community/read/findMyPost/${item.postId}" class="block">
-                <div class="flex items-start border-b pb-3">
+                <div class="flex items-start">
                     <div class="mr-3 shrink-0">
                         <img src="${thumbnailUrl}" alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="block w-full font-semibold truncate shortContent">${item.postTitle}</p>
-                        <span class="shortContent">${item.postContent}</span>
-                        <div class="text-xs text-gray-500 mt-1">
-                            <span>${item.postTimeAgo}</span>
-                            · <i class="bi bi-chat"></i> <span>${item.postCommentCount}</span>
-                            · <span><i>${item.gameName || '게임 이름 없음'}</i></span>
+                        <span class="shortContent text-sm text-gray-600 block w-full truncate">${shortText}</span>
+                        <div class="text-xs text-gray-500 mt-1 flex items-center gap-2">
+                            <span class="shrink-0">${item.postTimeAgo}</span>
+                            · 
+                            <span class="shrink-0 inline-flex items-center gap-1">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                <span>${item.postCommentCount}</span>
+                            </span>
+                            · 
+                            <span class="truncate max-w-[120px] inline-block align-bottom">
+                                <i>${item.gameName || '게임 이름 없음'}</i>
+                            </span>
                         </div>
                     </div>
                 </div>
             </a>
         `;
     } else if (tabType === 'comments') {
-        const thumbnailUrl = item.profileUrl ? item.profileUrl : defaultThumbnailUrl;
+        // const thumbnailUrl = item.profileUrl ? item.profileUrl : defaultThumbnailUrl;
 
         innerHtmlContent = `
             <a href="/community/read/findMyPost/${item.postId}" class="block">
-                <div class="flex items-start border-b pb-3">
+                <div class="flex items-start">
                     <div class="mr-3 shrink-0">
                         <img src="${item.postDTO.gameUrl}"
                              alt="글쓴이 섬네일" class="rounded w-16 h-16 object-cover"/>
@@ -282,10 +355,15 @@ function createItemElement(item, tabType) {
                     <div class="flex-1 min-w-0">
                         <p class="block w-full font-semibold truncate shortContent">${item.postDTO.title}</p>
                         <div class="text-sm text-gray-800 mt-0.5 shortContent">${item.content}</div>
-                        <div class="text-xs text-gray-500 mt-1">
+                        <div class="text-xs text-gray-500 mt-1 flex items-center gap-2">
                             <span>${item.timeAgo}</span>
-                            · 좋아요 <span>${item.recommendCount || '0'}</span>
-                            · <span>${item.postDTO.gameName || '게임 이름 없음'}</span>
+                            · 
+                            <span class="inline-flex items-center gap-1">
+                                <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+                                <span>${item.recommendCount || '0'}</span>
+                            </span>
+                            · 
+                            <span>${item.postDTO.gameName || '게임 이름 없음'}</span>
                         </div>
                     </div>
                 </div>
@@ -296,19 +374,27 @@ function createItemElement(item, tabType) {
 
         innerHtmlContent = `
             <a href="/community/read/findMyPost/${item.postId}" class="block">
-                <div class="flex items-start border-b pb-3">
+                <div class="flex items-start">
                     <div class="mr-3 shrink-0">
                         <img src="${thumbnailUrl}" alt="게임 섬네일" class="rounded w-16 h-16 object-cover"/>
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="block w-full font-semibold truncate shortContent">${item.postTitle}</p>
                         <span class="shortContent">${item.postContent}</span>
-                        <div class="text-xs text-gray-500 mt-1">
+                         <div class="text-xs text-gray-500 mt-1 flex items-center gap-2">
                             <span>${item.postTimeAgo}</span>
-                            · <i class="bi bi-chat"></i> <span>${item.postCommentCount}</span>
-                            · <span><i>${item.gameName || '게임 이름 없음'}</i></span>
+                            · 
+                            <span class="inline-flex items-center gap-1">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                <span>${item.postCommentCount}</span>
+                            </span>
+                            · 
+                            <span class="truncate max-w-[120px] inline-block align-bottom">
+                                <i>${item.gameName || '게임 이름 없음'}</i>
+                            </span>
                         </div>
                     </div>
+                    
                 </div>
             </a>
         `;

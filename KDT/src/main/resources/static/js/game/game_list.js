@@ -386,9 +386,17 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
             </div>
             <div class="px-2 py-1 space-y-0.5">
                 <div class="text-[12px] font-semibold text-gray-800 truncate">${name}</div>
-                <div class="text-[10px] text-gray-500">${formatDateSelf(releaseDate, 'yyyy-MM-dd')}</div>
+                 <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                    <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+                    <span>${formatDateSelf(releaseDate, 'yyyy-MM-dd')}</span>
+                </div>
             </div>
         `;
+
+        // 아이콘 렌더링
+        if (window.lucide?.createIcons) {
+            lucide.createIcons();
+        }
 
         cardList.appendChild(cardDiv);
     });

@@ -16,7 +16,10 @@
 <div layout:fragment="favorite-list" class="max-w-md mx-auto px-4 py-6 mt-12 mb-12">
     <!-- 커뮤니티 수 섹션 -->
     <div class="px-1 bg-white text-sm flex justify-between py-2">
-        <h2><i class="bi bi-people-fill"></i> 나의 커뮤니티</h2>
+        <h2 class="flex items-center gap-2">
+            <svg data-lucide="users" class="w-5 h-5"></svg>
+            나의 커뮤니티
+        </h2>
         <span class="text-sm text-gray-500">총 <strong>[[${managedCommunitiesSize + favoritesSize}]]</strong>건</span>
     </div>
 
@@ -37,17 +40,18 @@
             <!-- 커뮤니티 목록 (펼침 영역) -->
             <div x-show="open" x-transition class="px-4 pb-3 pt-1">
                 <th:block th:if="${!#lists.isEmpty(managedCommunities)}">
+                    <!-- 페이지 이동 : onclick="goToPageAndSaveBack(this.dataset.url)" -->
                     <div th:each="community : ${managedCommunities}"
                          class="flex items-center gap-3 py-3 border-b last:border-none"
                          th:attr="data-url=${community.url}"
-                         onclick="goToPageAndSaveBack(this.dataset.url)">
+                         onclick="location.href=this.dataset.url">
                         <img th:src="${community.game.thumbnailUrl}" alt="게임 썸네일"
                              class="w-12 h-12 rounded-lg object-cover"/>
                         <div class="flex-1 min-w-0">
                             <p class="font-semibold text-sm truncate">
                                 [[${'[' + community.game.name + '] ' + community.name}]]
                             </p>
-                            <p class="text-xs text-gray-500 flex items-center gap-2 mt-1">
+                            <p class="text-xs text-gray-500 flex items-center mt-1">
                                 <!-- 매니저 / 부매니저 뱃지 -->
                                 <span th:if="${#maps.containsKey(myRoleMap, community.cId) and myRoleMap[community.cId].name() == 'MANAGER'}"
                                       class="bg-blue-100 text-blue-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">
@@ -68,8 +72,8 @@
                                 </span>
                             </p>
                         </div>
-                        <a th:href="@{/community/list(cId=${community.cId})}"
-                           onclick="sessionStorage.setItem('prevUrl', window.location.href)"
+                        <!-- 페이지 이동 : onclick="sessionStorage.setItem('prevUrl', window.location.href)" -->
+                        <a th:href="${community.url}"
                            class="text-sm text-[#123458] font-medium">
                             <i data-lucide="external-link" class="w-5 h-5 stroke-[1.5]"></i>
                         </a>
@@ -93,9 +97,10 @@
                 </div>
             </div>
 
+            <!-- 페이지 이동 onclick="goToPageAndSaveBack(this.dataset.url)" -->
             <div th:each="favorite : ${favorites}" class="flex items-center gap-3 py-3"
                  th:attr="data-url=${favorite.community.getUrl()}"
-                 onclick="goToPageAndSaveBack(this.dataset.url)">
+                 onclick="location.href=this.dataset.url">
                 <img th:src="${favorite.community.game.thumbnailUrl}" alt="게임 썸네일"
                      class="w-12 h-12 rounded-lg object-cover"/>
                 <div class="flex-1 min-w-0">

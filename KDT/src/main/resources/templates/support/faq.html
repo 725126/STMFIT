@@ -11,7 +11,8 @@
 <div class="my-16" layout:fragment="support-faq">
 <div class="max-w-md mx-auto mt-8 p-4">
     <header class="flex items-center mb-6">
-        <button onclick="history.back()" class="text-gray-600 mr-4">
+        <!-- 뒤로가기 버튼 : onclick="history.back()" -->
+        <button type="button" class="text-gray-600 mr-4">
             <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
         </button>
         <h1 class="text-xl font-bold">자주 묻는 질문 (Q&A)</h1>
@@ -21,11 +22,11 @@
         <div class="border rounded-lg overflow-hidden">
             <button class="w-full flex justify-between items-center p-4 bg-white"
                     onclick="toggleFaq(this)">
-                <span>Steam 계정은 어떻게 연동하나요?</span>
+                <span>회원가입은 어떻게 하나요?</span>
                 <i class="bi bi-chevron-down transition-transform duration-200"></i>
             </button>
             <div class="hidden p-4 bg-gray-100 text-gray-700 text-sm rounded-b-lg">
-                로그인 페이지에서 ‘Steam으로 로그인’ 버튼 클릭 후 Steam 인증을 진행하면 자동으로 연동됩니다.
+                스팀핏은 별도의 회원가입 없이 구글/카카오/스팀 계정으로 간편 로그인이 가능합니다.
             </div>
         </div>
         <!-- FAQ Item 2 -->
@@ -43,25 +44,26 @@
         <div class="border rounded-lg overflow-hidden">
             <button class="w-full flex justify-between items-center p-4 bg-white"
                     onclick="toggleFaq(this)">
-                <span>디스코드 연동은 어떻게 하나요?</span>
+                <span>디스코드 url 등록은 어떻게 하나요?</span>
                 <i class="bi bi-chevron-down transition-transform duration-200"></i>
             </button>
             <div class="hidden p-4 bg-gray-100 text-gray-700 text-sm rounded-b-lg">
-                커뮤니티 관리 메뉴에서 ‘디스코드 연동’ 선택 후 초대 링크를 입력하고 저장하세요. <br>
+                커뮤니티 생성 시에 등록 가능합니다.<br>
+                이후에는 커뮤니티 관리 메뉴에서 ‘디스코드 url 등록’ 선택 후 초대 링크를 입력하고 저장하세요. <br>
                 (해당 기능은 커뮤니티 관리자(매니저/부매니저)만 사용가능합니다.)
             </div>
         </div>
         <!-- FAQ Item 4 -->
-        <div class="border rounded-lg overflow-hidden">
-            <button class="w-full flex justify-between items-center p-4 bg-white"
-                    onclick="toggleFaq(this)">
-                <span>파티 모집 글은 어떻게 작성하나요?</span>
-                <i class="bi bi-chevron-down transition-transform duration-200"></i>
-            </button>
-            <div class="hidden p-4 bg-gray-100 text-gray-700 text-sm rounded-b-lg">
-                ‘파티’ 카테고리에서 글 쓰기 클릭 후 내용 작성, 디스코드 연동 옵션 체크 후 등록하세요.
-            </div>
-        </div>
+<!--        <div class="border rounded-lg overflow-hidden">-->
+<!--            <button class="w-full flex justify-between items-center p-4 bg-white"-->
+<!--                    onclick="toggleFaq(this)">-->
+<!--                <span></span>-->
+<!--                <i class="bi bi-chevron-down transition-transform duration-200"></i>-->
+<!--            </button>-->
+<!--            <div class="hidden p-4 bg-gray-100 text-gray-700 text-sm rounded-b-lg">-->
+<!--                Steam API에서 출시 예정 게임을 불러와, 위시리스트 등록 수가 일정 기준 이상인 게임만 캘린더에 표시됩니다.-->
+<!--            </div>-->
+<!--        </div>-->
         <!-- FAQ Item 5 -->
         <div class="border rounded-lg overflow-hidden">
             <button class="w-full flex justify-between items-center p-4 bg-white"
@@ -69,7 +71,7 @@
                 <span class="text-start ml-2">관리자(매니저/부매니저) 전용 게시판 설정은 어떻게 하나요?</span>
                 <i class="bi bi-chevron-down transition-transform duration-200"></i>
             </button>
-            <div class="p-4 bg-gray-100 text-gray-700 text-sm rounded-b-lg">
+            <div class="hidden p-4 bg-gray-100 text-gray-700 text-sm rounded-b-lg">
                 카테고리 관리 메뉴에서 '
                 <i data-lucide="shield" class="inline-block align-text-bottom w-4 h-4 stroke-[1.5] text-gray-400" aria-hidden="true"></i>
                 '를 활성화하면 매니저/부매니저만 글 작성이 가능합니다.

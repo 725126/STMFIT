@@ -6,46 +6,109 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>메인 데스크</title>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#123458',
+                        brand2: '#0065F8'
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<div class="min-h-screen bg-gray-50 text-gray-900 p-4 my-16" layout:fragment="point-main-desk">
-    <div class="max-w-6xl mx-auto grid gap-6 lg:grid-cols-3 gap-3">
-        <div class="lg:col-span-2 flex flex-col gap-5">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="flex items-center gap-2 text-2xl font-bold">
-                        <svg data-lucide="scan-face" class="w-6 h-6 text-purple-600" stroke-width="2"
-                             aria-hidden="true"></svg>
-                        <span>게임 리스트</span>
-                    </div>
-                </div>
-                <div class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <!-- 잔액 카드 -->
-                    <div class="flex items-center gap-3 bg-white dark:bg-[#1f2d4a] px-4 py-2 rounded-xl border flex-shrink-0">
-                        <svg data-lucide="user" class="w-5 h-5" stroke-width="2" aria-hidden="true"></svg>
-                        <div class="flex flex-col">
-                            <div class="text-[10px] font-medium text-white">내 잔액</div>
-                            <div class="font-semibold text-base text-white" id="balance-label" th:text="${userByDTO.actScore} + ' pts'"></div>
-                        </div>
-                    </div>
-
-                    <!-- 액션 버튼 그룹 -->
-                    <div class="flex flex-wrap gap-2 items-center">
-                        <a
-                                id="odd-even"
-                                href="/point/odd-even"
-                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-800 text-white hover:bg-gray-700 transition">
-                            <span class="text-sm font-medium text-white">홀 짝</span>
-                        </a>
-                        <a
-                                id="stock"
-                                href="/point/stock"
-                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-800 text-white hover:bg-gray-700 transition">
-                            <span class="text-sm font-medium text-white">간단 주식</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
+<div class="min-h-screen" layout:fragment="point-main-desk">
+    <div class="mt-16 flex items-center justify-between px-4 py-3 border-b">
+        <div class="flex items-center gap-2">
+            <!-- 뒤로가기 버튼 : onclick="history.back()" -->
+            <button type="button" class="text-[#123458] text-lg">
+                <svg data-lucide="chevron-left" class="w-6 h-6"></svg>
+            </button>
+            <h1 class="text-xl font-bold text-[#123458]">게임 리스트</h1>
         </div>
     </div>
+
+    <!-- 잔액/액션 영역 -->
+    <section class="space-y-3 p-4">
+        <!-- 잔액 카드 (가독성 개선) -->
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand to-brand2 text-white shadow-soft">
+            <div class="p-4 flex items-center gap-3">
+                <div class="shrink-0 rounded-xl bg-white/15 p-2">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1">
+                    <p class="text-xs/4 opacity-80">내 잔액</p>
+                    <p id="balanceLabel" class="text-lg font-semibold tracking-tight" th:text="${userByDTO.actScore} + ' pts'">0 pts</p>
+                </div>
+<!--                <button type="button" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg"-->
+<!--                        onclick="showToast('포인트 충전은 준비 중이에요.', null, {type:'info'})">-->
+<!--                    충전-->
+<!--                </button>-->
+            </div>
+        </div>
+
+        <!-- 액션 버튼 그룹 (모바일 2열) -->
+        <div class="grid grid-cols-2 gap-3">
+            <a href="/point/odd-even" class="group flex items-center gap-2 rounded-2xl border bg-white px-4 py-3 shadow-soft hover:shadow transition">
+                <i data-lucide="dice-6" class="w-5 h-5 text-brand"></i>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-semibold">홀 짝</p>
+                    <p class="text-[11px] text-gray-500 truncate">간단 확률 게임</p>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition"></i>
+            </a>
+            <a href="/point/stock" class="group flex items-center gap-2 rounded-2xl border bg-white px-4 py-3 shadow-soft hover:shadow transition">
+                <i data-lucide="line-chart" class="w-5 h-5 text-brand"></i>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-semibold">간단 주식</p>
+                    <p class="text-[11px] text-gray-500 truncate">모의 베팅 보드</p>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition"></i>
+            </a>
+        </div>
+    </section>
+
+
+<!--    <div class="max-w-6xl mx-auto grid gap-6 lg:grid-cols-3 gap-3">-->
+<!--        <div class="lg:col-span-2 flex flex-col gap-5">-->
+<!--            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">-->
+<!--                <div class="flex items-center gap-3">-->
+<!--                    <div class="flex items-center gap-2 text-2xl font-bold">-->
+<!--                        <svg data-lucide="scan-face" class="w-6 h-6 text-purple-600" stroke-width="2"-->
+<!--                             aria-hidden="true"></svg>-->
+<!--                        <span>게임 리스트</span>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">-->
+<!--                    &lt;!&ndash; 잔액 카드 &ndash;&gt;-->
+<!--                    <div class="flex items-center gap-3 bg-white dark:bg-[#1f2d4a] px-4 py-2 rounded-xl border flex-shrink-0">-->
+<!--                        <svg data-lucide="user" class="w-5 h-5" stroke-width="2" aria-hidden="true"></svg>-->
+<!--                        <div class="flex flex-col">-->
+<!--                            <div class="text-[10px] font-medium text-white">내 잔액</div>-->
+<!--                            <div class="font-semibold text-base text-white" id="balance-label" th:text="${userByDTO.actScore} + ' pts'"></div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    &lt;!&ndash; 액션 버튼 그룹 &ndash;&gt;-->
+<!--                    <div class="flex flex-wrap gap-2 items-center">-->
+<!--                        <a-->
+<!--                                id="odd-even"-->
+<!--                                href="/point/odd-even"-->
+<!--                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-800 text-white hover:bg-gray-700 transition">-->
+<!--                            <span class="text-sm font-medium text-white">홀 짝</span>-->
+<!--                        </a>-->
+<!--                        <a-->
+<!--                                id="stock"-->
+<!--                                href="/point/stock"-->
+<!--                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-800 text-white hover:bg-gray-700 transition">-->
+<!--                            <span class="text-sm font-medium text-white">간단 주식</span>-->
+<!--                        </a>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
 </div>
 </html>

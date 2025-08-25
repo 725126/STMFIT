@@ -56,8 +56,7 @@
                         </button>
 
                         <!-- 💰 가격 -->
-                        <div
-                                class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                        <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
                             <!-- 원가 -->
                             <div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300"
                                  th:if="${game.discount != '0'}"
@@ -82,8 +81,18 @@
 
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate" th:text="${game.name}">게임명</div>
-                        <div class="text-[10px] text-gray-500"
-                             th:text="'발매일: ' + ${@custom.formatDate(game.releaseDate, 'yyyy-MM-dd')}"></div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                                <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+                                <span th:text="${@custom.formatDate(game.releaseDate, 'yyyy-MM-dd')}"></span>
+                            </div>
+                            <!-- 한국어 지원 여부 -->
+                            <div th:if="${game.koreanSupport}" class=" flex items-center gap-1">
+                                <i data-lucide="languages" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            </div>
+                        </div>
+<!--                        <div class="text-[10px] text-gray-500"-->
+<!--                             th:text="'발매일: ' + ${@custom.formatDate(game.releaseDate, 'yyyy-MM-dd')}"></div>-->
                     </div>
                 </div>
             </div>
@@ -94,7 +103,7 @@
             <div class="flex justify-between items-center mb-2">
                 <!-- 제목 + 더보기 (PC용) -->
                 <h2 class="text-lg font-semibold flex items-center">
-                    <svg data-lucide="gamepad-2" class="w-5 h-5 mr-2" stroke-width="2" aria-hidden="true"></svg>
+                    <svg data-lucide="tags" class="w-5 h-5 mr-2" stroke-width="2" aria-hidden="true"></svg>
                     장르별 인기 게임
                     <a href="/game/list"
                        class="ml-3 text-sm text-[#123458] hover:underline font-normal hidden sm:inline">더보기</a>
@@ -149,7 +158,6 @@
                                      th:text="무료"></div>
                             </th:block>
                         </div>
-
                         <!-- 썸네일 -->
                         <img th:src="${game.thumbnailUrl}" th:alt="${game.name}"
                              th:attr="data-name=${game.name}, data-url=${game.gameUrl}, data-appid=${game.appid}"
@@ -159,8 +167,18 @@
 
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate" th:text="${game.name}">게임명</div>
-                        <div class="text-[10px] text-gray-500"
-                             th:text="'발매일: ' + ${@custom.formatDate(game.releaseDate, 'yyyy-MM-dd')}"></div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                                <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+                                <span th:text="${@custom.formatDate(game.releaseDate, 'yyyy-MM-dd')}"></span>
+                            </div>
+                            <!-- 한국어 지원 여부 -->
+                            <div th:if="${game.koreanSupport}" class=" flex items-center gap-1">
+                                <i data-lucide="languages" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            </div>
+                        </div>
+                        <!--                        <div class="text-[10px] text-gray-500"-->
+<!--                             th:text="'발매일: ' + ${@custom.formatDate(game.releaseDate, 'yyyy-MM-dd')}"></div>-->
                     </div>
                 </div>
             </div>
