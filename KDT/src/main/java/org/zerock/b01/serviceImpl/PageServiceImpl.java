@@ -58,7 +58,6 @@ public class PageServiceImpl implements PageService {
         String status = pageRequestDTO.getStatus();
         Set<String> tags = pageRequestDTO.getTags();
 
-
         Pageable pageable = pageRequestDTO.getPageable("regDate");
 
         Page<GameDTO> result = gameRepository

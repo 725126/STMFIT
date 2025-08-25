@@ -79,8 +79,10 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
 
         // keyword로 여러 필드 검색
         if (keyword != null && !keyword.isEmpty()) {
-            booleanBuilder.and(game.appid.contains(keyword))
-                    .or(game.name.contains(keyword));
+            BooleanBuilder keywordBuilder = new BooleanBuilder();
+            keywordBuilder.or(game.appid.contains(keyword));
+            keywordBuilder.or(game.name.contains(keyword));
+            booleanBuilder.and(keywordBuilder);
         }
 
         if (name != null && !name.isEmpty()) {
