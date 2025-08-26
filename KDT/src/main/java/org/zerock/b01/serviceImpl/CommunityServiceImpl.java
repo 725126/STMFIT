@@ -13,7 +13,6 @@ import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.dto.RestoreResult;
 import org.zerock.b01.repository.*;
 import org.zerock.b01.service.CommunityService;
-import org.zerock.b01.service.DiscordService;
 import org.zerock.b01.service.TimeService;
 
 import java.time.LocalDate;
@@ -32,7 +31,6 @@ public class CommunityServiceImpl implements CommunityService {
     private final UserByRepository userByRepository;
     private final CategoryRepository categoryRepository;
     private final CommunityUserRepository communityUserRepository;
-    private final DiscordService discordService;
     private final PostRepository postRepository;
 
     private static final int MAX_MANAGERS = 5;
