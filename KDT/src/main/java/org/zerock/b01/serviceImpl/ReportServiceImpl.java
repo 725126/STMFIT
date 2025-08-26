@@ -29,11 +29,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ReportServiceImpl implements ReportService {
-    private static final Logger log = LogManager.getLogger(ReportServiceImpl.class);
     private final PostRepository postRepository;
     private final UserByRepository userByRepository;
     private final PostReportRepository postReportRepository;
-    private final CommunityRepository communityRepository;
 
     // 게시글 신고
     @Transactional

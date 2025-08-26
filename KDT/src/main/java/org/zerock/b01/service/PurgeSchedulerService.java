@@ -1,6 +1,7 @@
 package org.zerock.b01.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,7 @@ import org.zerock.b01.repository.PostRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Log4j2
 @Service
 @RequiredArgsConstructor
 public class PurgeSchedulerService {
@@ -21,6 +23,7 @@ public class PurgeSchedulerService {
     @Transactional
     @Scheduled(cron = "0 */10 * * * *", zone = "Asia/Seoul")
     public void purgePosts() {
+        log.info("[purgePosts] tick: {}", LocalDateTime.now());
         final int CHUNK = 500;
         while (true) {
             List<Long> ids = postRepository.findDeletablePostIds(LocalDateTime.now(),
@@ -32,8 +35,7 @@ public class PurgeSchedulerService {
             postRepository.deleteCommentsByPostIds(ids);
             postRepository.deleteLikesByPostIds(ids);
             postRepository.deleteReportsByPostIds(ids);
-            // 이미지: orphanRemoval(true)이므로 Post 삭제 시 자동 정리(남은 외래키 없음)
-
+            postRepository.deleteImagesByPostIds(ids);
             postRepository.deletePostsByIds(ids);
         }
     }
@@ -43,6 +45,7 @@ public class PurgeSchedulerService {
     @Scheduled(cron = "0 0 3 * * *", zone = "Asia/Seoul")
     public void purgeCategories() {
         final int CHUNK = 200;
+        log.info("[purgeCategories] tick: {}", LocalDateTime.now());
         while (true) {
             List<Long> caIds = categoryRepository.findDeletableCategoryIds(LocalDateTime.now(),
                     PageRequest.of(0, CHUNK));

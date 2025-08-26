@@ -18,8 +18,16 @@
 <!-- ✅ [1] 검색 화면 오버레이 -->
 <div id="searchPage" class="hidden fixed inset-0 bg-white z-[999] flex flex-col">
     <div class="p-4 border-b flex items-center">
-        <input type="text" id="searchInput" placeholder="게임 검색..." class="w-full border px-4 py-2 rounded-md"
-               oninput="searchGames(this.value)" autofocus>
+        <div class="relative w-full">
+            <svg data-lucide="search"
+                 class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></svg>
+            <input type="text" id="searchInput"
+                   placeholder="게임 검색..."
+                   class="w-full pl-9 pr-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#123458]"
+                   oninput="searchGames(this.value)" autofocus>
+        </div>
+        <!--        <input type="text" id="searchInput" placeholder="게임 검색..." class="w-full border px-4 py-2 rounded-md"-->
+<!--               oninput="searchGames(this.value)" autofocus>-->
         <button class="ml-2 text-gray-500" onclick="closeSearchPage()">
             <i data-lucide="x" class="w-6 h-6 stroke-[1.5]"></i>
         </button>
@@ -101,20 +109,22 @@
                         </li>
                         <hr class="my-1">
                     </th:block>
-                    <li>
-                        <a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100">
-                            <i data-lucide="megaphone" class="w-4 h-4 stroke-[1.5] me-2"></i> 공지사항
-                        </a>
-                    </li>
+<!--                    <li>-->
+<!--                        <a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100">-->
+<!--                            <i data-lucide="megaphone" class="w-4 h-4 stroke-[1.5] me-2"></i> 공지사항-->
+<!--                        </a>-->
+<!--                    </li>-->
                     <li>
                         <a href="/support/faq" class="flex items-center px-4 py-2 hover:bg-gray-100">
                             <i data-lucide="help-circle" class="w-4 h-4 stroke-[1.5] me-2"></i> 자주 묻는 질문
                         </a>
                     </li>
                     <li><a onclick="pathFileDownLoad('/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">게임 데이터
-                        저장</a></li>
+                        저장
+                    </a></li>
                     <li><a onclick="gameUpdate('3417780', '/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">업데이트
-                        테스트</a></li>
+                        테스트
+                    </a></li>
                 </ul>
             </div>
         </div>
