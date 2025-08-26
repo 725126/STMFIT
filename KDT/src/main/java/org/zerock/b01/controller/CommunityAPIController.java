@@ -30,6 +30,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 @RequestMapping("/api/community")
 public class CommunityAPIController {
+
     private final CommunityService communityService;
     private final CommunityUserService communityUserService;
     private final CategoryService categoryService;
