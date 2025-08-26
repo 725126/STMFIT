@@ -134,8 +134,8 @@ public class CommunityServiceImpl implements CommunityService {
     }
 
     @Override
-    public List<CommunityDTO> findCreateCommunity(String uId) {
-        return communityUserRepository.findCommunityByCreator(uId).stream().map(community -> {
+    public List<CommunityDTO> findCreateCommunity(String uId) { // create X , 운영 커뮤니티 가져오는 로직
+        return communityRepository.findByOperator(uId).stream().map(community -> {
             CommunityDTO dto = modelMapper.map(community, CommunityDTO.class);
             dto.setCId(community.getCId());
             dto.setName(community.getName());
