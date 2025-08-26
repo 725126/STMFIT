@@ -108,18 +108,19 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
     );
 
     @Query("""
-        SELECT COUNT(r) FROM PostReport r
-        WHERE (:reason IS NULL OR r.reason = :reason)
-          AND (
-               :keyword IS NULL OR
-               LOWER(r.post.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-               LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-               LOWER(r.post.writer.uName) LIKE LOWER(CONCAT('%', :keyword, '%'))
-          )
-          AND r.regDate >= :todayStart AND r.regDate < :todayEnd
-          AND (:from IS NULL OR r.regDate >= :from)
-          AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
-    """)
+                SELECT COUNT(r) FROM PostReport r
+                WHERE (:reason IS NULL OR r.reason = :reason)
+                  AND (
+                       :keyword IS NULL OR
+                       LOWER(r.post.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+                       LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+                       LOWER(r.post.writer.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+                       CAST(r.post.pid AS string) LIKE CONCAT('%', :keyword, '%')
+                  )
+                  AND r.regDate >= :todayStart AND r.regDate < :todayEnd
+                  AND (:from IS NULL OR r.regDate >= :from)
+                  AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
+            """)
     long countToday(
             @Param("reason") ReportReason reason,
             @Param("keyword") String keyword,
@@ -138,7 +139,8 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
           AND ( :keyword IS NULL OR
                 LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
                 LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-                LOWER(r.post.writer.uName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                LOWER(r.post.writer.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+                CAST(r.post.pid AS string) LIKE CONCAT('%', :keyword, '%')
               )
           AND (:from IS NULL OR r.regDate >= :from)
           AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
@@ -161,7 +163,8 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
           AND ( :keyword IS NULL OR
                 LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
                 LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-                LOWER(r.post.writer.uName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                LOWER(r.post.writer.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+                CAST(r.post.pid AS string) LIKE CONCAT('%', :keyword, '%')
               )
           AND (:from IS NULL OR r.regDate >= :from)
           AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
@@ -183,7 +186,8 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
           AND ( :keyword IS NULL OR
                 LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
                 LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-                LOWER(r.post.writer.uName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                LOWER(r.post.writer.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+                CAST(r.post.pid AS string) LIKE CONCAT('%', :keyword, '%')
               )
           AND r.regDate >= :todayStart AND r.regDate < :todayEnd
           AND (:from IS NULL OR r.regDate >= :from)
@@ -212,7 +216,8 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
     AND ( :keyword IS NULL OR
           LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
           LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-          LOWER(w.uName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+          LOWER(w.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+          CAST(r.post.pid AS string) LIKE CONCAT('%', :keyword, '%')
         )
     AND (:from IS NULL OR r.regDate >= :from)
     AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
@@ -240,7 +245,8 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
     AND ( :keyword IS NULL OR
           LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
           LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-          LOWER(w.uName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+          LOWER(w.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+          CAST(r.post.pid AS string) LIKE CONCAT('%', :keyword, '%')
         )
     AND (:from IS NULL OR r.regDate >= :from)
     AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)
@@ -275,7 +281,8 @@ public interface PostReportRepository extends JpaRepository<PostReport, Long> {
                 AND ( :keyword IS NULL OR
                       LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
                       LOWER(r.reporter.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-                      LOWER(w.uName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                      LOWER(w.uName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+                      CAST(r.post.pid AS string) LIKE CONCAT('%', :keyword, '%')
                     )
                 AND (:from IS NULL OR r.regDate >= :from)
                 AND (:toPlusOne IS NULL OR r.regDate < :toPlusOne)

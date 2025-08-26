@@ -135,12 +135,12 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
     // 카테고리 복원 시: 해당 카테고리의 게시글이 DELETED 상태라면 PUBLIC으로, 삭제예정시간은 초기화
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
-        UPDATE Post p
-           SET p.visibility = :toVisibility,
-               p.deleteDueAt = :deleteDueAt
-         WHERE p.category.caId = :caId
-           AND p.visibility = :fromVisibility
-        """)
+            UPDATE Post p
+               SET p.visibility = :toVisibility,
+                   p.deleteDueAt = :deleteDueAt
+             WHERE p.category.caId = :caId
+               AND p.visibility = :fromVisibility
+            """)
     int updateVisibilityAndDeleteDueAtByCategory(@Param("caId") Long caId,
                                                  @Param("fromVisibility") Visibility fromVisibility,
                                                  @Param("toVisibility") Visibility toVisibility,
@@ -148,22 +148,22 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
 
     // === 물리 삭제용 메서드 ===
     @Query("""
-        SELECT p.pid FROM Post p
-        WHERE p.visibility = org.zerock.b01.domain.Visibility.DELETED
-          AND p.deleteDueAt IS NOT NULL
-          AND p.deleteDueAt <= :now
-        ORDER BY p.pid ASC
-    """)
+                SELECT p.pid FROM Post p
+                WHERE p.visibility = org.zerock.b01.domain.Visibility.DELETED
+                  AND p.deleteDueAt IS NOT NULL
+                  AND p.deleteDueAt <= :now
+                ORDER BY p.pid ASC
+            """)
     List<Long> findDeletablePostIds(@Param("now") LocalDateTime now, Pageable limit);
 
     // 의존 데이터 정리 (댓글 추천 → 댓글 → 좋아요 → 신고 → 이미지(Orphan) 순)
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
-        DELETE FROM CommentRecommend cr
-        WHERE cr.comment.coId IN (
-          SELECT c.coId FROM Comment c WHERE c.post.pid IN :postIds
-        )
-    """)
+                DELETE FROM CommentRecommend cr
+                WHERE cr.comment.coId IN (
+                  SELECT c.coId FROM Comment c WHERE c.post.pid IN :postIds
+                )
+            """)
     int deleteCommentRecommendsByPostIds(@Param("postIds") List<Long> postIds);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
@@ -177,6 +177,13 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM PostReport pr WHERE pr.post.pid IN :postIds")
     int deleteReportsByPostIds(@Param("postIds") List<Long> postIds);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+                DELETE FROM PostImage pi
+                WHERE pi.post.pid IN :postIds
+            """)
+    int deleteImagesByPostIds(@Param("postIds") List<Long> postIds);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM Post p WHERE p.pid IN :postIds")

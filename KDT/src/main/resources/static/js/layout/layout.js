@@ -57,13 +57,30 @@ async function searchGames(query) {
     container.innerHTML = '';
     results.forEach(game => {
         const div = document.createElement('li');
-        div.className = 'bg-gray-100 rounded p-3 cursor-pointer hover:bg-gray-200';
-        div.innerHTML = `<div class='font-semibold'>🎮 ${game.title}</div>
-<div class='text-sm text-gray-600'>${game.communityCheck === "true" ? '커뮤니티 O' : '커뮤니티 X'} / 유저 수 : ${game.favoriteCount}</div>`;
+        div.className = 'group bg-white dark:bg-[#0f172a] rounded-2xl border border-gray-200 dark:border-gray-700 px-4 py-3 hover:shadow-sm active:opacity-95 transition select-none';
+        div.innerHTML = `<div class="font-semibold leading-6 prose prose-sm max-w-none">
+                              <i data-lucide="gamepad" class="inline w-5 h-5 -mt-[1px] text-[#123458] shrink-0 align-text-bottom"></i>
+                              <span class="text-gray-900">${game.title}</span>
+                          </div>
+                          <div class="mt-1 text-sm text-gray-600 dark:text-gray-300 flex items-center gap-3">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-800/60 dark:text-gray-300 dark:border-gray-700">
+                              <i data-lucide="users" class="w-4 h-4"></i>
+                              <span>${game.communityCheck === "true" ? '커뮤니티: ○' : '커뮤니티: ⨉'}</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-800/60 dark:text-gray-300 dark:border-gray-700">
+                              <i data-lucide="star" class="w-4 h-4"></i>
+                              <span>유저 수: ${game.favoriteCount}</span>
+                            </span>
+                          </div>
+                        `;
         div.onclick = () => {
             openGameModal(game.title, game.steamUrl, game.appId);
         };
+
         container.appendChild(div);
+
+        // Lucide 아이콘 렌더링
+        if (window.lucide?.createIcons) lucide.createIcons();
     });
 }
 
@@ -73,18 +90,3 @@ function slideLeft(id) {
 function slideRight(id) {
     document.getElementById(id).scrollBy({ left: 300, behavior: 'smooth' });
 }
-
-// 햄버거 버튼 > 드롭다운 메뉴
-// function toggleDropdown() {
-//     const dropdown = document.getElementById('dropdownMenu');
-//     dropdown.classList.toggle('hidden');
-// }
-//
-// // // 바깥 클릭 시 닫기
-// window.addEventListener('click', function (e) {
-//     const menu = document.getElementById('dropdownMenu');
-//     const button = document.querySelector('button[onclick="toggleDropdown()"]');
-//     if (!menu.contains(e.target) && !button.contains(e.target)) {
-//         menu.classList.add('hidden');
-//     }
-// });
