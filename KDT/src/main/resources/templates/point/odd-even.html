@@ -6,65 +6,97 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SteamFit | 홀짝 게임</title>
-    <style>
-        /* 커스텀 스톤 애니메이션 */
-        .stone {
-            width: 18px;
-            height: 18px;
-            position: absolute;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .disabled {
-            pointer-events: none;
-            opacity: 0.5;
-        }
-    </style>
 </head>
-<div class="min-h-screen bg-gray-50 text-gray-900 p-4 my-16" layout:fragment="point-odd-even">
-    <div class="max-w-6xl mx-auto grid gap-6 lg:grid-cols-3 gap-3">
+<div class="min-h-screen my-16" layout:fragment="point-odd-even">
+    <div class="flex items-center justify-between px-4 py-3 border-b">
+        <div class="flex items-center gap-2">
+            <!-- 뒤로가기 버튼 : onclick="history.back()" -->
+            <button type="button" class="text-[#123458] text-lg">
+                <svg data-lucide="chevron-left" class="w-6 h-6"></svg>
+            </button>
+            <h1 class="text-xl font-bold text-[#123458]">홀짝 게임</h1>
+        </div>
+        <!-- 오른쪽: 다시 시작 버튼 -->
+        <button id="resetBtn" type="button" class="text-[#123458] hover:text-[#0f2e4a] transition" aria-label="다시 시작">
+            <svg data-lucide="rotate-ccw" class="w-6 h-6"></svg>
+        </button>
+    </div>
+
+    <div class="max-w-6xl mx-auto grid gap-6 lg:grid-cols-3 gap-3 p-4">
         <!-- 메인 게임 영역 -->
         <div class="lg:col-span-2 flex flex-col gap-5">
             <!-- 헤더 -->
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="flex items-center gap-2 text-2xl font-bold">
-                        <svg data-lucide="dice-5" class="w-6 h-6 text-purple-600" stroke-width="2"
-                             aria-hidden="true"></svg>
-                        <span>홀짝 게임</span>
-                    </div>
-                </div>
+
+<!--                <div class="flex items-center gap-3">-->
+<!--                    <div class="flex items-center gap-2 text-2xl font-bold">-->
+<!--                        <svg data-lucide="dice-5" class="w-6 h-6 text-purple-600" stroke-width="2"-->
+<!--                             aria-hidden="true"></svg>-->
+<!--                        <span>홀짝 게임</span>-->
+<!--                    </div>-->
+<!--                </div>-->
                 <div class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <!-- 잔액 카드 -->
-                    <div class="flex items-center gap-3 bg-white dark:bg-[#1f2d4a] px-4 py-2 rounded-xl border flex-shrink-0">
-                        <svg data-lucide="user" class="w-5 h-5" stroke-width="2" aria-hidden="true"></svg>
+                    <div class="flex items-center gap-3 bg-white dark:bg-[#1f2d4a] px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm">
+                        <svg data-lucide="wallet" class="w-5 h-5 text-[#123458] dark:text-white" stroke-width="2" aria-hidden="true"></svg>
                         <div class="flex flex-col">
                             <input type="hidden" class="userId" th:value="${userByDTO.uId}">
-                            <div class="text-[10px] font-medium text-white">내 잔액</div>
-                            <div class="font-semibold text-white" id="balance-label" th:text="${userByDTO.actScore} + ' pts'"></div>
+                            <div class="text-[11px] font-medium text-gray-500 dark:text-gray-300">내 잔액</div>
+                            <div id="balance-label"
+                                 class="text-base font-semibold text-gray-900 dark:text-white"
+                                 aria-live="polite"
+                                 th:text="${userByDTO.actScore} + ' pts'">0 pts</div>
+                        </div>
+                    </div>
+<!--                    <div class="flex items-center gap-3 bg-white dark:bg-[#1f2d4a] px-4 py-2 rounded-xl border flex-shrink-0">-->
+<!--                        <svg data-lucide="user" class="w-5 h-5" stroke-width="2" aria-hidden="true"></svg>-->
+<!--                        <div class="flex flex-col">-->
+<!--                            <input type="hidden" class="userId" th:value="${userByDTO.uId}">-->
+<!--                            <div class="text-[10px] font-medium text-white">내 잔액</div>-->
+<!--                            <div class="font-semibold text-white" id="balance-label" th:text="${userByDTO.actScore} + ' pts'"></div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+                    <!-- 액션 버튼 그룹 -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <!-- 금액 입력 블록 (모바일: 라벨 위, 데스크톱: 인라인 유지) -->
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 w-full sm:w-auto">
+                            <label for="betAmount" class="text-[11px] font-medium text-gray-500 sm:mb-0 mb-1">
+                                배팅 금액
+                            </label>
+                            <div class="relative">
+                                <input
+                                        type="number"
+                                        id="betAmount"
+                                        class="w-full sm:w-40 h-11 px-3 pr-10 rounded-xl border border-gray-300 text-gray-900 placeholder:text-gray-400
+               focus:outline-none focus:ring-2 focus:ring-[#123458] focus:border-transparent"
+                                        placeholder="기본 100"
+                                        min="1"
+                                        step="1"
+                                        inputmode="numeric"
+                                        pattern="[0-9]*" />
+                                <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">pts</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- 액션 버튼 그룹 -->
-                    <div class="flex flex-wrap gap-2 items-center">
-                        <button
-                                id="resetBtn"
-                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-800 text-white hover:bg-gray-700 transition mr-6"
-                                aria-label="다시 시작">
-                            <svg data-lucide="corner-down-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></svg>
-                            <span class="text-sm font-medium text-white">다시 시작</span>
-                        </button>
-                        <span>배팅 금액</span>
-                        <input
-                                type="number"
-                                id="betAmount"
-                                class="w-40 px-3 py-2 rounded-lg border border-gray-300 text-gray-900"
-                                placeholder="기본 100 pts"
-                                min="1"
-                                step="1"/>
-                    </div>
+                    <!--                    <div class="flex flex-wrap gap-2 items-center">-->
+<!--                        <button-->
+<!--                                id="resetBtn"-->
+<!--                                class="flex items-center gap-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-800 text-white hover:bg-gray-700 transition mr-6"-->
+<!--                                aria-label="다시 시작">-->
+<!--                            <svg data-lucide="corner-down-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></svg>-->
+<!--                            <span class="text-sm font-medium text-white">다시 시작</span>-->
+<!--                        </button>-->
+<!--                        <span>배팅 금액</span>-->
+<!--                        <input-->
+<!--                                type="number"-->
+<!--                                id="betAmount"-->
+<!--                                class="w-40 px-3 py-2 rounded-lg border border-gray-300 text-gray-900"-->
+<!--                                placeholder="기본 100 pts"-->
+<!--                                min="1"-->
+<!--                                step="1"/>-->
+<!--                    </div>-->
                 </div>
             </div>
 
@@ -75,7 +107,7 @@
                     <div class="flex items-center gap-4 flex-wrap">
                         <div class="flex items-center justify-between w-full">
                             <div id="resultCircle"
-                                 class="w-24 h-24 bg-gradient-to-br from-[#D4C9BE] to-[#F1EFEC] rounded-full flex items-center justify-center relative">
+                                 class="w-24 h-24 bg-gradient-to-br from-[#5EDFFF] to-[#ECFCFF] rounded-full flex items-center justify-center relative">
                                 <div id="animWrapper" class="absolute inset-0 flex items-center justify-center"></div>
                                 <div id="resultDisplay"
                                      class="absolute inset-0 flex flex-col items-center justify-center"
@@ -171,32 +203,30 @@
                 </ol>
             </div>
         </div>
+
+        <!-- 푸터 -->
+        <footer class="mt-3 w-full text-gray-600 text-[12px]">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+                <!-- 좌측: 브랜드 / 법적 -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="text-sm font-semibold">SteamFit</div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 items-center text-xs">
+                        <span>© 2025 SteamFit. All Rights Reserved.</span>
+                    </div>
+                </div>
+                <!-- 우측: 상태 / 링크 -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-end">
+                    <div class="text-xs">모의 게임이며 실제 금전 거래가 아닙니다.</div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <svg data-lucide="code" class="w-4 h-4" aria-hidden="true"></svg>
+                        <div>버전 1.0.0</div>
+                    </div>
+                </div>
+            </div>
+        </footer>
     </div>
-
-
-    <!-- 푸터 -->
-    <footer class="mt-3 w-full text-gray-600 text-[12px]">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-            <!-- 좌측: 브랜드 / 법적 -->
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                <div class="flex items-center gap-2">
-                    <div class="text-sm font-semibold">SteamFit</div>
-                </div>
-                <div class="flex flex-wrap gap-1 items-center text-xs">
-                    <span>© 2025 SteamFit. All Rights Reserved.</span>
-                </div>
-            </div>
-            <!-- 우측: 상태 / 링크 -->
-            <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-end">
-                <div class="text-xs">모의 게임이며 실제 금전 거래가 아닙니다.</div>
-                <div class="flex items-center gap-2 text-xs">
-                    <svg data-lucide="code" class="w-4 h-4" aria-hidden="true"></svg>
-                    <div>버전 1.0.0</div>
-                </div>
-            </div>
-        </div>
-    </footer>
-
     <script src="/js/pointGame/odd-even.js" defer></script>
 </div>
 </html>

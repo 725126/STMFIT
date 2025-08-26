@@ -13,14 +13,12 @@
 </head>
 
 <!-- 커뮤니티 게시글 보기 페이지 start -->
-<div class="mt-16" th:classappend="${userByDTO != null} ? 'mb-28' : 'mb-16'" layout:fragment="community-read">
+<div class="mt-16" th:classappend="${userByDTO != null} ? 'mb-32' : 'mb-20'" layout:fragment="community-read">
     <!-- 상단 바 -->
     <div class="flex items-center justify-between px-4 py-3 shadow bg-[#123458] text-white">
         <div class="flex items-center gap-2">
-<!--            <button th:attr="data-appid=${post?.appid}" type="button"-->
-<!--                    onclick="goBackToPrevOrList(this.dataset.appid)">-->
-            <button type="button"
-                    onclick="history.back()">
+            <!-- 뒤로가기 버튼 : onclick="history.back()" -->
+            <button type="button">
                 <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
             </button>
             <h1 class="text-lg font-semibold"
@@ -163,8 +161,9 @@
 
         <!-- 하단 인터랙션 -->
         <div class="flex justify-between items-center text-sm text-gray-600 mt-4">
-            <button th:attr="data-appid=${post?.appid}"
-                    onclick="goBackToPrevOrList(this.dataset.appid)"
+            <!--                    th:attr="data-appid=${post?.appid}"-->
+            <!--                    onclick="goBackToPrevOrList(this.dataset.appid)"-->
+            <button type="button"
                     class="flex items-center justify-center gap-1">
                 <i data-lucide="list" class="w-4 h-4 stroke-[1.5]"></i> 목록으로
             </button>
@@ -297,7 +296,8 @@
 
         <!-- 더보기 버튼 -->
         <div th:if="${comments != null and !comments.isEmpty()}"
-             class="flex justify-between text-sm text-[#123458] font-medium border-t py-4 px-4 mt-0">
+             th:classappend="${userByDTO != null} ? 'pb-2 pt-4' : 'pt-5 pb-1'"
+             class="flex justify-between text-sm text-[#123458] font-medium border-t px-4 mt-0">
             <button id="nextComment">다음 댓글 더보기</button>
             <button id="goToLastComment">
                 마지막 댓글로

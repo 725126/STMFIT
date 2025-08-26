@@ -17,12 +17,12 @@
     <!-- 상단 헤더 -->
     <div class="flex items-center justify-between px-4 py-3 border-b">
         <div class="flex items-center gap-2">
-            <button onclick="history.back()" class="text-[#123458] text-lg">
-                <i class="bi bi-arrow-left"></i>
+            <!-- 뒤로가기 버튼 : onclick="history.back()" -->
+            <button type="button" class="text-[#123458] text-lg">
+                <svg data-lucide="chevron-left" class="w-6 h-6"></svg>
             </button>
             <h1 class="text-xl font-bold text-[#123458]">커뮤니티 만들기</h1>
         </div>
-        <button class="text-gray-400 text-sm">완료</button>
     </div>
 
     <div class="p-4 space-y-6 ">
@@ -69,7 +69,7 @@
         <!-- 디스코드 연동 체크박스 -->
         <div class="flex items-start gap-2">
             <input type="checkbox" id="discordCheckbox" class="mt-1">
-            <label for="discordCheckbox" class="text-sm">이 커뮤니티에 디스코드 서버 연동</label>
+            <label for="discordCheckbox" class="text-sm">이 커뮤니티에 디스코드 초대링크 등록</label>
         </div>
 
         <!-- 디스코드 초대링크 입력창 (기본은 숨김) -->
@@ -87,8 +87,8 @@
         </div>
 
         <!-- 생성 버튼 -->
+        <!-- 페이지 이동 : onclick="sessionStorage.setItem('prevUrl', window.location.href)" -->
         <button id="createBtn"
-                onclick="sessionStorage.setItem('prevUrl', window.location.href)"
                 class="w-full bg-[#123458] text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition">
             커뮤니티 생성하기
         </button>

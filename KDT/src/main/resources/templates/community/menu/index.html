@@ -51,8 +51,7 @@
         <span class="font-medium">차단 유저 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
     </a>
-    <a th:if="${isManager}"
-       th:href="@{/community/{id}/reports(id=${community.getCId()})}"
+    <a th:href="@{/community/{id}/reports(id=${community.getCId()})}"
        class="flex items-center justify-between px-4 py-4 bg-white">
         <span class="font-medium">신고 목록</span>
         <i class="bi bi-chevron-right text-gray-400"></i>
@@ -213,7 +212,7 @@
         <!-- 아코디언 헤더 -->
         <button onclick="toggleAccordion(this)" data-target="accordionContent2" data-icon="accordionIcon2"
                 class="w-full flex justify-between items-center text-left">
-            <span class="font-medium">디스코드 연동</span>
+            <span class="font-medium">디스코드 초대링크</span>
             <i id="accordionIcon2" class="bi bi-chevron-down transition-transform text-gray-400"></i>
         </button>
 

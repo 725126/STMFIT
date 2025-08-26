@@ -17,9 +17,9 @@
         <!-- 배너 이미지 -->
         <img th:src="${game.getThumbnailUrl()}" alt="커뮤니티 배너"
              class="w-full h-48 object-cover"/>
-        <!-- 🔙 뒤로가기 버튼 -->
+        <!-- 🔙 뒤로가기 버튼 : onclick="goBack(); return false;" -->
         <button class="absolute top-3 left-3 bg-black bg-opacity-50 text-white p-2 rounded-full"
-                onclick="goBack(); return false;" id="backLink">
+                id="backLink">
             <i data-lucide="chevron-left" class="w-8 h-8 stroke-[1.5]"></i>
         </button>
 
@@ -306,9 +306,8 @@
              th:attrappend=" data-url='/community/read/' + ${post.pid}">
             <!-- 본문 -->
             <div class="flex-1 min-w-0">
-                <!-- 제목 -->
-                <a onclick="sessionStorage.setItem('prevUrl', window.location.href)"
-                   th:href="@{'/community/read/' + ${post.pid}}">
+                <!-- 제목 : onclick="sessionStorage.setItem('prevUrl', window.location.href)" -->
+                <a th:href="@{'/community/read/' + ${post.pid}}">
                     <p class="block w-[96%] font-semibold truncate">
                         <span class="text-blue-500" th:text="${post.category.caName}"></span>
                         [[${post.title}]]
@@ -358,8 +357,8 @@
          class="fixed bottom-20 right-4 z-40 pointer-events-none transition-all duration-500 ease-in-out">
         <div class="relative flex flex-col items-end pointer-events-auto space-y-2">
             <!-- ✏️ 글쓰기 버튼 -->
+            <!-- 페이지 이동 : onclick="sessionStorage.setItem('prevUrl', window.location.href)" -->
             <a th:if="${userByDTO != null and (isFavorite or isManagerOrSub)}"
-               onclick="sessionStorage.setItem('prevUrl', window.location.href)"
                th:href="@{/community/write/{id}(id=${community.getCId()})}"
                class="bg-[#123458] text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
                 <i data-lucide="pencil" class="w-5 h-5 stroke-[1.5]"></i>
