@@ -1,6 +1,5 @@
 package org.zerock.b01.repository;
 
-import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,11 +10,8 @@ import org.zerock.b01.domain.*;
 import org.zerock.b01.service.AllSearch;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-
-import java.util.List;
 
 public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
     @Query("select p from Post p where p.writer.uId =:uId")
@@ -33,9 +29,14 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
     @Query("select count(p) from Post p where p.category.community.cId =:cId")
     Long findPostCountFromCommunity(@Param("cId") Long cId);
 
-    @Modifying
-    @Query("UPDATE Post p SET p.viewCount = p.viewCount + 1 WHERE p.pid = :pid")
+//    @Modifying
+//    @Query("UPDATE Post p SET p.viewCount = p.viewCount + 1 WHERE p.pid = :pid")
+//    void incrementViewCount(@Param("pid") Long pid);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = "UPDATE post SET view_count = view_count + 1 WHERE pid = :pid", nativeQuery = true)
     void incrementViewCount(@Param("pid") Long pid);
+
 
     // === 커뮤니티 게시판: 게시글 조회 ===
     // 검색 조건 없을 때
