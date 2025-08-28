@@ -45,7 +45,7 @@ function restAllSheets() {
 
 // 드롭다운 필터 상태
     selectedValues['sort'] = '최신';
-    selectedValues['status'] = '출시됨';
+    selectedValues['status'] = '전체';
     selectedValues['price'] = '전체';
     selectedValues['keyword'] = '';
     sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues));
