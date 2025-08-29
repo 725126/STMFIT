@@ -30,6 +30,9 @@ public class Category extends BaseEntity {
     @Column
     private LocalDateTime restoreDueAt; // 복원 예정 시각
 
+    @Column(length = 7) // "#ffffff"
+    private String colorHex; // 카테고리 색상
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "community_id")
     private Community community;
@@ -45,6 +48,10 @@ public class Category extends BaseEntity {
 
     public void cleanDeleteDueAt() {
         this.deleteDueAt = null;
+    }
+
+    public void setColorHex(String colorHex) {
+        this.colorHex = colorHex;
     }
 
     public void changeName(String newName) {

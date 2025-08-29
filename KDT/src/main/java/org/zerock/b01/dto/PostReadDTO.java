@@ -30,6 +30,7 @@ public class PostReadDTO {
     // 카테고리/커뮤니티/게임
     Long caId;
     String categoryName;
+    String categoryColorHex;
     Long cId;
     String communityName;
     String appid;

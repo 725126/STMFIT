@@ -189,4 +189,9 @@ public interface PostRepository extends JpaRepository<Post, Long>, AllSearch {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM Post p WHERE p.pid IN :postIds")
     int deletePostsByIds(@Param("postIds") List<Long> postIds);
+
+    // 특정 카테고리에 속한 PENDING_RESTORE 게시글
+    @Modifying
+    @Query("UPDATE Post p SET p.visibility = 'PUBLIC' WHERE p.category.caId IN :caIds AND p.visibility = 'PENDING_RESTORE'")
+    void restorePostsByCategoryIds(@Param("caIds") List<Long> caIds);
 }

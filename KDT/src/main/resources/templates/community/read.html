@@ -41,11 +41,12 @@
     <!-- 게시글 컨테이너 -->
     <div class="p-4">
         <!-- 브레드크럼 형식 게시판명 -->
-        <div class="text-sm text-[#0065F8] inline-flex">
+        <div th:classappend="${post.categoryColorHex != null} ? 'text-[' + ${post.categoryColorHex} + ']' : ' text-blue-500'"
+             class="text-sm inline-flex">
             <a class="hover:underline hover:text-[#123458] transition-colors"
                th:href="|@{/community/list/}${post.appid}?category=${post?.categoryName}|"
                th:text="${post?.categoryName}"></a>
-            <span class="mx-1 text-[#0065F8] flex items-center justify-center">
+            <span class="mx-1 flex items-center justify-center">
                 <i data-lucide="chevron-right" class="w-4 h-4 stroke-[1.5]"></i>
             </span>
         </div>

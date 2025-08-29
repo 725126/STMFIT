@@ -1,7 +1,9 @@
 package org.zerock.b01.controller;
 
 import groovy.util.logging.Log4j2;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -258,6 +260,22 @@ public class CommunityAPIController {
             body.put("message", e.getMessage());
             return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
         }
+    }
+
+    @PutMapping("/categories/{caId}/color")
+    public ResponseEntity<Void> updateColor(
+            @PathVariable Long caId,
+            @RequestBody ColorUpdateRequest req
+    ) {
+        // req.colorHex 예: "#3498db"
+        categoryService.updateColor(caId, req.getColorHex());
+        return ResponseEntity.noContent().build();
+    }
+
+    @Getter
+    @Setter
+    public static class ColorUpdateRequest {
+        private String colorHex; // "#RRGGBB" 형태
     }
 
 }

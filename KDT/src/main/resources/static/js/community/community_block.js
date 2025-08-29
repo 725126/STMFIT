@@ -20,7 +20,7 @@ function blockUser(userId, cid, button) {
     })
         .then(res => {
             if (res.ok) {
-                showToast("[차단] 완료!");
+                showToast("[차단] 완료!", null, { type: 'success', timeout: 5000 });
                 button.classList.add("hidden");
 
                 // 잠그고 로딩 표시
@@ -48,7 +48,7 @@ function unblockUser(userId, cid, button) {
     })
         .then(res => {
             if (res.ok) {
-                showToast("[차단 해제] 완료!");
+                showToast("[차단 해제] 완료!", null, { type: 'success', timeout: 5000 });
                 button.classList.add("hidden");
 
                 // 잠그고 로딩 표시

@@ -12,3 +12,17 @@
 .accordion-content.open.accordion1 {
     margin-top: 1rem;
 }
+
+.category-box {
+    /* 기본 밑색/보더는 Tailwind로, 좌측 컬러바만 CSS로 */
+    position: relative;
+}
+.category-box::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: var(--cat-color, transparent);
+    border-top-left-radius: 0.5rem; /* rounded 맞춰줌 */
+    border-bottom-left-radius: 0.5rem;
+}

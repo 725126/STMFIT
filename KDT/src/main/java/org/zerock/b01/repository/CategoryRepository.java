@@ -89,4 +89,13 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM Category c WHERE c.caId IN :ids")
     void deleteCategoriesByIds(@Param("ids") List<Long> ids);
+
+    // 카테고리 복원
+    // restoreDueAt <= now 인 PENDING_RESTORE 카테고리 찾기
+    @Query("SELECT c.caId FROM Category c WHERE c.visibility = 'PENDING_RESTORE' AND c.restoreDueAt <= :now")
+    List<Long> findRestorableCategoryIds(@Param("now") LocalDateTime now, Pageable pageable);
+
+    @Modifying
+    @Query("UPDATE Category c SET c.visibility = 'PUBLIC', c.restoreDueAt = null WHERE c.caId IN :ids")
+    void restoreCategoriesByIds(@Param("ids") List<Long> ids);
 }

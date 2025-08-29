@@ -17,7 +17,7 @@ async function copyPostUrl() {
         showToast("링크가 복사되었습니다");
         document.getElementById("shareOptions").classList.add("hidden");
     } catch (err) {
-        showToast("복사 실패 😢");
+        showToast("복사 실패", null, { type: 'error', timeout: 5000 });
     }
 }
 

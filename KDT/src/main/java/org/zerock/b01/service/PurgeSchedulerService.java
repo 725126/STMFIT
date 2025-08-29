@@ -64,4 +64,25 @@ public class PurgeSchedulerService {
             // 다음 배치 사이클에서 게시글이 먼저 정리되고 카테고리는 그 다음에 떨어져 나감.
         }
     }
+
+    // 카테고리/게시글 복원
+    @Transactional
+    @Scheduled(cron = "0 */5 * * * *", zone = "Asia/Seoul") // 5분마다 확인
+    public void restoreCategoriesAndPosts() {
+        log.info("[restoreCategoriesAndPosts] tick: {}", LocalDateTime.now());
+
+        final int CHUNK = 200;
+        while (true) {
+            List<Long> caIds = categoryRepository.findRestorableCategoryIds(LocalDateTime.now(),
+                    PageRequest.of(0, CHUNK));
+            if (caIds.isEmpty()) break;
+
+            // 카테고리 복원
+            categoryRepository.restoreCategoriesByIds(caIds);
+
+            // 해당 카테고리 속 게시글 복원
+            postRepository.restorePostsByCategoryIds(caIds);
+        }
+    }
+
 }

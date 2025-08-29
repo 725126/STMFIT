@@ -144,7 +144,12 @@
                 th:id="${currentCategory == category.caName ? 'selectedCategory' : null}"
                 th:attr="data-category=${category.caName}"
                 onclick="filterByCategory(this.dataset.category)"
-                th:classappend="${currentCategory == category.caName} ? ' font-semibold text-blue-500' : ' text-gray-700'"
+                th:classappend="
+                  ${currentCategory == category.caName} ?
+                    (${category.colorHex != null} ? 'font-semibold ' + 'text-[' + ${category.colorHex} + ']' : ' font-semibold text-blue-500') :
+                    'text-gray-700'
+                "
+
                 class="px-3 py-1 mr-2 font-medium whitespace-nowrap">
         </button>
     </div>
@@ -309,7 +314,8 @@
                 <!-- 제목 : onclick="sessionStorage.setItem('prevUrl', window.location.href)" -->
                 <a th:href="@{'/community/read/' + ${post.pid}}">
                     <p class="block w-[96%] font-semibold truncate">
-                        <span class="text-blue-500" th:text="${post.category.caName}"></span>
+                        <span th:classappend="${post.category.colorHex != null} ? 'text-[' + ${post.category.colorHex} + ']' : ' text-blue-500'"
+                              th:text="${post.category.caName}"></span>
                         [[${post.title}]]
                     </p>
                 </a>

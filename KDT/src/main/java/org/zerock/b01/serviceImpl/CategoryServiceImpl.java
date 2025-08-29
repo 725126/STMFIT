@@ -18,6 +18,7 @@ import org.zerock.b01.service.CategoryService;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -131,5 +132,23 @@ public class CategoryServiceImpl implements CategoryService {
         );
 
         return new RestoreResult(caId, restoredPostCount);
+    }
+
+    @Override
+    @Transactional
+    public void updateColor(Long caId, String colorHex) {
+        // 검증: ^#(?:[0-9a-fA-F]{3}){1,2}$ 등
+        if (colorHex == null || !colorHex.matches("^#(?:[0-9a-fA-F]{3}){1,2}$")) {
+            throw new IllegalArgumentException("Invalid hex color");
+        }
+        // 3자리 → 6자리 확장
+        if (colorHex.length() == 4) {
+            String r = colorHex.substring(1,2); String g = colorHex.substring(2,3); String b = colorHex.substring(3,4);
+            colorHex = "#" + r + r + g + g + b + b;
+        }
+        Category cat = categoryRepository.findById(caId)
+                .orElseThrow(() -> new NoSuchElementException("Category not found"));
+        cat.setColorHex(colorHex.toLowerCase());
+        // JPA flush by transaction
     }
 }

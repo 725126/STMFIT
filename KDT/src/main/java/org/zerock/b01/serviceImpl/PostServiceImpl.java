@@ -337,42 +337,6 @@ public class PostServiceImpl implements PostService {
                 .orElseThrow(() -> new IllegalArgumentException("게시글이 존재하지 않습니다. pid=" + pid));
 
         return toReadDto(post, currentUserId);
-
-//        var writer = p.getWriter();
-//        var category = p.getCategory();
-//        var community = category.getCommunity();
-//        var game = community.getGame();
-//
-//        boolean mine = (currentUserId != null) && currentUserId.equals(writer.getUId());
-//        // 매니저/부매니저 여부는 네 권한 로직에 맞게 주입(예: Security/별도 조회)
-//        boolean managerOrSub = false;
-//
-//        return PostReadDTO.builder()
-//                .pid(p.getPid())
-//                .title(p.getTitle())
-//                .contentHtml(p.getContent())
-//                .contentText(stripHtml(p.getContent()))
-//                .createdDate(p.getRegDate() != null ? p.getRegDate().format(FMT) : "")
-//                .viewCount(p.getViewCount())
-//                .pinned(p.isPinned())
-//                .important(p.isImportant())
-//                .modified(p.getModDate().isAfter(p.getRegDate()))
-//
-//                .writerId(writer.getUId())
-//                .writerName(writer.getUName())
-//                .writerProfileUrl(writer.getUrl() != null ? writer.getUrl()
-//                        : "https://cdn-icons-png.flaticon.com/512/149/149071.png")
-//
-//                .caId(category.getCaId())
-//                .categoryName(category.getCaName())
-//                .cId(community.getCId())
-//                .communityName(safe(community.getName())) // 커뮤니티에 name이 없으면 제거
-//                .appid(game.getAppid() != null ? game.getAppid() : null)
-//                .gameTitle(game.getName())
-//
-//                .mine(mine)
-//                .managerOrSub(managerOrSub)
-//                .build();
     }
 
     private static String stripHtml(String html) {
@@ -441,6 +405,7 @@ public class PostServiceImpl implements PostService {
 
                 .caId(category.getCaId())
                 .categoryName(category.getCaName())
+                .categoryColorHex(category.getColorHex())
                 .cId(community.getCId())
                 .communityName(safe(community.getName())) // 커뮤니티에 name이 없으면 제거
                 .appid(game.getAppid() != null ? game.getAppid() : null)

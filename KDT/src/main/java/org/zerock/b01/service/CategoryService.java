@@ -8,4 +8,5 @@ import java.util.List;
 public interface CategoryService {
     void saveCategoryList(List<CategoryDTO> categories, Long cid);
     RestoreResult restoreCategory(Long caId);
+    void updateColor(Long caId, String colorHex);
 }
