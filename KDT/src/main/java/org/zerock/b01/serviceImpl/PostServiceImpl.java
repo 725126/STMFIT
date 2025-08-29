@@ -1,17 +1,26 @@
 package org.zerock.b01.serviceImpl;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+
 import groovy.util.logging.Log4j2;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.server.ResponseStatusException;
 import org.zerock.b01.domain.*;
 
 import org.zerock.b01.dto.PageRequestDTO;
@@ -23,6 +32,7 @@ import org.zerock.b01.service.CommunityUserService;
 import org.zerock.b01.service.PostService;
 import org.zerock.b01.service.TimeService;
 
+import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -275,37 +285,6 @@ public class PostServiceImpl implements PostService {
         return appid;
     }
 
-//    @Transactional
-//    public String deletePost(Long pid, String currentUid) {
-//        Post post = postRepository.findById(pid)
-//                .orElseThrow(() -> new IllegalArgumentException("해당 게시글이 존재하지 않습니다."));
-//
-//        String appid = post.getCategory().getCommunity().getGame().getAppid();
-//
-//        // 작성자 본인 여부
-//        boolean isWriter = post.getWriter().getUId().equals(currentUid);
-//
-//        // 커뮤니티 관리자 or 부매니저 여부 확인
-//        Community community = post.getCategory().getCommunity();
-//        UserBy user = userByRepository.findById(currentUid)
-//                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
-//
-//        boolean isManagerOrSub = communityUserRepository.findByCommunityAndUser(community, user)
-//                .map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
-//                .orElse(false);
-//
-//        if (!isWriter && !isManagerOrSub) {
-//            throw new AccessDeniedException("삭제 권한이 없습니다.");
-//        }
-//
-//        user.calculate("post", 0, "sub");
-//        postRepository.delete(post);
-//
-//        log.info("[{}] deletePost: 게시글 삭제 완료.", pid);
-//
-//        return appid;
-//    }
-
     public PageResponseDTO<PostDTO> getPagedPosts(Long cid, PageRequestDTO pageRequestDTO) {
         Pageable pageable = pageRequestDTO.getBase0Pageable();
 
@@ -354,9 +333,87 @@ public class PostServiceImpl implements PostService {
     @Transactional(readOnly = true)
     @Override
     public PostReadDTO getReadDto(Long pid, String currentUserId) {
-        Post p = postRepository.findDetailByPid(pid)
+        Post post = postRepository.findDetailByPid(pid)
                 .orElseThrow(() -> new IllegalArgumentException("게시글이 존재하지 않습니다. pid=" + pid));
 
+        return toReadDto(post, currentUserId);
+
+//        var writer = p.getWriter();
+//        var category = p.getCategory();
+//        var community = category.getCommunity();
+//        var game = community.getGame();
+//
+//        boolean mine = (currentUserId != null) && currentUserId.equals(writer.getUId());
+//        // 매니저/부매니저 여부는 네 권한 로직에 맞게 주입(예: Security/별도 조회)
+//        boolean managerOrSub = false;
+//
+//        return PostReadDTO.builder()
+//                .pid(p.getPid())
+//                .title(p.getTitle())
+//                .contentHtml(p.getContent())
+//                .contentText(stripHtml(p.getContent()))
+//                .createdDate(p.getRegDate() != null ? p.getRegDate().format(FMT) : "")
+//                .viewCount(p.getViewCount())
+//                .pinned(p.isPinned())
+//                .important(p.isImportant())
+//                .modified(p.getModDate().isAfter(p.getRegDate()))
+//
+//                .writerId(writer.getUId())
+//                .writerName(writer.getUName())
+//                .writerProfileUrl(writer.getUrl() != null ? writer.getUrl()
+//                        : "https://cdn-icons-png.flaticon.com/512/149/149071.png")
+//
+//                .caId(category.getCaId())
+//                .categoryName(category.getCaName())
+//                .cId(community.getCId())
+//                .communityName(safe(community.getName())) // 커뮤니티에 name이 없으면 제거
+//                .appid(game.getAppid() != null ? game.getAppid() : null)
+//                .gameTitle(game.getName())
+//
+//                .mine(mine)
+//                .managerOrSub(managerOrSub)
+//                .build();
+    }
+
+    private static String stripHtml(String html) {
+        if (html == null) return "";
+        return html.replaceAll("<[^>]*>", "");
+    }
+
+    private static String safe(String s) { return s == null ? "" : s; }
+
+    // (pid + sessionId) 기준 3초 디바운스
+    private final Cache<String, Boolean> viewDebounceCache = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofSeconds(3))
+            .maximumSize(100_000)
+            .build();
+
+    @Override
+    @Transactional
+    public PostReadDTO getReadDtoWithViewCount(Long pid, String currentUserId) {
+        HttpServletRequest req = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        String sessionId = req.getSession(true).getId();
+        String key = pid + "::" + sessionId;
+
+        // 3초 내에 동일 세션에서 같은 글이면 무시
+        Boolean hit = viewDebounceCache.getIfPresent(key);
+        if (hit == null) {
+            // 최초 1회만 카운트
+            postRepository.incrementViewCount(pid);
+            viewDebounceCache.put(key, Boolean.TRUE);
+            log.debug("view++ pid={}, session={}", pid, sessionId);
+        } else {
+            log.debug("skip view (debounced) pid={}, session={}", pid, sessionId);
+        }
+
+        Post post = postRepository.findById(pid)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 게시글 없음. pid=" + pid));
+
+        return toReadDto(post, currentUserId);
+    }
+
+    private PostReadDTO toReadDto(Post p, String currentUserId) {
+        // TODO: 기존 매핑 그대로
         var writer = p.getWriter();
         var category = p.getCategory();
         var community = category.getCommunity();
@@ -392,20 +449,6 @@ public class PostServiceImpl implements PostService {
                 .mine(mine)
                 .managerOrSub(managerOrSub)
                 .build();
-    }
-
-    private static String stripHtml(String html) {
-        if (html == null) return "";
-        return html.replaceAll("<[^>]*>", "");
-    }
-
-    private static String safe(String s) { return s == null ? "" : s; }
-
-    @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
-    public void bump(Long pid) {
-        log.info("bump 조회수 증가: {}", pid);
-        postRepository.incrementViewCount(pid);
     }
 
 }

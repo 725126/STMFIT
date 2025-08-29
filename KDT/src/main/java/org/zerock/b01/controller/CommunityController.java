@@ -410,10 +410,8 @@ public class CommunityController {
             }
         }
 
-        // 페이지 접근 허용 조건 모두 통과 → 조회수 증가
-        postService.bump(pid);
         // 페이지에 넘길 게시글 정보
-        PostReadDTO postReadDTO = postService.getReadDto(pid, currentUserId);
+        PostReadDTO postReadDTO = postService.getReadDtoWithViewCount(pid, currentUserId);
 
         // 댓글 미리보기용 12개
         List<CommentDTO> comments = commentService.getCommentsForPost(pid, 0, 12);

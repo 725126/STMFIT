@@ -18,7 +18,7 @@ public interface PostService {
 
     List<PostDTO> getPostByUId(String uId);
 
-    void bump(Long pid);
-
     PostReadDTO getReadDto(Long pid, String currentUserId);
+
+    PostReadDTO getReadDtoWithViewCount(Long pid, String currentUserId);
 }
