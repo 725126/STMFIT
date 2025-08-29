@@ -121,7 +121,20 @@ public class SteamController {
                                 @RequestParam(value = "returnUrl", required = false) String returnUrl,
                                 HttpServletRequest request) {
 
-        gameService.updateGameData(gameid);
+        gameService.updateGameData(gameid, false);
+
+        if (returnUrl == null || returnUrl.isEmpty()) {
+            returnUrl = request.getRequestURI();
+        }
+
+        return "redirect:" + returnUrl;
+    }
+
+    @GetMapping("/steam/autoUpdate")
+    public String autoUpdate(@RequestParam(value = "returnUrl", required = false) String returnUrl,
+                             HttpServletRequest request) {
+
+        gameService.updateGameData(null, true);
 
         if (returnUrl == null || returnUrl.isEmpty()) {
             returnUrl = request.getRequestURI();
@@ -131,8 +144,7 @@ public class SteamController {
     }
 
     @GetMapping("/pathFile/downLoad")
-    public String pathFileDownLoad(Model model,
-                                   @RequestParam(value = "returnUrl", required = false) String returnUrl,
+    public String pathFileDownLoad(@RequestParam(value = "returnUrl", required = false) String returnUrl,
                                    HttpServletRequest request) throws Exception {
 
         gameService.importGamesFromJson();

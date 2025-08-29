@@ -46,7 +46,7 @@ public class GameServiceImpl implements GameService {
     @Value("${org.zerock.upload.json}")
     private String folderPath;
 
-
+    @Override
     public List<GameDTO> getGameDTOsForMonth() {
         LocalDate today = LocalDate.now();
         String startDate = today.minusDays(30).format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
@@ -64,6 +64,7 @@ public class GameServiceImpl implements GameService {
         return gameDTOs;
     }
 
+    @Override
     public List<GameDTO> getGameDTOsForGenreWithRatingAll(List<String> tag) {
 
         List<Game> games = new ArrayList<>();
@@ -83,6 +84,7 @@ public class GameServiceImpl implements GameService {
         return gameDTOs;
     }
 
+    @Override
     public List<GameDTO> getGameDTOsForPopular() {
 
         List<Game> games = gameRepository.findGamesByRating("%Demo%");
@@ -95,6 +97,7 @@ public class GameServiceImpl implements GameService {
         return gameDTOs;
     }
 
+    @Override
     public List<GameDTO> getGameListTop100(List<SteamGameDTO> appIds) {
 
         List<GameDTO> gameDTOs = new ArrayList<>();
@@ -110,6 +113,7 @@ public class GameServiceImpl implements GameService {
         return gameDTOs;
     }
 
+    @Override
     public List<GameDTO> getGameDTOsByGenre(List<String> genre) {
         List<Game> games = gameRepository.findGamesByGenreWithRating(genre);
         List<GameDTO> gameDTOs = new ArrayList<>();
@@ -121,18 +125,17 @@ public class GameServiceImpl implements GameService {
         return gameDTOs;
     }
 
-
+    @Override
     public void importGamesFromJson() throws Exception {
-        ClassLoader classLoader = getClass().getClassLoader();
-        URL resource = classLoader.getResource(folderPath);
 
-        if (resource == null) {
+        // 외부 디렉토리 접근
+        File folder = new File(folderPath); // folderPath = /home/ubuntu/upload/json/
+
+        if (!folder.exists() || !folder.isDirectory()) {
             throw new IllegalArgumentException("지정한 JSON 폴더를 찾을 수 없습니다: " + folderPath);
         }
 
-        // 실제 파일 디렉토리 객체 얻기
-        File folder = new File(resource.toURI());
-
+        // .json 파일만 필터링
         File[] jsonFiles = folder.listFiles((dir, name) -> name.endsWith(".json"));
 
         if (jsonFiles == null || jsonFiles.length == 0) {
@@ -144,8 +147,7 @@ public class GameServiceImpl implements GameService {
 
         for (File jsonFile : jsonFiles) {
             try (Reader reader = new FileReader(jsonFile, StandardCharsets.UTF_8)) {
-                List<GameDTO> gameDTOList = gson.fromJson(reader, new TypeToken<List<GameDTO>>() {
-                }.getType());
+                List<GameDTO> gameDTOList = gson.fromJson(reader, new TypeToken<List<GameDTO>>() {}.getType());
 
                 for (GameDTO dto : gameDTOList) {
                     convertToEntity(dto);
@@ -153,7 +155,6 @@ public class GameServiceImpl implements GameService {
 
                 System.out.println("✔ " + jsonFile.getName() + " → 처리 완료");
             }
-
         }
     }
 
@@ -266,150 +267,20 @@ public class GameServiceImpl implements GameService {
         gameRepository.save(game);
     }
 
-    public void updateGameData(String appid) {
-        GameDTO dto = getGameDTOFromSteam(appid);
-
-        // 썸네일
-        String thumbnailUrl = dto.getThumbnailUrl();
-
-        // 할인율 문자열 정제
-        String discount = "0";
-        String discountStr = dto.getDiscount();
-        if (!discountStr.equalsIgnoreCase("N/A")) {
-            discount = discountStr.replace("%", "").replace("-", "").trim();
-        }
-
-        String demo = "false";
-        if (dto.getDemo() != null && dto.getDemo().equalsIgnoreCase("Y")) {
-            demo = "true";
+    @Override
+    public void updateGameData(String appid, boolean auto) {
+        if (!auto) {
+            gameRepository.save(buildGame(appid));
         } else {
-            demo = "false";
-        }
-
-        String price = "0";  // 기본값 설정
-        if (dto.getPrice() != null) {
-            price = dto.getPrice().replace("₩", "").trim();
-        }
-
-        String originalPrice = "0";  // 기본값 설정
-        if (dto.getOriginalPrice() != null) {
-            originalPrice = dto.getOriginalPrice().replace("₩", "").trim();
-        }
-
-        if (price.equals("0") && !originalPrice.equals("0")) {
-            price = originalPrice;
-        }
-
-        String rating = dto.getRating();
-        if (rating.equalsIgnoreCase("N/A")) {
-            rating = "사용자 평가 없음";
-        } else {
-            switch (rating) {
-                case "Overwhelmingly Positive":
-                    rating = "압도적으로 긍정적";
-                    break;
-                case "Very Positive":
-                    rating = "매우 긍정적";
-                    break;
-                case "Positive":
-                    rating = "긍정적";
-                    break;
-                case "Mixed":
-                    rating = "복합적";
-                    break;
-                case "Mostly Negative":
-                    rating = "대체로 부정적";
-                    break;
-                case "Negative":
-                    rating = "부정적";
-                    break;
-                case "Very Negative":
-                    rating = "매우 부정적";
-                    break;
-                case "Overwhelmingly Negative":
-                    rating = "압도적으로 부정적";
-                    break;
-                default:
-                    rating = rating; // 알 수 없는 값은 그대로 표시
-                    break;
+            List<String> appIds;
+            List<Game> games = new ArrayList<>();
+            appIds = gameRepository.findAllAppIds();
+            for (String autoId : appIds) {
+                Game game = buildGame(autoId); // updateGameData에서 entity 만드는 부분만
+                games.add(game);
             }
+            gameRepository.saveAll(games);
         }
-
-        String review_score = dto.getReviewScore();
-        if (review_score != null && review_score.equalsIgnoreCase("N/A")) {
-            review_score = "0";
-        }
-
-        String review_count = dto.getReviewCount();
-        if (review_count != null && review_count.equalsIgnoreCase("N/A")) {
-            review_count = "0";
-        }
-
-        // 출시일
-        String releaseDate = "미정";
-        if (dto.getReleaseDate() != null) {
-            String rawDate = dto.getReleaseDate().trim();
-            try {
-                if (rawDate.matches("\\d{4}년\\s?\\d{1,2}월\\s?\\d{1,2}일")) {
-                    DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy년 M월 d일");
-                    DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-                    releaseDate = LocalDate.parse(rawDate, inputFormatter).format(outputFormatter);
-                } else if (rawDate.matches("\\d{4}년")) {
-                    releaseDate = rawDate.replace("년", "").trim() + " 출시";
-                } else {
-                    releaseDate = rawDate;
-                }
-            } catch (Exception e) {
-                releaseDate = "미정";
-            }
-        }
-
-        // 개발자 문자열 정제 및 엔티티 변환
-        Set<Developer> developerEntities = new HashSet<>();
-        String developerStr = dto.getDeveloper();
-        if (developerStr != null) {
-            developerStr = developerStr.replace("개발자:", "").trim();
-            if (!developerStr.isEmpty()) {
-                String[] developersArr = developerStr.split("\\s*,\\s*");  // 쉼표+공백 제거
-                for (String devName : developersArr) {
-                    if (devName.isEmpty()) continue;
-                    Developer dev = developerRepository.findByName(devName)
-                            .orElseGet(() -> developerRepository.save(new Developer(devName)));
-                    developerEntities.add(dev);
-                }
-            }
-        }
-
-        // 태그 (카테고리, 장르 통합 예시)
-        Set<Tag> tagEntities = new HashSet<>();
-        if (dto.getTags() != null) {
-            for (String gameTag : dto.getTags()) {
-                Tag tag = tagRepository.findByName(gameTag)
-                        .orElseGet(() -> tagRepository.save(new Tag(gameTag)));
-                tagEntities.add(tag);
-            }
-        }
-
-        // 새 Game 객체 생성
-        Game game = Game.builder()
-                .appid(String.valueOf(dto.getAppid()))
-                .name(dto.getName())
-                .demo(demo)
-                .thumbnailUrl(thumbnailUrl)
-                .gameUrl(dto.getGameUrl())
-                .rating(rating)
-                .reviewScore(review_score)
-                .reviewCount(review_count)
-                .originalPrice(originalPrice)
-                .price(price)
-                .discount(discount)
-                .releaseDate(releaseDate)
-                .developers(developerEntities)
-                .koreanSupport(dto.isKoreanSupport())
-                .tags(tagEntities)
-                .build();
-
-        gameRepository.save(game);
     }
 
     //크롤링 기반 데이터 가져오기
@@ -554,10 +425,155 @@ public class GameServiceImpl implements GameService {
         return false;
     }
 
+    @Override
     public List<Community> findGameDTOs() {
         List<Community> communities = favoriteRepository.findTopPopularCommunity();
         return communities.stream()
                 .limit(12)
                 .collect(Collectors.toList());
+    }
+
+    public Game buildGame(String appid){
+        GameDTO dto = getGameDTOFromSteam(appid);
+
+        // 썸네일
+        String thumbnailUrl = dto.getThumbnailUrl();
+
+        // 할인율 문자열 정제
+        String discount = "0";
+        String discountStr = dto.getDiscount();
+        if (!discountStr.equalsIgnoreCase("N/A")) {
+            discount = discountStr.replace("%", "").replace("-", "").trim();
+        }
+
+        String demo = "false";
+        if (dto.getDemo() != null && dto.getDemo().equalsIgnoreCase("Y")) {
+            demo = "true";
+        } else {
+            demo = "false";
+        }
+
+        String price = "0";  // 기본값 설정
+        if (dto.getPrice() != null) {
+            price = dto.getPrice().replace("₩", "").trim();
+        }
+
+        String originalPrice = "0";  // 기본값 설정
+        if (dto.getOriginalPrice() != null) {
+            originalPrice = dto.getOriginalPrice().replace("₩", "").trim();
+        }
+
+        if (price.equals("0") && !originalPrice.equals("0")) {
+            price = originalPrice;
+        }
+
+        String rating = dto.getRating();
+        if (rating.equalsIgnoreCase("N/A")) {
+            rating = "사용자 평가 없음";
+        } else {
+            switch (rating) {
+                case "Overwhelmingly Positive":
+                    rating = "압도적으로 긍정적";
+                    break;
+                case "Very Positive":
+                    rating = "매우 긍정적";
+                    break;
+                case "Positive":
+                    rating = "긍정적";
+                    break;
+                case "Mixed":
+                    rating = "복합적";
+                    break;
+                case "Mostly Negative":
+                    rating = "대체로 부정적";
+                    break;
+                case "Negative":
+                    rating = "부정적";
+                    break;
+                case "Very Negative":
+                    rating = "매우 부정적";
+                    break;
+                case "Overwhelmingly Negative":
+                    rating = "압도적으로 부정적";
+                    break;
+                default:
+                    rating = rating; // 알 수 없는 값은 그대로 표시
+                    break;
+            }
+        }
+
+        String review_score = dto.getReviewScore();
+        if (review_score != null && review_score.equalsIgnoreCase("N/A")) {
+            review_score = "0";
+        }
+
+        String review_count = dto.getReviewCount();
+        if (review_count != null && review_count.equalsIgnoreCase("N/A")) {
+            review_count = "0";
+        }
+
+        // 출시일
+        String releaseDate = "미정";
+        if (dto.getReleaseDate() != null) {
+            String rawDate = dto.getReleaseDate().trim();
+            try {
+                if (rawDate.matches("\\d{4}년\\s?\\d{1,2}월\\s?\\d{1,2}일")) {
+                    DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy년 M월 d일");
+                    DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+                    releaseDate = LocalDate.parse(rawDate, inputFormatter).format(outputFormatter);
+                } else if (rawDate.matches("\\d{4}년")) {
+                    releaseDate = rawDate.replace("년", "").trim() + " 출시";
+                } else {
+                    releaseDate = rawDate;
+                }
+            } catch (Exception e) {
+                releaseDate = "미정";
+            }
+        }
+
+        // 개발자 문자열 정제 및 엔티티 변환
+        Set<Developer> developerEntities = new HashSet<>();
+        String developerStr = dto.getDeveloper();
+        if (developerStr != null) {
+            developerStr = developerStr.replace("개발자:", "").trim();
+            if (!developerStr.isEmpty()) {
+                String[] developersArr = developerStr.split("\\s*,\\s*");  // 쉼표+공백 제거
+                for (String devName : developersArr) {
+                    if (devName.isEmpty()) continue;
+                    Developer dev = developerRepository.findByName(devName)
+                            .orElseGet(() -> developerRepository.save(new Developer(devName)));
+                    developerEntities.add(dev);
+                }
+            }
+        }
+
+        // 태그 (카테고리, 장르 통합 예시)
+        Set<Tag> tagEntities = new HashSet<>();
+        if (dto.getTags() != null) {
+            for (String gameTag : dto.getTags()) {
+                Tag tag = tagRepository.findByName(gameTag)
+                        .orElseGet(() -> tagRepository.save(new Tag(gameTag)));
+                tagEntities.add(tag);
+            }
+        }
+
+        // 새 Game 객체 생성
+        return Game.builder()
+                .appid(String.valueOf(dto.getAppid()))
+                .name(dto.getName())
+                .demo(demo)
+                .thumbnailUrl(thumbnailUrl)
+                .gameUrl(dto.getGameUrl())
+                .rating(rating)
+                .reviewScore(review_score)
+                .reviewCount(review_count)
+                .originalPrice(originalPrice)
+                .price(price)
+                .discount(discount)
+                .releaseDate(releaseDate)
+                .developers(developerEntities)
+                .koreanSupport(dto.isKoreanSupport())
+                .tags(tagEntities)
+                .build();
     }
 }

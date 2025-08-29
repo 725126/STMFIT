@@ -27,7 +27,7 @@
                    oninput="searchGames(this.value)" autofocus>
         </div>
         <!--        <input type="text" id="searchInput" placeholder="게임 검색..." class="w-full border px-4 py-2 rounded-md"-->
-<!--               oninput="searchGames(this.value)" autofocus>-->
+        <!--               oninput="searchGames(this.value)" autofocus>-->
         <button class="ml-2 text-gray-500" onclick="closeSearchPage()">
             <i data-lucide="x" class="w-6 h-6 stroke-[1.5]"></i>
         </button>
@@ -72,23 +72,29 @@
                 <ul class="py-2">
                     <th:block th:if="${userByDTO != null}">
                         <li>
-                            <a th:href="@{/myPage/list(userManageUId=${userByDTO.uId})}" class="flex items-center px-4 py-2">
+                            <a th:href="@{/myPage/list(userManageUId=${userByDTO.uId})}"
+                               class="flex items-center px-4 py-2">
                                 <i data-lucide="user" class="w-4 h-4 stroke-[1.5] me-2"></i> 마이페이지
                             </a>
                         </li>
-                        <th:block th:if="${userByDTO.roleSet != null and userByDTO.roleSet.![name()].contains(T(org.zerock.b01.domain.MemberRole).ADMIN.name())}">
+                        <th:block
+                                th:if="${userByDTO.roleSet != null and userByDTO.roleSet.![name()].contains(T(org.zerock.b01.domain.MemberRole).ADMIN.name())}">
                             <li>
                                 <a th:href="@{/admin/adminService}" class="flex items-center px-4 py-2">
                                     <i data-lucide="user-cog" class="w-4 h-4 stroke-[1.5] me-2"></i> 스팀핏 관리
                                 </a>
                             </li>
+                            <li>
+                                <a onclick="pathFileDownLoad('/homePage/main')"
+                                   class="block px-4 py-2 hover:bg-gray-100">게임 데이터 저장
+                                </a>
+                            </li>
+                            <li>
+                                <a  onclick="autoUpdate(window.location.href)"
+                                   class="block px-4 py-2 hover:bg-gray-100">전체 게임 업데이트
+                                </a>
+                            </li>
                         </th:block>
-<!--                        <li>-->
-<!--                            <a href="#" class="flex items-center px-4 py-2">-->
-<!--                                <i data-lucide="bell" class="w-4 h-4 stroke-[1.5] me-2"></i> 알림-->
-<!--                                <span class="ml-auto text-[#123458] font-bold">(1)</span>-->
-<!--                            </a>-->
-<!--                        </li>-->
                         <li>
                             <a href="/logout" class="flex items-center px-4 py-2">
                                 <i data-lucide="log-out" class="w-4 h-4 stroke-[1.5] me-2"></i> 로그아웃
@@ -104,22 +110,16 @@
                         </li>
                         <hr class="my-1">
                     </th:block>
-<!--                    <li>-->
-<!--                        <a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100">-->
-<!--                            <i data-lucide="megaphone" class="w-4 h-4 stroke-[1.5] me-2"></i> 공지사항-->
-<!--                        </a>-->
-<!--                    </li>-->
+                    <!--                    <li>-->
+                    <!--                        <a href="#" class="flex items-center px-4 py-2 hover:bg-gray-100">-->
+                    <!--                            <i data-lucide="megaphone" class="w-4 h-4 stroke-[1.5] me-2"></i> 공지사항-->
+                    <!--                        </a>-->
+                    <!--                    </li>-->
                     <li>
                         <a href="/support/faq" class="flex items-center px-4 py-2 hover:bg-gray-100">
                             <i data-lucide="help-circle" class="w-4 h-4 stroke-[1.5] me-2"></i> 자주 묻는 질문
                         </a>
                     </li>
-                    <li><a onclick="pathFileDownLoad('/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">게임 데이터
-                        저장
-                    </a></li>
-                    <li><a onclick="gameUpdate('3417780', '/homePage/main')" class="block px-4 py-2 hover:bg-gray-100">업데이트
-                        테스트
-                    </a></li>
                 </ul>
             </div>
         </div>

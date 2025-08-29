@@ -4,13 +4,25 @@ let currentTab = 'posts'; // 기본 탭
 
 // 프로필 이미지 변경
 function changeProfileImage(event) {
-    const file = event.target.files[0];
+    const file = event.target.files[0];  // 선택한 파일 가져오기
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function (e) {
-        document.getElementById('profileImage').src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+
+    const formData = new FormData();
+    formData.append("profileImage", file);  // key: profileImage
+
+    fetch("/api/myPage/uploadProfile", {
+        method: "POST",
+        body: formData
+    })
+        .then(res => res.json())
+        .then(data => {
+            // 서버에서 반환한 이미지 URL로 프로필 이미지 교체
+            document.getElementById('profileImage').src = data.url;
+        })
+        .catch(err => {
+            console.error("업로드 오류:", err);
+            alert("이미지 업로드에 실패했습니다.");
+        });
 }
 
 // 탭 스크립트
@@ -413,4 +425,29 @@ function createItemElement(item, tabType) {
     });
 
     return itemContainerDiv;
+}
+
+function submitUserProfileFix() {
+    let uid = document.getElementById("modalUIdInput").value;
+    let uname = document.getElementById("modalUNameInput").value;
+    let birthday = document.getElementById("modalBirthdayInput").value;
+    let gender = document.querySelector('input[name="gender"]:checked').value;
+
+    fetch(`/api/myPage/fix`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ uid, uname, birthday, gender })
+    })
+        .then(res => {
+            if (!res.ok) {
+                return res.text().then(text => { throw new Error(text); });
+            }
+            return res.text();  // 서버에서 String을 반환하므로 json() 말고 text()
+        })
+        .then(msg => {
+            alert(msg);   // "프로필 수정이 완료되었습니다."
+        })
+        .catch(err => {
+            alert("미기입한 창목이 있습니다. : " + err.message);
+        });
 }

@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface GameService {
     void importGamesFromJson() throws Exception;
-    void updateGameData(String appid);
+    void updateGameData(String appid, boolean auto);
     List<GameDTO> getGameDTOsForMonth();
     List<GameDTO> getGameDTOsForPopular();
     List<GameDTO> getGameListTop100(List<SteamGameDTO> forGameIds);

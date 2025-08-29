@@ -3,35 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     lucide.createIcons();
 });
 
-// // *** 뒤로가기 ***
-// // 페이지 이동 버튼에 onclick="sessionStorage.setItem('prevUrl', window.location.href)" 넣어서 이전 페이지 url을 세션에 저장
-// // 뒤로가기 버튼에 onclick="goBack(); return false;" 넣어서 사용
-// function goBack() {
-//     const prevUrl = sessionStorage.getItem('prevUrl');
-//     if (prevUrl) {
-//         sessionStorage.removeItem('prevUrl');
-//         window.location.href = prevUrl;
-//     } else {
-//         window.location.href = '/homePage/main'; // fallback
-//     }
-// }
 
-// *** 페이지 이동 + 뒤로가기 설정 ***
-// 페이지 이동 버튼 태그가 a가 아닌 경우, 이동 url을 매개변수로 받아 페이지 이동과 이전 링크 세션 저장을 동시에
-// function goToPageAndSaveBack(url) {
-//     sessionStorage.setItem('prevUrl', window.location.href);
-//     location.href = url;
-// }
-
-// *** 토스트 메세지 ***
-// ▼ 사용 예시 ▼
-// 1. 단순 호출
-// >> showToast('카테고리가 저장되었습니다.');
-// 2. 링크 포함(기존 시그니처 유지)
-// >> showToast('차단된 사용자가 있습니다.', '/community/blocks');
-// 3. 확장 옵션 사용
-// >> showToast('저장 중 오류가 발생했습니다.', null, { type: 'error', timeout: 5000 });
-// >> showToast('차단 내역 확인', '/community/blocks', { type: 'warning', linkText: '바로가기' });
 (() => {
     const el   = document.getElementById('toast');
     const card = document.getElementById('toastCard');
@@ -484,6 +456,3 @@ function getByteLength(str) {
         return len + (ch.charCodeAt(0) > 127 ? 2 : 1);
     }, 0);
 }
-
-
-

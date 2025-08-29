@@ -9,15 +9,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.zerock.b01.domain.Game;
+import org.zerock.b01.domain.UserBy;
 import org.zerock.b01.dto.*;
 import org.zerock.b01.repository.*;
 import org.zerock.b01.service.PageService;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -137,5 +135,12 @@ public class PageServiceImpl implements PageService {
 
         return userByRepository.findAllUser(pageable)
                 .map(UserByDTO::fromEntity); // DTO 변환
+    }
+
+    @Override
+    public void fixUserService(UserByDTO userByDTO) {
+        UserBy user = userByRepository.findUserByUId(userByDTO.getUId()).orElseThrow();
+        user.setFixUser(userByDTO.getUName(), userByDTO.getBirthday(), userByDTO.getGender());
+        userByRepository.save(user);
     }
 }

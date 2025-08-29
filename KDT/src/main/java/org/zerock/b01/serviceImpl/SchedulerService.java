@@ -32,7 +32,7 @@ public class SchedulerService {
             List<String> updateAppIds = checkAndUpdateNewApps();
             if (!updateAppIds.isEmpty()) {
                 for (String appId : updateAppIds) {
-                    gameService.updateGameData(appId);
+                    gameService.updateGameData(appId, false);
                     try {
                         Thread.sleep(1000);  // 1초 딜레이
                     } catch (InterruptedException e) {

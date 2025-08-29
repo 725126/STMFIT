@@ -42,34 +42,6 @@
         </div>
     </div>
 
-<!--    <div class="flex flex-col items-center py-6 relative">-->
-<!--        &lt;!&ndash; 프로필 이미지 &ndash;&gt;-->
-<!--        <div class="relative">-->
-<!--            <img th:src="${userByDTO.url}" alt="프로필"-->
-<!--                 class="w-20 h-20 rounded-full object-cover border border-gray-300" id="profileImage"/>-->
-<!--            &lt;!&ndash; 이미지 수정 아이콘 &ndash;&gt;-->
-<!--            <button onclick="document.getElementById('uploadInput').click()"-->
-<!--                    class="absolute bottom-0 right-0 w-6 h-6 flex items-center justify-center bg-white border border-gray-300 rounded-full shadow hover:bg-gray-100">-->
-<!--                <i class="bi bi-pencil-fill text-xs text-gray-600"></i>-->
-<!--            </button>-->
-<!--            &lt;!&ndash; 파일 업로드 input &ndash;&gt;-->
-<!--            <input type="file" id="uploadInput" accept="image/*" class="hidden" onchange="changeProfileImage(event)">-->
-<!--        </div>-->
-
-<!--        &lt;!&ndash; 수정 버튼 추가 &ndash;&gt;-->
-<!--        <button th:data-user="${userByDTOJson}"-->
-<!--                onclick="openMyProfileModal(this)"-->
-<!--                class="simple-button text-sm">-->
-<!--            수정 <i class="bi bi-pencil"></i>-->
-<!--        </button>-->
-
-<!--        &lt;!&ndash; 닉네임 및 설명 &ndash;&gt;-->
-<!--        <th:block th:if="userByDTO != null">-->
-<!--            <div class="mt-2 text-xl font-bold" th:text="'이름 :' + ${userByDTO.uName}"></div>-->
-<!--            <div class="text-sm text-gray-500" th:text="'이메일 :' + ${userByDTO.uEmail}"></div>-->
-<!--        </th:block>-->
-<!--    </div>-->
-
     <!-- 메뉴 탭 -->
     <div class="grid grid-cols-4 text-center border-y text-sm" id="profileTabs">
         <button type="button" class="py-2 text-[#123458] border-b-2 border-[#123458] font-semibold"
@@ -254,9 +226,9 @@
                            class="w-full px-3 py-2 border rounded-lg bg-gray-100 text-gray-500 cursor-not-allowed text-sm">
                 </div>
 
-                <!-- 별칭 -->
+                <!-- 이름 -->
                 <div>
-                    <label for="modalUNameInput" class="block text-sm font-medium text-gray-700 mb-1">별칭</label>
+                    <label for="modalUNameInput" class="block text-sm font-medium text-gray-700 mb-1">이름</label>
                     <input type="text" id="modalUNameInput"
                            class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-[#123458] focus:outline-none">
                 </div>
@@ -283,20 +255,13 @@
                     </div>
                 </div>
 
-                <!-- 휴대전화 -->
-                <div>
-                    <label for="modalPhoneInput" class="block text-sm font-medium text-gray-700 mb-1">휴대전화</label>
-                    <input type="tel" id="modalPhoneInput" placeholder=" '-' 없이 숫자만 입력"
-                           class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-[#123458] focus:outline-none">
-                </div>
-
                 <!-- 액션 버튼 -->
                 <div class="flex justify-end gap-3 pt-2">
                     <button type="button" onclick="document.getElementById('myProfileModal').classList.add('hidden')"
                             class="px-4 py-2 text-sm text-gray-600 hover:text-gray-900">
                         취소
                     </button>
-                    <button type="submit"
+                    <button type="button" onclick="submitUserProfileFix()"
                             class="px-4 py-2 text-sm rounded-lg bg-[#123458] text-white font-medium hover:opacity-90">
                         정보 수정
                     </button>
@@ -304,71 +269,8 @@
             </form>
         </div>
     </div>
-
-    <!--    <div id="myProfileModal"-->
-<!--         class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">-->
-<!--        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">-->
-<!--            <div class="flex justify-between items-center border-b pb-3 mb-4">-->
-<!--                <h2 id="myProfileModalTitle" class="text-xl font-semibold"></h2>-->
-<!--                &lt;!&ndash; 모달 닫기 버튼 &ndash;&gt;-->
-<!--                <button type="button" onclick="document.getElementById('myProfileModal').classList.add('hidden')"-->
-<!--                        class="text-gray-500 hover:text-gray-700 text-2xl leading-none">&times;-->
-<!--                </button>-->
-<!--            </div>-->
-<!--            <form id="myProfileForm">-->
-<!--                <div class="mb-4">-->
-<!--                    <label for="modalUIdInput" class="block text-gray-700 text-sm font-bold mb-2">사용자 ID (소셜-->
-<!--                        ID):</label>-->
-<!--                    &lt;!&ndash; 사용자 ID는 보통 수정 불가 &ndash;&gt;-->
-<!--                    <input type="text" id="modalUIdInput"-->
-<!--                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 bg-gray-100 cursor-not-allowed"-->
-<!--                           readonly>-->
-<!--                </div>-->
-<!--                <div class="mb-4">-->
-<!--                    <label for="modalUNameInput" class="block text-gray-700 text-sm font-bold mb-2">별칭:</label>-->
-<!--                    <input type="text" id="modalUNameInput"-->
-<!--                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">-->
-<!--                </div>-->
-<!--                <div class="mb-4">-->
-<!--                    <label for="modalBirthdayInput" class="block text-gray-700 text-sm font-bold mb-2">생년월일:</label>-->
-<!--                    <input type="email" id="modalBirthdayInput"-->
-<!--                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">-->
-<!--                </div>-->
-<!--                <div class="mb-4">-->
-<!--                    <span class="block text-gray-700 text-sm font-bold mb-2">성별:</span>-->
-<!--                    <div class="flex items-center space-x-6">-->
-<!--                        <label class="inline-flex items-center">-->
-<!--                            <input type="checkbox" id="genderMale" name="gender" class="mr-2">-->
-<!--                            <span>남</span>-->
-<!--                        </label>-->
-<!--                        <label class="inline-flex items-center">-->
-<!--                            <input type="checkbox" id="genderFemale" name="gender" class="mr-2">-->
-<!--                            <span>여</span>-->
-<!--                        </label>-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--                <div class="mb-6">-->
-<!--                    <label for="modalPhoneInput" class="block text-gray-700 text-sm font-bold mb-2">휴대전화:</label>-->
-<!--                    <input type="password" id="modalPhoneInput"-->
-<!--                           class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"-->
-<!--                           placeholder=" '-' 를 제외한 숫지만 표기">-->
-<!--                </div>-->
-<!--                <div id="myProfileModalActions" class="flex justify-end gap-2">-->
-<!--                    <button type="button" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"-->
-<!--                            onclick="document.getElementById('myProfileModal').classList.add('hidden')">취소-->
-<!--                    </button>-->
-<!--                    <button type="submit" class="bg-[#123458] hover:opacity-90 text-white font-bold py-2 px-4 rounded">-->
-<!--                        정보 수정-->
-<!--                    </button>-->
-<!--                </div>-->
-<!--            </form>-->
-<!--        </div>-->
-<!--    </div>-->
-
     <div class="border-t mx-2"></div>
     <div id="pagination" class="pt-7 pb-4 flex justify-center space-x-2"></div>
-<!--    <div id="pagination" class="mt-4 flex justify-center space-x-2"></div>-->
-
     <!-- JS -->
     <script th:inline="javascript">
         window.myUId = /*[[${userByDTO.uId}]]*/ "";

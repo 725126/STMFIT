@@ -51,7 +51,7 @@ public class MyPageApiController {
         } else {
             pageResponseDTO = pageService.myPageWithAll(pageRequestDTO);
 
-            if(pageResponseDTO.getDtoList() != null) {
+            if (pageResponseDTO.getDtoList() != null) {
                 flattenedDataList = pageResponseDTO.getDtoList().stream()
                         .map(postDTO -> {
                             Map<String, String> postInfoMap = new HashMap<>();
@@ -92,5 +92,12 @@ public class MyPageApiController {
         }
 
         return ResponseEntity.ok(wrapperResponse);
+    }
+
+    @PostMapping("/fix")
+    @ResponseBody
+    public ResponseEntity<String> fixUser(@RequestBody UserByDTO userByDTO) {
+        pageService.fixUserService(userByDTO);
+        return ResponseEntity.ok("프로필 수정이 완료되었습니다.");
     }
 }
