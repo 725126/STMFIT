@@ -78,7 +78,7 @@ public class GameAPIController {
 
         if (game == null) {
             // 새로 등록
-            gameService.updateGameData(appid);
+            gameService.updateGameData(appid, false);
             game = gameRepository.findGameByAppId(appid);
             Map<String, String> result = Map.of(
                     "appid", game.getAppid(),

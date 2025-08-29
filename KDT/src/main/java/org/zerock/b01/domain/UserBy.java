@@ -69,6 +69,12 @@ public class UserBy extends BaseEntity {
         }
     }
 
+    public void setFixUser(String uName, String birthday, String gender) {
+        this.uName = uName;
+        this.birthday = birthday;
+        this.gender = gender;
+    }
+
     public void incrementTotalReports() {
         this.totalReports++;
     }
