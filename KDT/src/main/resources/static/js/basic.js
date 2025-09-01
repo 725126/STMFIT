@@ -18,7 +18,7 @@ function goBack() {
 
 // *** 뒤로가기 NEW ***
 // 페이지 초기 로드 시 자동 push
-// 뒤로가기 시 버튼에 goBackWithStack() 적용
+// 뒤로가기 시 버튼에 goBackWithStack 적용
 const BACK_STACK_KEY = "pageStack";
 
 // 현재 URL을 스택에 push
