@@ -298,13 +298,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
                                                     "lower({0}) not like {1}", game.price, "%무료%"
                                             ))
                             )
-                            .orderBy(
-                                    Expressions.numberTemplate(
-                                            Integer.class,
-                                            "replace({0}, ',', '')",
-                                            game.price
-                                    ).asc()
-                            );
+                            .orderBy(priceAsInt.asc());
                     break;
                 case "높은 가격":
                     query.where(
@@ -317,13 +311,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
                                                     "lower({0}) not like {1}", game.price, "%무료%"
                                             ))
                             )
-                            .orderBy(
-                                    Expressions.numberTemplate(
-                                            Integer.class,
-                                            "replace({0}, ',', '')",
-                                            game.price
-                                    ).desc()
-                            );
+                            .orderBy(priceAsInt.desc());
                     break;
                 case "이름":
                     query.orderBy(game.name.asc());
