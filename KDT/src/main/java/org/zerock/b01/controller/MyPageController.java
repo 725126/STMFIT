@@ -1,5 +1,6 @@
 package org.zerock.b01.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.jsoup.Jsoup;
@@ -48,17 +49,18 @@ public class MyPageController {
     private final PostService postService;
 
     @GetMapping("/list")
-    public void list(@RequestParam String userManageUId, Model model, Authentication auth) {
+    public void list(@RequestParam String userManageUId, HttpServletRequest request, Model model, Authentication auth) {
 
         Object principal = auth.getPrincipal();
+        String referer = request.getHeader("referer");
 
         UserByDTO userByDTO = null;
 
         // 관리자가 다른 유저 페이지를 보는 경우
-        if (!userManageUId.equals(auth.getName()) && auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+        if (referer != null && referer.contains("/admin/userManage") &&
+                auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
             // 관리자는 지정된 uId로 조회
-            log.info("검색하려는 유저 아이디 확인: " + userManageUId);
+            log.info("검색 디폴트 유저: " + userManageUId);
             userByDTO = userByService.findUserByDTO(userManageUId);
         }
         else{
@@ -82,8 +84,6 @@ public class MyPageController {
                 userByDTO = userByService.findUserByDTO(uId);
             }
         }
-
-        log.info("최종 유저 아이디 확인: " + userByDTO);
 
         if (userByDTO != null) {
             List<PostDTO> myPostDTOs = postRepository.findByUIdForPost(userByDTO.getUId()).stream().map(post -> {

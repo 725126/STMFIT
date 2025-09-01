@@ -22,6 +22,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -68,6 +69,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         QGame game = QGame.game;
         JPQLQuery<Game> query = from(game);
         BooleanBuilder booleanBuilder = new BooleanBuilder();
+        LocalDate today = LocalDate.now();
 
         // 가격 문자열을 숫자로 변환하기 위한 공통 QueryDSL 표현식
         StringTemplate cleanedPriceString = Expressions.stringTemplate("REPLACE({0}, {1}, {2})", game.price, ",", "");
@@ -115,6 +117,61 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
             );
         }
 
+        String todayStr = today.toString();
+
+        BooleanExpression isDbReleaseDateFuture = Expressions.booleanTemplate(
+                "FUNCTION('DATE', {0}) > FUNCTION('DATE', {1})",
+                game.releaseDate,
+                Expressions.constant(todayStr)
+        );
+
+        BooleanExpression isDbReleaseDateValidAndPastOrToday = Expressions.booleanTemplate(
+                "FUNCTION('DATE', {0}) IS NOT NULL AND FUNCTION('DATE', {0}) != '0000-00-00' AND FUNCTION('DATE', {0}) <= FUNCTION('DATE', {1})",
+                game.releaseDate,
+                Expressions.constant(todayStr)
+        );
+
+        BooleanExpression isDbReleaseDateNotValidOrUpcomingString = game.releaseDate.isNull()
+                .or(game.releaseDate.eq(""))
+                .or(game.releaseDate.eq("출시예정"))
+                .or(Expressions.booleanTemplate("FUNCTION('DATE', {0}) IS NULL", game.releaseDate))
+                .or(isDbReleaseDateFuture);
+
+
+        if (releaseDate != null && !releaseDate.isEmpty()) {
+            BooleanBuilder releaseDateLogicConditions = new BooleanBuilder();
+
+            BooleanExpression statusIsUpcomingExpression = Expressions.stringTemplate("{0}", Expressions.constant("출시예정"))
+                    .eq(Expressions.stringTemplate("{0}", Expressions.constant(status)));
+            BooleanExpression statusIsNotUpcomingExpression = Expressions.stringTemplate("{0}", Expressions.constant("출시예정"))
+                    .ne(Expressions.stringTemplate("{0}", Expressions.constant(status)));
+
+            // 🌟🌟🌟 여기서 수정! status == null || status.isEmpty() 부분을 BooleanExpression으로 변환 🌟🌟🌟
+            BooleanExpression isStatusParamEmptyOrNull = (status == null || status.isEmpty()) ? Expressions.TRUE : Expressions.FALSE;
+
+
+            releaseDateLogicConditions.or(
+                    isDbReleaseDateNotValidOrUpcomingString.and(statusIsUpcomingExpression)
+            );
+
+            releaseDateLogicConditions.or(
+                    isDbReleaseDateValidAndPastOrToday
+                            .and(game.releaseDate.eq(Expressions.constant(releaseDate)))
+                            .and(statusIsNotUpcomingExpression.or(isStatusParamEmptyOrNull)) // 수정된 부분 적용
+            );
+            booleanBuilder.and(releaseDateLogicConditions);
+        } else {
+            if (status != null && !status.isEmpty()) {
+                if (status.equals("출시예정")) {
+                    booleanBuilder.and(isDbReleaseDateNotValidOrUpcomingString);
+                } else {
+                    booleanBuilder.and(isDbReleaseDateNotValidOrUpcomingString.not());
+                }
+            }
+        }
+
+        query.where(booleanBuilder);
+
         if (price != null && !price.isEmpty()) {
 
             switch (price) {
@@ -123,7 +180,13 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
                     break;
                 case "무료":
                     // 가격이 "0"인 경우
-                    booleanBuilder.and(game.price.isNotNull().and(game.price.eq("0")));
+                    booleanBuilder.and(game.price.isNotNull().and(game.price.eq("0")))
+                            .and(Expressions.booleanTemplate(
+                                    "lower({0}) not like {1}", game.price, "%demo%"
+                            ))
+                            .and(Expressions.booleanTemplate(
+                                    "lower({0}) not like {1}", game.price, "%무료%"
+                            ));
                     break;
                 case "2만원 이하":
                     // 1원부터 20000원까지 (무료는 위에서 처리했으니 1부터 시작)
@@ -173,15 +236,10 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
                     game.releaseDate
             );
 
-            // 오늘 날짜를 QueryDSL 표현식으로 가져옴
-            LocalDate today = LocalDate.now();
-
             switch (status) {
                 case "전체":
                     break;
                 case "출시됨":
-                    // releaseDate가 NULL이 아니고 (유효한 날짜 형식이고),
-                    // 그 날짜가 오늘을 포함하여 이전에 출시된 경우
                     booleanBuilder.and(
                             game.releaseDate.isNotNull() // 원본 문자열이 null이 아니고
                                     .and(parsedReleaseDate.isNotNull()) // 날짜로 변환 가능하며
@@ -189,10 +247,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
                     );
                     break;
                 case "출시예정":
-                default: // 출시예정 또는 알 수 없는 상태
-                    // releaseDate가 NULL이거나, 비어있거나,
-                    // STR_TO_DATE로 변환 실패 (유효한 날짜 형식이 아님),
-                    // 또는 날짜는 유효하지만 오늘 이후인 경우
+                default:
                     booleanBuilder.and(
                             game.releaseDate.isNull() // 원본 문자열이 null 이거나
                                     .or(game.releaseDate.eq("")) // 비어있거나
@@ -206,12 +261,15 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
         if (sort != null) {
             switch (sort) {
                 case "최신":
-                    query.orderBy(game.releaseDate.desc());
+                    query.orderBy(
+                            new CaseBuilder()
+                                    .when(game.releaseDate.isNull().or(game.releaseDate.eq(""))).then(1_000_000) // 맨 뒤
+                                    .otherwise(0) // 정상 값은 앞
+                                    .asc()
+                    );
+                    query.orderBy(game.releaseDate.desc()); // 정상 날짜는 내림차순
                     break;
                 case "인기":
-                    query.orderBy(game.releaseDate.desc()); // 인기도 척도에 따라 가져오기
-                    break;
-                case "평가":
                     query.orderBy(
                             new CaseBuilder()
                                     .when(game.rating.eq("압도적으로 긍정적")).then(1)
@@ -227,14 +285,48 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
                                     .asc()
                     );
                     break;
+                case "평가":
+                    break;
                 case "낮은 가격":
-                    query.orderBy(game.reviewCount.desc());
+                    query.where(
+                                    game.price.isNotNull()
+                                            .and(game.price.notIn("0"))
+                                            .and(Expressions.booleanTemplate(
+                                                    "lower({0}) not like {1}", game.price, "%demo%"
+                                            ))
+                                            .and(Expressions.booleanTemplate(
+                                                    "lower({0}) not like {1}", game.price, "%무료%"
+                                            ))
+                            )
+                            .orderBy(
+                                    Expressions.numberTemplate(
+                                            Integer.class,
+                                            "replace({0}, ',', '')",
+                                            game.price
+                                    ).asc()
+                            );
                     break;
                 case "높은 가격":
-                    query.orderBy(game.reviewCount.desc());
+                    query.where(
+                                    game.price.isNotNull()
+                                            .and(game.price.notIn("0"))
+                                            .and(Expressions.booleanTemplate(
+                                                    "lower({0}) not like {1}", game.price, "%demo%"
+                                            ))
+                                            .and(Expressions.booleanTemplate(
+                                                    "lower({0}) not like {1}", game.price, "%무료%"
+                                            ))
+                            )
+                            .orderBy(
+                                    Expressions.numberTemplate(
+                                            Integer.class,
+                                            "replace({0}, ',', '')",
+                                            game.price
+                                    ).desc()
+                            );
                     break;
                 case "이름":
-                    query.orderBy(game.reviewCount.desc());
+                    query.orderBy(game.name.asc());
                     break;
 
                 // 등등 필요한 정렬 추가
@@ -253,6 +345,21 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
 
 
         List<Game> resultList = query.fetch();
+
+        String datePattern = "^\\d{4}-\\d{2}-\\d{2}$";
+
+        if ("출시예정".equals(status)) {
+            resultList = resultList.stream()
+                    .filter(g -> g.getReleaseDate() == null
+                            || g.getReleaseDate().isEmpty()
+                            || !g.getReleaseDate().matches(datePattern))
+                    .toList();
+        } else {
+            resultList = resultList.stream()
+                    .filter(g -> g.getReleaseDate() != null
+                            && g.getReleaseDate().matches(datePattern))
+                    .toList();
+        }
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
