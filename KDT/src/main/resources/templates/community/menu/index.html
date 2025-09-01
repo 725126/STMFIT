@@ -21,8 +21,7 @@
             커뮤니티 관리
         </h2>
         <button type="button"
-                th:attr="data-url=${backUrl}"
-                onclick="location.href=this.dataset.url"
+                onclick="goBackWithStack()"
                 class="text-gray-400 hover:text-gray-600"><i
                 class="bi bi-x-lg text-lg"></i>
         </button>
@@ -65,7 +64,7 @@
              <span class="font-medium">
                     카테고리 관리
              </span>
-            <i id="accordionIcon1" class="bi bi-chevron-down transition-transform text-gray-400"></i>
+            <i id="accordionIcon1" class="bi bi-chevron-down transition-transform duration-300 text-gray-400"></i>
         </button>
         <!-- 아코디언 내용 -->
         <div id="accordionContent1" class="accordion-content mt-1 transition-all" data-icon="accordionIcon1">
@@ -83,7 +82,7 @@
                 <!-- 카테고리 색상 안내 -->
                 <small class="flex items-center gap-1">
                     <i data-lucide="palette" class="w-3.5 h-3.5 text-gray-400"></i>
-                    <span>: 해당 카테고리를 1초 이상 눌러주세요.</span>
+                    <span>: 해당 카테고리를 1초 이상 눌러주세요</span>
                 </small>
             </div>
             <!-- 카테고리 정렬 영역 -->
@@ -106,7 +105,7 @@
                                        th:checked="${category.operatorOnly}"
                                        class="sr-only peer operator-only-checkbox">
                                 <div class="w-9 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#33A1E0] transition-colors duration-200"></div>
-                                <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white border border-gray-300 rounded-full transition-transform duration-200 peer-checked:translate-x-4"></div>
+                                <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white border border-gray-300 rounded-full transition-transform duration-300 duration-200 peer-checked:translate-x-4"></div>
                             </label>
                         </div>
                         <!-- 카테고리 수정 버튼 -->
@@ -149,13 +148,13 @@
         <button onclick="toggleAccordion(this)" data-target="accordionContent0" data-icon="accordionIcon0"
                 class="w-full flex justify-between items-center text-left">
             <span class="font-medium">삭제/복원 예정 카테고리</span>
-            <i id="accordionIcon0" class="bi bi-chevron-down transition-transform text-gray-400"></i>
+            <i id="accordionIcon0" class="bi bi-chevron-down transition-transform duration-300 text-gray-400"></i>
         </button>
         <!-- 아코디언 내용 -->
         <div id="accordionContent0" class="accordion-content mt-1 transition-all" data-icon="accordionIcon0">
             <small class="text-gray-500 flex items-center gap-1 py-1 pl-1">
                 <i data-lucide="rotate-ccw" class="w-4 h-4 text-gray-400"></i> 복원
-                : 해당 카테고리를 1초 이상 눌러주세요.
+                : 해당 카테고리를 1초 이상 눌러주세요
             </small>
 
             <div th:if="${hiddenCount < 1}" id="emptyDeletedCategoryMessage"
@@ -218,7 +217,7 @@
         <button onclick="toggleAccordion(this)" data-target="accordionContent2" data-icon="accordionIcon2"
                 class="w-full flex justify-between items-center text-left">
             <span class="font-medium">디스코드 초대링크</span>
-            <i id="accordionIcon2" class="bi bi-chevron-down transition-transform text-gray-400"></i>
+            <i id="accordionIcon2" class="bi bi-chevron-down transition-transform duration-300 text-gray-400"></i>
         </button>
 
         <!-- 아코디언 내용 -->
@@ -362,6 +361,11 @@
         const hiddenCount = [[${hiddenCount}]];
         const deletedCategoryNames = /*[[${deletedCategoryNames}]]*/ [];
         /*]]>*/
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            pushPageToStack();
+        });
     </script>
 </div>
 </html>

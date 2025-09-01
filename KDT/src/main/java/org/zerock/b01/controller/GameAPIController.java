@@ -5,6 +5,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.zerock.b01.domain.Community;
 import org.zerock.b01.domain.Game;
 import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.repository.CommunityRepository;
@@ -14,6 +15,7 @@ import org.zerock.b01.service.GameService;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -96,23 +98,32 @@ public class GameAPIController {
     }
 
     @GetMapping("/autocompleteSearch")
-    public ResponseEntity<List<Map<String, String>>> autocompleteSearch(@RequestParam("query") String query) {
+    public ResponseEntity<List<Map<String, String>>> autocompleteSearch(@RequestParam("query") String query) { // 전체 게임 검색
         List<Game> games = gameRepository.searchAllGames(query, PageRequest.of(0, 50));
 
+        // cId 기준 즐겨찾기 집계
         List<Object[]> favoriteCountData = favoriteRepository.getFavoriteCountsGroupedByCommunity();
-        Map<String, String> favoriteCountMap = favoriteCountData.stream()
+        Map<Long, Long> favoriteCountMap = favoriteCountData.stream()
                 .collect(Collectors.toMap(
-                        obj -> String.valueOf(obj[0]), // communityId (appId와 동일하다고 가정)
-                        obj -> String.valueOf(obj[1]) // 좋아요 수 (Long -> String 변환)
+                        obj -> (Long) obj[0], // cId
+                        obj -> (Long) obj[1]  // count
                 ));
 
         // 3. 게임 목록을 Map으로 변환하면서 좋아요 수 추가
         List<Map<String, String>> result = games.stream()
                 .map(g -> {
                     String appId = g.getAppid();
+
+                    // appId → Community 조회
+                    Optional<Community> communityOpt = communityRepository.findByGame_Appid(appId);
+                    Long cid = communityOpt.map(Community::getCId).orElse(null);
+
+                    // 커뮤니티 없는 경우 0으로 처리
+                    String favoriteCount = (cid != null)
+                            ? String.valueOf(favoriteCountMap.getOrDefault(cid, 0L))
+                            : "0";
+
                     String communityCheck = String.valueOf(communityRepository.communityCheck(appId));
-                    // 해당 appId의 좋아요 수를 favoriteCountMap에서 가져오거나, 없으면 "0"으로 설정
-                    String favoriteCount = favoriteCountMap.getOrDefault(appId, "0"); // <--- 이 부분 추가
 
                     return Map.of(
                             "title", g.getName(),

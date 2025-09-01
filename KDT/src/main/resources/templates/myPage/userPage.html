@@ -12,16 +12,22 @@
     <style>
         /* 모바일 가독성 & 줄바꿈 안전 처리 */
         .content-wrap { overflow-wrap: anywhere; word-break: keep-all; }
-        .tap-bleed-fix { padding-top: max(env(safe-area-inset-top), 12px); }
     </style>
 </head>
 <body>
 <!-- fragment: 로직 및 th:* 그대로 유지, UI 개선만 적용 -->
-<div class="min-h-screen bg-gray-50 text-gray-900 tap-bleed-fix mt-16 mb-20" layout:fragment="userPage">
+<div class="min-h-screen text-gray-900 mt-16 mb-20" layout:fragment="userPage">
     <!-- 상단 히어로 영역 -->
     <section class="relative">
         <div class="absolute inset-0 bg-gradient-to-b from-[#123458] to-[#1b3e6e]"></div>
         <div class="relative px-4 pt-12 pb-24 sm:pb-28 max-w-3xl mx-auto">
+
+            <!-- 뒤로가기 버튼 -->
+            <button onclick="history.back()"
+                    class="absolute top-4 left-4 p-2 rounded-full bg-white/20 hover:bg-white/30 text-white transition">
+                <svg data-lucide="chevron-left" class="w-6 h-6 stroke-[1.5]"></svg>
+            </button>
+
             <!-- 프로필 카드 -->
             <div class="w-full max-w-md mx-auto">
                 <div class="flex flex-col items-center">
@@ -30,12 +36,12 @@
                         <img id="profileImage"
                              th:src="${#strings.isEmpty(userByDTO.url) ? 'https://cdn-icons-png.flaticon.com/512/149/149071.png' : userByDTO.url}"
                              alt="프로필"
-                             class="w-24 h-24 rounded-full object-cover ring-2 ring-white/80 shadow-md" />
+                             class="w-24 h-24 rounded-full object-cover shadow-md" />
                     </div>
                     <!-- 이름/이메일 -->
                     <div class="mt-3 text-center text-white/95 content-wrap">
                         <h2 class="text-lg font-semibold" th:text="${userByDTO.uName}">홍길동</h2>
-<!--                        <p class="text-sm opacity-90" th:text="${userByDTO.uEmail}">hong@example.com</p>-->
+                        <!--  <p class="text-sm opacity-90" th:text="${userByDTO.uEmail}">hong@example.com</p>-->
                     </div>
                 </div>
             </div>
@@ -51,11 +57,10 @@
             <header class="flex items-center justify-between p-4">
                 <h3 class="flex items-center gap-2 text-base font-bold text-gray-900">
                     <i data-lucide="file-text" class="w-5 h-5 text-[#123458]"></i>
-                    <span>작성한 게시글(최근 10개)</span>
+                    <span>작성한 게시글 (최근 10개)</span>
                 </h3>
             </header>
-            <div th:classappend="${(posts == null or posts.isEmpty()) ? 'items-center justify-center' : ''}"
-                 class="p-2">
+            <div th:classappend="${(posts == null or posts.isEmpty()) ? 'items-center justify-center' : ''}" class="p-2">
                 <!-- 리스트 -->
                 <ul class="divide-y divide-gray-100">
                     <li th:each="post, stat : ${posts}" th:if="${stat.index < 10}" class="">
@@ -89,7 +94,7 @@
             <header class="flex items-center justify-between p-4">
                 <h3 class="flex items-center gap-2 text-base font-bold text-gray-900">
                     <i data-lucide="message-circle" class="w-5 h-5 text-[#123458]"></i>
-                    <span>작성한 댓글(최근 10개)</span>
+                    <span>작성한 댓글 (최근 10개)</span>
                 </h3>
             </header>
             <div th:classappend="${(comments == null or comments.isEmpty()) ? 'items-center justify-center' : ''}"

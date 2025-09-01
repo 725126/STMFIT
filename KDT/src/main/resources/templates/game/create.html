@@ -17,7 +17,7 @@
     <!-- 상단 헤더 -->
     <div class="flex items-center justify-between px-4 py-3 border-b">
         <div class="flex items-center gap-2">
-            <!-- 뒤로가기 버튼 : onclick="history.back()" -->
+            <!-- 뒤로가기 버튼 -->
             <button type="button" class="text-[#123458] text-lg">
                 <svg data-lucide="chevron-left" class="w-6 h-6"></svg>
             </button>
@@ -91,8 +91,9 @@
         </div>
 
         <!-- 생성 버튼 -->
-        <!-- 페이지 이동 : onclick="sessionStorage.setItem('prevUrl', window.location.href)" -->
-        <button id="createBtn"
+        <!-- 페이지 이동 -->
+        <button id="createBtn" type="button"
+                onclick="sessionStorage.setItem('prevUrl', window.location.href)"
                 class="w-full bg-[#123458] text-white py-3 rounded-lg font-semibold hover:bg-[#0f2e4a] transition">
             커뮤니티 생성하기
         </button>

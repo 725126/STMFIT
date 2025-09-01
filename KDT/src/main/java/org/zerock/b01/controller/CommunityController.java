@@ -195,6 +195,57 @@ public class CommunityController {
         return "community/list";
     }
 
+    // 커뮤니티 정보
+    @GetMapping("/{cId}/info")
+    public String info(@PathVariable("cId") Long cId, Model model, Principal principal) {
+        // 커뮤니티 찾기
+        Community community = communityRepository.findById(cId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 커뮤니티 없음"));
+
+        // 카테고리 가져오기
+        List<Category> categories = categoryRepository.findPublicCategoriesByCommunity(community);
+
+        // 로그인 유저 정보 조회
+        boolean isFavorite = false;
+
+        // 차단 유저 접근 방지
+        if (principal != null) {
+            String userId = principal.getName();
+            CommunityUserType userType = communityUserService.getUserType(community.getCId(), userId);
+
+            if (userType == CommunityUserType.BLOCKED) {
+                log.warn("차단된 유저 접근 시도: 커뮤니티 ID = {}, 유저 ID = {}", community.getCId(), userId);
+                return "redirect:/error/forbidden";
+            }
+
+            UserBy user = userByRepository.findById(principal.getName())
+                    .orElseThrow(() -> new RuntimeException("유저 없음"));
+
+            // 커뮤니티 즐겨찾기 등록 여부 조회
+            isFavorite = favoriteRepository.existsByUserAndCommunity(user, community);
+        }
+
+        // ===== 집계 맵 (표시용) =====
+        List<Object[]> favoriteCountData = favoriteRepository.getFavoriteCountsGroupedByCommunity();
+        Map<Long, Long> favoriteCountMap = favoriteCountData.stream()
+                .collect(Collectors.toMap(obj -> (Long) obj[0], obj -> (Long) obj[1]));
+
+        List<Object[]> postCountData = postRepository.getPostCountsGroupedByCommunity();
+        Map<Long, Long> postCountMap = postCountData.stream()
+                .collect(Collectors.toMap(obj -> (Long) obj[0], obj -> (Long) obj[1]));
+
+        List<CommunityUser> managers = communityUserRepository.findByCommunityAndType(community, CommunityUserType.MANAGER);
+
+        model.addAttribute("community", community);
+        model.addAttribute("isFavorite", isFavorite);
+        model.addAttribute("favoriteCount", favoriteCountMap.getOrDefault(cId, 0L));
+        model.addAttribute("postCount", postCountMap.getOrDefault(cId, 0L));
+        model.addAttribute("categories", categories);
+        model.addAttribute("managerName", managers.get(0).getUser().getUName());
+
+        return "community/info";
+    }
+
     // [매니저/부매니저 전용] 커뮤니티 관리 메뉴
     @GetMapping("/menu/{appid}")
     @PreAuthorize("isAuthenticated() and @authService.isManagerOrSubManagerByAppid(#appid, principal.name)")
@@ -242,8 +293,6 @@ public class CommunityController {
         model.addAttribute("deletedCategories", deletedCategories);
         model.addAttribute("restoreCategories", restoreCategories);
         model.addAttribute("hiddenCount", hiddenCount);
-        model.addAttribute("backUrl", "/community/list/" + appid);
-
         return "community/menu/index";
     }
 

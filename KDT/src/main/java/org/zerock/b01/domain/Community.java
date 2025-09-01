@@ -28,7 +28,7 @@ public class Community extends BaseEntity { // 커뮤니티
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "creator_uid")
-    private UserBy creator;              // 커뮤니티 만든 유저
+    private UserBy creator;              // 커뮤니티 만든 유저 (커뮤니티 운영자(매니저/부매니저)가 아님)
 
     private boolean discordLinked;       // 디스코드 초대링크 연동 여부
 
