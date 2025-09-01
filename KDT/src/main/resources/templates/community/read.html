@@ -17,8 +17,8 @@
     <!-- 상단 바 -->
     <div class="flex items-center justify-between px-4 py-3 shadow bg-[#123458] text-white">
         <div class="flex items-center gap-2">
-            <!-- 뒤로가기 버튼 : onclick="history.back()" -->
-            <button type="button">
+            <!-- 뒤로가기 버튼 -->
+            <button type="button" onclick="history.back()">
                 <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
             </button>
             <h1 class="text-lg font-semibold"
@@ -55,7 +55,7 @@
         <h2 class="text-xl font-semibold leading-snug my-2">
             <!-- 고정 아이콘 -->
             <span th:if="${post.pinned}"
-                              class="inline-block whitespace-nowrap align-middle mr-1">
+                  class="inline-block whitespace-nowrap align-middle mr-1">
                 <svg data-lucide="pin"
                      class="inline-block w-5 h-5 align-middle stroke-[1.5] text-red-500"></svg>
             </span>
@@ -162,9 +162,9 @@
 
         <!-- 하단 인터랙션 -->
         <div class="flex justify-between items-center text-sm text-gray-600 mt-4">
-            <!--                    th:attr="data-appid=${post?.appid}"-->
-            <!--                    onclick="goBackToPrevOrList(this.dataset.appid)"-->
             <button type="button"
+                    th:attr="data-appid=${post?.appid}"
+                    onclick="goBackToPrevOrList(this.dataset.appid)"
                     class="flex items-center justify-center gap-1">
                 <i data-lucide="list" class="w-4 h-4 stroke-[1.5]"></i> 목록으로
             </button>

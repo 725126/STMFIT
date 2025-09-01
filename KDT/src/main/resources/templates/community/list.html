@@ -17,10 +17,11 @@
         <!-- 배너 이미지 -->
         <img th:src="${game.getThumbnailUrl()}" alt="커뮤니티 배너"
              class="w-full h-48 object-cover"/>
-        <!-- 🔙 뒤로가기 버튼 : onclick="goBack(); return false;" -->
+        <!-- 🔙 뒤로가기 버튼 -->
         <button class="absolute top-3 left-3 bg-black bg-opacity-50 text-white p-2 rounded-full"
+                onclick="goBackWithStack()"
                 id="backLink">
-            <i data-lucide="chevron-left" class="w-8 h-8 stroke-[1.5]"></i>
+            <i data-lucide="chevron-left" class="w-6 h-6 stroke-[1.5]"></i>
         </button>
 
         <!-- 로그인한 사용자에게만 보이는 버튼 -->
@@ -42,11 +43,11 @@
             </a>
 
             <!-- ⭐ 즐겨찾기 버튼 -->
-            <button id="favoriteBtn" th:onclick="|toggleFavorite(${community.getCId()})|"
+            <button id="favoriteBtn" type="button" th:onclick="|toggleFavorite(${community.getCId()})|"
                     class="absolute top-3 right-14 w-10 h-10 flex items-center justify-center text-white bg-black bg-opacity-50 rounded-full hover:text-yellow-300 transition">
-                <i th:id="'favoriteIcon-' + ${community.getCId()}"
-                   th:classappend="${isFavorite} ? 'bi-star-fill text-yellow-300' : 'bi-star' "
-                   class="bi text-lg"></i>
+                    <i th:id="'favoriteIcon-' + ${community.getCId()}"
+                       th:classappend="${isFavorite} ? 'bi-star-fill text-yellow-300' : 'bi-star' "
+                       class="bi text-lg"></i>
             </button>
 
             <!-- 공유 버튼 -->
@@ -91,7 +92,10 @@
                              class="w-8 h-8 object-contain"/>
                     </a>
                     <!-- 커뮤니티명 영역 -->
-                    <span id="communityName" class="text-base font-semibold" th:text="${community.name}">커뮤니티명</span>
+                    <a th:href="@{/community/{id}/info(id=${community.getCId()})}"
+                       id="communityName" class="text-base font-semibold" th:text="${community.name}">
+                        커뮤니티명
+                    </a>
 
                     <!-- 수정용 input -->
                     <input id="communityNameInput" type="text"
@@ -182,7 +186,9 @@
     <!-- 커뮤니티 필독 게시글 -->
     <div th:if="${importantPost != null}"
          class="bg-gray-100 p-3 text-sm text-gray-700 flex items-center justify-start gap-2 text-center">
-        <a th:href="@{/community/read/{pid}(pid=${importantPost.pid})}" class="flex items-center gap-2 w-full">
+        <a th:href="@{/community/read/{pid}(pid=${importantPost.pid})}"
+           onclick="sessionStorage.setItem('prevUrl', window.location.href)"
+           class="flex items-center gap-2 w-full">
             <span class="bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded shrink-0">필독</span>
             <span class="text-ellipsis overflow-hidden whitespace-nowrap block w-full text-start"
                   th:text="${importantPost.title}">
@@ -234,7 +240,7 @@
                         <span th:text="${'[' + entry.post.category.caName + ']'}" class="me-1"></span>
                         <span th:text="${#temporals.format(entry.post.regDate,'yy.MM.dd')}"></span>
                     </div>
-                    <a th:href="@{/community/read/{pid}(pid=${entry.post.pid})}">
+                    <a th:href="@{/community/read/{pid}(pid=${entry.post.pid})}" onclick="sessionStorage.setItem('prevUrl', window.location.href)">
                         <svg data-lucide="chevron-right" class="w-4 h-4"></svg>
                     </a>
                 </div>
@@ -290,7 +296,7 @@
 
             <!-- 우측: 결과 수 -->
             <div class="text-sm text-gray-500">
-                총 <strong th:text="${posts.totalElements}"></strong>건
+                총 <strong th:text="${#numbers.formatInteger(posts.totalElements, 1, 'COMMA')}"></strong>건
             </div>
         </div>
     </th:block>
@@ -311,8 +317,8 @@
              th:attrappend=" data-url='/community/read/' + ${post.pid}">
             <!-- 본문 -->
             <div class="flex-1 min-w-0">
-                <!-- 제목 : onclick="sessionStorage.setItem('prevUrl', window.location.href)" -->
-                <a th:href="@{'/community/read/' + ${post.pid}}">
+                <!-- 제목 -->
+                <a th:href="@{'/community/read/' + ${post.pid}}" onclick="sessionStorage.setItem('prevUrl', window.location.href)">
                     <p class="block w-[96%] font-semibold truncate">
                         <span th:classappend="${post.category.colorHex != null} ? 'text-[' + ${post.category.colorHex} + ']' : ' text-blue-500'"
                               th:text="${post.category.caName}"></span>
@@ -363,9 +369,10 @@
          class="fixed bottom-20 right-4 z-40 pointer-events-none transition-all duration-500 ease-in-out">
         <div class="relative flex flex-col items-end pointer-events-auto space-y-2">
             <!-- ✏️ 글쓰기 버튼 -->
-            <!-- 페이지 이동 : onclick="sessionStorage.setItem('prevUrl', window.location.href)" -->
+            <!-- 페이지 이동 -->
             <a th:if="${userByDTO != null and (isFavorite or isManagerOrSub)}"
                th:href="@{/community/write/{id}(id=${community.getCId()})}"
+               onclick="sessionStorage.setItem('prevUrl', window.location.href)"
                class="bg-[#123458] text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl z-30">
                 <i data-lucide="pencil" class="w-5 h-5 stroke-[1.5]"></i>
             </a>
@@ -417,8 +424,11 @@
         const keyword = [[${keyword}]];
         /*]]>*/
     </script>
-
-
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            pushPageToStack();
+        });
+    </script>
     <script src="/js/community/community_list.js" defer></script>
     <script src="/js/community/community_share.js" defer></script>
 </div>
