@@ -12,7 +12,7 @@ function goBack() {
         sessionStorage.removeItem('prevUrl');
         window.location.href = prevUrl;
     } else {
-        window.location.href = '/homePage/main'; // fallback
+        window.location.href = '/'; // fallback
     }
 }
 
@@ -33,7 +33,7 @@ function pushPageToStack() {
     }
 }
 
-function goBackWithStack(fallbackUrl = "/homePage/main") {
+function goBackWithStack(fallbackUrl = "/") {
     let stack = JSON.parse(sessionStorage.getItem(BACK_STACK_KEY) || "[]");
 
     if (stack.length > 1) {
@@ -217,14 +217,14 @@ if (genreButtons != null) {
                 case path.startsWith("/calendar"):
                     fetchCalendarData(current.getFullYear(), current.getMonth() + 1);
                     break;
-                case path.startsWith("/homePage/main"):
+                case path.startsWith("/"):
                     baseUrl = `/api/genre/main?abc=${abc}`;
                     break;
                 case path.startsWith("/game/list"):
                     baseUrl = `/api/genre/game?abc=${abc}`;
                     break;
                 default:
-                    baseUrl = `/homePage/main`;
+                    baseUrl = `/`;
             }
 
             const url = selectedGenre === "전체"
