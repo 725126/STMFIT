@@ -39,7 +39,7 @@ public class MyPageApiController {
         if (!userManageUId.equals(auth.getName()) && auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
             // 관리자는 지정된 uId로 조회
-            log.info("검색하려는 유저 아이디 확인 API: " + userManageUId);
+            log.info("검색 유저 API: " + userManageUId);
         }
 
         if (myPageListType.equals("comments")) {

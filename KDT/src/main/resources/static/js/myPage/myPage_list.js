@@ -140,8 +140,8 @@ document.addEventListener('DOMContentLoaded', () => {
 function loadPage(pageNumber) {
 
     currentPage = pageNumber;
-    const urlParams = new URLSearchParams(window.location.search);
-    const userManageUId = urlParams.get('userManageUId');
+    const userManageUId = getUserManageUId();
+    console.log("userManageUId:", userManageUId);
 
     const params = new URLSearchParams({
         uId: userManageUId,
@@ -450,4 +450,21 @@ function submitUserProfileFix() {
         .catch(err => {
             alert("미기입한 창목이 있습니다. : " + err.message);
         });
+}
+
+function getUserManageUId() {
+    const urlParams = new URLSearchParams(window.location.search);
+    let userManageUId = urlParams.get('userManageUId');
+
+    // 이전 페이지 확인
+    const referrer = document.referrer;
+
+    if (!referrer.includes("/admin/userManage")) {
+        const uidElement = document.querySelector("[data-uid]");
+        if (uidElement) {
+            userManageUId = uidElement.dataset.uid;
+        }
+    }
+
+    return userManageUId;
 }
