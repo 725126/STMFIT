@@ -14,10 +14,10 @@ document.getElementById("reportForm").addEventListener("submit", async function 
     const data = await res.json();
 
     if (data.success) {
-        showToast(data.message);
+        showToast(data.message, null, { type: 'success', timeout: 5000 });
         setTimeout(() => location.href = `/community/read/${pid}`, 1000);
     } else {
-        showToast(data.message);
+        showToast(data.message, null, { type: 'error', timeout: 5000 });
     }
 });
 // document.getElementById("reportForm").addEventListener("submit", async function (e) {

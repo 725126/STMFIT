@@ -16,9 +16,10 @@
 <div class="mt-16" th:classappend="${userByDTO != null} ? 'mb-32' : 'mb-24'" layout:fragment="community-reply">
     <!-- 댓글 페이지 헤더 -->
     <div class="bg-[#0065F8] text-white px-4 py-3 text-sm font-semibold flex items-center justify-between">
-        <button class="flex items-center"
-                th:attr="data-pid=${post.pid}"
-                th:onclick="|location.href='/community/read/' + this.dataset.pid|">
+        <button type="button" class="flex items-center"
+                id="goBackBtn"
+                data-fallback="/"
+                onclick="goBackWithStack()">
             <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
         </button>
         <span class="text-base" th:text="${'댓글 ' + totalComments}"></span>

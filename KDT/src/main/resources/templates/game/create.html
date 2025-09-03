@@ -18,7 +18,11 @@
     <div class="flex items-center justify-between px-4 py-3 border-b">
         <div class="flex items-center gap-2">
             <!-- 뒤로가기 버튼 -->
-            <button type="button" class="text-[#123458] text-lg">
+            <button type="button"
+                    id="goBackBtn"
+                    data-fallback="/"
+                    onclick="goBackWithStack()"
+                    class="text-[#123458] text-lg">
                 <svg data-lucide="chevron-left" class="w-6 h-6"></svg>
             </button>
             <h1 class="text-xl font-bold text-[#123458] flex items-center gap-2">

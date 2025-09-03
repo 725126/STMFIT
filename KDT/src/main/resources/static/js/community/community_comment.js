@@ -8,7 +8,7 @@ if (commentForm != null) {
         const content = input.value.trim();
 
         if (!content) {
-            showToast("댓글을 입력해주세요.");
+            showToast('댓글을 입력해주세요.', null, { type: 'warning', timeout: 5000 });
             return;
         }
 
@@ -32,7 +32,7 @@ if (commentForm != null) {
 
             document.querySelector(".comment-box").insertAdjacentHTML("beforeend", newComment);
         } else {
-            showToast("댓글 등록에 실패했어요.");
+            showToast('댓글 등록에 실패했어요.', null, { type: 'error', timeout: 5000 });
         }
     });
 }
@@ -66,7 +66,7 @@ function closeEditModal() {
 async function submitCommentEdit() {
     const content = document.getElementById("commentEdit").value.trim();
     if (!content) {
-        showToast("내용을 입력해주세요.");
+        showToast('내용을 입력해주세요.', null, { type: 'warning', timeout: 5000 });
         return;
     }
 
@@ -105,16 +105,16 @@ async function submitCommentEdit() {
                             target.classList.remove("ring", "ring-inset", "rounded-md", "z-[100000]");
                         }, 1500);
 
-                        showToast("댓글이 수정되었습니다.");
+                        showToast('댓글이 수정되었습니다.', null, { type: 'success', timeout: 5000 });
                     }
                 }, 150);
             } else {
-                showToast(data.message || "댓글 수정이 실패하였습니다.");
+                showToast(data.message || "댓글 수정이 실패하였습니다.", null, { type: 'error', timeout: 5000 });
             }
         }
     } catch (err) {
         console.error(err);
-        showToast("댓글 수정 중 오류가 발생했습니다.");
+        showToast('댓글 수정 중 오류가 발생했습니다.', null, { type: 'error', timeout: 5000 });
     }
 }
 

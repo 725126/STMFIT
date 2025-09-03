@@ -4,8 +4,8 @@
       layout:decorate="~{layout/basic.html}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SteamFit | 신고하기</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <title>SteamFit | 신고하기</title>
+
 </head>
 
 <div class="min-h-screen flex flex-col mt-16" layout:fragment="community-report">
@@ -13,7 +13,9 @@
     <div class="flex items-center justify-between px-4 py-3 shadow bg-blue-600 text-white">
         <div class="flex items-center gap-2">
             <!-- 뒤로가기 버튼 -->
-            <button type="button" onclick="history.back()">
+            <button type="button" id="goBackBtn"
+                    data-fallback="/"
+                    onclick="goBackWithStack()">
                 <i data-lucide="arrow-left" class="w-6 h-6 stroke-[1.5]"></i>
             </button>
             <h1 class="text-lg font-semibold flex items-center gap-2">

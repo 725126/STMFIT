@@ -17,8 +17,9 @@
         <div class="flex items-center gap-2">
             <!-- 뒤로가기 버튼 -->
             <button type="button" class="text-[#123458] text-lg"
-                    th:attr="data-url=${community.url}"
-                    onclick="location.href=this.dataset.url">
+                    id="goBackBtn"
+                    data-fallback="/"
+                    onclick="goBackWithStack()">
                 <svg data-lucide="chevron-left" class="w-6 h-6"></svg>
             </button>
             <h1 class="text-xl font-bold text-[#123458] flex items-center gap-2">

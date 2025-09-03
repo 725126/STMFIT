@@ -129,7 +129,7 @@ document.getElementById("goBtn").onclick = () => {
     if (!isNaN(value) && value >= 1 && value <= totalPages) {
         goToPage(value - 1); // 0-based
     } else {
-        showToast("1 ~ " + totalPages + " 사이 정수를 입력해 주세요");
+        showToast("1 ~ " + totalPages + " 사이 정수를 입력해 주세요", null, { type: 'warning', timeout: 5000 })
     }
 };
 

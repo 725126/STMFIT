@@ -540,8 +540,9 @@ public class CommunityController {
     @GetMapping("/edit/{pid}")
     @PreAuthorize("isAuthenticated()")
     public String edit(@PathVariable("pid") Long pid, Principal principal, Model model) {
+        // 게시글 존재 여부 확인
         Post post = postRepository.findById(pid)
-                .orElseThrow(() -> new IllegalArgumentException("게시글이 존재하지 않습니다."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 게시글 없음. pid=" + pid));
 
         if (principal != null) {
             if (!post.getWriter().getUId().equals(principal.getName())) {

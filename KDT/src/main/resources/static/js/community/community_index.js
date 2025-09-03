@@ -342,22 +342,22 @@ function addCategory() {
     const totalCount = categoryList.children.length + hiddenCount;
 
     if (totalCount >= MAX_CATEGORIES) {
-        showToast(`카테고리는 최대 ${MAX_CATEGORIES}개까지 추가할 수 있어요.`, null, {type: 'error', timeout: 5000});
+        showToast(`카테고리는 최대 ${MAX_CATEGORIES}개까지 추가할 수 있어요.`, null, {type: 'warning', timeout: 5000});
         return;
     }
 
     if (!value) {
-        showToast('올바른 카테고리명을 입력해주세요.', null, {type: 'error', timeout: 5000});
+        showToast('올바른 카테고리명을 입력해주세요.', null, {type: 'warning', timeout: 5000});
         return;
     }
 
     const result = isCategoryDuplicate(value);
     if (result.duplicate) {
         if (result.type === "existing") {
-            showToast('이미 존재하는 카테고리 이름입니다.', null, {type: 'error', timeout: 5000});
+            showToast('이미 존재하는 카테고리 이름입니다.', null, {type: 'warning', timeout: 5000});
             return;
         } else if (result.type === "deleted") {
-            showToast('삭제 예정 카테고리와 동일한 이름입니다.', null, {type: 'error', timeout: 5000});
+            showToast('삭제 예정 카테고리와 동일한 이름입니다.', null, {type: 'warning', timeout: 5000});
             return;
         }
     }

@@ -1,7 +1,7 @@
 // 부매니저 지정
 async function promoteToSubManager(email, name) {
     if (currentSubManagerCount >= MAX_SUB_MANAGERS) {
-        showToast("부매니저는 최대 10명까지만 지정할 수 있습니다.");
+        showToast('부매니저는 최대 10명까지만 지정할 수 있습니다.', null, { type: 'warning', timeout: 5000 });
         return;
     }
 
@@ -65,11 +65,11 @@ async function removeSubManager(email, name) {
                     }, 1000);
                 } else {
                     console.error('[부매니저 권한 삭제] 실패 응답:', message);
-                    showToast("[부매니저 권한 삭제] 실패");
+                    showToast('[부매니저 권한 삭제] 실패', null, { type: 'error', timeout: 5000 });
                 }
             } catch (err) {
                 console.error('[부매니저 권한 삭제] 오류 발생:', err);
-                showToast("[부매니저 권한 삭제] 오류가 발생");
+                showToast('[부매니저 권한 삭제] 오류 발생', null, { type: 'error', timeout: 5000 });
             }
         }
     });

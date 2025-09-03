@@ -179,13 +179,13 @@ async function handlePostSubmit() {
         if (!src.startsWith("data:image")) continue;
 
         if (imageCount >= 3) {
-            showToast('이미지는 최대 3장까지만 등록 가능합니다.', null, { type: 'error', timeout: 5000 });
+            showToast('이미지는 최대 3장까지만 등록 가능합니다.', null, { type: 'warning', timeout: 5000 });
             return;
         }
 
         const blob = await (await fetch(src)).blob();
         if (blob.size > 1024 * 1024) {
-            showToast('이미지 최대 용량은 1MB입니다.', null, { type: 'error', timeout: 5000 });
+            showToast('이미지 최대 용량은 1MB입니다.', null, { type: 'warning', timeout: 5000 });
             return;
         }
 
@@ -215,7 +215,7 @@ async function handlePostSubmit() {
     const isImportant = document.querySelector('input[name="important"]')?.checked || false;
 
     if (!caId || !title || !finalContent) {
-        showToast('카테고리, 제목, 내용을 모두 입력해주세요.', null, { type: 'error', timeout: 5000 });
+        showToast('카테고리, 제목, 내용을 모두 입력해주세요.', null, { type: 'warning', timeout: 5000 });
         return;
     }
 

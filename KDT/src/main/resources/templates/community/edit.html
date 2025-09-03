@@ -22,7 +22,9 @@
     <!-- 상단바 -->
     <div class="flex items-center justify-between px-4 py-3 border-b">
         <!-- 뒤로가기 버튼 -->
-        <button type="button" onclick="history.back()">
+        <button type="button" id="goBackBtn"
+                data-fallback="/"
+                onclick="goBackWithStack()">
             <i class="bi bi-x-lg text-xl"></i>
         </button>
         <div class="text-sm text-gray-600 truncate">

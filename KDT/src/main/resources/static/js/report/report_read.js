@@ -15,7 +15,10 @@ document.getElementById('reportStatus').addEventListener('change', function () {
     } else if (val === 'DELETED') {
         showConfirmModal({
             message: '게시글을 삭제 처리 하시겠습니까?',
-            onConfirm: () => deletedBadge.classList.remove('hidden')
+            onConfirm: () => {
+                deletedBadge.classList.remove('hidden');
+                showToast('※ 저장해야 적용됩니다.');
+            }
         });
     }
 });
@@ -30,7 +33,7 @@ document.getElementById("saveMemoBtn").addEventListener("click", () => {
 
 
     if (!status || status === 'PENDING') {
-        showToast("처리 상태를 선택해주세요.");
+        showToast('처리 상태를 선택해주세요.', null, { type: 'warning', timeout: 5000 });
         return;
     }
 
@@ -64,7 +67,7 @@ async function updateReportStatus(prId, status, memo, forceReject) {
         const data = await res.json(); // 항상 JSON 응답
 
         if (res.ok && data.result === "success") {
-            showToast(data.message || "신고 처리 완료!");
+            showToast(data.message || "신고 처리 완료!", null, { type: 'warning', timeout: 5000 })
 
             // 잠그고 로딩 표시
             document.getElementById("overlayBlocker").classList.remove("hidden");
@@ -74,21 +77,11 @@ async function updateReportStatus(prId, status, memo, forceReject) {
                 location.reload();
             }, 1000);
 
-            // // UI 업데이트
-            // document.getElementById("memoContentDisplay").textContent =
-            //     memo?.trim() || "저장된 메모가 없습니다.";
-            // document.getElementById("memoEditArea").classList.add("hidden");
-            // document.getElementById("memoDisplayArea").classList.remove("hidden");
-
-            // if (data.hasReports) {
-            //     document.getElementById('hasReportsMsg').classList.remove("hidden");
-            //
-            // }
         } else {
-            showToast(data.message || "저장 실패 😢");
+            showToast(data.message || '[신고 처리] 실패', null, { type: 'error', timeout: 5000 })
         }
     } catch (err) {
-        showToast("에러 발생: " + err.message);
+        showToast('[신고 처리] 에러 발생' + err.message, null, { type: 'error', timeout: 5000 });
     }
 }
 

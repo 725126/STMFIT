@@ -1,0 +1,87 @@
+<!--
+공용 팝오버 사용 가이드 (요약)
+1) 트리거 엘리먼트에 data-popover-target="타겟ID" 필수.
+   - 선택 옵션:
+     data-popover-trigger="click|hover|focus" (기본 click)
+     data-popover-placement="auto|top|bottom|left|right" (기본 auto)
+     data-popover-offset="숫자(px)" (기본 10)
+     data-popover-interactive="true|false" (hover 모드에서 팝오버에 포커스/마우스 올라가도 유지)
+2) 팝오버 엘리먼트는 id="타겟ID" 로 작성. (role="dialog" aria-modal="false" 권장)
+3) 닫기 버튼엔 data-popover-close 추가.
+4) JS API: Popover.open(id), Popover.close(id), Popover.toggle(id), Popover.closeAll()
+-->
+
+<th:block th:fragment="popoverFragment">
+    <!-- === Popovers === -->
+    <!-- 기본 정보 팝오버 -->
+    <div id="popover-basic" role="dialog" aria-modal="false" tabindex="-1"
+         class="popover fixed z-[9999] w-[min(92vw,320px)] rounded-2xl border border-neutral-200 bg-white shadow-xl p-3">
+        <div class="popover-arrow"></div>
+        <div class="flex items-start gap-3">
+            <div class="min-w-0">
+<!--                <p class="text-[15px] font-semibold">안내</p>-->
+                <p class="text-sm text-neutral-600 mt-1 leading-6">이 팝오버 컴포넌트는 모바일 우선으로 설계되었고, <span
+                        class="font-medium">data-*</span> 속성만으로 손쉽게 재사용할 수 있습니다.</p>
+                <div class="flex justify-end gap-2 mt-3">
+                    <button class="px-3 py-1.5 text-sm rounded-lg border border-neutral-200" data-popover-close>닫기
+                    </button>
+                    <button class="px-3 py-1.5 text-sm rounded-lg bg-[#123458] text-white" data-popover-close>확인
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 액션 메뉴 팝오버 -->
+    <div id="popover-actions" role="dialog" aria-modal="false" tabindex="-1"
+         class="popover fixed z-[9999] w-[min(92vw,280px)] rounded-2xl border border-neutral-200 bg-white shadow-xl p-1.5">
+        <div class="popover-arrow"></div>
+        <button class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm hover:bg-neutral-100" type="button">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            공유하기
+        </button>
+        <button class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm hover:bg-neutral-100" type="button">
+            <i data-lucide="flag" class="w-4 h-4"></i>
+            신고하기
+        </button>
+        <button class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-red-600 hover:bg-red-50"
+                type="button" data-popover-close>
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+            닫기
+        </button>
+    </div>
+
+    <!-- 필터 팝오버 (hover + interactive) -->
+    <div id="popover-filter" role="dialog" aria-modal="false" tabindex="-1"
+         class="popover fixed z-[9999] w-[min(92vw,320px)] rounded-2xl border border-neutral-200 bg-white shadow-xl p-3">
+        <div class="popover-arrow"></div>
+        <p class="text-[15px] font-semibold">빠른 필터</p>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="accent-[#123458]" checked> 스크린샷
+                포함</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="accent-[#123458]"> 매니저
+                공지</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="accent-[#123458]"> 이미지
+                있음</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="accent-[#123458]"> 댓글많음</label>
+        </div>
+        <div class="flex justify-end gap-2 mt-3">
+            <button class="px-3 py-1.5 text-sm rounded-lg border border-neutral-200" data-popover-close>초기화</button>
+            <button class="px-3 py-1.5 text-sm rounded-lg bg-[#123458] text-white" data-popover-close>적용</button>
+        </div>
+    </div>
+
+    <!-- 확인용 팝오버 -->
+    <div id="popover-confirm" role="dialog" aria-modal="false" tabindex="-1"
+         class="popover fixed z-[9999] w-[min(92vw,300px)] rounded-2xl border border-neutral-200 bg-white shadow-xl p-3">
+        <div class="popover-arrow"></div>
+        <p class="text-[15px] font-semibold">정말 삭제할까요?</p>
+        <p class="text-sm text-neutral-600 mt-1">이 작업은 되돌릴 수 없습니다.</p>
+        <div class="flex justify-end gap-2 mt-3">
+            <button class="px-3 py-1.5 text-sm rounded-lg border border-neutral-200" data-popover-close>취소</button>
+            <button id="confirmDeleteBtn" class="px-3 py-1.5 text-sm rounded-lg bg-red-600 text-white">삭제</button>
+        </div>
+    </div>
+
+    <script src="/js/layout/popover.js"></script>
+</th:block>

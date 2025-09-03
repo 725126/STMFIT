@@ -20,14 +20,12 @@
     <div class="p-4 border-b flex items-center">
         <div class="relative w-full">
             <svg data-lucide="search"
-                 class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></svg>
+                 class="w-6 h-6 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 stroke-[1.5]"></svg>
             <input type="text" id="searchInput"
                    placeholder="게임 검색..."
-                   class="w-full pl-9 pr-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#123458]"
+                   class="w-full pl-10 pr-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#123458]"
                    oninput="searchGames(this.value)" autofocus>
         </div>
-        <!--        <input type="text" id="searchInput" placeholder="게임 검색..." class="w-full border px-4 py-2 rounded-md"-->
-        <!--               oninput="searchGames(this.value)" autofocus>-->
         <button class="ml-2 text-gray-500" onclick="closeSearchPage()">
             <i data-lucide="x" class="w-6 h-6 stroke-[1.5]"></i>
         </button>
@@ -37,7 +35,7 @@
 
 <!-- ✅ [4] 상단 고정 헤더 -->
 <!-- ✅ 전체 헤더 -->
-<header class="w-full bg-white/95 shadow-sm fixed top-0 z-50">
+<header class="w-full bg-white/90 shadow-sm backdrop-blur fixed top-0 z-50">
     <!-- ✅ 상단: 로고 / 검색창 / 햄버거 -->
     <div class="flex items-center justify-between p-4">
         <!-- 로고 -->
@@ -187,30 +185,94 @@
 </main>
 
 <!-- ✅ [8] 하단 고정 탭바 -->
-<nav class="fixed bottom-0 w-full bg-white/95 border-t flex justify-between items-center py-3 shadow-inner z-50">
+<!-- Bottom Tab Bar -->
+<nav role="navigation" aria-label="하단 탭 바"
+     class="fixed bottom-0 inset-x-0 w-full bg-white/90 backdrop-blur border-t
+            shadow-[0_-4px_16px_rgba(0,0,0,0.04)] z-50
+            pb-[calc(env(safe-area-inset-bottom,0px)+0.25rem)]">
 
-    <a href="/game/list" class="flex-1 flex flex-col items-center text-sm text-gray-600">
-        <i data-lucide="gamepad" class="w-5 h-5 stroke-[1.5]"></i>
-        게임
-    </a>
-    <a href="/calendar/list" class="flex-1 flex flex-col items-center text-sm text-gray-600">
-        <i data-lucide="calendar-days" class="w-5 h-5 stroke-[1.5]"></i>
-        캘린더
-    </a>
-    <a href="/" class="flex-1 flex flex-col items-center text-sm text-[#030303]">
-        <i data-lucide="home" class="w-5 h-5 stroke-[1.5]"></i>
-        홈
-    </a>
-    <!-- 페이지 이동 -->
-    <a href="/favorite/list" class="flex-1 flex flex-col items-center text-sm text-gray-600"
-       onclick="sessionStorage.setItem('prevUrl', window.location.href)">
-        <i data-lucide="users" class="w-5 h-5 stroke-[1.5]"></i>
-        커뮤니티
-    </a>
-    <a href="/point/mainDesk" class="flex-1 flex flex-col items-center text-sm text-gray-600">
-        <i data-lucide="badge-russian-ruble" class="w-5 h-5 stroke-[1.5]"></i>
-        포인트
-    </a>
+    <div class="max-w-md mx-auto grid grid-cols-5">
+        <!-- 게임 -->
+        <a href="/game/list" role="tab"
+           class="group flex flex-col items-center justify-center gap-1 py-2.5 text-[12px]
+              text-gray-600 data-[active=true]:text-[#123458] transition-colors"
+           data-key="game"
+           data-patterns='["^/game($|/)", "^/game/list($|/)"]'>
+            <div class="relative pt-1">
+                <!-- 활성 인디케이터 -->
+                <span class="absolute -top-2 left-1/2 -translate-x-1/2
+                     h-1.5 w-8 rounded-b-full bg-[#123458]
+                     opacity-0 group-data-[active=true]:opacity-100 transition-opacity"></span>
+                <i data-lucide="gamepad"
+                   class="w-5 h-5 stroke-[1.6]
+                  group-data-[active=true]:stroke-[#123458]
+                  group-data-[active=true]:scale-110
+                  transition-transform"></i>
+            </div>
+            <span class="leading-4">게임</span>
+        </a>
+
+        <!-- 캘린더 -->
+        <a href="/calendar/list" role="tab"
+           class="group flex flex-col items-center justify-center gap-1 py-2.5 text-[12px]
+              text-gray-600 data-[active=true]:text-[#123458] transition-colors"
+           data-key="calendar"
+           data-patterns='["^/calendar($|/)", "^/calendar/list($|/)"]'>
+            <div class="relative pt-1">
+        <span class="absolute -top-2 left-1/2 -translate-x-1/2 h-1.5 w-8 rounded-b-full bg-[#123458]
+                     opacity-0 group-data-[active=true]:opacity-100 transition-opacity"></span>
+                <i data-lucide="calendar-days"
+                   class="w-5 h-5 stroke-[1.6] group-data-[active=true]:stroke-[#123458] group-data-[active=true]:scale-110 transition-transform"></i>
+            </div>
+            <span class="leading-4">캘린더</span>
+        </a>
+
+        <!-- 홈 -->
+        <a href="/" role="tab"
+           class="group flex flex-col items-center justify-center gap-1 py-2.5 text-[12px]
+              text-gray-900 data-[active=true]:text-[#123458] font-medium transition-colors"
+           data-key="home"
+           data-patterns='["^/$", "^/homePage/main$"]'>
+            <div class="relative pt-1">
+        <span class="absolute -top-2 left-1/2 -translate-x-1/2 h-1.5 w-8 rounded-b-full bg-[#123458]
+                     opacity-0 group-data-[active=true]:opacity-100 transition-opacity"></span>
+                <i data-lucide="home"
+                   class="w-5 h-5 stroke-[1.8] group-data-[active=true]:stroke-[#123458] group-data-[active=true]:scale-110 transition-transform"></i>
+            </div>
+            <span class="leading-4">홈</span>
+        </a>
+
+        <!-- 커뮤니티 (즐겨찾기) -->
+        <a href="/favorite/list" role="tab"
+           class="group flex flex-col items-center justify-center gap-1 py-2.5 text-[12px]
+              text-gray-600 data-[active=true]:text-[#123458] transition-colors"
+           data-key="favorite"
+           data-patterns='["^/favorite($|/)", "^/favorite/list($|/)"]'
+           onclick="sessionStorage.setItem('prevUrl', window.location.href)">
+            <div class="relative pt-1">
+        <span class="absolute -top-2 left-1/2 -translate-x-1/2 h-1.5 w-8 rounded-b-full bg-[#123458]
+                     opacity-0 group-data-[active=true]:opacity-100 transition-opacity"></span>
+                <i data-lucide="users"
+                   class="w-5 h-5 stroke-[1.6] group-data-[active=true]:stroke-[#123458] group-data-[active=true]:scale-110 transition-transform"></i>
+            </div>
+            <span class="leading-4">커뮤니티</span>
+        </a>
+
+        <!-- 포인트 -->
+        <a href="/point/mainDesk" role="tab"
+           class="group flex flex-col items-center justify-center gap-1 py-2.5 text-[12px]
+              text-gray-600 data-[active=true]:text-[#123458] transition-colors"
+           data-key="point"
+           data-patterns='["^/point($|/)", "^/point/mainDesk($|/)"]'>
+            <div class="relative pt-1">
+        <span class="absolute -top-2 left-1/2 -translate-x-1/2 h-1.5 w-8 rounded-b-full bg-[#123458]
+                     opacity-0 group-data-[active=true]:opacity-100 transition-opacity"></span>
+                <i data-lucide="badge-russian-ruble"
+                   class="w-5 h-5 stroke-[1.6] group-data-[active=true]:stroke-[#123458] group-data-[active=true]:scale-110 transition-transform"></i>
+            </div>
+            <span class="leading-4">포인트</span>
+        </a>
+    </div>
 </nav>
 
 <!-- 토스트 -->
@@ -303,6 +365,8 @@
     <script src="/js/genre-format.js" defer></script>
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="/js/myPage/userPage.js" defer></script>
+    <script src="/js/util/back-nav.js" defer></script>
+    <script src="/js/util/bottom-nav.js" defer></script>
 </div>
 </body>
 </html>

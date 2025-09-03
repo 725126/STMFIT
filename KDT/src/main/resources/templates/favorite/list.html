@@ -13,7 +13,7 @@
 </head>
 <body>
 <!-- 즐겨찾기 페이지 start -->
-<div layout:fragment="favorite-list" class="max-w-md mx-auto px-4 py-6 mt-12 mb-12">
+<div layout:fragment="favorite-list" class="max-w-md mx-auto px-4 py-6 mt-12 mb-14">
     <!-- 커뮤니티 수 섹션 -->
     <div class="px-1 bg-white text-sm flex justify-between py-2">
         <h2 class="flex items-center gap-2">
@@ -46,7 +46,7 @@
                     <div th:each="community : ${managedCommunities}"
                          class="flex items-center gap-3 py-3 border-b last:border-none"
                          th:attr="data-url=${community.url}"
-                         onclick="location.href=this.dataset.url">
+                         onclick="location.href=this.dataset.url;">
                         <img th:src="${community.game.thumbnailUrl}" alt="게임 썸네일"
                              class="w-12 h-12 rounded-lg object-cover"/>
                         <div class="flex-1 min-w-0">
@@ -102,7 +102,7 @@
             <!-- 페이지 이동 onclick="goToPageAndSaveBack(this.dataset.url)" -->
             <div th:each="favorite : ${favorites}" class="flex items-center gap-3 py-3"
                  th:attr="data-url=${favorite.community.getUrl()}"
-                 onclick="location.href=this.dataset.url">
+                 onclick="location.href=this.dataset.url;">
                 <img th:src="${favorite.community.game.thumbnailUrl}" alt="게임 썸네일"
                      class="w-12 h-12 rounded-lg object-cover"/>
                 <div class="flex-1 min-w-0">
@@ -145,14 +145,9 @@
 
     <!-- 페이지네이션 -->
     <th:block th:replace="layout/pagination :: paginationFragment"></th:block>
-
     <!-- Alpine.js 로드 (한 번만 필요) -->
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            pushPageToStack();
-        });
-    </script>
+
 </div>
 <!-- 즐겨찾기 페이지 end -->
 </body>

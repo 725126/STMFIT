@@ -6,6 +6,7 @@ import lombok.extern.log4j.Log4j2;
 import org.jsoup.Jsoup;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -17,19 +18,26 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+import org.zerock.b01.domain.CommunityUserType;
 import org.zerock.b01.domain.Post;
+import org.zerock.b01.domain.UserBy;
 import org.zerock.b01.dto.CommentDTO;
 import org.zerock.b01.dto.CommunityDTO;
 import org.zerock.b01.dto.PostDTO;
 import org.zerock.b01.dto.UserByDTO;
 import org.zerock.b01.repository.CommentRepository;
+import org.zerock.b01.repository.CommunityUserRepository;
 import org.zerock.b01.repository.PostRepository;
+import org.zerock.b01.repository.UserByRepository;
 import org.zerock.b01.security.UserBySecurityDTO;
 import org.zerock.b01.service.*;
 
+import java.security.Principal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Log4j2
@@ -41,6 +49,8 @@ public class MyPageController {
 
     private final UserByService userByService;
     private final PostRepository postRepository;
+    private final UserByRepository userByRepository;
+    private final CommunityUserRepository communityUserRepository;
     private final ModelMapper modelMapper;
     private final CommunityService communityService;
     private final CommentService commentService;
@@ -119,14 +129,36 @@ public class MyPageController {
     }
 
     @GetMapping("/userPage/{pid}")
-    public String userPage(@PathVariable("pid") Long pid, Model model) {
+    public String userPage(@PathVariable("pid") Long pid, Model model, Principal principal) {
         UserByDTO userByDTO = userByService.findUserByPid(pid);
         List<PostDTO> postDTOs = postService.getPostByUId(userByDTO.getUId());
         List<CommentDTO> commentDTOS = commentService.getCommentsForUser(userByDTO.getUId());
 
+        boolean isManagerOrSub = false;
+        boolean isMine = false;
+
+        if (principal != null) {
+            UserBy user = userByRepository.findById(principal.getName())
+                    .orElseThrow(() -> new RuntimeException("유저 없음"));
+
+            Post post = postRepository.findById(pid)
+                    .orElseThrow(() -> new IllegalArgumentException("게시글이 존재하지 않습니다."));
+
+            // 본인 일치 여부 조회
+            isMine = Objects.equals(post.getWriter().getUId(), principal.getName());
+
+            // 로그인한 사용자 권한 조회
+            isManagerOrSub = communityUserRepository.findByCommunityAndUser(post.getCategory().getCommunity(), user)
+                    .map(cu -> cu.getType() == CommunityUserType.MANAGER || cu.getType() == CommunityUserType.SUB_MANAGER)
+                    .orElse(false);
+        }
+
         model.addAttribute("posts", postDTOs);
         model.addAttribute("userByDTO", userByDTO);
         model.addAttribute("comments", commentDTOS);
+        model.addAttribute("isManagerOrSub", isManagerOrSub);
+        model.addAttribute("isMine", isMine);
+
         return "myPage/userPage";
     }
 }

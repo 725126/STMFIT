@@ -167,7 +167,10 @@ function toggleLike() {
             }
             lucide.createIcons();
         })
-        .catch(() => showToast("로그인이 필요해요."));
+        .catch(() => {
+            showToast('로그인 후 이용해 주세요.', null, { type: 'warning', timeout: 5000 });
+            window.location.href = "/homePage/login";
+        });
 }
 
 function goBackToPrevOrList(appid) {

@@ -49,20 +49,20 @@ function cancelEdit() {
 function submitCommunityName(cid) {
     const newName = nameInput.value.trim();
     if (!newName) {
-        showToast("새 커뮤니티명을 입력해주세요.");
+        showToast('새 커뮤니티명을 입력해주세요.', null, { type: 'warning', timeout: 5000 })
         return;
     }
 
     const validPattern = /^[가-힣a-zA-Z0-9 ]+$/;
     // 1) 허용 문자 체크 (한글, 영문, 숫자, 공백만 허용)
     if (!validPattern.test(newName)) {
-        showToast('한글, 영문, 숫자, 공백만 사용할 수 있습니다.', null, { type: 'error', timeout: 5000 });
+        showToast('한글, 영문, 숫자, 공백만 사용할 수 있습니다.', null, { type: 'warning', timeout: 5000 });
         return;
     }
 
     // 2) 글자 수 체크 (한글 10자 = 20바이트, 영문 최대 20자)
     if (getByteLength(newName) > 20) {
-        showToast('한글 10자, 영문 20자까지 입력 가능합니다.', null, { type: 'error', timeout: 5000 });
+        showToast('한글 10자, 영문 20자까지 입력 가능합니다.', null, { type: 'warning', timeout: 5000 });
         return;
     }
 
@@ -161,7 +161,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function searchCommunityByType(type) {
     if (keyword === "") {
-        showToast("검색어를 입력해주세요.");
+        showToast('검색어를 입력해주세요.', null, { type: 'warning', timeout: 5000 });
         return;
     }
 

@@ -3,58 +3,6 @@ document.addEventListener("DOMContentLoaded", () => {
     lucide.createIcons();
 });
 
-// *** 뒤로가기 ***
-// 페이지 이동 버튼에 onclick="sessionStorage.setItem('prevUrl', window.location.href)" 넣어서 이전 페이지 url을 세션에 저장
-// 뒤로가기 버튼에 onclick="goBack(); return false;" 넣어서 사용
-function goBack() {
-    const prevUrl = sessionStorage.getItem('prevUrl');
-    if (prevUrl) {
-        sessionStorage.removeItem('prevUrl');
-        window.location.href = prevUrl;
-    } else {
-        window.location.href = '/'; // fallback
-    }
-}
-
-// *** 뒤로가기 NEW ***
-// 페이지 초기 로드 시 자동 push
-// 뒤로가기 시 버튼에 goBackWithStack 적용
-const BACK_STACK_KEY = "pageStack";
-
-// 현재 URL을 스택에 push
-function pushPageToStack() {
-    const stack = JSON.parse(sessionStorage.getItem(BACK_STACK_KEY) || "[]");
-    const currentUrl = window.location.pathname + window.location.search;
-
-    // 동일 페이지 중복 push 방지
-    if (stack.length === 0 || stack[stack.length - 1] !== currentUrl) {
-        stack.push(currentUrl);
-        sessionStorage.setItem(BACK_STACK_KEY, JSON.stringify(stack));
-    }
-}
-
-function goBackWithStack(fallbackUrl = "/") {
-    let stack = JSON.parse(sessionStorage.getItem(BACK_STACK_KEY) || "[]");
-
-    if (stack.length > 1) {
-        stack.pop(); // 현재 페이지 제거
-        const prev = stack.pop(); // 이전 페이지 꺼내기
-        sessionStorage.setItem(BACK_STACK_KEY, JSON.stringify(stack));
-        window.location.href = prev;
-    } else {
-        // 스택이 비었으면 fallback
-        showToast("이전 기록이 없어 메인으로 이동합니다.", null, { type: "warning" });
-        window.location.href = fallbackUrl;
-    }
-}
-
-// *** 페이지 이동 + 뒤로가기 설정 ***
-// 페이지 이동 버튼 태그가 a가 아닌 경우, 이동 url을 매개변수로 받아 페이지 이동과 이전 링크 세션 저장을 동시에
-function goToPageAndSaveBack(url) {
-    sessionStorage.setItem('prevUrl', window.location.href);
-    location.href = url;
-}
-
 // *** 토스트 메세지 ***
 // ▼ 사용 예시 ▼
 // 1. 단순 호출
@@ -411,7 +359,7 @@ async function recommendComment(commentId) {
             btn.classList.add("text-gray-400");
         }
     } else {
-        showToast("추천에 실패했어요.");
+        showToast('댓글 추천 실패', null, { type: 'error', timeout: 5000 });
     }
 }
 

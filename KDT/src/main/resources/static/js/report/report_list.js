@@ -137,7 +137,7 @@ function loadReports(reset = true, targetPage = page) {
         })
         .catch(err => {
             console.error(err);
-            showToast("신고 목록을 불러오지 못했습니다.");
+            showToast('신고 목록을 불러오지 못했습니다.', null, { type: 'error', timeout: 5000 })
             return false;
         });
 }
@@ -222,7 +222,7 @@ async function renderCounts() {
         });
     } catch (e) {
         console.error(e);
-        showToast('요약 정보 조회 실패');
+        showToast('[신고 목록] 요약 정보 조회 실패', null, { type: 'error', timeout: 5000 })
     }
 }
 

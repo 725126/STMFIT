@@ -11,8 +11,9 @@
     <!-- 상단 고정 헤더 -->
     <div class="sticky top-0 z-40 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70 border-b">
         <div class="max-w-xl mx-auto px-4 py-3 flex items-center gap-3">
-            <button type="button" th:attr="data-id=${appid}"
-                    onclick="location.href='/community/menu/' + this.dataset.id"
+            <button type="button" id="goBackBtn"
+                    data-fallback="/"
+                    onclick="goBackWithStack()"
                class="p-2 -ml-2 rounded-lg hover:bg-gray-100">
                 <svg data-lucide="chevron-left" class="w-5 h-5"></svg>
             </button>
