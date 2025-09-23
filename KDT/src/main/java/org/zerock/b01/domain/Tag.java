@@ -1,10 +1,7 @@
 package org.zerock.b01.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.HashSet;
@@ -22,9 +19,9 @@ public class Tag {
     @Column(length = 100)
     private String tagId; // 예: "RPG", "캐주얼", "2D"
 
-    @ManyToMany(mappedBy = "tags")
-    @JsonIgnoreProperties("tags")
-    private Set<Game> games = new HashSet<>();
+    @OneToMany(mappedBy = "tag", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<GameTag> games = new HashSet<>();
 
     public Tag(String tagId) {
         this.tagId = tagId;

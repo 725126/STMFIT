@@ -30,9 +30,18 @@ public class CalendarServiceImpl implements CalendarService {
             String yearMonth, List<String> tags, boolean demo, boolean korean) {
 
         // 1) (장르 필터링한) 모든 게임을 가져오도록
-        List<Game> games = (tags == null || tags.isEmpty())
-                ? gameRepository.findByYearMonth(yearMonth)
-                : gameRepository.findByYearMonthAndTags(yearMonth, tags);
+        List<Game> games;
+
+        if (tags == null || tags.isEmpty() || tags.contains("전체")) {
+            // 태그 조건 없으면 그냥 월별 조회
+            games = gameRepository.findByYearMonth(yearMonth);
+        } else {
+            // 태그 조건 있으면 GameTag 중간 엔티티를 거쳐 조회
+            games = gameRepository.findByYearMonthAndTags(yearMonth, tags)
+                    .stream()
+                    .distinct()  // Java에서 중복 제거
+                    .collect(Collectors.toList());
+        }
 
         Predicate<Game> predicate = g -> true;
         // 2) 데모 보유 여부 필터 : demo 가 true 면 demo==true 인 것만 필터

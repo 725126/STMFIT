@@ -42,7 +42,7 @@ public class CustomSocialLoginSuccessHandler implements AuthenticationSuccessHan
 
         } else {
             log.info("false");
-            response.sendRedirect("/");
+            response.sendRedirect("homePage/main");
 //            response.sendRedirect(request.getContextPath() + "/");
 //            response.sendRedirect("homePage/main");
         }

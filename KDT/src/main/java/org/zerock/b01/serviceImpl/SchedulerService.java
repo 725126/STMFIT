@@ -26,26 +26,26 @@ public class SchedulerService {
     private final RestTemplate restTemplate;
 
 
-    @Scheduled(cron = "0 0 3 * * *")  // 매일 새벽 3시에 실행 (서버 시간 기준)
-    public void updateSteamDataDaily() {
-        try {
-            List<String> updateAppIds = checkAndUpdateNewApps();
-            if (!updateAppIds.isEmpty()) {
-                for (String appId : updateAppIds) {
-                    gameService.updateGameData(appId, false);
-                    try {
-                        Thread.sleep(1000);  // 1초 딜레이
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt(); // 인터럽트 상태 복구
-                        log.error("Sleep interrupted", e);
-                    }
-                }
-            }
-            log.info("Steam 데이터 일일 업데이트 완료: {}", java.time.LocalDate.now());
-        } catch (Exception e) {
-            log.error("Steam 데이터 업데이트 중 오류 발생", e);
-        }
-    }
+//    @Scheduled(cron = "0 0 3 * * *")  // 매일 새벽 3시에 실행 (서버 시간 기준)
+//    public void updateSteamDataDaily() {
+//        try {
+//            List<String> updateAppIds = checkAndUpdateNewApps();
+//            if (!updateAppIds.isEmpty()) {
+//                for (String appId : updateAppIds) {
+//                    gameService.updateGameData(appId, false);
+//                    try {
+//                        Thread.sleep(1000);  // 1초 딜레이
+//                    } catch (InterruptedException e) {
+//                        Thread.currentThread().interrupt(); // 인터럽트 상태 복구
+//                        log.error("Sleep interrupted", e);
+//                    }
+//                }
+//            }
+//            log.info("Steam 데이터 일일 업데이트 완료: {}", java.time.LocalDate.now());
+//        } catch (Exception e) {
+//            log.error("Steam 데이터 업데이트 중 오류 발생", e);
+//        }
+//    }
 
 
     public List<String> checkAndUpdateNewApps() {

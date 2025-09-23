@@ -37,9 +37,8 @@ public class UserByServiceImpl implements UserByService {
     private final PostRepository postRepository;
 
     public UserByDTO findUserByDTO(String uId){
-        log.info("들어온: " + uId);
-        Optional<UserBy> userBy = userByRepository.findByUId(uId);
-        log.info("최종123" + userBy.get().getUId());
+        UserBy userBy = userByRepository.findByUId(uId)
+                .orElseThrow(() -> new IllegalArgumentException("해당 유저가 없습니다. uId=" + uId));
         return modelMapper.map(userBy, UserByDTO.class);
     }
 

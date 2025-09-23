@@ -39,7 +39,7 @@
     <!-- ✅ 상단: 로고 / 검색창 / 햄버거 -->
     <div class="flex items-center justify-between p-4">
         <!-- 로고 -->
-        <a href="/">
+        <a href="/homePage/main">
             <div class="flex-shrink-0 logo">
                 <!-- 로고 이미지 -->
                 <img th:src="${logo}" alt="SteamFit Logo" class="h-8">
@@ -83,7 +83,7 @@
                                 </a>
                             </li>
                             <li>
-                                <a onclick="pathFileDownLoad('/')"
+                                <a onclick="pathFileDownLoad('/homePage/main')"
                                    class="block px-4 py-2 hover:bg-gray-100">게임 데이터 저장
                                 </a>
                             </li>
@@ -228,7 +228,7 @@
         </a>
 
         <!-- 홈 -->
-        <a href="/" role="tab"
+        <a href="/homePage/main" role="tab"
            class="group flex flex-col items-center justify-center gap-1 py-2.5 text-[12px]
               text-gray-900 data-[active=true]:text-[#123458] font-medium transition-colors"
            data-key="home"

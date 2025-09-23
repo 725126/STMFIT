@@ -20,9 +20,9 @@ public class Developer {
 
     private String name;
 
-    @ManyToMany(mappedBy = "developers")
-    @JsonIgnoreProperties("developers")
-    private Set<Game> games = new HashSet<>();
+    @OneToMany(mappedBy = "developer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<GameDeveloper> games = new HashSet<>();
 
     // name만 받는 생성자 추가
     public Developer(String name) {

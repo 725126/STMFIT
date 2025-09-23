@@ -32,12 +32,28 @@ public class HomePageController {
     private final SteamService steamService;
     private final GameService gameService;
 
+    @GetMapping("/main")
+    public String mainPage(Model model) {
+        List<GameDTO> gameDTOResents = gameService.getGameDTOsForMonth();
+        List<GameDTO> gameDTOs = gameService.getGameDTOsForPopular();
+        List<GameDTO> top100s = gameService.getGameListTop100(steamSpyService.viewTop100In2Weeks());
+        List<Community> favorites = gameService.findGameDTOs();
+
+        log.info("인기작 확인 top100 {}", top100s); //게임이 없어서 찾기가 안됨
+
+        model.addAttribute("favorites", favorites);
+        model.addAttribute("gameDTOResents", gameDTOResents);
+        model.addAttribute("gameDTOs", gameDTOs);
+
+        return "homePage/main";
+    }
+
     @GetMapping("/login")
     public String login(Authentication authentication) {
 
         if (authentication != null && authentication.isAuthenticated()) {
             log.info("이미 로그인된 사용자 접근 차단");
-            return "redirect:/";
+            return "redirect:/homePage/main";
         } else {
             return "homePage/login";
         }
@@ -71,6 +87,6 @@ public class HomePageController {
         request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
 
         // 세션 저장 or JWT 발급 등
-        return "redirect:/"; // 로그인 후 리디렉션
+        return "redirect:/homePage/main"; // 로그인 후 리디렉션
     }
 }

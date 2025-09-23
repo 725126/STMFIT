@@ -102,7 +102,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
 
         if (tags != null && !tags.isEmpty() && !tags.contains("전체")) {
             for (String tag : tags) {
-                booleanBuilder.and(game.tags.any().tagId.eq(tag));
+                booleanBuilder.and(game.tags.any().tag.tagId.eq(tag));
             }
         }
 
@@ -372,7 +372,7 @@ public class AllSearchImpl extends QuerydslRepositorySupport implements AllSearc
                         .tags(
                                 gameDomain.getTags() != null ?
                                         gameDomain.getTags().stream()
-                                                .map(Tag::getTagId)
+                                                .map(gameTag -> gameTag.getTag().getTagId())
                                                 .collect(Collectors.toSet())
                                         : null
                         )

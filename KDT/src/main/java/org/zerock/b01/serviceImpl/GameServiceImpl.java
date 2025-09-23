@@ -10,10 +10,7 @@ import org.jsoup.select.Elements;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.zerock.b01.domain.Community;
-import org.zerock.b01.domain.Developer;
-import org.zerock.b01.domain.Game;
-import org.zerock.b01.domain.Tag;
+import org.zerock.b01.domain.*;
 import org.zerock.b01.dto.GameDTO;
 import org.zerock.b01.dto.steamDTO.SteamGameDTO;
 import org.zerock.b01.repository.DeveloperRepository;
@@ -67,14 +64,21 @@ public class GameServiceImpl implements GameService {
     @Override
     public List<GameDTO> getGameDTOsForGenreWithRatingAll(List<String> tag) {
 
-        List<Game> games = new ArrayList<>();
         List<GameDTO> gameDTOs = new ArrayList<>();
+        List<Game> games;
 
         if (tag == null || tag.isEmpty() || "전체".equals(tag.get(0))) {
-            games = gameRepository.findGamesByGenreWithRatingAll(null);
+            games = gameRepository.findGamesByGenreWithRatingAll(null)
+                    .stream()
+                    .distinct()  // Java 레벨에서 중복 제거
+                    .collect(Collectors.toList());
         } else {
-            games = gameRepository.findGamesByGenreWithRatingAll(tag);
+            games = gameRepository.findGamesByGenreWithRatingAll(tag)
+                    .stream()
+                    .distinct()  // Java 레벨에서 중복 제거
+                    .collect(Collectors.toList());
         }
+
 
         for (Game game : games) {
             // releaseDateUse가 이미 LocalDate라면 별도 파싱 필요 없음
@@ -115,7 +119,11 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public List<GameDTO> getGameDTOsByGenre(List<String> genre) {
-        List<Game> games = gameRepository.findGamesByGenreWithRating(genre);
+        List<Game> games = gameRepository.findGamesByGenreWithRating(genre)
+                .stream()
+                .distinct()  // Java 레벨에서 중복 제거
+                .collect(Collectors.toList());
+
         List<GameDTO> gameDTOs = new ArrayList<>();
 
         for (Game game : games) {
@@ -128,8 +136,13 @@ public class GameServiceImpl implements GameService {
     @Override
     public void importGamesFromJson() throws Exception {
 
+        //로컬 디렉토리 접근
+//        ClassLoader classLoader = getClass().getClassLoader();
+//        File folder = new File(classLoader.getResource(folderPath).getFile());
+
+
         // 외부 디렉토리 접근
-        File folder = new File(folderPath); // folderPath = /home/ubuntu/upload/json/
+        File folder = new File(folderPath); // 아마존 folderPath = /home/ubuntu/upload/json/
 
         if (!folder.exists() || !folder.isDirectory()) {
             throw new IllegalArgumentException("지정한 JSON 폴더를 찾을 수 없습니다: " + folderPath);
@@ -257,12 +270,28 @@ public class GameServiceImpl implements GameService {
                 .reviewScore(review_score)
                 .reviewCount(reviewCount)
                 .price(price)
-                .discount(discount) // String 처리
+                .discount(discount)
                 .releaseDate(releaseDate)
-                .developers(developerEntities)
                 .koreanSupport(dto.isKoreanSupport())
-                .tags(tagEntities)
                 .build();
+
+// Developer 매핑
+        for (Developer developer : developerEntities) {
+            GameDeveloper gd = GameDeveloper.builder()
+                    .game(game)
+                    .developer(developer)
+                    .build();
+            game.getDevelopers().add(gd);
+        }
+
+// Tag 매핑
+        for (Tag tag : tagEntities) {
+            GameTag gt = GameTag.builder()
+                    .game(game)
+                    .tag(tag)
+                    .build();
+            game.getTags().add(gt);
+        }
 
         gameRepository.save(game);
     }
@@ -406,7 +435,7 @@ public class GameServiceImpl implements GameService {
      */
     private boolean checkKoreanSupport(Document doc) {
         Elements langRows = doc.select("table.game_language_options tr");
-        log.info("데이터확인 {}", langRows);
+        //log.info("데이터확인 {}", langRows);
         for (Element row : langRows) {
             Element langCell = row.selectFirst("td");
             if (langCell == null) continue; // null 방어
@@ -557,8 +586,8 @@ public class GameServiceImpl implements GameService {
             }
         }
 
-        // 새 Game 객체 생성
-        return Game.builder()
+// 새 Game 객체 생성
+        Game game = Game.builder()
                 .appid(String.valueOf(dto.getAppid()))
                 .name(dto.getName())
                 .demo(demo)
@@ -571,9 +600,27 @@ public class GameServiceImpl implements GameService {
                 .price(price)
                 .discount(discount)
                 .releaseDate(releaseDate)
-                .developers(developerEntities)
                 .koreanSupport(dto.isKoreanSupport())
-                .tags(tagEntities)
                 .build();
+
+// Developer 매핑
+        for (Developer developer : developerEntities) {
+            GameDeveloper gd = GameDeveloper.builder()
+                    .game(game)
+                    .developer(developer)
+                    .build();
+            game.getDevelopers().add(gd);
+        }
+
+// Tag 매핑
+        for (Tag tag : tagEntities) {
+            GameTag gt = GameTag.builder()
+                    .game(game)
+                    .tag(tag)
+                    .build();
+            game.getTags().add(gt);
+        }
+
+        return game;
     }
 }

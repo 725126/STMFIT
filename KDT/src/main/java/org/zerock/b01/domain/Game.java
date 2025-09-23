@@ -42,23 +42,14 @@ public class Game extends BaseEntity{
 
     private boolean koreanSupport;   // JSON의 korean_support
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "game_developer",
-            joinColumns = @JoinColumn(name = "game_app_id"),
-            inverseJoinColumns = @JoinColumn(name = "developer_id")
-    )
-    @JsonIgnoreProperties("games")
-    private Set<Developer> developers = new HashSet<>();
+    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<GameDeveloper> developers = new HashSet<>();
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "game_tag",
-            joinColumns = @JoinColumn(name = "game_appid"),
-            inverseJoinColumns = @JoinColumn(name = "tag_id")
-    )
-    @JsonIgnoreProperties("games")
-    private Set<Tag> tags = new HashSet<>();
+
+    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<GameTag> tags = new HashSet<>();
 
     public boolean isDemo() {
         return Boolean.parseBoolean(this.demo);

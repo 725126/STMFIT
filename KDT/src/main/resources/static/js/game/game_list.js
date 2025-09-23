@@ -76,6 +76,7 @@ function selectOption(type, value) {
         sessionStorage.setItem('selectedValues', JSON.stringify(selectedValues)); // sessionStorage 업데이트
         document.querySelector(`#btn-${type} .selected-text`).textContent = previousSelectedText; // UI 텍스트 되돌리기
         // 시트가 다시 열리면 openBottomSheet에서 'selected' 클래스를 올바르게 설정해줄 것이므로, 여기서 추가 UI 조작은 필요 없음
+        alert('해당 필터에 적합한 게임이 없습니다.')
         console.log(`${type} 필터가 이전 상태로 되돌려졌습니다:`, previousValue);
     };
 
@@ -222,8 +223,11 @@ document.getElementById('koreanSupportCheck').addEventListener('change', async (
 });
 
 
-// 게임 리스트 가져오기
+// 게임 리스트 가져오기1
 async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = null) {
+    if (isLoading) return; // 이미 로딩 중이면 중복 호출 방지
+    isLoading = true;
+
     const data = {
         page: page,
         size: 15,
@@ -252,170 +256,173 @@ async function fetchGames(page, genre = selectedTag.tag, revertFilterCallback = 
     }
 
     const url = '/game/list/data?' + params.toString();
-    const res = await fetch(url);
-    const resClone = res.clone();
-
-    if (!res.ok) {
-        const errorText = await resClone.text();
-        console.error("서버 오류 응답:", errorText);
-        alert('게임 검색 중 서버 오류가 발생했습니다. 다시 시도해주세요.'); // 사용자에게 알림
-        if (revertFilterCallback) { // (4) 오류 발생 시 필터 되돌리기
-            revertFilterCallback();
-        }
-        hasNextPage = false;
-        return;
-    }
-
-    let dataResponse;
 
     try {
-        dataResponse = await res.json();
-    } catch (e) { // (5) JSON 파싱 실패 시
-        const raw = await resClone.text();
-        console.error("JSON 파싱 실패. 원문:", raw);
-        alert('게임 데이터를 처리하는 중 오류가 발생했습니다. 다시 시도해주세요.'); // 사용자에게 알림
-        if (revertFilterCallback) { // (6) 오류 발생 시 필터 되돌리기
-            revertFilterCallback();
-        }
-        hasNextPage = false;
-        return;
-    }
+        const res = await fetch(url);
+        const resClone = res.clone();
 
-    console.log(dataResponse.dtoList.length);
-
-    // (7) dtoList가 배열이 아니거나 비어있을 경우
-    if (!Array.isArray(dataResponse.dtoList) || dataResponse.dtoList.length === 0) {
-        if(selectedValues['keyword'] === ''){
-            alert('필터에 해당하는 게임이 없습니다.');
+        if (!res.ok) {
+            const errorText = await resClone.text();
+            console.error("서버 오류 응답:", errorText);
+            alert('게임 검색 중 서버 오류가 발생했습니다. 다시 시도해주세요.');
+            if (revertFilterCallback) revertFilterCallback();
+            hasNextPage = false;
+            return;
         }
 
-        if(checkedPoint !== ''){
-            console.log(checkedPoint);
-            switch (checkedPoint){
-                case 'dCheck' : document.getElementById('discountCheck').checked = false; dCheck = false; break;
-                case 'cCheck' : document.getElementById('communityCheck').checked = false; cCheck = false; break;
-                case 'kCheck' : document.getElementById('koreanSupportCheck').checked = false; kCheck = false; break;
-                default : break;
-            }
-            checkedPoint = '';
-            fetchGames(1, selectedTag.tag);
+        let dataResponse;
+        try {
+            dataResponse = await res.json();
+        } catch (e) {
+            const raw = await resClone.text();
+            console.error("JSON 파싱 실패. 원문:", raw);
+            alert('게임 데이터를 처리하는 중 오류가 발생했습니다. 다시 시도해주세요.');
+            if (revertFilterCallback) revertFilterCallback();
+            hasNextPage = false;
+            return;
         }
 
-        console.error("dtoList가 배열이 아니거나 비어있음", dataResponse); // 콘솔 메시지 수정
-        if (revertFilterCallback) { // (8) 게임이 없을 경우 필터 되돌리기
-            revertFilterCallback();
-        }
-        hasNextPage = false;
-        return;
-    }
+        console.log("받은 게임 개수:", dataResponse.dtoList?.length);
 
-    hasNextPage = true;
-    if (dataResponse.dtoList.length < data.size) {
-        hasNextPage = false;
-    }
-
-    // 카드 리스트 컨테이너
-    const cardList = document.getElementById('cardList');
-    if (!cardList) {
-        console.warn("#cardList 요소를 찾을 수 없습니다.");
-        return;
-    }
-
-    // 페이지가 1이면 기존 카드 리스트 초기화
-    if (page === 1) {
-        cardList.innerHTML = '';
-    }
-
-    // 게임 카드 렌더링 함수
-    dataResponse.dtoList.forEach(game => {
-        // 각 게임 데이터 필드 (필요에 따라 서버 데이터 필드명 맞추기)
-        const {
-            appid,
-            name,
-            thumbnailUrl,
-            gameUrl,
-            modDate,
-            price,
-            discount,
-            originalPrice,
-            releaseDate
-        } = game;
-
-        function checkReleaseStatus(dateString, originalPriceValue, currentPriceValue) {
-            const releaseDateObj = new Date(dateString);
-            if (isNaN(releaseDateObj.getTime())) {
-                return '출시예정';
+        // dtoList가 없거나 배열이 비었을 때
+        if (!Array.isArray(dataResponse.dtoList) || dataResponse.dtoList.length === 0) {
+            // 키워드 검색 중일 때만 알림
+            if (selectedValues['keyword'] !== '') {
+                alert('검색어에 해당하는 게임이 없습니다.');
             }
 
-            // 오늘 날짜보다 미래의 날짜인지 확인
-            const today = new Date();
-            today.setHours(0, 0, 0, 0); // 시간 정보를 초기화하여 날짜만 비교
-            releaseDateObj.setHours(0, 0, 0, 0); // 게임 출시 날짜의 시간 정보를 초기화
-
-            if (releaseDateObj > today) { // 출시일이 오늘보다 미래라면
-                return '출시예정';
+            // 체크박스 필터 적용 후 아무것도 안 나올 때 → 체크 해제
+            if (checkedPoint !== '') {
+                switch (checkedPoint) {
+                    case 'dCheck':
+                        document.getElementById('discountCheck').checked = false;
+                        dCheck = false;
+                        break;
+                    case 'cCheck':
+                        document.getElementById('communityCheck').checked = false;
+                        cCheck = false;
+                        break;
+                    case 'kCheck':
+                        document.getElementById('koreanSupportCheck').checked = false;
+                        kCheck = false;
+                        break;
+                }
+                checkedPoint = '';
+                fetchGames(1, selectedTag.tag);
             }
 
-            // 기존 가격 표시 로직 (위의 두 조건에 해당하지 않을 경우)
-            return originalPriceValue === '0' ? '무료' : '₩ ' + currentPriceValue;
+            console.warn("게임 데이터 없음:", dataResponse);
+            if (revertFilterCallback) revertFilterCallback();
+            hasNextPage = false;
+            return;
         }
 
-        // 카드 div 생성
-        const cardDiv = document.createElement('div');
-        cardDiv.className = 'cardListInner bg-white rounded-lg shadow cursor-pointer overflow-hidden';
+        // 다음 페이지 여부 판단
+        hasNextPage = dataResponse.dtoList.length >= data.size;
 
-        cardDiv.innerHTML = `
-            <div class="aspect-[4/3] w-full bg-gray-100 relative">
-                <button type="button"
-                    class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition"
-                    data-id="${appid}"
-                   onclick="sessionStorage.setItem('scrollPos', window.scrollY); sessionStorage.setItem('currentPage', currentPage); location.href='/steam/update/game?gameid=${appid}&returnUrl=' + window.location.pathname;">
-                    <i class="bi bi-arrow-clockwise"></i>
-                    <span>${dateDiffFromNowSelf(modDate)}일전</span>
-                </button>
-
-            <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
-                ${(discount !== '0' && discount !== '') ? `<div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">₩ ${originalPrice}</div>` : ''}
-                <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">
-                    ${checkReleaseStatus(releaseDate, originalPrice, price)}
-                </div>
-            </div>
-<!--            onclick="openGameModal('${name}', '${gameUrl}', '${appid}')" -->
-                <img src="${thumbnailUrl}" alt="${name}" 
-                    data-name="${name}" data-url="${gameUrl}" data-appid="${appid}"
-                    onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" 
-                    onerror="this.onerror=null; this.src='${defaultThumbnail}'" class="w-full h-full object-cover cursor-pointer"/>
-            </div>
-            <div class="px-2 py-1 space-y-0.5">
-                <div class="text-[12px] font-semibold text-gray-800 truncate">${name}</div>
-                 <div class="text-[10px] text-gray-500 flex items-center gap-1">
-                    <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
-                    <span>${formatDateSelf(releaseDate, 'yyyy-MM-dd')}</span>
-                </div>
-            </div>
-        `;
-
-        // 아이콘 렌더링
-        if (window.lucide?.createIcons) {
-            lucide.createIcons();
+        // 카드 리스트 컨테이너
+        const cardList = document.getElementById('cardList');
+        if (!cardList) {
+            console.warn("#cardList 요소를 찾을 수 없습니다.");
+            return;
         }
 
-        cardList.appendChild(cardDiv);
-    });
+        // 첫 페이지일 경우 리스트 초기화
+        if (page === 1) {
+            cardList.innerHTML = '';
+        }
 
-    // 아래는 선택된 게임 정보를 폼에 hidden input으로 넣는 예시 (원하면 사용)
-    const modalForm = document.querySelector('#ModifyModal form');
-    if (modalForm) {
-        modalForm.querySelectorAll('input.dynamic-hidden').forEach(input => input.remove());
-
+        // 카드 렌더링
         dataResponse.dtoList.forEach(game => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'selectedGames';
-            input.value = game.appid;
-            input.classList.add('dynamic-hidden');
-            modalForm.appendChild(input);
+            const {
+                appid,
+                name,
+                thumbnailUrl,
+                gameUrl,
+                modDate,
+                price,
+                discount,
+                originalPrice,
+                releaseDate
+            } = game;
+
+            function checkReleaseStatus(dateString, originalPriceValue, currentPriceValue) {
+                const releaseDateObj = new Date(dateString);
+                if (isNaN(releaseDateObj.getTime())) {
+                    return '출시예정';
+                }
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                releaseDateObj.setHours(0, 0, 0, 0);
+
+                if (releaseDateObj > today) {
+                    return '출시예정';
+                }
+                return originalPriceValue === '0' ? '무료' : '₩ ' + currentPriceValue;
+            }
+
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'cardListInner bg-white rounded-lg shadow cursor-pointer overflow-hidden';
+
+            cardDiv.innerHTML = `
+                <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                    <button type="button"
+                        class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1 hover:bg-opacity-80 transition"
+                        data-id="${appid}"
+                       onclick="sessionStorage.setItem('scrollPos', window.scrollY); sessionStorage.setItem('currentPage', currentPage); location.href='/steam/update/game?gameid=${appid}&returnUrl=' + window.location.pathname;">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        <span>${dateDiffFromNowSelf(modDate)}일전</span>
+                    </button>
+
+                    <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                        ${(discount !== '0' && discount !== '')
+                ? `<div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">₩ ${originalPrice}</div>`
+                : ''}
+                        <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">
+                            ${checkReleaseStatus(releaseDate, originalPrice, price)}
+                        </div>
+                    </div>
+
+                    <img src="${thumbnailUrl}" alt="${name}" 
+                        data-name="${name}" data-url="${gameUrl}" data-appid="${appid}"
+                        onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)" 
+                        onerror="this.onerror=null; this.src='${defaultThumbnail}'" 
+                        class="w-full h-full object-cover cursor-pointer"/>
+                </div>
+                <div class="px-2 py-1 space-y-0.5">
+                    <div class="text-[12px] font-semibold text-gray-800 truncate">${name}</div>
+                     <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                        <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+                        <span>${formatDateSelf(releaseDate, 'yyyy-MM-dd')}</span>
+                    </div>
+                </div>
+            `;
+
+            if (window.lucide?.createIcons) {
+                lucide.createIcons();
+            }
+
+            cardList.appendChild(cardDiv);
         });
+
+        // 선택된 게임 hidden input 추가
+        const modalForm = document.querySelector('#ModifyModal form');
+        if (modalForm) {
+            modalForm.querySelectorAll('input.dynamic-hidden').forEach(input => input.remove());
+            dataResponse.dtoList.forEach(game => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'selectedGames';
+                input.value = game.appid;
+                input.classList.add('dynamic-hidden');
+                modalForm.appendChild(input);
+            });
+        }
+    } catch (err) {
+        console.error("fetchGames 처리 중 오류:", err);
+        if (revertFilterCallback) revertFilterCallback();
+    } finally {
+        isLoading = false; // 요청 끝났으니 해제
     }
 }
 
@@ -559,11 +566,9 @@ window.addEventListener('scroll', () => {
 
     // (1) 다음 페이지가 있는지, 그리고 로딩 중이 아닌지 확인
     // (로딩 중 상태를 관리하는 변수 isFetching 같은 것이 있다면 추가)
-    if (scrollTop + clientHeight >= scrollHeight - 100 && hasNextPage) { // 100px 여유를 둠
-        // (2) 다음 페이지 로드
+    if (scrollTop + clientHeight >= scrollHeight - 100 && hasNextPage && !isLoading) {
         currentPage++;
-        console.log(`스크롤: 다음 페이지 로드 요청 - currentPage: ${currentPage}`);
-        fetchGames(currentPage, selectedTag.tag); // 무한 스크롤 시에는 revertCallback 필요 없음
+        fetchGames(currentPage, selectedTag.tag);
     }
 });
 
