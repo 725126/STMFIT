@@ -41,7 +41,7 @@
             </div>
             <div id="releaseSlider"
                  class="overflow-x-auto scroll-smooth whitespace-nowrap space-x-4 flex">
-                <!-- ✅ 미니 게임 카드 -->
+                <!-- ✅ 게임 카드 -->
                 <div th:each="game, iterState : ${gameDTOResents}"
                      th:if="${iterState.index < 12}"
                      class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg border overflow-hidden cursor-pointer">
@@ -78,7 +78,6 @@
                              onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"
                              class="w-full h-full object-cover cursor-pointer"/>
                     </div>
-
                     <div class="px-2 py-1 space-y-0.5">
                         <div class="text-[12px] font-semibold text-gray-800 truncate" th:text="${game.name}">게임명</div>
                         <div class="flex justify-between items-center">
@@ -93,6 +92,215 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- !!! 더미 게임 카드 start !!! -->
+                <!-- 1: 할인 있음 + 한글 지원 -->
+                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg border overflow-hidden cursor-pointer">
+                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1"
+                                data-id="730"
+                                onclick="location.href='/steam/update/game?gameid=' + this.dataset.id + '&returnUrl=' + window.location.pathname;">
+                            <i class="bi bi-arrow-clockwise"></i>
+                            <span>2일전</span>
+                        </button>
+
+                        <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                            <div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">₩ 33,000</div>
+                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">₩ 16,500</div>
+                        </div>
+
+                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg"
+                             alt="Project AURORA"
+                             data-name="Project AURORA"
+                             data-url="https://store.steampowered.com/app/730/"
+                             data-appid="730"
+                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"
+                             class="w-full h-full object-cover cursor-pointer" />
+                    </div>
+
+                    <div class="px-2 py-1 space-y-0.5">
+                        <div class="text-[12px] font-semibold text-gray-800 truncate">Project AURORA</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                                <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+                                <span>2026-02-06</span>
+                            </div>
+                            <div class="flex items-center gap-1" title="한국어 지원">
+                                <i data-lucide="languages" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2: 할인 없음 + 한글 없음 -->
+                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg border overflow-hidden cursor-pointer">
+                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1"
+                                data-id="570"
+                                onclick="location.href='/steam/update/game?gameid=' + this.dataset.id + '&returnUrl=' + window.location.pathname;">
+                            <i class="bi bi-arrow-clockwise"></i>
+                            <span>5일전</span>
+                        </button>
+
+                        <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">₩ 28,500</div>
+                        </div>
+
+                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/570/header.jpg"
+                             alt="Neon Drift: City Rush"
+                             data-name="Neon Drift: City Rush"
+                             data-url="https://store.steampowered.com/app/570/"
+                             data-appid="570"
+                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"
+                             class="w-full h-full object-cover cursor-pointer" />
+                    </div>
+
+                    <div class="px-2 py-1 space-y-0.5">
+                        <div class="text-[12px] font-semibold text-gray-800 truncate">Neon Drift: City Rush</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                                <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+                                <span>2026-02-03</span>
+                            </div>
+                            <!-- 한글 지원 없음 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3: 무료 + 한글 지원 -->
+                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg border overflow-hidden cursor-pointer">
+                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button"
+                                class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1"
+                                data-id="440"
+                                onclick="location.href='/steam/update/game?gameid=' + this.dataset.id + '&returnUrl=' + window.location.pathname;">
+                            <i class="bi bi-arrow-clockwise"></i>
+                            <span>1일전</span>
+                        </button>
+
+                        <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">무료</div>
+                        </div>
+
+                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/440/header.jpg"
+                             alt="Skyline Stories"
+                             data-name="Skyline Stories"
+                             data-url="https://store.steampowered.com/app/440/"
+                             data-appid="440"
+                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"
+                             class="w-full h-full object-cover cursor-pointer" />
+                    </div>
+
+                    <div class="px-2 py-1 space-y-0.5">
+                        <div class="text-[12px] font-semibold text-gray-800 truncate">Skyline Stories</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                                <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+                                <span>2026-02-10</span>
+                            </div>
+                            <div class="flex items-center gap-1" title="한국어 지원">
+                                <i data-lucide="languages" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4~12: 카드 추가 (패턴 동일) -->
+                <!-- 4 -->
+                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg border overflow-hidden cursor-pointer">
+                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button" class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1"
+                                data-id="620"
+                                onclick="location.href='/steam/update/game?gameid=' + this.dataset.id + '&returnUrl=' + window.location.pathname;">
+                            <i class="bi bi-arrow-clockwise"></i><span>7일전</span>
+                        </button>
+                        <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                            <div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">₩ 45,000</div>
+                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">₩ 31,500</div>
+                        </div>
+                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/620/header.jpg"
+                             alt="Echoes of Titan"
+                             data-name="Echoes of Titan"
+                             data-url="https://store.steampowered.com/app/620/"
+                             data-appid="620"
+                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"
+                             class="w-full h-full object-cover cursor-pointer"/>
+                    </div>
+                    <div class="px-2 py-1 space-y-0.5">
+                        <div class="text-[12px] font-semibold text-gray-800 truncate">Echoes of Titan</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                                <i data-lucide="calendar" class="w-2.5 h-2.5"></i><span>2026-02-01</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5 -->
+                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg border overflow-hidden cursor-pointer">
+                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button" class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1"
+                                data-id="359550"
+                                onclick="location.href='/steam/update/game?gameid=' + this.dataset.id + '&returnUrl=' + window.location.pathname;">
+                            <i class="bi bi-arrow-clockwise"></i><span>3일전</span>
+                        </button>
+                        <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">₩ 19,800</div>
+                        </div>
+                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/359550/header.jpg"
+                             alt="Moonlit Caravan"
+                             data-name="Moonlit Caravan"
+                             data-url="https://store.steampowered.com/app/359550/"
+                             data-appid="359550"
+                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"
+                             class="w-full h-full object-cover cursor-pointer"/>
+                    </div>
+                    <div class="px-2 py-1 space-y-0.5">
+                        <div class="text-[12px] font-semibold text-gray-800 truncate">Moonlit Caravan</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                                <i data-lucide="calendar" class="w-2.5 h-2.5"></i><span>2026-02-08</span>
+                            </div>
+                            <div class="flex items-center gap-1" title="한국어 지원">
+                                <i data-lucide="languages" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6 -->
+                <div class="inline-block flex-shrink-0 w-32 sm:w-36 bg-white rounded-lg border overflow-hidden cursor-pointer">
+                    <div class="aspect-[4/3] w-full bg-gray-100 relative">
+                        <button type="button" class="absolute top-1 left-1 bg-[#123458] bg-opacity-80 text-white text-[0.7rem] px-1.5 py-0.5 rounded-full z-10 flex items-center gap-1"
+                                data-id="1086940"
+                                onclick="location.href='/steam/update/game?gameid=' + this.dataset.id + '&returnUrl=' + window.location.pathname;">
+                            <i class="bi bi-arrow-clockwise"></i><span>9일전</span>
+                        </button>
+                        <div class="absolute bottom-1 right-1 text-white text-[10px] font-bold z-10 flex flex-col items-end shadow space-y-0.5">
+                            <div class="bg-red-800 bg-opacity-40 px-1.5 py-0.5 rounded line-through text-[9px] text-gray-300">₩ 59,800</div>
+                            <div class="bg-red-800 bg-opacity-70 px-1.5 py-0.5 rounded text-[10px]">₩ 41,860</div>
+                        </div>
+                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/header.jpg"
+                             alt="Iron Garden"
+                             data-name="Iron Garden"
+                             data-url="https://store.steampowered.com/app/1086940/"
+                             data-appid="1086940"
+                             onclick="openGameModal(this.dataset.name, this.dataset.url, this.dataset.appid)"
+                             class="w-full h-full object-cover cursor-pointer"/>
+                    </div>
+                    <div class="px-2 py-1 space-y-0.5">
+                        <div class="text-[12px] font-semibold text-gray-800 truncate">Iron Garden</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                                <i data-lucide="calendar" class="w-2.5 h-2.5"></i><span>2026-01-29</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- !!! 더미 게임 카드 end !!! -->
+
             </div>
         </section>
 
